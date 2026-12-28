@@ -16,7 +16,7 @@ namespace Pickle.UI
 
         void BuildPick()
         {
-            var root = Fill("Pick", transform); pick = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, 0.72f), true); var r = Fill("in", root); var C = Vector2.one * 0.5f;
+            var root = Fill("Pick", transform); pick = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, 0.72f), true); var r = Fill("in", root); var foot = new List<RectTransform>(); var C = Vector2.one * 0.5f;
             pickTitle = Tx(r, "", 38, Color.white, C, new Vector2(0, 382), new Vector2(700, 50), w: true);
             for (int i = 0; i < 4; i++)
             {
@@ -34,11 +34,20 @@ namespace Pickle.UI
                 var t = R("tag", b, new Vector2(0.5f, 1), new Vector2(0, -113), new Vector2(120, 28)); k.tagBg = Img(t, "round", Gold); k.tag = Tx(t, "", 18, new Color32(20, 26, 34, 255), C, Vector2.zero, new Vector2(120, 28), shadow: false);
                 b.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (picks.Count < need && !picks.Contains(id)) { picks.Add(id); onAction?.Invoke("tick"); RefreshPick(); } });
             }
+            int first = r.childCount;
             Small(r, "Back", new Vector2(-270, -312), 170, () => { if (picks.Count == 0) onAction?.Invoke("menu"); else { picks.RemoveAt(picks.Count - 1); onAction?.Invoke("tick"); RefreshPick(); } });
             Small(r, "Random", new Vector2(-90, -312), 170, () => { while (picks.Count < need) { int x = Random.Range(0, 8); if (!picks.Contains(x)) picks.Add(x); } onAction?.Invoke("tick"); RefreshPick(); });
             var go = R("go", r, C, new Vector2(180, -312), new Vector2(350, 64)); goBg = Img(go, "round", Gold, true); goG = go.gameObject.AddComponent<CanvasGroup>(); Tx(go, "Start match", 28, new Color32(30, 34, 40, 255), C, Vector2.zero, new Vector2(340, 50), shadow: false);
             go.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (picks.Count == need) onAction?.Invoke("start"); });
+            for (int i = first; i < r.childCount; i++) foot.Add((RectTransform)r.GetChild(i));
+            Fit(r, 1440, 480).layout = wide =>
+            {   // nằm ngang trên điện thoại: tám người một hàng
+                pickTitle.rectTransform.anchoredPosition = new Vector2(0, wide ? 206 : 382); slotY = wide ? 142 : 310; for (int i = 0; i < 4; i++) { var s = (RectTransform)slotLine[i].transform.parent; s.anchoredPosition = new Vector2(s.anchoredPosition.x, slotY); }
+                for (int i = 0; i < 8; i++) ((RectTransform)cards[i].g.transform).anchoredPosition = wide ? new Vector2((i - 3.5f) * 178, -27) : new Vector2((i % 4 - 1.5f) * 180, i < 4 ? 142 : -130);
+                foreach (var f in foot) f.anchoredPosition = new Vector2(f.anchoredPosition.x, wide ? -199 : -312);
+            };
         }
+        float slotY = 310;
         void Small(Transform p, string label, Vector2 pos, float w, System.Action act)
         { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, new Vector2(w, 64)); Img(r, "round", new Color(1, 1, 1, 0.18f), true); Tx(r, label, 24, Color.white, C, Vector2.zero, new Vector2(w, 50)); r.gameObject.AddComponent<Button>().onClick.AddListener(() => act()); }
         void Stat(Transform p, string label, int v, float y)
@@ -50,7 +59,7 @@ namespace Pickle.UI
         public void SetFaces(Texture[] t) { for (int i = 0; i < cards.Length; i++) cards[i].face.texture = t[i]; }
         public int need = 4;
         /// n = 4 chọn cả trận, n = 2 chỉ chọn đội của bạn cho giải.
-        public void BeginPick(int n = 4, bool watching = false) { watchPick = watching; need = n; for (int i = 0; i < 4; i++) { var s = (RectTransform)slotLine[i].transform.parent; s.gameObject.SetActive(i < n); s.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * 180, 310); } picks.Clear(); RefreshPick(); }
+        public void BeginPick(int n = 4, bool watching = false) { watchPick = watching; need = n; for (int i = 0; i < 4; i++) { var s = (RectTransform)slotLine[i].transform.parent; s.gameObject.SetActive(i < n); s.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * 180, slotY); } picks.Clear(); RefreshPick(); }
         void RefreshPick()
         {
             int n = picks.Count; pickTitle.text = Lang.T((watchPick ? WStep : Step)[n == need ? 4 : n]); goG.alpha = n == need ? 1 : 0.35f;

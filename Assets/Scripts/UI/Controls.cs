@@ -29,12 +29,25 @@ namespace Pickle.UI
         void Reset() { down = false; ptr = -99; transform.localScale = Vector3.one; }
     }
 
+    /// Điện thoại nằm ngang: phóng to khung cho vừa tay, w x h là phần tối thiểu phải nhìn thấy.
+    public class Zoom : MonoBehaviour
+    {
+        public static bool force; public static bool Wide => (Application.isMobilePlatform || force) && Screen.width > Screen.height * 1.5f;
+        public float w, h; public bool fill = true; public System.Action<bool> layout; Vector2 seen; Vector2Int scr;
+        void OnEnable() => seen = Vector2.zero;
+        void Update()
+        {
+            var size = ((RectTransform)transform.parent).rect.size; var px = new Vector2Int(Screen.width, Screen.height); if (size.y < 1 || size == seen && px == scr) return; seen = size; scr = px;
+            var r = (RectTransform)transform; float k = Wide ? Mathf.Max(1, Mathf.Min(size.x / w, size.y / h)) : 1; r.localScale = Vector3.one * k; if (fill) r.sizeDelta = size * (1 / k - 1); layout?.Invoke(Wide);
+        }
+    }
+
     public class SafeArea : MonoBehaviour
     {
         Rect last;
         void Update()
         {
-            var s = Screen.safeArea; if (s == last || Screen.width < 1) return; last = s; var r = (RectTransform)transform;
+            var s = Page.Safe; if (s == last || Screen.width < 1) return; last = s; var r = (RectTransform)transform;
             r.anchorMin = new Vector2(s.xMin / Screen.width, s.yMin / Screen.height); r.anchorMax = new Vector2(s.xMax / Screen.width, s.yMax / Screen.height); r.offsetMin = r.offsetMax = Vector2.zero;
         }
     }

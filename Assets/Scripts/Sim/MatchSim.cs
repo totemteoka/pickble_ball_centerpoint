@@ -28,7 +28,10 @@ namespace Pickle
         public Skill skill = new Skill();
         public Vector2 from;            // chỗ đứng lúc đối thủ vừa đánh
         public Vector2 pos, vel, home;
-        public float maxSpeed = 4.6f, accel = 22f;
+        public float maxSpeed = 4.6f, accel = 17f;
+        public Vector2 push;            // gia tốc hiện tại: lực chân tăng giảm dần, không bật tắt tức thì
+        public bool settling;           // đang chỉnh lại chỗ đứng
+        public float settled;           // đã đứng vào chỗ giao bóng được bao lâu
         public bool swinging;
         public Shot shot;
         public float contactIn;        // giây tới lúc chạm bóng
@@ -145,7 +148,7 @@ namespace Pickle
             int st; do st = styleRng.Next(5); while (st == lastStyle); lastStyle = st; Server.serveStyle = (ServeStyle)st;   // không lặp kiểu liền nhau
             foreach (var a in agents)
             {
-                a.swinging = false; a.recover = 0; a.momentum = 0; a.home = SpotFor(a);
+                a.swinging = false; a.recover = 0; a.momentum = 0; a.settled = 0; a.home = SpotFor(a);
                 a.atNet = a.team != rules.servingTeam && a.slot != rules.Receiver;
             }
         }
@@ -176,7 +179,7 @@ namespace Pickle
         /// Được trợ giúp giữ chân ngoài vạch: máy, và bạn ở mức Dễ, Vừa. Mức Khó thì tự lo.
         bool Assisted(Agent a) => !a.human || level != Level.Pro;
         /// Kịp đưa cả hai chân ra khỏi bếp trong t giây không.
-        bool CanVolley(Agent a, float t) => !Court.InKitchen(a.pos) && a.outFor > 0.08f || (Court.VolleyLine - Mathf.Abs(a.pos.y)) / a.maxSpeed + 0.16f < t;
+        bool CanVolley(Agent a, float t) => !Court.InKitchen(a.pos) && a.outFor > 0.08f || (Court.VolleyLine - Mathf.Abs(a.pos.y)) / a.maxSpeed + 0.25f < t;
         /// Sau mỗi bước: chặn chân ở vạch, đếm thời gian ngoài bếp, bắt lỗi theo đà.
         void Kitchen(Agent a)
         {
@@ -185,7 +188,7 @@ namespace Pickle
                 float s = Court.SideSign(a.team), step = Mathf.Abs(a.pos.y) >= Court.Kitchen + Court.Foot ? 1.2f * Dt : 9f; a.pos.y = s * Mathf.Max(Court.Kitchen + Court.Foot + 0.01f, Mathf.Min(Court.VolleyLine, Mathf.Abs(a.pos.y) + step)); if (a.vel.y * s < 0) a.vel.y = 0;
             }
             bool inside = Court.InKitchen(a.pos); a.outFor = inside ? 0 : a.outFor + Dt; if (a.momentum <= 0) return;
-            a.momentum -= Dt; if (inside && phase == Phase.Rally) { a.momentum = 0; End(1 - a.team, Fault.KitchenVolley); }
+            a.momentum -= Dt; if (inside && phase == Phase.Rally) { a.momentum = 0; End(1 - a.team, Fault.KitchenVolley, a.id); }
         }
 
         // ---------- Người chơi ----------
@@ -220,7 +223,8 @@ namespace Pickle
         {
             var sv = Server;
             ballPos = HandBall(sv); ballVel = Vector3.zero;
-            bool ready = phaseTime > 1.1f && (sv.pos - sv.home).magnitude < 0.25f || phaseTime > 4f;
+            sv.settled = (sv.pos - sv.home).magnitude < 0.25f ? sv.settled + Dt : 0;
+            bool ready = phaseTime > 1.1f && sv.settled > 0 || phaseTime > 5f;
             if (sv.swinging)
             {
                 sv.swingTime += Dt; sv.contactIn -= Dt;
@@ -235,7 +239,7 @@ namespace Pickle
             }
             else
             {
-                if (phaseTime < 1.7f) return;
+                if (phaseTime < 1.7f || sv.settled < 1.0f && phaseTime < 5f) return;   // tới nơi, đưa bóng lên rồi mới giao
                 sv.power = 0.35f + R * 0.4f; sv.aim = new Vector2(R * 1.4f - 0.7f, 0);
             }
             sv.swinging = true; sv.shot = Shot.Serve; sv.swingTime = 0; sv.backhand = sv.serveStyle == ServeStyle.Backhand;
@@ -352,12 +356,12 @@ namespace Pickle
 
         /// Nghỉ giữa hai pha: bóng ra ngoài hoặc hỏng thì ngắn, ăn điểm đẹp thì dài hơn.
         public float pointPause = 2.2f;
-        void End(int winner, Fault f)
+        void End(int winner, Fault f, int by = -1)
         {
             pointPause = f == Fault.DoubleBounce ? 2.2f : 1.5f;
             int servedBy = rules.servingTeam;
             longestRally = Mathf.Max(longestRally, rules.hitCount);
-            Emit(new SimEvent { kind = EvKind.Fault, team = 1 - winner, fault = f, pos = ballPos });
+            Emit(new SimEvent { kind = EvKind.Fault, agent = by, team = 1 - winner, fault = f, pos = ballPos });
             var res = rules.EndRally(winner);
             Emit(new SimEvent { kind = EvKind.Result, team = winner, result = res, agent = servedBy });
             phase = Phase.PointOver; phaseTime = 0; hasLanding = false; responder = -1; armedFor = 0;
@@ -487,14 +491,15 @@ namespace Pickle
 
         void Contact(Agent a)
         {
-            a.swinging = false; a.recover = 0.34f; a.momentum = rules.bounces == 0 && rules.hitCount > 1 ? 0.45f : 0;
+            a.swinging = false; a.recover = 0.34f; a.momentum = 0;
             var bxz = new Vector2(ballPos.x, ballPos.z);
             float d = (bxz - a.pos).magnitude;
             if (d > ReachOf(a) + 0.12f || rules.lastTeam == a.team)
             {
                 Emit(new SimEvent { kind = EvKind.Whiff, agent = a.id, team = a.team });
-                return;
+                return;   // vung hụt thì không tính là vô-lê
             }
+            if (rules.bounces == 0 && rules.hitCount > 1) a.momentum = 0.45f;
             var target = Target(a, a.shot, a.power, a.aim, a.hasAim);
             float stretch = Mathf.Clamp01((d - 0.75f) / 0.55f), low = Mathf.Clamp01((0.35f - ballPos.y) * 4f);
             float incoming = Mathf.Clamp01(ballVel.magnitude / 16f);
@@ -584,7 +589,7 @@ namespace Pickle
             BallPath.Compute(from, v, path);
             idx = 0; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
-            if (fault != Fault.None) { End(1 - a.team, fault); return; }
+            if (fault != Fault.None) { End(1 - a.team, fault, a.id); return; }
 
             hasLanding = false;
             foreach (var smp in path)
@@ -654,7 +659,9 @@ namespace Pickle
             {
                 var d = a.home - a.pos;
                 float walk = phase == Phase.ServePrep ? 3.4f : phase == Phase.Rally ? (a.id == responder ? top : top * 0.8f) : 0f;
-                want = Yield(a, Vector2.ClampMagnitude(d * 5f, walk));
+                bool chase = phase == Phase.Rally && a.id == responder; float gap = d.magnitude;
+                a.settling = gap > (a.settling ? 0.07f : 0.30f);   // lệch chút ít thì đứng yên, đã đi thì đi hẳn tới nơi
+                want = Yield(a, chase ? Vector2.ClampMagnitude(d * 5f, walk) : a.settling ? Vector2.ClampMagnitude(d * 3.4f, walk) : Vector2.zero);
             }
             if (a.swinging && phase == Phase.Rally)
             {   // bước với theo bóng trong lúc vung
@@ -665,7 +672,14 @@ namespace Pickle
             }
             if (a.recover > 0.15f) want *= 0.45f;
             if (a.volley && a.swinging && Assisted(a) && Court.InKitchen(a.pos)) want.y = Court.SideSign(a.team) * top;   // lùi hẳn ra rồi mới vô-lê
-            a.vel = Vector2.MoveTowards(a.vel, want, a.accel * Dt);
+            if (Assisted(a) && (a.volley && a.swinging || a.momentum > 0))
+            {   // vô-lê gần vạch bếp: hãm dần trước vạch chứ không khựng lại
+                float sg = Court.SideSign(a.team), room = Mathf.Max(0, Mathf.Abs(a.pos.y) - Court.Kitchen - Court.Foot - 0.02f); if (want.y * sg < 0) want.y = -sg * Mathf.Min(-want.y * sg, room * 6);
+            }
+            // đạp chân: lực tăng dần tới hết cỡ rồi nhả dần khi gần đạt tốc độ
+            bool line = a.volley && a.swinging || a.momentum > 0;   // giữ chân ngoài vạch bếp thì phản xạ gấp hơn
+            a.push = Vector2.MoveTowards(a.push, Vector2.ClampMagnitude((want - a.vel) / (line ? 0.045f : 0.075f), a.accel * (line ? 1.6f : a.swinging ? 1.3f : 1f)), (line ? 900 : 300) * Dt);
+            a.vel += a.push * Dt;
             a.pos += a.vel * Dt;
             float s = Court.SideSign(a.team);
             float z = Mathf.Clamp(a.pos.y * s, 0.42f, Court.HalfL + 2.6f);

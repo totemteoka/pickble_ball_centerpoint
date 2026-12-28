@@ -77,7 +77,7 @@ namespace Pickle
         void NewMatch(bool isDemo, int seed = 0)
         {
             demo = isDemo; MakePlayers(); int rd = cup != null ? cup.Now : 2; if (inCup) Place(GameConfig.CupVenues[rd], rd); else Place(court, tod); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; sim = new MatchSim(cm ? cup.Target : points, isDemo ? Level.Normal : watch ? Level.Pro : cm ? cup.LevelFor(level) : level, !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, System.Array.ConvertAll(cast, c => watch && !isDemo ? Skill.Master(GameConfig.Roster[c]) : Skill.Of(GameConfig.Roster[c])), watch && !isDemo) { onEvent = OnEvent, autoRun = autoRun };
-            acc = 0; hold = 0; heldBtn = -1; for (int i = 0; i < 4; i++) { rigs[i].pos = sim.agents[i].pos; rigs[i].vel = Vector2.zero; rigs[i].Teleport(); wasSwing[i] = turned[i] = false; away[i] = 0; rigs[i].CancelSwing(); }
+            acc = 0; hold = 0; heldBtn = -1; Remember(); for (int i = 0; i < 4; i++) { rigs[i].pos = sim.agents[i].pos; rigs[i].vel = Vector2.zero; rigs[i].Teleport(); wasSwing[i] = turned[i] = false; away[i] = 0; rigs[i].CancelSwing(); }
             hud.Watching(watch && !isDemo); hud.HideMessage(); trail.Clear(); lastWinner = -1; smashBall = false; world.SetScore(0, 0);
         }
 
@@ -190,29 +190,35 @@ namespace Pickle
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
             if (paused) return;
             var inp = scripted ?? ReadInput(); sim.autoRun = autoRun; acc += Mathf.Min(Time.deltaTime, 0.1f);
-            while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; sim.Step(inp); if (s != sim) break; inp.released = -1; }
+            while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp); if (s != sim) break; inp.released = -1; }
             Present();
             if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : 1;   // khựng một nhịp lúc đập
         }
+        // Hình vẽ nằm giữa hai nhịp tính gần nhất, nên mượt ở mọi tốc độ màn hình.
+        readonly Vector2[] posWas = new Vector2[4], velWas = new Vector2[4]; Vector3 ballWas, ballNow;
+        void Remember() { ballWas = sim.ballPos; for (int i = 0; i < 4; i++) { posWas[i] = sim.agents[i].pos; velWas[i] = sim.agents[i].vel; } }
         float slowUntil, burstT = 9; bool smashBall, burstAir; Transform burst; Material burstM;
         /// Vòng xung kích: lúc vợt chạm bóng (air) và lúc bóng cắm xuống sân.
         void Burst(Vector3 at, bool air) { burstT = 0; burstAir = air; burst.position = air ? at : new Vector3(at.x, 0.02f, at.z); burst.gameObject.SetActive(true); }
 
         int ritual = 3; float lastPrep = 9; Vector3 serveFrom; bool dropped;
         /// Quả bóng trước khi giao: cầm tay, đập nảy khởi động, tung hoặc thả nảy theo kiểu giao.
+        bool Fidget(Agent a) => ritual != 3 && a.settled > 0.15f && a.settled % 3.6f > 0.15f && a.settled % 3.6f < (a.human ? 1.75f : 0.95f);
+        /// Đi thì thõng tay cầm bóng; chỉ đưa bóng lên lúc nghịch bóng khởi động hoặc sắp giao.
+        bool RaiseBall(Agent a) => a.swinging || a.settled > 0 && (Fidget(a) || (a.human ? heldBtn >= 0 : sim.phaseTime > 1.25f && a.settled > 0.5f));
         void ServeBall(Agent a, HumanRig r)
         {
             if (sim.phaseTime < lastPrep) { int n; do n = Random.Range(0, 4); while (n == ritual); ritual = n; dropped = false; } lastPrep = sim.phaseTime;
-            r.serve = a.serveStyle; r.ritual = ritual; r.ritualT = sim.phaseTime % 3.6f; r.dribble = -1; const float R = 0.04f;
+            r.serve = a.serveStyle; r.ritual = ritual; r.ritualT = a.settled % 3.6f; r.dribble = -1; r.inHand = null; const float R = 0.04f;
             if (!a.swinging)
             {
                 float k = (r.ritualT - 0.45f) / 0.58f;
-                if (ritual == 0 && k > 0 && k < 2 && (a.pos - a.home).magnitude < 0.4f)
+                if (ritual == 0 && k > 0 && k < (a.human ? 2 : 1) && (a.human || sim.phaseTime < 1.6f || dribbles >= 0 && a.settled < 1.0f))
                 {
                     float p = Mathf.Repeat(k + 0.5f, 1), y = R + 0.80f * (1 - (2 * p - 1) * (2 * p - 1)); r.dribble = y; ball.position = new Vector3(a.pos.x, 0, a.pos.y) + Quaternion.Euler(0, r.yaw, 0) * new Vector3(0.12f, y, 0.44f);
                     int floor = (int)(k + 0.5f); if (floor > 0 && floor != dribbles && !demo) sfx.Bounce(0.35f); dribbles = floor;
                 }
-                else { ball.position = r.b[HumanBuilder.HaL].position + Vector3.down * 0.10f; dribbles = 0; }
+                else { ball.position = r.Palm; r.inHand = ball; dribbles = 0; }
                 serveFrom = ball.position; return;
             }
             float t = a.swingTime, T = t + a.contactIn, u = t / T; var c = a.contactPos;
@@ -222,7 +228,7 @@ namespace Pickle
                 if (t >= tf && !dropped) { dropped = true; if (!demo) sfx.Bounce(0.5f); }
                 var g = Vector3.Lerp(serveFrom, c, u); g.y = y; ball.position = g; return;
             }
-            if (u < 0.5f) { ball.position = serveFrom = Vector3.Lerp(serveFrom, r.b[HumanBuilder.HaL].position + Vector3.down * 0.10f, 0.5f); return; }
+            if (u < 0.5f) { ball.position = serveFrom = Vector3.Lerp(serveFrom, r.Palm, 0.5f); return; }
             float w = (u - 0.5f) * 2; ball.position = Vector3.Lerp(serveFrom, c, w) + Vector3.up * (0.32f * w * (1 - w));
         }
         int dribbles; readonly bool[] turned = new bool[4]; readonly float[] away = new float[4];
@@ -232,7 +238,7 @@ namespace Pickle
             float sp = a.vel.magnitude, dir = Mathf.Atan2(a.vel.x, a.vel.y) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(baseYaw, dir); bool stick = a.human && sim.phase == Phase.Rally && (scripted.HasValue || !autoRun);
             float left = stick ? 9 : (a.home - a.pos).magnitude, hit = sim.HitIn(a.id); bool can = !a.swinging && a.recover < 0.12f && hit > (turned[i] ? 0.42f : 0.62f) && sim.phase != Phase.MatchOver;
             away[i] = sp > 1.1f && Mathf.Abs(d) > 40 ? away[i] + dt : 0;
-            if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 0.95f && away[i] > (stick ? 0.14f : 0.05f);
+            if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 1.25f && away[i] > 0.12f;
             r.stride = Mathf.MoveTowards(r.stride, turned[i] ? Mathf.Clamp01(sp / 2.5f) : 0, dt * 6);
             bool free = !a.swinging && a.recover < 0.15f && hit > 0.40f && (sp > 1.0f || r.arms > 0.5f && sp > 0.6f); r.arms = Mathf.MoveTowards(r.arms, free ? 1 : 0, dt * (free ? 5 : 8));
             return turned[i] ? baseYaw + d * Mathf.Lerp(0.6f, 1, Mathf.InverseLerp(40, 100, Mathf.Abs(d))) : baseYaw + off;
@@ -240,28 +246,28 @@ namespace Pickle
 
         void Present()
         {
-            float dt = Time.deltaTime; ball.position = sim.ballPos; ball.Rotate(spin * dt, Space.World); trail.emitting = sim.phase == Phase.Rally && sim.ballVel.magnitude > 6;
+            float dt = Time.deltaTime, mix = Mathf.Clamp01(acc / MatchSim.Dt); ballNow = (sim.ballPos - ballWas).sqrMagnitude > 0.25f ? sim.ballPos : Vector3.Lerp(ballWas, sim.ballPos, mix); ball.position = ballNow; ball.Rotate(spin * dt, Space.World); trail.emitting = sim.phase == Phase.Rally && sim.ballVel.magnitude > 6;
             for (int i = 0; i < 4; i++)
             {
-                var a = sim.agents[i]; var r = rigs[i]; r.pos = a.pos; r.vel = a.vel; r.lookAt = sim.ballPos;
-                bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle;
-                if (serverIdle) ServeBall(a, r);
-                float baseYaw = a.team == 0 ? 0 : 180; var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
-                if (sim.phase == Phase.PointOver) off = 0; r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.09f : 0.12f, 900, Mathf.Max(dt, 0.0001f));
+                var a = sim.agents[i]; var r = rigs[i]; r.pos = Vector2.Lerp(posWas[i], a.pos, mix); r.vel = Vector2.Lerp(velWas[i], a.vel, mix); r.lookAt = ballNow;
+                bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle; if (!serverIdle) r.inHand = null; float baseYaw = a.team == 0 ? 0 : 180;
+                r.carry = Mathf.MoveTowards(r.carry, serverIdle && !RaiseBall(a) ? 1 : 0, dt * (serverIdle ? 3.2f : 8f));
+                if (serverIdle) { ServeBall(a, r); if (!a.swinging) r.lookAt = Vector3.Lerp(ballNow, new Vector3(r.pos.x * 0.5f, 1.3f, -r.pos.y), r.dribble >= 0 ? 0 : Mathf.Max(r.carry, 0.35f)); } var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
+                if (sim.phase == Phase.PointOver) off = 0; r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
                 var foe = sim.agents[(1 - a.team) * 2].swinging ? sim.agents[(1 - a.team) * 2] : sim.agents[(1 - a.team) * 2 + 1]; if (foe.swinging && foe.contactIn < 0.12f) r.SplitStep();
                 r.guard = a.volley && a.swinging && a.outFor > 0 || a.momentum > 0 ? Court.SideSign(a.team) : 0; r.glance = sim.phase == Phase.Rally;
                 bool won = sim.phase == Phase.MatchOver ? sim.rules.Winner == a.team : lastWinner == a.team;
                 r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
                 if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) r.gesture = won ? 0 : i % 2; else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
                 if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
-                else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
+                else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn + MatchSim.Dt - acc); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }
             hud.Score(sim.rules.score[0], sim.rules.score[1], sim.rules.servingTeam, sim.rules.serverNumber); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount);
             // vòng điểm rơi
             bool mine = sim.hasLanding && sim.landing.z < 0 && sim.rules.lastTeam == 1 && sim.phase == Phase.Rally && !demo && !watch; ring.gameObject.SetActive(mine); ringPulse = (ringPulse + dt * 1.6f) % 1;
             if (mine) { ring.position = new Vector3(sim.landing.x, 0.012f, sim.landing.z); ringM.SetFloat("_Pulse", ringPulse); ringM.SetColor("_Color", sim.landingIn ? new Color(1f, 0.86f, 0.30f, 0.95f) : new Color(1f, 0.35f, 0.25f, 0.85f)); }
             bool aim = sim.aimShown && !watch && !demo && (sim.phase == Phase.Rally || sim.HumanServing); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
-            youRing.gameObject.SetActive(!demo && !watch); youRing.position = new Vector3(sim.agents[0].pos.x, 0.010f, sim.agents[0].pos.y);
+            youRing.gameObject.SetActive(!demo && !watch); youRing.position = new Vector3(rigs[0].pos.x, 0.010f, rigs[0].pos.y);
             if (!demo && sim.phase == Phase.ServePrep && sim.phaseTime > 0.05f && sim.phaseTime < 1.05f) { int sv = sim.rules.servingTeam, x = sim.rules.score[sv] + 1; if (x >= sim.rules.target && x - sim.rules.score[1 - sv] >= 2) hud.Message("MATCH POINT", watch ? Team(sv) : sv == 0 ? "One point to win" : "Save this one", sv == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), 0.2f); }
             if (sim.HumanServing && sim.phaseTime > 1.1f && !sim.agents[0].swinging) hud.Message("Your serve", "Hold, then release", Color.white, 0.15f);
             hud.SmashReady(!demo && sim.SmashChance);

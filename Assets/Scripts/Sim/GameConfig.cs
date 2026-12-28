@@ -24,7 +24,7 @@ namespace Pickle
         /// Hiện dòng chữ khi có pha cứu bóng khó.
         public static bool ShowSaves = false;
         /// Hệ số phản xạ của bộ thứ hai (0..1).
-        public static float AltGain = 0.08f, AltTrim = 0.07f;
+        public static float AltGain = 0.11f, AltTrim = 0.07f;
         /// Chỉ hướng hết cỡ thì bóng nhắm cách giữa sân bao xa (mép sân là 3.05 m).
         public static float AimWide = 2.5f;
         /// Bạn nhắm hướng thì bóng lệch ngang ít lại còn chừng này phần, và cánh tự chọn cách giữa sân bao xa.

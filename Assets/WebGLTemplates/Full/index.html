@@ -4,17 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>{{{ PRODUCT_NAME }}}</title>
-<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d2a45"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CenterPoint">
 <style>
 html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
 #l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:600 22px system-ui,sans-serif}
 #b{width:min(320px,70vw);height:10px;border-radius:5px;background:#fff3;overflow:hidden}#f{height:100%;width:0;background:#f7b82c}
+#x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(var(--r,12px) + env(safe-area-inset-right));height:40px;min-width:40px;padding:0 9px;border:0;border-radius:20px;background:#29333dcc;color:#fff;font:600 15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#x svg{width:22px;height:22px;display:block}#x[hidden],#h[hidden],.p #x span{display:none}
+@media(max-height:480px){#x span{display:none}}
+#h{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#03101ccc;color:#fff;font:500 17px/1.5 system-ui,sans-serif}
+#h div{box-sizing:border-box;width:min(420px,86vw);max-height:92vh;overflow:auto;padding:20px 22px;border-radius:16px;background:#103a62}#h ol{margin:10px 0 16px;padding-left:22px}#h button{width:100%;height:44px;border:0;border-radius:10px;background:#f7b82c;color:#1c1c1c;font:700 17px system-ui,sans-serif}
+#e{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
 <div id="l"><img src="logo.png" alt="Pickble Ball CenterPoint" style="width:min(420px,70vw,90vh);height:auto"><span id="t">Đang tải…</span><div id="b"><div id="f"></div></div></div>
+<button id="x" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="i" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span></button>
+<div id="h" hidden><div><b></b><ol><li></li><li></li><li></li></ol><button type="button"></button></div></div><div id="e"></div>
+<script>
+// Nút toàn màn hình: trình duyệt nào cho thì phóng to và khoá ngang; iPhone không cho thì chỉ cách thêm vào Màn hình chính.
+(function(){
+  var d=document,r=d.documentElement,x=d.getElementById('x'),h=d.getElementById('h'),c=d.getElementById('c'),vi=true,play=0;
+  var T={vi:['Toàn màn hình','Chơi toàn màn hình trên iPhone','Bấm nút Chia sẻ của Safari','Chọn “Thêm vào MH chính”','Mở game từ biểu tượng vừa thêm','Đã hiểu'],
+         en:['Full screen','Play full screen on iPhone','Tap Safari’s Share button','Choose “Add to Home Screen”','Open the game from the new icon','Got it']};
+  var app=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches&&!d.fullscreenElement;
+  var can=r.requestFullscreen||r.webkitRequestFullscreen,iphone=/iPhone|iPod/.test(navigator.userAgent);
+  function on(){return d.fullscreenElement||d.webkitFullscreenElement}
+  function draw(){
+    var t=T[vi?'vi':'en'],l=h.querySelectorAll('li');
+    d.body.className=play||on()?'p':'';x.style.setProperty('--r',play?Math.max(12,Math.round(play*innerWidth))+'px':'12px');
+    x.querySelector('span').textContent=t[0];x.setAttribute('aria-label',t[0]);
+    d.getElementById('i').setAttribute('d',on()?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
+    h.querySelector('b').textContent=t[1];for(var i=0;i<3;i++)l[i].textContent=t[i+2];h.querySelector('button').textContent=t[5];
+    var e=getComputedStyle(d.getElementById('e')),f=parseFloat;
+    window.pageInset=[f(e.paddingLeft)/innerWidth,f(e.paddingBottom)/innerHeight,f(e.paddingRight)/innerWidth,f(e.paddingTop)/innerHeight];
+  }
+  window.pageInset=[0,0,0,0];
+  window.pageState=function(v,p){vi=v;play=p;x.hidden=!!app||!(can||iphone);draw()};
+  x.onclick=function(){
+    if(!can||iphone&&!(d.fullscreenEnabled||d.webkitFullscreenEnabled)){h.hidden=false;return}
+    if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+    else{var q=can.call(r,{navigationUI:'hide'});if(q&&q.then)q.then(function(){var o=screen.orientation;if(o&&o.lock)return o.lock('landscape')}).catch(function(){if(iphone&&!on())h.hidden=false})}
+    c.focus();
+  };
+  h.querySelector('button').onclick=function(){h.hidden=true;c.focus()};
+  ['resize','orientationchange','fullscreenchange','webkitfullscreenchange'].forEach(function(n){addEventListener(n,function(){draw();setTimeout(draw,400)})});
+  draw();
+})();
+</script>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
 createUnityInstance(document.getElementById('c'),{

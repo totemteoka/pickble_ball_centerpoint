@@ -283,7 +283,7 @@ namespace Pickle.Tests
                 m = new MatchSim(7, lv, true, 900 + seed) { onEvent = e => { lock (gate) {
                     if (e.kind == EvKind.Bounce) bounced = true;
                     if (e.kind == EvKind.Hit) { if (expect) missed++; expect = false; bool inside = Court.InKitchen(m.agents[e.agent].pos); if (e.shot != Shot.Serve && !bounced) { volleys++; who = e.agent; after = 0.4f; if (inside) { bad++; expect = true; if (e.agent > 0) ai++; } } else { who = -1; if (inside) kitchenBounce++; } bounced = false; }
-                    if (e.kind == EvKind.Fault) { if (e.fault == Fault.KitchenVolley) { if (who > 0) ai++; else humanFaults++; if (!expect) momentum++; } else if (expect) missed++; expect = false; who = -1; } } } };
+                    if (e.kind == EvKind.Fault) { if (e.fault == Fault.KitchenVolley) { if (e.agent != 0) ai++; else humanFaults++; if (!expect) momentum++; } else if (expect) missed++; expect = false; who = -1; } } } };
                 bool down = false; var last = new Vector2[4]; for (int k = 0; k < 4; k++) last[k] = m.agents[k].pos;
                 for (int i = 0; i < 120 * 60 * 10 && m.phase != Phase.MatchOver; i++)
                 {

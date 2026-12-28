@@ -50,9 +50,13 @@ namespace Pickle.UI
             BuildPlay(); BuildMenu(); BuildPick(); BuildCup(); BuildPause(); BuildResult();
         }
 
+        static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
+        /// Báo cho trang web biết nút tạm dừng chiếm tới đâu để đặt nút toàn màn hình bên cạnh.
+        void TellPage() => Page.State(Lang.vi, play.activeSelf ? 110f * play.transform.lossyScale.x / Mathf.Max(1, Screen.width) : 0);
+
         void BuildPlay()
         {
-            var p = Fill("Play", safe); play = p.gameObject; Vector2 TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = new Vector2(1, 0), C = Vector2.one * 0.5f;
+            var p = Fill("Play", safe); play = p.gameObject; Fit(p, 760, 500).layout = _ => TellPage(); Vector2 TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = new Vector2(1, 0), C = Vector2.one * 0.5f;
             // bảng điểm
             var sh = scoreSh = R("shadow", p, TL, new Vector2(34, -30), new Vector2(226, 80)); Img(sh, "round", new Color(0, 0, 0, 0.35f));
             var b = scoreBox = R("Score", p, TL, new Vector2(32, -26), new Vector2(226, 80)); Img(b, "round", Navy); Img(Fill("line", b, 3), "round_line", new Color(1, 1, 1, 0.92f));
@@ -100,17 +104,27 @@ namespace Pickle.UI
 
         void BuildMenu()
         {
-            var r = Fill("Menu", transform); menu = r.gameObject; Img(r, null, new Color(0.02f, 0.08f, 0.14f, 0.36f), true); var C = Vector2.one * 0.5f; var top = new Vector2(0.5f, 0.5f);
+            var root = Fill("Menu", transform); menu = root.gameObject; Img(root, null, new Color(0.02f, 0.08f, 0.14f, 0.36f), true); var r = Fill("in", root); var C = Vector2.one * 0.5f; var top = new Vector2(0.5f, 0.5f);
             Img(R("logo", r, top, new Vector2(0, 262), new Vector2(620, 172)), "logo_wide", Color.white);
             Pill(r, GameConfig.ChoosePlayers ? "Choose players" : "Play", "play", new Vector2(0, 126), new Vector2(360, 70), true); Pill(r, "Cup", "cup", new Vector2(-92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(28, 122, 128, 245); Pill(r, "Watch AI", "watch", new Vector2(92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(112, 62, 140, 245);
             record = Tx(r, "", 21, Color.white, top, new Vector2(0, -330), new Vector2(700, 30));
             string[] op = { "Difficulty", "level", "Points to win", "points", "Court", "court", "Time of day", "time", "Auto-run", "auto", "Sound", "sound", "Language", "lang" };
             for (int i = 0; i < 7; i++) Option(r, op[i * 2], op[i * 2 + 1], -5 - i * 45);
+            // nằm ngang trên điện thoại: logo và nút chính bên trái, tuỳ chọn bên phải
+            var kids = new List<RectTransform>(); var at = new List<Vector2>(); foreach (RectTransform k in r) { kids.Add(k); at.Add(k.anchoredPosition); }
+            Fit(r, 900, 400).layout = wide =>
+            {
+                for (int i = 0; i < kids.Count; i++)
+                {
+                    var p = at[i]; if (wide) p = i == 0 ? new Vector2(-230, 100) : i == 1 ? new Vector2(-230, 2) : i < 4 ? new Vector2(-230 + p.x, -70) : i == 4 ? new Vector2(-230, -130) : new Vector2(180, 137 - (i - 5) * 45);
+                    kids[i].anchoredPosition = p; if (i == 0) kids[i].localScale = Vector3.one * (wide ? 0.6f : 1);
+                }
+            };
         }
-        RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); return c; }
+        RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); Fit(c, 460, h + 40, false); return c; }
         void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
-        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); if (s == "menu") RefreshOptions(); }
-        public void RefreshOptions() { foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
+        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); if (s == "menu") RefreshOptions(); TellPage(); }
+        public void RefreshOptions() { TellPage(); foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
         public void Names(string a, string b) { nameA = a; nameB = b; ApplyNames(); }
         /// Bảng điểm tự rộng theo tên dài nhất, chừa sẵn chỗ cho hai quả bóng giao.
         void ApplyNames()
