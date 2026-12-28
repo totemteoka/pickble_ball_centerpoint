@@ -8,7 +8,7 @@ namespace Pickle.UI
         public static bool vi;
         static readonly Dictionary<string, string> V = new Dictionary<string, string>
         {
-            { "Run", "Chạy" }, { "Lob", "Bổng" }, { "Soft", "Nhẹ" }, { "Drive", "Mạnh" }, { "shots", "cú" }, { "Hold: power. Slide: aim", "Giữ: lực. Trượt: nhắm" },
+            { "Run", "Chạy" }, { "Lob", "Bổng" }, { "Soft", "Nhẹ" }, { "Drive", "Mạnh" }, { "shots", "cú" }, { "Hold: power. Slide: aim", "Giữ: lực. Trượt: nhắm" }, { "Aim", "Hướng" }, { "Hold: power. Left stick: aim", "Giữ: lực. Cần trái: hướng" },
             { "Play", "Vào trận" }, { "Paused", "Tạm dừng" }, { "Resume", "Chơi tiếp" }, { "Quit match", "Thoát trận" }, { "Play again", "Đấu lại" }, { "Menu", "Về menu" },
             { "Easy", "Dễ" }, { "Normal", "Vừa" }, { "Pro", "Khó" }, { "Difficulty", "Độ khó" }, { "Points to win", "Điểm thắng" }, { "Auto-run", "Tự chạy" }, { "Sound", "Âm thanh" }, { "On", "Bật" }, { "Off", "Tắt" }, { "Language", "Ngôn ngữ" },
             { "You win!", "Thắng rồi!" }, { "You lose", "Thua trận" }, { "Longest rally", "Pha bóng dài nhất" }, { "Watch AI", "Tự giao lưu" }, { "Masters exhibition", "Trận biểu diễn của cao thủ" }, { "Choose team 1", "Chọn đội 1" }, { "Choose team 2", "Chọn đội 2" }, { "Team 1", "Đội 1" }, { "Team 2", "Đội 2" }, { "Smashes", "Số cú smash" }, { "Winners", "Điểm đánh ăn" },

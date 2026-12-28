@@ -17,6 +17,7 @@ namespace Pickle
         public int released;     // nút vừa thả trong khung này
         public float power;      // 0..1
         public Vector2 aim;      // -1..1, x sang phải, y sâu hơn
+        public Vector2 steer;    // cần chỉ hướng khi tự chạy: đổi được tới sát lúc chạm bóng
         public static HumanInput None => new HumanInput { held = -1, released = -1 };
     }
 
@@ -190,8 +191,9 @@ namespace Pickle
         // ---------- Người chơi ----------
         void HandleHumanButtons(HumanInput input)
         {
-            aiming = false;
+            aiming = aimShown = false;
             if (!agents[0].human) return;
+            bool steer = input.steer.sqrMagnitude > 0.02f; if (steer) { input.aim = input.steer; if (armedFor > 0) armedAim = input.steer; if (agents[0].swinging) agents[0].aim = input.steer; }
             if (input.held >= 0)
             {
                 armedBtn = input.held; armedPower = input.power; armedAim = input.aim; armedFor = 0.12f;
@@ -203,7 +205,14 @@ namespace Pickle
                 armedBtn = input.released; armedPower = input.power; armedAim = input.aim; armedFor = 0.75f;
             }
             else if (armedFor > 0) armedFor -= Dt;
+            if (!aiming && (steer || armedFor > 0))
+            {   // chỉ hướng hoặc đang chờ bóng: vẫn cho thấy điểm nhắm
+                var aim = steer ? input.steer : armedAim; aimTarget = phase == Phase.ServePrep ? ServeTarget(agents[0], armedPower, aim) : Target(agents[0], BtnShot(armedBtn), armedPower, aim, true);
+            }
+            aimShown = aiming || steer || armedFor > 0;
         }
+        /// Có điểm nhắm để vẽ vòng trên sân.
+        public bool aimShown;
         static Shot BtnShot(int b) => b == 1 ? Shot.Soft : b == 2 ? Shot.Lob : Shot.Drive;
 
         // ---------- Giao bóng ----------
@@ -497,7 +506,9 @@ namespace Pickle
             }
             float e = Sloppy(a) * (0.7f + stretch * 1.7f + low * 0.9f + incoming * 1.3f + a.power * 0.7f);
             if (showcase && lastShot == Shot.Smash) e *= 1.7f;
-            target += new Vector3(Gauss() * e * 1.5f, 0, Gauss() * e * 2.0f);
+            float pull = a.team == 1 && agents[0].human && rules.lastTeam == 0 && rules.hitCount > 1 && byHuman ? Mathf.Clamp01((Mathf.Abs(a.pos.x - a.from.x) - 0.5f) / 1.3f) : 0;
+            e *= 1 + GameConfig.PullGain * pull; byHuman = a.human;
+            target += new Vector3(Gauss() * e * 1.5f * (a.human && a.hasAim ? GameConfig.AimSteady : 1), 0, Gauss() * e * 2.0f);
             if (lastShot == Shot.Smash) e *= 1.4f - 0.4f * a.skill.edge;   // đỡ cú đập rất khó
             float speed, margin;
             switch (a.shot)
@@ -532,11 +543,26 @@ namespace Pickle
             float x;
             if (aimed)
             {
-                x = aim.sqrMagnitude < 0.02f ? OpenSpot(a, opp, depth) * 0.6f : aim.x * 2.75f;
+                x = aim.sqrMagnitude < 0.02f ? OpenWing(opp, depth) : aim.x * GameConfig.AimWide;
                 depth = Mathf.Clamp(depth + aim.y * 1.0f, 0.75f, 6.45f);
             }
             else x = R < 0.55f + 0.33f * a.skill.edge ? OpenSpot(a, opp, depth) : (R * 2f - 1f) * 2.3f;
             return new Vector3(Mathf.Clamp(x, -2.8f, 2.8f), Court.BallR, s * depth);
+        }
+
+        /// Bạn không chỉ hướng: chọn cánh trống hơn thay vì luôn vào giữa hai đối thủ. Giữ cánh đang chọn để vòng nhắm không nhảy qua lại.
+        bool byHuman;   // cú vừa rồi là của bạn
+        float wing;
+        float OpenWing(int opp, float depth)
+        {
+            float best = -1; float W = GameConfig.WingWide, pick = 0;
+            foreach (float x in new[] { -W, 0f, W })
+            {
+                var p = new Vector2(x, Court.SideSign(opp) * depth);
+                float d = Mathf.Min((agents[opp * 2].pos - p).magnitude, (agents[opp * 2 + 1].pos - p).magnitude) + Mathf.Abs(x) * 0.45f + (x == wing ? 0.3f : 0);
+                if (d > best) { best = d; pick = x; }
+            }
+            return wing = pick;
         }
 
         float OpenSpot(Agent a, int opp, float depth)

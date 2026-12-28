@@ -67,7 +67,10 @@ namespace Pickle.EditorTools
         /// Bản web chạy thử: không nén để máy chủ tĩnh nào cũng mở được.
         public static void webgl()
         {
-            PlayerSettings.WebGL.template = "PROJECT:Full"; PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.dataCaching = false; PlayerSettings.WebGL.nameFilesAsHashes = false;
+            PlayerSettings.WebGL.template = "PROJECT:Full"; PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.dataCaching = true; PlayerSettings.WebGL.nameFilesAsHashes = false;
+            // tải nhanh: mã gọn thay vì nhanh nhất, bỏ phần Unity không dùng
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.High); PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+            UnityEditor.WebGL.UserBuildSettings.codeOptimization = UnityEditor.WebGL.WasmCodeOptimization.DiskSize;
             Build(BuildTarget.WebGL, "Builds/WebGL");
             // gắn dấu phiên bản để trình duyệt không dùng lại file cũ sau mỗi lần cập nhật
             var page = "Builds/WebGL/index.html"; var html = System.IO.File.ReadAllText(page); var stamp = System.DateTime.UtcNow.ToString("yyMMddHHmmss");
@@ -84,7 +87,7 @@ namespace Pickle.EditorTools
             }
             Tex("logo", true); var icon = Tex("icon", false); var bg = Tex("icon_bg", false); var fg = Tex("icon_fg", false);
             PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = !web; PlayerSettings.SplashScreen.backgroundColor = new Color32(13, 42, 69, 255); PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
-            PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2f, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brand/logo.png")) };
+            PlayerSettings.SplashScreen.logos = web ? new PlayerSettings.SplashScreenLogo[0] : new[] { PlayerSettings.SplashScreenLogo.Create(2f, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brand/logo.png")) };
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             foreach (var kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
             {

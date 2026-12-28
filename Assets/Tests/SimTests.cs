@@ -185,6 +185,34 @@ namespace Pickle.Tests
             float share = mateHits / (float)(mateHits + humanHits); Assert.That(share, Is.InRange(0.3f, 0.7f), "đồng đội phải đánh cân với người chơi");
         }
 
+        /// Bật tự chạy, cần trái chỉ hướng: bóng phải sang đúng cánh. Không chỉ hướng thì cũng không dồn vào giữa.
+        [Test] public void HumanCanPickSides()
+        {
+            var share = new Dictionary<int, float[]>();
+            foreach (int way in new[] { -1, 1, 0, 2 })   // 2: gạt cần sau khi đã thả nút, lúc bóng đang tới
+            {
+                int left = 0, mid = 0, right = 0, outs = 0, wins = 0; float len = 0; var gate = new object();
+                System.Threading.Tasks.Parallel.For(0, 24, seed =>
+                {
+                    float hold = 0; int btn = 0; bool hit = false; var rnd = new System.Random(seed); var m = new MatchSim(7, Level.Normal, true, seed);
+                    m.onEvent = e => { if (e.kind == EvKind.Hit) hit = e.agent == 0 && e.shot != Shot.Serve; };
+                    for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++)
+                    {
+                        var inp = HumanInput.None; bool inc = m.phase == Phase.Rally && m.responder == 0 && m.rules.lastTeam == 1, want = way == 2 ? inc && hold < 0.25f : inc; want |= m.HumanServing && m.phaseTime > 1.5f && m.phaseTime % 1f < 0.4f;
+                        if (want) { if (hold == 0) btn = rnd.Next(10) < 6 ? 0 : rnd.Next(5) < 4 ? 1 : 2; inp.held = btn; hold += MatchSim.Dt; inp.power = Mathf.Clamp01(hold); }
+                        else if (hold > 0 && (way != 2 || !inc || inp.held < 0)) { if (hold < 9) { inp.released = btn; inp.power = Mathf.Clamp01(hold); } hold = inc ? 9 : 0; }
+                        if (m.phase == Phase.Rally) inp.steer = new Vector2(way == 2 ? (hold >= 9 || m.agents[0].swinging ? 1 : 0) : way, 0);
+                        m.Step(inp);
+                        if (hit && m.hasLanding) { hit = false; float x = m.landing.x; lock (gate) { if (x < -1) left++; else if (x > 1) right++; else mid++; if (!m.landingIn) outs++; } }
+                    }
+                    lock (gate) if (m.rules.Winner == 0) wins++;
+                });
+                float n = left + mid + right; share[way] = new[] { left / n, mid / n, right / n };
+                Debug.Log($"[STATS] steer {way}: n={n} left={left / n:P0} mid={mid / n:P0} right={right / n:P0} out={outs / n:P0} wins={wins}/24");
+            }
+            Assert.Greater(share[-1][0], 0.75f); Assert.Greater(share[1][2], 0.75f); Assert.Greater(share[2][2], 0.6f); Assert.Less(share[0][1], 0.5f);
+        }
+
         /// Người chơi không bấm gì trong pha bóng: đồng đội phải tự đỡ được một phần.
         [Test] public void PartnerCoversIdleHuman()
         {

@@ -20,8 +20,8 @@ html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:n
 createUnityInstance(document.getElementById('c'),{
   dataUrl:'Build/{{{ DATA_FILENAME }}}',frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',codeUrl:'Build/{{{ CODE_FILENAME }}}',
   streamingAssetsUrl:'StreamingAssets',companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},
-  matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
-},function(p){document.getElementById('f').style.width=p*100+'%'}).then(function(g){window.unity=g;document.getElementById('l').remove()}).catch(function(e){document.getElementById('t').textContent='Không tải được game: '+e});
+  cacheControl:function(u){return /\?v=/.test(u)?'immutable':'must-revalidate'},matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
+},function(p){document.getElementById('f').style.width=p*100+'%';document.getElementById('t').textContent=p<0.9?'Đang tải… '+Math.round(p/0.9*100)+'%':'Sắp vào sân…'}).then(function(g){window.unity=g;document.getElementById('l').remove()}).catch(function(e){document.getElementById('t').textContent='Không tải được game: '+e});
 </script>
 </body>
 </html>

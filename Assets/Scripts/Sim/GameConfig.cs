@@ -25,6 +25,12 @@ namespace Pickle
         public static bool ShowSaves = false;
         /// Hệ số phản xạ của bộ thứ hai (0..1).
         public static float AltGain = 0.08f, AltTrim = 0.07f;
+        /// Chỉ hướng hết cỡ thì bóng nhắm cách giữa sân bao xa (mép sân là 3.05 m).
+        public static float AimWide = 2.5f;
+        /// Bạn nhắm hướng thì bóng lệch ngang ít lại còn chừng này phần, và cánh tự chọn cách giữa sân bao xa.
+        public static float AimSteady = 0.5f, WingWide = 1.9f;
+        /// Đối thủ phải chạy ngang xa để đỡ cú của bạn thì đánh trả kém đi bao nhiêu (0 = không ảnh hưởng).
+        public static float PullGain = 3f;
         /// Sân khi mở game lần đầu (số như dưới).
         public static int DefaultCourt = 2;
         /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân CenterPoint (sân thượng thành phố), 3 làng quê.

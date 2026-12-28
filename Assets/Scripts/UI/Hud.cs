@@ -68,7 +68,7 @@ namespace Pickle.UI
             var pz = R("Pause", p, TR, new Vector2(-44, -26), new Vector2(52, 52)); Img(pz, "disc", new Color(0.16f, 0.20f, 0.24f, 0.72f), true); Img(R("i", pz, C, Vector2.zero, new Vector2(40, 40)), "pause", Color.white); Btn(pz, "pause");
             // cần chạy
             var j = R("Stick", p, BL, new Vector2(146, 176), new Vector2(128, 128), C); Img(j, "disc", Glass, true); Img(Fill("r", j), "ring", new Color(1, 1, 1, 0.8f)); stick = j.gameObject.AddComponent<Joystick>();
-            var kn = R("knob", j, C, Vector2.zero, new Vector2(38, 38)); Img(kn, "disc", new Color(0.86f, 0.89f, 0.88f, 0.92f)); stick.knob = kn; Tx(j, "Run", 19, Color.white, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(90, 24));
+            var kn = R("knob", j, C, Vector2.zero, new Vector2(38, 38)); Img(kn, "disc", new Color(0.86f, 0.89f, 0.88f, 0.92f)); stick.knob = kn; stickRing = j.Find("r").GetComponent<Image>(); stickT = Tx(j, "Run", 19, Color.white, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(90, 24));
             // nút đánh
             ShotBtn(0, "Drive", new Vector2(-119, 169), 102, "ball", 38, 20); ShotBtn(1, "Soft", new Vector2(-220, 151), 77, "up", 40, 18, true); ShotBtn(2, "Lob", new Vector2(-184, 249), 77, "up", 40, 18);
             hint = Tx(p, "Hold: power. Slide: aim", 17, Color.white, BR, new Vector2(-84, 80), new Vector2(190, 24), TextAnchor.MiddleRight);
@@ -110,7 +110,7 @@ namespace Pickle.UI
         RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); return c; }
         void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
         public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); if (s == "menu") RefreshOptions(); }
-        public void RefreshOptions() { foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); }
+        public void RefreshOptions() { foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
         public void Names(string a, string b) { nameA = a; nameB = b; ApplyNames(); }
         /// Bảng điểm tự rộng theo tên dài nhất, chừa sẵn chỗ cho hai quả bóng giao.
         void ApplyNames()
@@ -136,7 +136,9 @@ namespace Pickle.UI
         public void HideMessage() => msgT = 0;
         /// Mode xem: giấu cần chạy và nút đánh, chỉ còn bảng điểm.
         public void Watching(bool on) { stick.gameObject.SetActive(!on); hint.gameObject.SetActive(!on); foreach (var b in btn) b.gameObject.SetActive(!on); watchTag.gameObject.SetActive(on); }
-        Text watchTag;
+        Text watchTag, stickT; bool aims; Image stickRing;
+        /// Tự chạy: cần trái chỉ hướng đánh. Tự điều khiển: cần trái để chạy.
+        public void StickAims(bool on) { aims = on; stickT.text = Lang.T(on ? "Aim" : "Run"); hint.text = Lang.T(on ? "Hold: power. Left stick: aim" : "Hold: power. Slide: aim"); stickRing.color = on ? Gold : new Color(1, 1, 1, 0.8f); }
         public void Charge(int id, float v) { for (int i = 0; i < 3; i++) charge[i].fillAmount = i == id ? Mathf.Max(0.03f, v) : 0; }
 
         void Update()

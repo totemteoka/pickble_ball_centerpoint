@@ -71,7 +71,7 @@ namespace Pickle
             PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
             hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); StartCoroutine(ResultSoon());
         }
-        void Go(string s) { if (s == "menu") Records(); screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); aspectFit = -1; }
+        void Go(string s) { if (s == "menu") Records(); screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; }
         void OnApplicationPause(bool p) { if (p && screen == "play" && !shooting) Go("pause"); }
 
         void NewMatch(bool isDemo, int seed = 0)
@@ -127,7 +127,7 @@ namespace Pickle
             var tg = new GameObject("trail"); tg.transform.SetParent(ball, false); trail = tg.AddComponent<TrailRenderer>(); trail.time = 0.16f; trail.startWidth = 0.10f; trail.endWidth = 0.01f; trail.minVertexDistance = 0.05f; trail.sharedMaterial = Mats.Fx(2, new Color(1f, 0.95f, 0.55f, 0.55f)); trail.shadowCastingMode = ShadowCastingMode.Off;
             var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) }); trail.colorGradient = g;
             Transform Ring(string n, float r, Color c, out Material m) { var q = new MeshKit(); q.Face(new Vector3(-r, 0, -r), new Vector3(-r, 0, r), new Vector3(r, 0, r), new Vector3(r, 0, -r), new Rect(0, 0, 1, 1)); m = Mats.Fx(0, c); var t = q.Spawn(n, m, transform, false).transform; t.gameObject.SetActive(false); return t; }
-            ring = Ring("Landing", 0.52f, new Color(1f, 0.86f, 0.30f, 0.95f), out ringM); aimRing = Ring("Aim", 0.46f, new Color(1f, 0.52f, 0.20f, 0.95f), out aimM); burst = Ring("Burst", 0.40f, new Color(1f, 0.62f, 0.2f, 1), out burstM); youRing = Ring("You", 0.40f, new Color(1, 1, 1, 0.30f), out _);
+            ring = Ring("Landing", 0.52f, new Color(1f, 0.86f, 0.30f, 0.95f), out ringM); aimRing = Ring("Aim", 0.60f, new Color(1.9f, 0.95f, 0.25f, 1), out aimM); burst = Ring("Burst", 0.40f, new Color(1f, 0.62f, 0.2f, 1), out burstM); youRing = Ring("You", 0.40f, new Color(1, 1, 1, 0.30f), out _);
         }
 
         void OnEvent(SimEvent e)
@@ -170,13 +170,19 @@ namespace Pickle
             var i = HumanInput.None; if (demo || watch || screen != "play") return i;
             i.move = hud.stick.value; float kx = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1 : 0), ky = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1 : 0) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1 : 0);
             if (kx != 0 || ky != 0) i.move = new Vector2(kx, ky).normalized;
-            int b = -1; Vector2 aim = Vector2.zero; for (int n = 0; n < 3; n++) if (hud.btn[n].down) { b = n; aim = hud.btn[n].aim; }
+            if (autoRun)
+            {   // máy lo chạy: cần trái chỉ hướng đánh, gạt nhanh rồi buông vẫn nhớ một nhịp
+                var v = i.move * 1.3f; v = new Vector2(Mathf.Clamp(v.x, -1, 1), Mathf.Clamp(v.y, -1, 1)); i.move = Vector2.zero;
+                if (v.magnitude > 0.2f) { steer = v; steerAt = Time.unscaledTime; }
+                if (Time.unscaledTime - steerAt < 0.6f) i.steer = steer;
+            }
+            int b = -1; Vector2 aim = Vector2.zero; for (int n = 0; n < 3; n++) if (hud.btn[n].down) { b = n; aim = hud.btn[n].aim; if (aim != Vector2.zero) i.steer = Vector2.zero; }
             KeyCode[] keys = { KeyCode.J, KeyCode.K, KeyCode.L }; for (int n = 0; n < 3; n++) if (Input.GetKey(keys[n])) { b = n; aim = new Vector2(kx, ky) * 0.8f; }
             if (b >= 0) { if (heldBtn != b) hold = 0; heldBtn = b; hold += Time.deltaTime; i.held = b; i.power = Mathf.Clamp01(hold / 0.85f); i.aim = aim; lastAim = aim; }
             else if (heldBtn >= 0) { i.released = heldBtn; i.power = Mathf.Clamp01(hold / 0.85f); i.aim = lastAim; for (int n = 0; n < 3; n++) if (hud.btn[n].released) { i.aim = hud.btn[n].aim; hud.btn[n].released = false; } heldBtn = -1; hold = 0; }
             hud.Charge(i.held, i.power); return i;
         }
-        Vector2 lastAim; public HumanInput? scripted;
+        Vector2 lastAim, steer; float steerAt = -9; public HumanInput? scripted;
 
         void Update()
         {
@@ -223,7 +229,7 @@ namespace Pickle
         /// Hướng thân: chạy xa thì xoay theo đường chạy, sắp chạm bóng hoặc gần tới nơi mới quay lại nhìn lưới.
         float Facing(int i, Agent a, HumanRig r, float baseYaw, float off, float dt)
         {
-            float sp = a.vel.magnitude, dir = Mathf.Atan2(a.vel.x, a.vel.y) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(baseYaw, dir); bool stick = a.human && sim.phase == Phase.Rally && (hud.stick.value.sqrMagnitude > 0.02f || scripted.HasValue || !autoRun);
+            float sp = a.vel.magnitude, dir = Mathf.Atan2(a.vel.x, a.vel.y) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(baseYaw, dir); bool stick = a.human && sim.phase == Phase.Rally && (scripted.HasValue || !autoRun);
             float left = stick ? 9 : (a.home - a.pos).magnitude, hit = sim.HitIn(a.id); bool can = !a.swinging && a.recover < 0.12f && hit > (turned[i] ? 0.42f : 0.62f) && sim.phase != Phase.MatchOver;
             away[i] = sp > 1.1f && Mathf.Abs(d) > 40 ? away[i] + dt : 0;
             if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 0.95f && away[i] > (stick ? 0.14f : 0.05f);
@@ -252,7 +258,7 @@ namespace Pickle
             // vòng điểm rơi
             bool mine = sim.hasLanding && sim.landing.z < 0 && sim.rules.lastTeam == 1 && sim.phase == Phase.Rally && !demo && !watch; ring.gameObject.SetActive(mine); ringPulse = (ringPulse + dt * 1.6f) % 1;
             if (mine) { ring.position = new Vector3(sim.landing.x, 0.012f, sim.landing.z); ringM.SetFloat("_Pulse", ringPulse); ringM.SetColor("_Color", sim.landingIn ? new Color(1f, 0.86f, 0.30f, 0.95f) : new Color(1f, 0.35f, 0.25f, 0.85f)); }
-            bool aim = sim.aiming && !demo && (sim.phase == Phase.Rally || sim.HumanServing); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
+            bool aim = sim.aimShown && !watch && !demo && (sim.phase == Phase.Rally || sim.HumanServing); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
             youRing.gameObject.SetActive(!demo && !watch); youRing.position = new Vector3(sim.agents[0].pos.x, 0.010f, sim.agents[0].pos.y);
             if (!demo && sim.phase == Phase.ServePrep && sim.phaseTime > 0.05f && sim.phaseTime < 1.05f) { int sv = sim.rules.servingTeam, x = sim.rules.score[sv] + 1; if (x >= sim.rules.target && x - sim.rules.score[1 - sv] >= 2) hud.Message("MATCH POINT", watch ? Team(sv) : sv == 0 ? "One point to win" : "Save this one", sv == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), 0.2f); }
             if (sim.HumanServing && sim.phaseTime > 1.1f && !sim.agents[0].swinging) hud.Message("Your serve", "Hold, then release", Color.white, 0.15f);
