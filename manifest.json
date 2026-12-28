@@ -1,0 +1,22 @@
+{
+ "name": "Pickble Ball CenterPoint",
+ "short_name": "CenterPoint",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0d2a45",
+ "theme_color": "#0d2a45",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
