@@ -157,7 +157,7 @@ namespace Pickle
         string lastFault = "";
         void NewMatchSoon() => StartCoroutine(Later());
         IEnumerator Later() { yield return new WaitForSeconds(3); if (demo) NewMatch(true); }
-        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(2.2f); if (sim == s && !demo) Go("result"); }
+        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(3.6f); if (sim == s && !demo) Go("result"); }
         static void Haptic()
         {
 #if UNITY_IOS || UNITY_ANDROID
@@ -244,6 +244,18 @@ namespace Pickle
             return turned[i] ? baseYaw + d * Mathf.Lerp(0.6f, 1, Mathf.InverseLerp(40, 100, Mathf.Abs(d))) : baseYaw + off;
         }
 
+        readonly Vector2[] walkP = new Vector2[4], walkV = new Vector2[4];
+        /// Hết trận: đội thua đứng buồn một lúc rồi cúi đầu lững thững đi ra khỏi sân, người gần biên đi trước.
+        bool WalkOff(int i, Agent a, HumanRig r, float dt)
+        {
+            if (sim.phase != Phase.MatchOver || sim.rules.Winner == a.team) { walkP[i] = r.pos; walkV[i] = Vector2.zero; return false; }
+            var m = sim.agents[i ^ 1]; float side = a.pos.x + m.pos.x >= 0 ? 1 : -1; bool first = a.pos.x * side > m.pos.x * side || a.pos.x == m.pos.x && i < m.id; float t = sim.phaseTime - (first ? 1.0f : 1.6f);
+            if (t <= 0) { walkP[i] = r.pos; return false; }
+            var d = new Vector2(side * (first ? 5.1f : 4.2f), a.team == 0 ? (first ? -4.6f : -4.0f) : (first ? 6.2f : 5.4f)) - walkP[i]; walkV[i] = Vector2.MoveTowards(walkV[i], Vector2.ClampMagnitude(d * 1.5f, first ? 1.15f : 1.05f), dt * 1.8f); walkP[i] += walkV[i] * dt;
+            r.pos = walkP[i]; r.vel = walkV[i]; r.lookAt = new Vector3(r.pos.x + d.x, 0.2f, r.pos.y + d.y); r.arms = 0; r.stride = Mathf.MoveTowards(r.stride, walkV[i].magnitude > 0.3f ? 0.6f : 0, dt * 3);
+            float want = walkV[i].magnitude > 0.25f ? Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg : r.yaw; r.yaw = Mathf.SmoothDampAngle(r.yaw, want, ref yawV[i], 0.28f, 240, Mathf.Max(dt, 0.0001f)); return true;
+        }
+
         void Present()
         {
             float dt = Time.deltaTime, mix = Mathf.Clamp01(acc / MatchSim.Dt); ballNow = (sim.ballPos - ballWas).sqrMagnitude > 0.25f ? sim.ballPos : Vector3.Lerp(ballWas, sim.ballPos, mix); ball.position = ballNow; ball.Rotate(spin * dt, Space.World); trail.emitting = sim.phase == Phase.Rally && sim.ballVel.magnitude > 6;
@@ -253,12 +265,12 @@ namespace Pickle
                 bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle; if (!serverIdle) r.inHand = null; float baseYaw = a.team == 0 ? 0 : 180;
                 r.carry = Mathf.MoveTowards(r.carry, serverIdle && !RaiseBall(a) ? 1 : 0, dt * (serverIdle ? 3.2f : 8f));
                 if (serverIdle) { ServeBall(a, r); if (!a.swinging) r.lookAt = Vector3.Lerp(ballNow, new Vector3(r.pos.x * 0.5f, 1.3f, -r.pos.y), r.dribble >= 0 ? 0 : Mathf.Max(r.carry, 0.35f)); } var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
-                if (sim.phase == Phase.PointOver) off = 0; r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
+                if (sim.phase == Phase.PointOver) off = 0; bool gone = WalkOff(i, a, r, dt); if (!gone) r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
                 var foe = sim.agents[(1 - a.team) * 2].swinging ? sim.agents[(1 - a.team) * 2] : sim.agents[(1 - a.team) * 2 + 1]; if (foe.swinging && foe.contactIn < 0.12f) r.SplitStep();
                 r.guard = a.volley && a.swinging && a.outFor > 0 || a.momentum > 0 ? Court.SideSign(a.team) : 0; r.glance = sim.phase == Phase.Rally;
                 bool won = sim.phase == Phase.MatchOver ? sim.rules.Winner == a.team : lastWinner == a.team;
                 r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
-                if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) r.gesture = won ? 0 : i % 2; else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
+                if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) { r.gesture = won || gone ? 0 : i % 2; if (!won && sim.phaseTime >= 0.35f) r.mood = Mood.Sad; } else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
                 if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
                 else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn + MatchSim.Dt - acc); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }

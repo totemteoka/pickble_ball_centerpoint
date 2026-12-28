@@ -22,6 +22,41 @@ namespace Pickle
             System.IO.File.WriteAllText("Logs/trace.csv", sb.ToString());
         }
 
+        /// Kết thúc trận ngay để xem đội thua đi ra.
+        IEnumerator Leave(Action<string> snap)
+        {
+            UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; sim.rules.score[0] = 10; sim.rules.score[1] = 5;
+            float t = 0; while (sim.phase != Phase.MatchOver && t < 200) { yield return null; t += Time.deltaTime; }
+            Debug.Log("[SHOT] #M leave winner " + sim.rules.Winner + " after " + t); int lose = (1 - sim.rules.Winner) * 2;
+            for (int f = 0; f < 432; f++)
+            {
+                yield return null; if (f % 18 != 0) continue; bool close = f % 36 == 0; var p = (rigs[lose].pos + rigs[lose + 1].pos) * 0.5f; var at = new Vector3(p.x, 0.8f, p.y);
+                cam.fieldOfView = close ? 40 : fitFov; if (close) { cam.transform.position = at + new Vector3(p.x > 0 ? 4.6f : -4.6f, 0.9f, 3.2f); cam.transform.LookAt(at); } snap($"leave{(close ? 0 : 1)}_{f / 36:00}");
+            }
+        }
+
+        /// Quay chính diện những cú với bóng sang bên trong trận thật và ghi độ nghiêng, độ lệch chân, tay có tới bóng không.
+        IEnumerator Wide(Action<string> snap, float secs)
+        {
+            UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false;
+            var c = System.Globalization.CultureInfo.InvariantCulture; var sb = new System.Text.StringBuilder("t,i,shot,back,lx,ly,lz,left,pelx,peltilt,chtilt,headx,feetx,feetgap,palm,speed,fl,fr\n"); float t = 0; int who = -1, row = 0, n = 0; float side = 0;
+            while (t < secs && sim.phase != Phase.MatchOver)
+            {
+                yield return null; t += Time.deltaTime;
+                for (int i = 0; i < 4; i++)
+                {
+                    var a = sim.agents[i]; var r = rigs[i]; r.Tick(0); if (!a.swinging || a.shot == Shot.Serve) continue; var root = new Vector3(r.pos.x, 0, r.pos.y); var inv = Quaternion.Inverse(Quaternion.Euler(0, r.yaw, 0)); var lc = inv * (a.contactPos - root); Vector3 L(int k) => inv * (r.b[k].position - root);
+                    Vector3 pu = inv * (r.b[0].rotation * Vector3.up), cu = inv * (r.b[HB.Chest].rotation * Vector3.up), fl = L(HB.FtL), fr = L(HB.FtR); float s = Mathf.Sign(lc.x);
+                    foreach (var v in new[] { t, i, (int)a.shot, a.backhand ? 1 : 0, lc.x, lc.y, lc.z, a.contactIn, L(0).x * s, Mathf.Atan2(pu.x, pu.y) * Mathf.Rad2Deg * s, Mathf.Atan2(cu.x, cu.y) * Mathf.Rad2Deg * s, L(HB.Head).x * s, (fl.x + fr.x) * 0.5f * s, fr.x - fl.x, (L(HB.HaR) - lc).magnitude, r.vel.magnitude, fl.x * s, fr.x * s }) sb.Append(v.ToString("0.000", c)).Append(','); sb.Length--; sb.Append('\n');
+                    if (who < 0 && row < 10 && Mathf.Abs(lc.x) > 0.62f && a.contactIn > 0.16f && a.contactIn < 0.45f && (row % 2 == 0) == lc.x > 0) { who = i; n = 0; side = r.yaw; }
+                }
+                if (who < 0) continue; var p = rigs[who].pos;
+                if (n % 3 == 0) { var at = new Vector3(p.x, 0.95f, p.y); cam.fieldOfView = 30; cam.transform.position = at + Quaternion.Euler(0, who < 2 ? 180 : 0, 0) * new Vector3(0, 0.5f, -4.4f); cam.transform.LookAt(at); snap($"wide{row:00}_{n / 3:00}"); }
+                if (++n >= 36) { who = -1; row++; }
+            }
+            System.IO.File.WriteAllText("Logs/wide.csv", sb.ToString());
+        }
+
         /// Quay cận cảnh một người trong trận thật (chỉ những đoạn đang chạy) và ghi dáng của cả bốn người.
         IEnumerator Film(Action<string> snap, float secs)
         {
@@ -46,12 +81,14 @@ namespace Pickle
         IEnumerator Motion(Action<string> snap)
         {
             if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "leave") { yield return Leave(snap); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "wide") { yield return Wide(snap, 90); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "trace") { yield return Trace(150); yield break; }
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true;
-            for (int i = 1; i < 4; i++) rigs[i].gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
+            int me = Mathf.Max(0, Array.FindIndex(rigs, x => x.fem > 0.5f == (Environment.GetEnvironmentVariable("GIRL") == "1"))); for (int i = 0; i < 4; i++) rigs[i].gameObject.SetActive(i == me); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
             void Dump(string f, float[] d) { var b = new byte[d.Length * 4]; Buffer.BlockCopy(d, 0, b, 0, b.Length); System.IO.File.WriteAllBytes("Logs/" + f, b); }
             var tune = new float[Music.Length * 2]; var sw = System.Diagnostics.Stopwatch.StartNew(); foreach (var _ in Music.Render(tune)) { } Debug.Log($"[SHOT] #M music {sw.ElapsedMilliseconds} ms"); Dump("music.raw", tune); Dump("clap.raw", Sfx.Applause(7, 1.7f)); Dump("ovation.raw", Sfx.Applause(16, 3.6f));
-            var r = rigs[0]; int id = 0; string only = Environment.GetEnvironmentVariable("MOTION");
+            var r = rigs[me]; int id = 0; string only = Environment.GetEnvironmentVariable("MOTION");
             IEnumerator Play(string name, float secs, int every, float camYaw, Func<float, Vector2> vel, Action<float> each, float skip = 0)
             {
                 if (!string.IsNullOrEmpty(only) && Array.IndexOf(only.Split(','), name) < 0) { id++; yield break; }
@@ -61,7 +98,7 @@ namespace Pickle
                 {
                     float t = f / 60f; r.vel = vel(t); r.pos += r.vel / 60f; each?.Invoke(t); yield return null; r.Tick(0);
                     for (int k = 0; k < j.Length; k++) { float w = Quaternion.Angle(last[k], r.b[j[k]].rotation) * 60; if (f > 1 && w > pop) { pop = w; popAt = j[k]; popT = t; } if (f > 1 && w > 3000) Debug.Log($"[SHOT] #M   FLIP {name} b{j[k]} t={t:0.000} {w:0} hand {r.transform.InverseTransformPoint(r.b[j[k] >= HB.UaR ? HB.HaR : HB.HaL].position) - r.transform.InverseTransformPoint(r.b[j[k] >= HB.UaR ? HB.UaR : HB.UaL].position)}"); last[k] = r.b[j[k]].rotation; }
-                    for (int k = 0; k < 2; k++) { var b = r.b[k == 0 ? HB.FtL : HB.FtR]; var ball = b.position + b.rotation * new Vector3(0, -0.085f, 0.12f); bool on = ball.y < 0.012f; if (on && down[k]) { float m = new Vector2(ball.x - foot[k].x, ball.z - foot[k].z).magnitude * 60; if (f > 5) skid = Mathf.Max(skid, m); } if (on && !down[k] && f > 5) steps++; down[k] = on; foot[k] = ball; gap = Mathf.Max(gap, -ball.y); }
+                    for (int k = 0; k < 2; k++) { var b = r.b[k == 0 ? HB.FtL : HB.FtR]; var ball = b.position + b.rotation * new Vector3(0, -0.085f, 0.12f) * r.transform.localScale.x; bool on = ball.y < 0.012f; if (on && down[k]) { float m = new Vector2(ball.x - foot[k].x, ball.z - foot[k].z).magnitude * 60; if (f > 5) skid = Mathf.Max(skid, m); } if (on && !down[k] && f > 5) steps++; down[k] = on; foot[k] = ball; gap = Mathf.Max(gap, -ball.y); }
                     if (t < skip || (f % every) != 0) continue;
                     var at = new Vector3(r.pos.x, 0.98f, r.pos.y); cam.fieldOfView = 30; cam.transform.position = at + Quaternion.Euler(0, camYaw, 0) * new Vector3(0, 0.25f, name == "smash" ? -6.2f : -4.4f); cam.transform.LookAt(at); snap($"{id:00}{name}_{n++:00}");
                 }
