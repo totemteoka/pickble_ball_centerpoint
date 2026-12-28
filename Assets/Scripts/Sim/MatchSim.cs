@@ -507,13 +507,14 @@ namespace Pickle
                 case Shot.Lob: speed = Mathf.Lerp(5.2f, 6.2f, a.power); margin = 1.9f; break;
                 default: speed = Mathf.Lerp(11f, 17f, a.power); margin = 0.14f; break;
             }
-            margin += Gauss() * e * (a.shot == Shot.Lob ? 0.1f : 0.42f);
+            bool net = showcase && GameConfig.NetPush > 0 && rules.hitCount > 2 && Mathf.Abs(ballPos.z) < 3.8f && (a.shot == Shot.Soft || a.shot == Shot.Drive);
+            margin += Gauss() * e * (a.shot == Shot.Lob ? 0.1f : 0.42f) * (net ? GameConfig.NetShake : 1); if (net) margin -= 0.05f;
             // đối thủ đỡ bóng hay bị nẩy bổng, ngắn: cơ hội cho bạn đập
             if (a.team == 1 && agents[0].human && rules.hitCount > 2 && a.shot != Shot.Lob && a.shot != Shot.Smash && R < (level == Level.Easy ? 0.62f : level == Level.Normal ? 0.36f : 0.24f) * (1f - 0.6f * a.skill.edge))
             { target.z = Court.SideSign(0) * (3.6f + R * 1.5f); speed = 7f; margin = 1.0f + R * 0.7f; }
             // thỉnh thoảng thả bóng nhẹ bị bổng: cơ hội cho đối thủ đập
-            if (a.shot == Shot.Soft && !a.human && R < (showcase ? 0.17f : 0.16f * (1f - a.skill.edge))) margin += 0.7f + R * 0.5f;
-            Launch(a, ballPos, target, speed * Pace(a), margin, a.shot);
+            if (a.shot == Shot.Soft && !a.human && R < (net ? GameConfig.NetPop : showcase ? 0.17f : 0.16f * (1f - a.skill.edge))) { margin += 0.7f + R * 0.5f; net = false; }
+            Launch(a, ballPos, target, speed * Pace(a), margin, a.shot, net ? GameConfig.NetPush : 0);
         }
 
         /// Điểm nhắm bên sân đối thủ.
@@ -550,10 +551,10 @@ namespace Pickle
             return bx;
         }
 
-        void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot)
+        void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot, float push = 0)
         {
             var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
-            var v = BallPath.SolveOverNet(from, target, speed, margin, shot == Shot.Lob ? 5.2f : 3.6f);
+            var v = BallPath.SolveOverNet(from, target, speed, margin, shot == Shot.Lob ? 5.2f : 3.6f, push);
             BallPath.Compute(from, v, path);
             idx = 0; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });

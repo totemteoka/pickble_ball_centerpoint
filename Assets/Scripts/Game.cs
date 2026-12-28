@@ -18,7 +18,7 @@ namespace Pickle
         void Start()
         {
             Mats.Clear(); Application.targetFrameRate = Application.platform == RuntimePlatform.WebGLPlayer ? -1 : 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; Input.multiTouchEnabled = true;
-            Lang.Load(); level = (Level)PlayerPrefs.GetInt("level", 0); points = PlayerPrefs.GetInt("points", 11); autoRun = PlayerPrefs.GetInt("auto", 1) == 1; sound = PlayerPrefs.GetInt("sound", 1) == 1; tod = PlayerPrefs.GetInt("time", 0); court = PlayerPrefs.GetInt("court", 0); cup = Cup.Unpack(PlayerPrefs.GetString("cup", "")); AudioListener.volume = sound ? 1 : 0;
+            Lang.Load(); level = (Level)PlayerPrefs.GetInt("level", 0); points = PlayerPrefs.GetInt("points", 11); autoRun = PlayerPrefs.GetInt("auto", 1) == 1; sound = PlayerPrefs.GetInt("sound", 1) == 1; tod = PlayerPrefs.GetInt("time", 0); court = PlayerPrefs.GetInt("venue", PlayerPrefs.GetInt("court", 0) is int old && old > 0 ? old : GameConfig.DefaultCourt); cup = Cup.Unpack(PlayerPrefs.GetString("cup", "")); AudioListener.volume = sound ? 1 : 0;
             world = BeachWorld.Create(); MakeCamera(); MakeBall(); sfx = Sfx.Create();
             hud = Hud.Create(); hud.optionValue = Opt; hud.onAction = Act; MakeFaces();
             var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
@@ -51,7 +51,7 @@ namespace Pickle
                 case "sound": sound = !sound; AudioListener.volume = sound ? 1 : 0; break;
                 case "lang": Lang.vi = !Lang.vi; Records(); break;
             }
-            PlayerPrefs.SetInt("level", (int)level); PlayerPrefs.SetInt("points", points); PlayerPrefs.SetInt("auto", autoRun ? 1 : 0); PlayerPrefs.SetInt("sound", sound ? 1 : 0); PlayerPrefs.SetInt("time", tod); PlayerPrefs.SetInt("court", court); PlayerPrefs.SetInt("vi", Lang.vi ? 1 : 0); PlayerPrefs.Save();
+            PlayerPrefs.SetInt("level", (int)level); PlayerPrefs.SetInt("points", points); PlayerPrefs.SetInt("auto", autoRun ? 1 : 0); PlayerPrefs.SetInt("sound", sound ? 1 : 0); PlayerPrefs.SetInt("time", tod); PlayerPrefs.SetInt("venue", court); PlayerPrefs.SetInt("vi", Lang.vi ? 1 : 0); PlayerPrefs.Save();
             hud.RefreshOptions();
         }
         bool watch;   // bốn cao thủ máy tự đấu, bạn ngồi xem
@@ -146,11 +146,11 @@ namespace Pickle
                     lastFault = f; break;
                 case EvKind.Result:
                     lastWinner = e.team;
-                    world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); sfx.Clap(e.result == RallyResult.Point ? 0.75f : 0.35f);
+                    world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); sfx.Clap(e.result == RallyResult.Point ? 0.6f : 0.3f); if (!demo && e.result == RallyResult.Point && (watch || e.team == 0)) sfx.Chime();
                     if (!demo) hud.Message(lastFault, e.result == RallyResult.Point ? (watch ? Lang.T("Point!") + "  " + Team(e.team) : e.team == 0 ? "Point!" : "Point to them") : e.result == RallyResult.SecondServer ? "Second server" : "Side out", e.team == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), sim.pointPause - 0.3f);
                     break;
                 case EvKind.MatchOver:
-                    sfx.Whistle(); sfx.Clap(1); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
+                    sfx.Whistle(); sfx.Clap(0.9f); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
                     break;
             }
         }

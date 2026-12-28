@@ -24,11 +24,15 @@ namespace Pickle
         /// Hiện dòng chữ khi có pha cứu bóng khó.
         public static bool ShowSaves = false;
         /// Hệ số phản xạ của bộ thứ hai (0..1).
-        public static float AltGain = 0.08f;
+        public static float AltGain = 0.08f, AltTrim = 0.07f;
+        /// Sân khi mở game lần đầu (số như dưới).
+        public static int DefaultCourt = 2;
         /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân CenterPoint (sân thượng thành phố), 3 làng quê.
         public static int[] CupVenues = { 3, 2, 1 };
         /// Trận bốn cao thủ: tài cứu bóng (0..1) và độ hỏng tay (cao = pha bóng ngắn hơn).
         public static float MasterEdge = 0.5f, MasterSloppy = 1.4f;
+        /// Trận bốn cao thủ: tỉ lệ cú đỡ trên lưới bị bổng, độ rung tay ở lưới, tốc độ tối đa khi đẩy bóng là là qua lưới (0 = không ép thấp).
+        public static float NetPop = 0.07f, NetShake = 0.4f, NetPush = 9f;
         /// Đồng đội tự đỡ thay khi bạn không với tới hoặc không bấm.
         public static bool PartnerCovers = true;
         /// Thứ tự: bạn, đồng đội, đối thủ 1, đối thủ 2 (vị trí trong Roster).
@@ -56,7 +60,7 @@ namespace Pickle
         public static Skill Master(Character c)
         {
             float N(int v) => (v - 6.5f) / 3.5f;
-            return new Skill { alt = true, edge = GameConfig.MasterEdge, speed = 1.06f + N(c.speed) * 0.05f, pace = 1.03f + N(c.power) * 0.05f, sloppy = GameConfig.MasterSloppy * (1 - N(c.control) * 0.08f), react = 0.6f, reach = 0.18f };
+            return new Skill { alt = true, edge = GameConfig.MasterEdge, speed = 1.06f + N(c.speed) * 0.05f, pace = 1.03f + N(c.power) * 0.05f, sloppy = GameConfig.MasterSloppy * (1 - N(c.control) * 0.08f) * (c.alt ? 1 - GameConfig.AltTrim : 1), react = 0.6f, reach = 0.18f };
         }
         public static Skill Of(Character c)
         {

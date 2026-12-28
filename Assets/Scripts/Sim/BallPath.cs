@@ -101,7 +101,7 @@ namespace Pickle
         }
 
         /// Cú đánh nhanh nhất có thể (không nhanh hơn speed) mà vẫn qua lưới.
-        public static Vector3 SolveOverNet(Vector3 from, Vector3 to, float speed, float margin, float maxTop = 3.6f)
+        public static Vector3 SolveOverNet(Vector3 from, Vector3 to, float speed, float margin, float maxTop = 3.6f, float push = 0)
         {
             var flat = new Vector2(to.x - from.x, to.z - from.z).magnitude;
             float T = Mathf.Max(0.18f, flat / speed);
@@ -117,6 +117,12 @@ namespace Pickle
                 T *= 1.07f; var w = Solve(from, to, T);
                 if (from.y + w.y * w.y / (2 * G) > maxTop) break;   // không vọt quá trần, thà rúc lưới
                 v = w;
+            }
+            // đẩy bóng là là: còn hở nhiều phía trên lưới thì đánh thẳng hơn, tới tốc độ push
+            for (int i = 0; i < 20 && push > 0 && flat / (T * 0.94f) < push; i++)
+            {
+                var w = Solve(from, to, T * 0.94f); if (NetClearance(from, w) < margin) break;
+                T *= 0.94f; v = w;
             }
             return v;
         }

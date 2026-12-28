@@ -101,7 +101,7 @@ namespace Pickle.UI
         void BuildMenu()
         {
             var r = Fill("Menu", transform); menu = r.gameObject; Img(r, null, new Color(0.02f, 0.08f, 0.14f, 0.36f), true); var C = Vector2.one * 0.5f; var top = new Vector2(0.5f, 0.5f);
-            Tx(r, "PICKBLE BALL CENTERPOINT", 48, Color.white, top, new Vector2(0, 268), new Vector2(860, 80), w: true); Tx(r, "Pickleball doubles", 27, Gold, top, new Vector2(0, 214), new Vector2(500, 40));
+            Img(R("logo", r, top, new Vector2(0, 262), new Vector2(620, 172)), "logo_wide", Color.white);
             Pill(r, GameConfig.ChoosePlayers ? "Choose players" : "Play", "play", new Vector2(0, 126), new Vector2(360, 70), true); Pill(r, "Cup", "cup", new Vector2(-92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(28, 122, 128, 245); Pill(r, "Watch AI", "watch", new Vector2(92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(112, 62, 140, 245);
             record = Tx(r, "", 21, Color.white, top, new Vector2(0, -330), new Vector2(700, 30));
             string[] op = { "Difficulty", "level", "Points to win", "points", "Court", "court", "Time of day", "time", "Auto-run", "auto", "Sound", "sound", "Language", "lang" };

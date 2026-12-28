@@ -128,3 +128,9 @@ I=sky(1024,1024); I.alpha_composite(emblem(860),(82,72)); I.convert('RGB').save(
 sky(1024,1024).convert('RGB').save('Assets/Brand/icon_bg.png')
 G=Image.new('RGBA',(1024,1024),(0,0,0,0)); G.alpha_composite(emblem(610),(207,200)); G.save('Assets/Brand/icon_fg.png')   # nằm gọn trong vùng an toàn của icon Android
 W='Assets/WebGLTemplates/Full/'; L.resize((700,450),Image.LANCZOS).save(W+'logo.png',optimize=True); I.resize((192,192),Image.LANCZOS).convert('RGB').save(W+'icon.png',optimize=True)
+# logo nằm ngang cho màn hình menu
+def wide():
+    M=Image.new('RGBA',(1440,400),(0,0,0,0)); d=ImageDraw.Draw(M); f1=fit(FX,'PICKBLE BALL',1000,118); f2=fit(FX,'CENTERPOINT',1000,104)
+    text(d,(428,146),'PICKBLE BALL',f1,(255,255,255,255),'lm'); text(d,(428,272),'CENTERPOINT',f2,(247,184,44,255),'lm')
+    S=Image.new('RGBA',M.size,(4,20,36,0)); S.putalpha(M.getchannel('A').point(lambda v:v*150//255)); S=S.filter(ImageFilter.GaussianBlur(7)); O=Image.new('RGBA',M.size,(4,20,36,0)); O.alpha_composite(S,(0,6)); O.alpha_composite(M); O.alpha_composite(emblem(400),(10,0)); return O
+wide().save(R+'UI/logo_wide.png')

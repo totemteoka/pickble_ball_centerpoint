@@ -281,6 +281,28 @@ namespace Pickle.Tests
             Assert.AreEqual(24, done); Assert.That(len.Average(), Is.InRange(9, 22)); Assert.Greater(smash / (float)len.Count, 0.8f); Assert.Greater(saved, smash * 0.35f); Assert.That(w0, Is.InRange(5, 19)); Assert.Less(secs / 24, 60 * 16);
         }
 
+        /// Trận cao thủ: cú đỡ và cú nhẹ ở gần lưới phải đi sát mép lưới, không nâng bổng.
+        [Test] public void MastersKeepNetPlayLow()
+        {
+            float p0 = GameConfig.NetPush, pop0 = GameConfig.NetPop, sh0 = GameConfig.NetShake; float share = 1, mid = 9;
+            foreach (var (pop, shake, push) in new[] { (0f, 0f, 0f), (pop0, sh0, p0) })
+            {
+                GameConfig.NetPop = pop; GameConfig.NetShake = shake; GameConfig.NetPush = push; var h = new List<float>(); var len = new List<int>(); int smash = 0, netFault = 0; var gate = new object();
+                System.Threading.Tasks.Parallel.For(0, 16, seed =>
+                {
+                    MatchSim m = null; var sk = Enumerable.Range(0, 4).Select(i => Skill.Master(GameConfig.Roster[(seed + i * 3) % 8])).ToArray();
+                    m = new MatchSim(11, Level.Pro, false, 300 + seed, sk, true) { onEvent = e => { lock (gate) {
+                        if (e.kind == EvKind.Fault) { len.Add(m.rules.hitCount); if (e.fault == Fault.Net) netFault++; }
+                        if (e.kind != EvKind.Hit) return; if (e.shot == Shot.Smash) smash++;
+                        if (m.rules.hitCount > 3 && Mathf.Abs(e.pos.z) < 3.4f && (e.shot == Shot.Soft || e.shot == Shot.Drive)) h.Add(BallPath.NetClearance(m.path[0].pos, m.path[0].vel)); } } };
+                    for (int i = 0; i < 120 * 60 * 30 && m.phase != Phase.MatchOver; i++) m.Step(HumanInput.None);
+                });
+                h.Sort(); mid = h[h.Count / 2]; share = h.Count(x => x > 0.45f) / (float)h.Count;
+                Debug.Log($"[STATS] net play pop={pop} shake={shake} push={push}: n={h.Count} mid={mid * 100:0}cm p80={h[h.Count * 8 / 10] * 100:0}cm p95={h[h.Count * 95 / 100] * 100:0}cm over45cm={share * 100:0}% avgHits={len.Average():0.0} smash/rally={smash / (float)len.Count:0.00} net faults={netFault * 100 / len.Count}%");
+            }
+            Assert.Less(mid, 0.25f); Assert.Less(share, 0.15f);
+        }
+
         /// Bóng không vọt lên trời, đồng đội không chạy xuyên nhau, bóng ra ngoài kết thúc nhanh.
         [TestCase(Level.Easy)] [TestCase(Level.Normal)] [TestCase(Level.Pro)] public void NoMoonballsAndPartnersKeepApart(Level lv)
         {
