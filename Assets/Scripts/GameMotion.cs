@@ -22,16 +22,41 @@ namespace Pickle
             System.IO.File.WriteAllText("Logs/trace.csv", sb.ToString());
         }
 
+        /// Chờ cảnh cãi nhau (một bóng ngoài, một bóng trong) rồi chụp đúng góc máy và giao diện thật.
+        IEnumerator Quarrel(Action<string> snap)
+        {
+            UI.Lang.vi = true; hud.RefreshOptions(); Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0;
+            for (int row = 0, seed = 1; row < 2 && seed < 40; seed++)
+            {
+                UnityEngine.Random.InitState(seed); watch = true; court = seed % 3; tod = 1; Time.captureDeltaTime = 1 / 30f; NewMatch(false, seed); Go("play"); hud.canvas.enabled = false; float t = 0;
+                while (!sim.disputing && t < 90) { yield return null; t += Time.deltaTime; } if (!sim.disputing || sim.disputeIn != (row == 1)) continue;
+                Debug.Log($"[SHOT] #M quarrel seed {seed} t={t:0} in={sim.disputeIn} spot={sim.disputeSpot} edge={MatchSim.Inside(sim.disputeSpot):0.00}"); hud.canvas.enabled = true; int n = 0, f = 0;
+                while (sim.disputing || f < 190) { if (f++ % 24 == 12) { foreach (var q in hud.GetComponentsInChildren<Transform>(true)) q.gameObject.layer = 5; Canvas.ForceUpdateCanvases(); snap($"quar{row}_{n++:00}"); } yield return null; } row++;
+            }
+        }
+
+        /// Chụp chân dung bốn nhân vật nữ và một nam để so vóc dáng, khuôn mặt.
+        IEnumerator Looks(Action<string> snap)
+        {
+            watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true; foreach (var x in rigs) x.gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
+            foreach (int who in new[] { 1, 3, 5, 7, 0 })
+            {
+                var r = HumanRig.Create("look" + who, Wardrobe.Own(who, out int pf, out int pe), transform, pf, pe); r.pos = new Vector2(0, -5); r.yaw = 0; r.mood = Mood.Ready; r.lookAt = new Vector3(0, 1.5f, 6); r.Teleport(); int n = 0;
+                void Shot(float yaw, float y, float dist, float fov) { var at = new Vector3(0, y, -5); cam.fieldOfView = fov; cam.transform.position = at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.1f, -dist); cam.transform.LookAt(at); snap($"{who}look_{n++:00}"); }
+                for (int f = 0; f < 60; f++) yield return null; Shot(160, 0.9f, 4.4f, 26); yield return null; Shot(20, 0.9f, 4.4f, 26); yield return null; r.mood = Mood.Idle; for (int f = 0; f < 200; f++) yield return null; Shot(165, 0.9f, 4.4f, 26); yield return null; Shot(90, 0.9f, 4.4f, 26); yield return null; Shot(170, 1.52f, 2.0f, 16); yield return null; Shot(125, 1.52f, 2.0f, 16); yield return null; Destroy(r.gameObject);
+            }
+        }
+
         /// Kết thúc trận ngay để xem đội thua đi ra.
         IEnumerator Leave(Action<string> snap)
         {
             UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; sim.rules.score[0] = 10; sim.rules.score[1] = 5;
             float t = 0; while (sim.phase != Phase.MatchOver && t < 200) { yield return null; t += Time.deltaTime; }
-            Debug.Log("[SHOT] #M leave winner " + sim.rules.Winner + " after " + t); int lose = (1 - sim.rules.Winner) * 2;
+            Debug.Log("[SHOT] #M leave winner " + sim.rules.Winner + " after " + t); int lose = (Environment.GetEnvironmentVariable("SIDE") == "win" ? sim.rules.Winner : 1 - sim.rules.Winner) * 2;
             for (int f = 0; f < 432; f++)
             {
                 yield return null; if (f % 18 != 0) continue; bool close = f % 36 == 0; var p = (rigs[lose].pos + rigs[lose + 1].pos) * 0.5f; var at = new Vector3(p.x, 0.8f, p.y);
-                cam.fieldOfView = close ? 40 : fitFov; if (close) { cam.transform.position = at + new Vector3(p.x > 0 ? 4.6f : -4.6f, 0.9f, 3.2f); cam.transform.LookAt(at); } snap($"leave{(close ? 0 : 1)}_{f / 36:00}");
+                cam.fieldOfView = close ? 40 : fitFov; if (close) { cam.transform.position = at + (lose == sim.rules.Winner * 2 ? new Vector3(0.6f, 0.9f, -4.6f) : new Vector3(p.x > 0 ? 4.6f : -4.6f, 0.9f, 3.2f)); cam.transform.LookAt(at); } snap($"leave{(close ? 0 : 1)}_{f / 36:00}");
             }
         }
 
@@ -81,6 +106,7 @@ namespace Pickle
         IEnumerator Motion(Action<string> snap)
         {
             if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "look") { yield return Looks(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "leave") { yield return Leave(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "wide") { yield return Wide(snap, 90); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "trace") { yield return Trace(150); yield break; }

@@ -93,6 +93,23 @@ namespace Pickle.Tests
             }
         }
 
+        /// Cãi nhau chỉ là diễn: hiếm, đúng lúc bóng sát vạch, và không đổi người thắng pha bóng.
+        [Test] public void LineCallQuarrelsAreRareAndNeverChangeTheScore()
+        {
+            int total = 0, matches = 24;
+            System.Threading.Tasks.Parallel.For(0, matches, seed =>
+            {
+                var sim = new MatchSim(11, Level.Normal, false, seed + 1) { drama = true }; int blamed = -1; bool was = false; int[] score = null; bool inside = false;
+                sim.onEvent = e => { if (e.kind == EvKind.Fault) blamed = e.team; if (e.kind == EvKind.Result) { Assert.AreEqual(1 - blamed, e.team); if (sim.disputing) { inside = MatchSim.Inside(sim.disputeSpot) >= 0; Assert.AreEqual(inside, sim.disputeIn, "phán đúng chỗ bóng rơi"); Assert.Less(System.Math.Abs(MatchSim.Inside(sim.disputeSpot)), 0.43f); } } };
+                for (int i = 0; i < 60 * 60 * 40 && sim.phase != Phase.MatchOver; i++)
+                {
+                    sim.Step(HumanInput.None); if (sim.disputing && !was) score = (int[])sim.rules.score.Clone(); if (sim.disputing) Assert.AreEqual(score, sim.rules.score); was = sim.disputing;
+                }
+                Assert.AreEqual(Phase.MatchOver, sim.phase); Assert.LessOrEqual(sim.disputes, 2); System.Threading.Interlocked.Add(ref total, sim.disputes);
+            });
+            Debug.Log($"[STATS] quarrels per match {total / (float)matches:0.00}"); Assert.Greater(total, matches / 4);
+        }
+
         [Test] public void LowBallHitsNet()
         {
             var path = new List<BallSample>();

@@ -18,7 +18,7 @@ namespace Pickle.UI
             { "Your smashes", "Smash của bạn" }, { "Your winners", "Điểm bạn đánh ăn" }, { "Fastest shot", "Cú nhanh nhất" }, { "Wins", "Thắng" }, { "Streak", "Chuỗi" }, { "Cups", "Cúp" }, { "MATCH POINT", "ĐIỂM QUYẾT ĐỊNH" }, { "One point to win", "Còn một điểm là thắng" }, { "Save this one", "Phải giữ được quả này" }, { "Choose players", "Chọn nhân vật" }, { "Change players", "Đổi người chơi" }, { "Choose your player", "Chọn nhân vật của bạn" }, { "Choose your partner", "Chọn đồng đội" }, { "Choose opponent 1", "Chọn đối thủ 1" }, { "Choose opponent 2", "Chọn đối thủ 2" }, { "Ready to play", "Sẵn sàng" },
             { "You", "Bạn" }, { "Partner", "Đồng đội" }, { "Opponent 1", "Đối thủ 1" }, { "Opponent 2", "Đối thủ 2" }, { "Speed", "Tốc độ" }, { "Power", "Lực" }, { "Control", "Chuẩn" },
             { "Back", "Quay lại" }, { "Random", "Ngẫu nhiên" }, { "Start match", "Bắt đầu" }, { "{0} saves it!", "{0} cứu bóng!" },
-            { "Hold, then release", "Giữ nút rồi thả" }, { "OUT", "RA NGOÀI" }, { "NET", "RÚC LƯỚI" }, { "WINNER", "ĂN ĐIỂM" }, { "KITCHEN", "LỖI BẾP" }, { "TWO-BOUNCE RULE", "PHẢI CHỜ BÓNG NẢY" }, { "SERVE OUT", "GIAO HỎNG" }, { "SERVE SHORT", "GIAO VÀO BẾP" },
+            { "Hold, then release", "Giữ nút rồi thả" }, { "OUT", "RA NGOÀI" }, { "IN", "BÓNG TRONG" }, { "IN OR OUT?", "TRONG HAY NGOÀI?" }, { "NET", "RÚC LƯỚI" }, { "WINNER", "ĂN ĐIỂM" }, { "KITCHEN", "LỖI BẾP" }, { "TWO-BOUNCE RULE", "PHẢI CHỜ BÓNG NẢY" }, { "SERVE OUT", "GIAO HỎNG" }, { "SERVE SHORT", "GIAO VÀO BẾP" },
         };
         public static string T(string s) => vi && V.TryGetValue(s, out var o) ? o : s;
         public static void Load() => vi = PlayerPrefs.GetInt("vi", 1) == 1;

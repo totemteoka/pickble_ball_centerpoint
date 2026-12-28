@@ -125,6 +125,42 @@ namespace Pickle.UI
         void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
         public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); if (s == "menu") RefreshOptions(); TellPage(); }
         public void RefreshOptions() { TellPage(); foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
+        RectTransform tagBox; CanvasGroup tagG; readonly RectTransform[] tags = new RectTransform[4]; readonly Text[] tagT = new Text[4]; bool tagOn;
+        /// Tên trên đầu bốn người lúc mới vào trận.
+        public void Tags(int i, string name, bool me)
+        {
+            if (!tagBox)
+            {
+                tagBox = Fill("Tags", transform); tagBox.SetAsFirstSibling(); tagG = tagBox.gameObject.AddComponent<CanvasGroup>(); tagG.alpha = 0; tagG.blocksRaycasts = tagG.interactable = false;
+                for (int k = 0; k < 4; k++)
+                {
+                    tags[k] = R("tag" + k, tagBox, Vector2.one * 0.5f, Vector2.zero, new Vector2(100, 42), new Vector2(0.5f, 0)); Img(tags[k], "round", new Color(0.02f, 0.07f, 0.12f, 0.78f));
+                    var t = Fill("t", tags[k]).gameObject.AddComponent<Text>(); t.font = cond; t.fontSize = 28; t.alignment = TextAnchor.MiddleCenter; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false; tagT[k] = t;
+                }
+            }
+            tagT[i].text = name; tagT[i].color = me ? new Color(1f, 0.83f, 0.30f) : Color.white; tags[i].sizeDelta = new Vector2(tagT[i].preferredWidth + 30, 42); tagG.alpha = 0;
+        }
+        public void TagAt(int i, Vector3 view) { tags[i].anchorMin = tags[i].anchorMax = new Vector2(view.x, view.y); tags[i].anchoredPosition = Vector2.zero; tags[i].localScale = Vector3.one * Mathf.Min(tagBox.rect.width, tagBox.rect.height) / 868f; }
+        /// Trả về true khi còn thấy tên trên màn hình.
+        public bool TagsVisible(bool on) { tagG.alpha = Mathf.MoveTowards(tagG.alpha, on ? 1 : 0, Time.deltaTime * (on ? 4f : 2.5f)); return tagG.alpha > 0; }
+
+        readonly RectTransform[] says = new RectTransform[5]; readonly Text[] sayT = new Text[5];
+        /// Bong bóng lời nói: 0..3 là người chơi, 4 là trọng tài. Chữ rỗng thì ẩn.
+        public void Say(int i, string s, Vector3 view)
+        {
+            if (string.IsNullOrEmpty(s)) { if (says[i]) says[i].gameObject.SetActive(false); return; }
+            if (!says[i])
+            {
+                says[i] = R("say" + i, transform, Vector2.one * 0.5f, Vector2.zero, new Vector2(100, 50), new Vector2(0.5f, 0)); says[i].SetSiblingIndex(1); Img(says[i], "round", i == 4 ? new Color(1f, 0.80f, 0.22f) : Color.white);
+                var tail = R("tail", says[i], new Vector2(0.5f, 0), Vector2.zero, new Vector2(16, 16), Vector2.one * 0.5f); tail.localRotation = Quaternion.Euler(0, 0, 45); Img(tail, null, i == 4 ? new Color(1f, 0.80f, 0.22f) : Color.white);
+                var t = Fill("t", says[i]).gameObject.AddComponent<Text>(); t.font = cond; t.fontSize = 32; t.color = new Color(0.08f, 0.10f, 0.16f); t.alignment = TextAnchor.MiddleCenter; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false; sayT[i] = t;
+            }
+            if (!says[i].gameObject.activeSelf || sayT[i].text != s) { says[i].gameObject.SetActive(true); sayT[i].text = s; says[i].sizeDelta = new Vector2(sayT[i].preferredWidth + 34, 50); pop[i] = 0; }
+            var box = (RectTransform)transform; pop[i] = Mathf.Min(1, pop[i] + Time.deltaTime * 7); float k = Mathf.Min(box.rect.width, box.rect.height) / 868f * (1 + 0.25f * Mathf.Sin(pop[i] * Mathf.PI)) * Mathf.Lerp(0.5f, 1, pop[i]), half = says[i].sizeDelta.x * k * 0.5f / box.rect.width + 0.01f;
+            says[i].anchorMin = says[i].anchorMax = new Vector2(Mathf.Clamp(view.x, half, 1 - half), view.y); says[i].anchoredPosition = Vector2.zero; says[i].localScale = Vector3.one * k;
+        }
+        readonly float[] pop = new float[5];
+
         public void Names(string a, string b) { nameA = a; nameB = b; ApplyNames(); }
         /// Bảng điểm tự rộng theo tên dài nhất, chừa sẵn chỗ cho hai quả bóng giao.
         void ApplyNames()
@@ -146,7 +182,7 @@ namespace Pickle.UI
             for (int t = 0; t < 2; t++) { var s = (t == 0 ? a : b).ToString(); if (scoreT[t].text != s) { scoreT[t].text = s; flipT[t] = 0; } for (int i = 0; i < 2; i++) balls[t][i].enabled = serving == t && i < num; }
         }
         public void Shots(int n) { if (n == lastShots) return; lastShots = n; shots.text = n.ToString(); if (n > 0) shotPop = 1; }
-        public void Message(string b, string s, Color c, float time = 1.7f) { big.text = Lang.T(b); small.text = Lang.T(s); big.color = c; msgT = time; }
+        public void Message(string b, string s, Color c, float time = 1.7f, bool low = false) { ((RectTransform)msg.transform).anchoredPosition = new Vector2(0, low ? -138 : 26); big.text = Lang.T(b); small.text = Lang.T(s); big.color = c; msgT = time; }
         public void HideMessage() => msgT = 0;
         /// Mode xem: giấu cần chạy và nút đánh, chỉ còn bảng điểm.
         public void Watching(bool on) { stick.gameObject.SetActive(!on); hint.gameObject.SetActive(!on); foreach (var b in btn) b.gameObject.SetActive(!on); watchTag.gameObject.SetActive(on); }

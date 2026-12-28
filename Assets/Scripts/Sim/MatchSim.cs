@@ -142,7 +142,7 @@ namespace Pickle
 
         void EnterServe()
         {
-            phase = Phase.ServePrep; phaseTime = 0; ballInHand = true;
+            phase = Phase.ServePrep; phaseTime = 0; ballInHand = true; disputing = false;
             hasLanding = false; responder = -1; plannedFor = -1; armedFor = 0; aiming = false;
             rules.BeginRally();
             int st; do st = styleRng.Next(5); while (st == lastStyle); lastStyle = st; Server.serveStyle = (ServeStyle)st;   // không lặp kiểu liền nhau
@@ -348,9 +348,37 @@ namespace Pickle
             {
                 Emit(new SimEvent { kind = EvKind.Bounce, pos = s.pos, strength = Mathf.Clamp01(s.vel.y / 5f) });
                 if (!live) return;
+                if (!bounced) { bounced = true; firstBounce = s.pos; }
                 int bad = rules.OnBounce(s.pos, out var f);
                 hasLanding = false;
                 if (bad >= 0) End(1 - bad, f);
+            }
+        }
+
+        // ---------- Cãi nhau bóng trong hay ngoài ----------
+        /// Bật cho vui khi chơi thật; chỉ là diễn, điểm vẫn theo chỗ bóng rơi.
+        public bool drama;
+        public const float Verdict = 4.0f;      // lúc trọng tài chốt
+        public bool disputing; public int disputes, disputeKind; public Vector3 disputeSpot; public bool disputeIn;
+        public readonly int[] speaker = new int[2];   // người cãi chính của mỗi đội
+        public int disputeHitter;                     // đội đánh quả này: luôn bảo bóng trong
+        int calm; Vector3 firstBounce; bool bounced;
+        /// Độ lệch của điểm rơi so với vạch: dương là trong sân.
+        public static float Inside(Vector3 p) => Mathf.Min(Court.HalfW + Court.BallR - Mathf.Abs(p.x), Court.HalfL + Court.BallR - Mathf.Abs(p.z));
+        void Dispute(Fault f)
+        {
+            calm++; disputing = false; if (!drama || rules.Winner >= 0 || disputes >= 2 || calm < (disputes == 0 ? 3 : 8)) return;
+            if (f != Fault.Out && f != Fault.DoubleBounce || f == Fault.DoubleBounce && !bounced) return;
+            var spot = bounced ? firstBounce : landing; if (Mathf.Abs(Inside(spot)) > 0.42f || styleRng.NextDouble() > 0.6) return;
+            disputing = true; disputes++; calm = 0; disputeSpot = new Vector3(spot.x, 0, spot.z); disputeIn = f == Fault.DoubleBounce; disputeKind = styleRng.Next(4); disputeHitter = rules.lastTeam; pointPause = 6.0f;
+            float x = Mathf.Clamp(spot.x * 0.55f, -1.7f, 1.7f);
+            for (int t = 0; t < 2; t++)
+            {
+                float s = Court.SideSign(t), side = t == 0 ? -1 : 1; var a = agents[t * 2]; var b = agents[t * 2 + 1]; if (Mathf.Abs(b.pos.x - x) + Mathf.Abs(b.pos.y) * 0.5f < Mathf.Abs(a.pos.x - x) + Mathf.Abs(a.pos.y) * 0.5f) (a, b) = (b, a);
+                speaker[t] = a.id; a.home = new Vector2(x + side * 0.9f, s * 0.95f);
+                // đồng đội: bên nhận chạy ra chỗ bóng rơi chỉ xuống sân, bên kia đứng chống hông sau lưng bạn mình
+                if (t == disputeHitter) b.home = new Vector2(x + side * 2.3f, s * 1.5f);
+                else b.home = new Vector2(spot.x - Mathf.Sign(spot.x) * 0.35f, spot.z + s * 0.75f);   // đứng sau chỗ bóng rơi, tránh xa người đang cãi ở lưới
             }
         }
 
@@ -363,9 +391,9 @@ namespace Pickle
             longestRally = Mathf.Max(longestRally, rules.hitCount);
             Emit(new SimEvent { kind = EvKind.Fault, agent = by, team = 1 - winner, fault = f, pos = ballPos });
             var res = rules.EndRally(winner);
-            Emit(new SimEvent { kind = EvKind.Result, team = winner, result = res, agent = servedBy });
             phase = Phase.PointOver; phaseTime = 0; hasLanding = false; responder = -1; armedFor = 0;
             foreach (var a in agents) { a.swinging = false; a.home = a.pos; }
+            Dispute(f); Emit(new SimEvent { kind = EvKind.Result, team = winner, result = res, agent = servedBy, fault = f });
         }
 
         bool Hittable(BallSample s, int team)
@@ -587,7 +615,7 @@ namespace Pickle
             var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
             var v = BallPath.SolveOverNet(from, target, speed, margin, shot == Shot.Lob ? 5.2f : 3.6f, push);
             BallPath.Compute(from, v, path);
-            idx = 0; ballPos = from; ballVel = v; lastShot = shot;
+            idx = 0; bounced = false; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
             if (fault != Fault.None) { End(1 - a.team, fault, a.id); return; }
 
@@ -658,7 +686,7 @@ namespace Pickle
             else
             {
                 var d = a.home - a.pos;
-                float walk = phase == Phase.ServePrep ? 3.4f : phase == Phase.Rally ? (a.id == responder ? top : top * 0.8f) : 0f;
+                float walk = phase == Phase.ServePrep ? 3.4f : phase == Phase.Rally ? (a.id == responder ? top : top * 0.8f) : disputing ? 3.6f : 0f;
                 bool chase = phase == Phase.Rally && a.id == responder; float gap = d.magnitude;
                 a.settling = gap > (a.settling ? 0.07f : 0.30f);   // lệch chút ít thì đứng yên, đã đi thì đi hẳn tới nơi
                 want = Yield(a, chase ? Vector2.ClampMagnitude(d * 5f, walk) : a.settling ? Vector2.ClampMagnitude(d * 3.4f, walk) : Vector2.zero);

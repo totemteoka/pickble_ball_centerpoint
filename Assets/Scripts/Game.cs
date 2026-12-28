@@ -76,7 +76,7 @@ namespace Pickle
 
         void NewMatch(bool isDemo, int seed = 0)
         {
-            demo = isDemo; MakePlayers(); int rd = cup != null ? cup.Now : 2; if (inCup) Place(GameConfig.CupVenues[rd], rd); else Place(court, tod); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; sim = new MatchSim(cm ? cup.Target : points, isDemo ? Level.Normal : watch ? Level.Pro : cm ? cup.LevelFor(level) : level, !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, System.Array.ConvertAll(cast, c => watch && !isDemo ? Skill.Master(GameConfig.Roster[c]) : Skill.Of(GameConfig.Roster[c])), watch && !isDemo) { onEvent = OnEvent, autoRun = autoRun };
+            demo = isDemo; MakePlayers(); int rd = cup != null ? cup.Now : 2; if (inCup) Place(GameConfig.CupVenues[rd], rd); else Place(court, tod); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; sim = new MatchSim(cm ? cup.Target : points, isDemo ? Level.Normal : watch ? Level.Pro : cm ? cup.LevelFor(level) : level, !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, System.Array.ConvertAll(cast, c => watch && !isDemo ? Skill.Master(GameConfig.Roster[c]) : Skill.Of(GameConfig.Roster[c])), watch && !isDemo) { onEvent = OnEvent, autoRun = autoRun, drama = !isDemo }; heldResult = null;
             acc = 0; hold = 0; heldBtn = -1; Remember(); for (int i = 0; i < 4; i++) { rigs[i].pos = sim.agents[i].pos; rigs[i].vel = Vector2.zero; rigs[i].Teleport(); wasSwing[i] = turned[i] = false; away[i] = 0; rigs[i].CancelSwing(); }
             hud.Watching(watch && !isDemo); hud.HideMessage(); trail.Clear(); lastWinner = -1; smashBall = false; world.SetScore(0, 0);
         }
@@ -93,6 +93,7 @@ namespace Pickle
             var wb = p.Add<WhiteBalance>(); wb.temperature.Override(5f); var vg = p.Add<Vignette>(); vg.intensity.Override(0.17f); vg.smoothness.Override(0.5f);
         }
 
+        bool opening;   // chưa ai phát quả đầu tiên của trận
         int[] cast = (int[])GameConfig.DefaultCast.Clone();
         /// Dựng bốn người theo đội hình đã chọn, thay đồ mỗi trận.
         void MakePlayers()
@@ -104,6 +105,7 @@ namespace Pickle
                 var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
             }
             string N(int i) => GameConfig.Roster[cast[i]].name;
+            for (int i = 0; i < 4; i++) hud.Tags(i, N(i), i == 0 && !watch); opening = true;
             hud.Names(N(0) + " · " + N(1), N(2) + " · " + N(3));
         }
 
@@ -145,15 +147,42 @@ namespace Pickle
                     string f = e.fault == Fault.Out ? "OUT" : e.fault == Fault.Net ? "NET" : e.fault == Fault.KitchenVolley ? "KITCHEN" : e.fault == Fault.TwoBounceRule ? "TWO-BOUNCE RULE" : e.fault == Fault.ServeOut ? "SERVE OUT" : e.fault == Fault.ServeShort ? "SERVE SHORT" : "WINNER";
                     lastFault = f; break;
                 case EvKind.Result:
-                    lastWinner = e.team;
-                    world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); if (e.result == RallyResult.Point) sfx.Clap(0.45f); if (!demo && e.result == RallyResult.Point && (watch || e.team == 0)) sfx.Chime();
-                    if (!demo) hud.Message(lastFault, e.result == RallyResult.Point ? (watch ? Lang.T("Point!") + "  " + Team(e.team) : e.team == 0 ? "Point!" : "Point to them") : e.result == RallyResult.SecondServer ? "Second server" : "Side out", e.team == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), sim.pointPause - 0.3f);
-                    break;
+                    lastWinner = e.team; if (sim.disputing) { heldResult = e; hud.Message("IN OR OUT?", "", Color.white, 1.3f, true); break; }   // đợi cãi xong mới công bố
+                    Announce(e); break;
                 case EvKind.MatchOver:
                     sfx.Whistle(); sfx.Ovation(); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
                     break;
             }
         }
+        /// Công bố điểm: bảng tỉ số, tiếng vỗ tay, chữ lớn giữa màn hình.
+        void Announce(SimEvent e)
+        {
+            shownScore[0] = sim.rules.score[0]; shownScore[1] = sim.rules.score[1]; shownServe = sim.rules.servingTeam; shownNo = sim.rules.serverNumber;
+            world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); if (e.result == RallyResult.Point) sfx.Clap(0.45f); if (!demo && e.result == RallyResult.Point && (watch || e.team == 0)) sfx.Chime();
+            if (!demo) hud.Message(lastFault, e.result == RallyResult.Point ? (watch ? Lang.T("Point!") + "  " + Team(e.team) : e.team == 0 ? "Point!" : "Point to them") : e.result == RallyResult.SecondServer ? "Second server" : "Side out", e.team == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), sim.pointPause - sim.phaseTime - 0.3f, sim.disputing);
+        }
+        float closeUp; SimEvent? heldResult; readonly int[] shownScore = new int[2]; int shownServe, shownNo;
+        static readonly string[][] InVi = { new[] { "TRONG mà!", "Chạm vạch rõ ràng!", "Thấy chưa!", "Ơ kìa…" }, new[] { "Trong, thề luôn!", "Nhìn vết bóng kìa!", "Nói rồi mà!", "Thôi được rồi…" }, new[] { "Bóng trong rồi!", "Dính vạch mà!", "Chuẩn luôn!", "Tiếc quá đi!" }, new[] { "Trong một gang!", "Trọng tài ơi!", "Ha ha!", "Tính sau nhé!" } };
+        static readonly string[][] OutVi = { new[] { "NGOÀI rồi!", "Ngoài cả gang tay!", "Đã bảo mà!", "Ơ kìa…" }, new[] { "Ngoài mười mươi!", "Đeo kính vào bạn ơi!", "Chính xác!", "Ừ thì trong…" }, new[] { "Làm gì có, ngoài!", "Tôi đứng ngay đây!", "Mắt tôi tinh lắm!", "Chịu luôn…" }, new[] { "Ngoài mà!", "Xem lại camera đi!", "Quá chuẩn!", "Oan quá!" } };
+        static readonly string[][] InEn = { new[] { "That was IN!", "It hit the line!", "Told you!", "Oh come on…" }, new[] { "In, I swear!", "Look at the mark!", "See?", "Fine, fine…" }, new[] { "Clearly in!", "It caught the line!", "Yes!", "So close!" }, new[] { "In by a mile!", "Hey, ref!", "Ha ha!", "Next time!" } };
+        static readonly string[][] OutEn = { new[] { "That was OUT!", "Out by a foot!", "Told you!", "Oh come on…" }, new[] { "Way out!", "Get some glasses!", "Exactly!", "OK, it was in…" }, new[] { "No way, out!", "I was right here!", "Eagle eyes!", "I give up…" }, new[] { "Out!", "Check the replay!", "Spot on!", "So unfair!" } };
+        /// Diễn cảnh cãi nhau theo giờ: hai bên nói qua nói lại, trọng tài chốt, rồi mỗi bên một câu.
+        void Dispute()
+        {
+            bool on = sim.disputing && sim.phase == Phase.PointOver && !demo; float t = sim.phaseTime;
+            if (heldResult is SimEvent e && (!on || t >= MatchSim.Verdict)) { heldResult = null; lastFault = sim.disputeIn ? "IN" : "OUT"; sfx.Whistle(); Announce(e); }
+            Vector3 Over(int i) => cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.36f);
+            for (int i = 0; i < 4; i++) { rigs[i].talking = false; if (!on) hud.Say(i, null, default); }
+            if (!on) { hud.Say(4, null, default); return; }
+            for (int team = 0; team < 2; team++)
+            {
+                bool saysIn = team == sim.disputeHitter, right = saysIn == sim.disputeIn; var w = (Lang.vi ? saysIn ? InVi : OutVi : saysIn ? InEn : OutEn)[sim.disputeKind]; float d = saysIn ? 0 : 0.45f; string s = null;
+                if (t > 0.7f + d && t < 2.0f + d) s = w[0]; else if (t > 2.2f + d && t < 3.5f + d * 0.8f) s = w[1]; else if (t > MatchSim.Verdict + (right ? 0.45f : 0.75f) && t < 5.8f) s = right ? w[2] : w[3];
+                int k = sim.speaker[team]; rigs[k].talking = s != null && t < MatchSim.Verdict; hud.Say(k, s, s == null ? default : Over(k)); hud.Say(k ^ 1, null, default);
+            }
+            hud.Say(4, t > MatchSim.Verdict - 0.05f && t < 5.4f ? Lang.vi ? sim.disputeIn ? "BÓNG TRONG!" : "BÓNG NGOÀI!" : sim.disputeIn ? "IN!" : "OUT!" : null, cam.WorldToViewportPoint(new Vector3(-4.3f, 2.2f, 0.3f)));
+        }
+
         string lastFault = "";
         void NewMatchSoon() => StartCoroutine(Later());
         IEnumerator Later() { yield return new WaitForSeconds(3); if (demo) NewMatch(true); }
@@ -240,7 +269,8 @@ namespace Pickle
             away[i] = sp > 1.1f && Mathf.Abs(d) > 40 ? away[i] + dt : 0;
             if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 1.25f && away[i] > 0.12f;
             r.stride = Mathf.MoveTowards(r.stride, turned[i] ? Mathf.Clamp01(sp / 2.5f) : 0, dt * 6);
-            bool free = !a.swinging && a.recover < 0.15f && hit > 0.40f && (sim.phase == Phase.Rally ? turned[i] || sp > 2.7f && left > 0.6f || r.arms > 0.5f && sp > 1.6f : sp > 1.0f && (left > 0.8f || r.arms > 0.5f && sp > 0.6f));   // trong pha bóng chỉ đánh tay khi chạy hẳn, còn lại giữ vợt trước người r.arms = Mathf.MoveTowards(r.arms, free ? 1 : 0, dt * (free ? 5 : 8));
+            bool free = !a.swinging && a.recover < 0.15f && hit > 0.40f && (sim.phase == Phase.Rally ? turned[i] || sp > 2.7f && left > 0.6f || r.arms > 0.5f && sp > 1.6f : sp > 1.0f && (left > 0.8f || r.arms > 0.5f && sp > 0.6f));   // trong pha bóng chỉ đánh tay khi chạy hẳn, còn lại giữ vợt trước người
+            r.arms = Mathf.MoveTowards(r.arms, free ? 1 : 0, dt * (free ? 5 : 8));
             return turned[i] ? baseYaw + d * Mathf.Lerp(0.6f, 1, Mathf.InverseLerp(40, 100, Mathf.Abs(d))) : baseYaw + off;
         }
 
@@ -248,12 +278,26 @@ namespace Pickle
         /// Hết trận: đội thua đứng buồn một lúc rồi cúi đầu lững thững đi ra khỏi sân, người gần biên đi trước.
         bool WalkOff(int i, Agent a, HumanRig r, float dt)
         {
-            if (sim.phase != Phase.MatchOver || sim.rules.Winner == a.team) { walkP[i] = r.pos; walkV[i] = Vector2.zero; return false; }
+            if (sim.phase != Phase.MatchOver || sim.rules.Winner == a.team) return false;
             var m = sim.agents[i ^ 1]; float side = a.pos.x + m.pos.x >= 0 ? 1 : -1; bool first = a.pos.x * side > m.pos.x * side || a.pos.x == m.pos.x && i < m.id; float t = sim.phaseTime - (first ? 1.0f : 1.6f);
             if (t <= 0) { walkP[i] = r.pos; return false; }
             var d = new Vector2(side * (first ? 5.1f : 4.2f), a.team == 0 ? (first ? -4.6f : -4.0f) : (first ? 6.2f : 5.4f)) - walkP[i]; walkV[i] = Vector2.MoveTowards(walkV[i], Vector2.ClampMagnitude(d * 1.5f, first ? 1.15f : 1.05f), dt * 1.8f); walkP[i] += walkV[i] * dt;
             r.pos = walkP[i]; r.vel = walkV[i]; r.lookAt = new Vector3(r.pos.x + d.x, 0.2f, r.pos.y + d.y); r.arms = 0; r.stride = Mathf.MoveTowards(r.stride, walkV[i].magnitude > 0.3f ? 0.6f : 0, dt * 3);
             float want = walkV[i].magnitude > 0.25f ? Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg : r.yaw; r.yaw = Mathf.SmoothDampAngle(r.yaw, want, ref yawV[i], 0.28f, 240, Mathf.Max(dt, 0.0001f)); return true;
+        }
+
+        readonly float[] fiveT = new float[2];
+        /// Thắng trận: hai đồng đội chạy lại đập tay rồi quay ra khán giả ăn mừng.
+        bool Meet(int i, Agent a, HumanRig r, float dt)
+        {
+            r.five = 0; if (sim.phase != Phase.MatchOver) { fiveT[a.team] = 0; walkP[i] = r.pos; return false; }
+            if (sim.rules.Winner != a.team) return false; if (sim.phaseTime < 0.35f) { walkP[i] = r.pos; walkV[i] = r.vel; return false; }
+            int k = i ^ 1; float s = a.pos.x < sim.agents[k].pos.x || a.pos.x == sim.agents[k].pos.x && i < k ? -1 : 1, t = fiveT[a.team]; var mid = (a.pos + sim.agents[k].pos) * 0.5f; var c = (walkP[i] + walkP[k]) * 0.5f;
+            var d = mid + new Vector2(s * (t > 0.62f ? 0.72f : 0.40f), 0) - walkP[i]; walkV[i] = Vector2.MoveTowards(walkV[i], Vector2.ClampMagnitude(d * 4f, t > 0.62f ? 1.1f : 2.8f), dt * 11); walkP[i] += walkV[i] * dt;
+            if (i < k && (t > 0 || (walkP[i] - walkP[k]).magnitude < 1.02f)) fiveT[a.team] += dt;
+            r.pos = walkP[i]; r.vel = walkV[i]; r.arms = 0; r.stride = Mathf.MoveTowards(r.stride, walkV[i].magnitude > 0.8f ? 0.7f : 0, dt * 5);
+            float H = Mathf.Min(rigs[i].transform.localScale.x, rigs[k].transform.localScale.x); r.fiveAt = new Vector3(c.x + s * 0.02f, 1.62f * H, c.y); r.five = Mathf.Clamp01(t / 0.16f) * (1 - Mathf.Clamp01((t - 0.40f) / 0.2f)); r.lookAt = t > 0.55f ? new Vector3(r.pos.x * 0.5f, 1.8f, -12) : new Vector3(rigs[k].pos.x, 1.5f, rigs[k].pos.y);
+            r.yaw = Mathf.SmoothDampAngle(r.yaw, t > 0.55f ? 180 : -s * 90, ref yawV[i], 0.12f, 620, Mathf.Max(dt, 0.0001f)); return true;
         }
 
         void Present()
@@ -265,16 +309,20 @@ namespace Pickle
                 bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle; if (!serverIdle) r.inHand = null; float baseYaw = a.team == 0 ? 0 : 180;
                 r.carry = Mathf.MoveTowards(r.carry, serverIdle && !RaiseBall(a) ? 1 : 0, dt * (serverIdle ? 3.2f : 8f));
                 if (serverIdle) { ServeBall(a, r); if (!a.swinging) r.lookAt = Vector3.Lerp(ballNow, new Vector3(r.pos.x * 0.5f, 1.3f, -r.pos.y), r.dribble >= 0 ? 0 : Mathf.Max(r.carry, 0.35f)); } var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
-                if (sim.phase == Phase.PointOver) off = 0; bool gone = WalkOff(i, a, r, dt); if (!gone) r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
+                if (sim.phase == Phase.PointOver) { off = 0; if (sim.disputing && sim.phaseTime < MatchSim.Verdict + 0.4f) { var q = rigs[sim.speaker[1 - a.team]].pos - r.pos; off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, Mathf.Atan2(q.x, q.y) * Mathf.Rad2Deg), -60, 60); } } bool gone = Meet(i, a, r, dt) || WalkOff(i, a, r, dt); if (!gone) r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
                 var foe = sim.agents[(1 - a.team) * 2].swinging ? sim.agents[(1 - a.team) * 2] : sim.agents[(1 - a.team) * 2 + 1]; if (foe.swinging && foe.contactIn < 0.12f) r.SplitStep();
                 r.guard = a.volley && a.swinging && a.outFor > 0 || a.momentum > 0 ? Court.SideSign(a.team) : 0; r.glance = sim.phase == Phase.Rally;
                 bool won = sim.phase == Phase.MatchOver ? sim.rules.Winner == a.team : lastWinner == a.team;
-                r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
-                if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) { r.gesture = won || gone ? 0 : i % 2; if (!won && sim.phaseTime >= 0.35f) r.mood = Mood.Sad; } else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
+                r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f || heldResult != null ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
+                if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) { r.gesture = won ? (fiveT[a.team] > 0.62f ? 0 : 4) : gone ? 0 : i % 2; if (!won && sim.phaseTime >= 0.35f) r.mood = Mood.Sad; } else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
+                if (sim.disputing && sim.phase == Phase.PointOver && sim.phaseTime > 0.35f && sim.phaseTime < MatchSim.Verdict + 0.4f)
+                {   // nhìn đối phương khi cãi, người ở chỗ bóng rơi thì cúi chỉ xuống sân
+                    bool rep = sim.speaker[a.team] == i, at = !rep && a.team != sim.disputeHitter; r.mood = Mood.Argue; r.spot = sim.disputeSpot; r.pointing = at; var foeAt = rigs[sim.speaker[1 - a.team]].pos; r.lookAt = at && Mathf.Repeat(sim.phaseTime, 1.6f) < 1f ? sim.disputeSpot : new Vector3(foeAt.x, 1.5f, foeAt.y);
+                }
                 if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
                 else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn + MatchSim.Dt - acc); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }
-            hud.Score(sim.rules.score[0], sim.rules.score[1], sim.rules.servingTeam, sim.rules.serverNumber); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount);
+            if (heldResult == null) { shownScore[0] = sim.rules.score[0]; shownScore[1] = sim.rules.score[1]; shownServe = sim.rules.servingTeam; shownNo = sim.rules.serverNumber; } hud.Score(shownScore[0], shownScore[1], shownServe, shownNo); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount);
             // vòng điểm rơi
             bool mine = sim.hasLanding && sim.landing.z < 0 && sim.rules.lastTeam == 1 && sim.phase == Phase.Rally && !demo && !watch; ring.gameObject.SetActive(mine); ringPulse = (ringPulse + dt * 1.6f) % 1;
             if (mine) { ring.position = new Vector3(sim.landing.x, 0.012f, sim.landing.z); ringM.SetFloat("_Pulse", ringPulse); ringM.SetColor("_Color", sim.landingIn ? new Color(1f, 0.86f, 0.30f, 0.95f) : new Color(1f, 0.35f, 0.25f, 0.85f)); }
@@ -285,6 +333,9 @@ namespace Pickle
             hud.SmashReady(!demo && sim.SmashChance);
             if (burst.gameObject.activeSelf) { burstT += Time.unscaledDeltaTime; float k = burstT / 0.38f; if (k >= 1) burst.gameObject.SetActive(false); else { burst.localScale = Vector3.one * Mathf.Lerp(0.3f, burstAir ? 2.4f : 3.2f, 1 - (1 - k) * (1 - k)); burst.rotation = burstAir ? cam.transform.rotation * Quaternion.Euler(-90, 0, 0) : Quaternion.identity; burstM.SetColor("_Color", new Color(1f, 0.62f, 0.20f, 1 - k)); } }
             Cam(dt);
+            Dispute();
+            if (sim.phase != Phase.ServePrep || sim.Server.swinging) opening = false;
+            if (hud.TagsVisible(opening && !demo && screen == "play")) for (int i = 0; i < 4; i++) hud.TagAt(i, cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.34f));
         }
         int lastWinner = -1; readonly float[] yawV = new float[4];
 
@@ -297,6 +348,13 @@ namespace Pickle
             camBack = Mathf.Lerp(camBack, need, 1 - Mathf.Exp(-5f * dt));
             var p = camBase + new Vector3(camX, 0, -camBack); float py = camPitch, yw = -camX * 1.6f;
             if (screen == "menu" || screen == "pick" || screen == "cup") { float t = Time.unscaledTime * 0.09f; p = new Vector3(Mathf.Sin(t) * 7.5f - 1f, 3.1f + Mathf.Sin(t * 1.7f) * 0.4f, -11.0f); var l = Quaternion.LookRotation(new Vector3(0, 1.7f, 4) - p).eulerAngles; py = l.x; yw = l.y; }
+            // cãi nhau: máy quay tiến lại gần lưới, chốt xong thì lùi về chỗ cũ
+            bool near = !demo && screen != "menu" && sim.disputing && sim.phaseTime > 0.4f && sim.phaseTime < 5.3f; closeUp = Mathf.MoveTowards(closeUp, near ? 1 : 0, dt / 0.8f);
+            if (closeUp > 0)
+            {
+                float k = Mathf.SmoothStep(0, 1, closeUp), far = cam.aspect < 1 ? 1.35f : 1; var spot = sim.disputeSpot; float x = Mathf.Clamp(spot.x * 0.45f, -1.4f, 1.4f);
+                var c = new Vector3(x * 0.8f, 3.1f * far, -6.4f * far); var q = Quaternion.LookRotation(new Vector3(x, 1.25f, 0.2f) - c).eulerAngles; p = Vector3.Lerp(p, c, k); py = Mathf.LerpAngle(py, q.x, k); yw = Mathf.LerpAngle(yw, q.y, k);
+            }
             if (aspectFit > 0) cam.fieldOfView = fitFov - shake * 1.6f;
             cam.transform.SetPositionAndRotation(p + (Vector3)Random.insideUnitCircle * shake * 0.075f, Quaternion.Euler(py, yw, 0));
         }
@@ -347,6 +405,7 @@ namespace Pickle
                 yield break;
             }
 #if UNITY_EDITOR
+            if (dir.TrimEnd('/', '\\').EndsWith("quarrel")) { Size(1400, 640); yield return Quarrel(Snap); UnityEditor.EditorApplication.Exit(0); yield break; }
             if (dir.TrimEnd('/', '\\').EndsWith("motion")) { Size(250, 300); hud.canvas.enabled = false; yield return Motion(Snap); UnityEditor.EditorApplication.Exit(0); yield break; }
 #endif
             if (dir.TrimEnd('/', '\\').EndsWith("serves"))
