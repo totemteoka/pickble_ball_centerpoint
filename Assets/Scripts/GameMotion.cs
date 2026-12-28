@@ -22,8 +22,30 @@ namespace Pickle
             System.IO.File.WriteAllText("Logs/trace.csv", sb.ToString());
         }
 
+        /// Quay cận cảnh một người trong trận thật (chỉ những đoạn đang chạy) và ghi dáng của cả bốn người.
+        IEnumerator Film(Action<string> snap, float secs)
+        {
+            UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false;
+            var sb = new System.Text.StringBuilder("t,i,phase,swing,speed,lvx,lvz,yaw,stride,lx,lz,ly,rx,rz,ry,px,pz,py,roll,pitch,croll,cpitch,cyaw,hlx,hly,hlz,hrx,hry,hrz,wx,wy,lfx,lfz,rfx,rfz,kl,kr\n"); float t = 0; int row = -1, n = 99, gap = 0; var c = System.Globalization.CultureInfo.InvariantCulture;
+            while (t < secs && sim.phase != Phase.MatchOver)
+            {
+                yield return null; t += Time.deltaTime;
+                for (int i = 0; i < 4; i++)
+                {
+                    var r = rigs[i]; r.Tick(0); var root = new Vector3(r.pos.x, 0, r.pos.y); var inv = Quaternion.Inverse(Quaternion.Euler(0, r.yaw, 0)); Vector3 L(int k) => inv * (r.b[k].position - root); var lv = inv * new Vector3(r.vel.x, 0, r.vel.y);
+                    Vector3 l = L(HB.FtL), rr = L(HB.FtR), p = L(0), ch = inv * (r.b[HB.Chest].rotation * Vector3.up), pu = inv * (r.b[0].rotation * Vector3.up), cf = inv * (r.b[HB.Chest].rotation * Vector3.forward), hl = L(HB.HaL), hr = L(HB.HaR), wl = r.b[HB.FtL].position, wr = r.b[HB.FtR].position;
+                    float Knee(int k) => Vector3.Angle(r.b[k].position - r.b[k + 1].position, r.b[k + 2].position - r.b[k + 1].position); float D(float x, float y) => Mathf.Atan2(x, y) * Mathf.Rad2Deg;
+                    foreach (var v in new[] { t, i, (int)sim.phase, sim.agents[i].swinging ? 1 : 0, r.vel.magnitude, lv.x, lv.z, r.yaw, r.stride, l.x, l.z, l.y, rr.x, rr.z, rr.y, p.x, p.z, p.y, D(pu.x, pu.y), D(pu.z, pu.y), D(ch.x, ch.y), D(ch.z, ch.y), D(cf.x, cf.z), hl.x, hl.y, hl.z, hr.x, hr.y, hr.z, r.pos.x, r.pos.y, wl.x, wl.z, wr.x, wr.z, Knee(HB.ThL), Knee(HB.ThR) }) sb.Append(v.ToString("0.0000", c)).Append(','); sb.Length--; sb.Append('\n');
+                }
+                var a = rigs[0]; gap++; if (n >= 48 && gap > 90 && row < 9 && a.vel.magnitude > 1.2f) { row++; n = 0; }
+                if (n < 48) { if (n % 4 == 0) { var at = new Vector3(a.pos.x, 0.9f, a.pos.y); cam.fieldOfView = 30; cam.transform.position = at + Quaternion.Euler(0, row % 2 == 0 ? 25 : -60, 0) * new Vector3(0, 1.3f, -4.6f); cam.transform.LookAt(at); snap($"film{row:00}_{n / 4:00}"); } n++; gap = 0; }
+            }
+            System.IO.File.WriteAllText("Logs/film.csv", sb.ToString());
+        }
+
         IEnumerator Motion(Action<string> snap)
         {
+            if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "trace") { yield return Trace(150); yield break; }
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true;
             for (int i = 1; i < 4; i++) rigs[i].gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
