@@ -9,7 +9,7 @@ using Pickle.View;
 namespace Pickle
 {
     /// Nối trận đấu (Sim) với hình ảnh, âm thanh và điều khiển.
-    public class Game : MonoBehaviour
+    public partial class Game : MonoBehaviour
     {
         MatchSim sim; BeachWorld world; Hud hud; Sfx sfx; Camera cam; readonly HumanRig[] rigs = new HumanRig[4]; readonly bool[] wasSwing = new bool[4];
         Transform ball, ring, aimRing, youRing; Material ringM, aimM; TrailRenderer trail; float acc, hold; int heldBtn = -1; bool demo = true, paused; string screen; float fitFov = 51, camX, camBack, shake, ringPulse; Vector3 spin;
@@ -146,11 +146,11 @@ namespace Pickle
                     lastFault = f; break;
                 case EvKind.Result:
                     lastWinner = e.team;
-                    world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); sfx.Clap(e.result == RallyResult.Point ? 0.6f : 0.3f); if (!demo && e.result == RallyResult.Point && (watch || e.team == 0)) sfx.Chime();
+                    world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); if (e.result == RallyResult.Point) sfx.Clap(0.45f); if (!demo && e.result == RallyResult.Point && (watch || e.team == 0)) sfx.Chime();
                     if (!demo) hud.Message(lastFault, e.result == RallyResult.Point ? (watch ? Lang.T("Point!") + "  " + Team(e.team) : e.team == 0 ? "Point!" : "Point to them") : e.result == RallyResult.SecondServer ? "Second server" : "Side out", e.team == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), sim.pointPause - 0.3f);
                     break;
                 case EvKind.MatchOver:
-                    sfx.Whistle(); sfx.Clap(0.9f); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
+                    sfx.Whistle(); sfx.Ovation(); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
                     break;
             }
         }
@@ -247,10 +247,12 @@ namespace Pickle
                 bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle;
                 if (serverIdle) ServeBall(a, r);
                 float baseYaw = a.team == 0 ? 0 : 180; var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
-                if (sim.phase == Phase.PointOver) off = 0; r.yaw = Mathf.LerpAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), 1 - Mathf.Exp(-(turned[i] ? 11 : 8) * dt));
+                if (sim.phase == Phase.PointOver) off = 0; r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.09f : 0.12f, 900, Mathf.Max(dt, 0.0001f));
+                var foe = sim.agents[(1 - a.team) * 2].swinging ? sim.agents[(1 - a.team) * 2] : sim.agents[(1 - a.team) * 2 + 1]; if (foe.swinging && foe.contactIn < 0.12f) r.SplitStep();
                 r.guard = a.volley && a.swinging && a.outFor > 0 || a.momentum > 0 ? Court.SideSign(a.team) : 0; r.glance = sim.phase == Phase.Rally;
                 bool won = sim.phase == Phase.MatchOver ? sim.rules.Winner == a.team : lastWinner == a.team;
                 r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
+                if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) r.gesture = won ? 0 : i % 2; else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
                 if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
                 else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }
@@ -266,7 +268,7 @@ namespace Pickle
             if (burst.gameObject.activeSelf) { burstT += Time.unscaledDeltaTime; float k = burstT / 0.38f; if (k >= 1) burst.gameObject.SetActive(false); else { burst.localScale = Vector3.one * Mathf.Lerp(0.3f, burstAir ? 2.4f : 3.2f, 1 - (1 - k) * (1 - k)); burst.rotation = burstAir ? cam.transform.rotation * Quaternion.Euler(-90, 0, 0) : Quaternion.identity; burstM.SetColor("_Color", new Color(1f, 0.62f, 0.20f, 1 - k)); } }
             Cam(dt);
         }
-        int lastWinner = -1;
+        int lastWinner = -1; readonly float[] yawV = new float[4];
 
         void Cam(float dt)
         {
@@ -326,6 +328,9 @@ namespace Pickle
 #endif
                 yield break;
             }
+#if UNITY_EDITOR
+            if (dir.TrimEnd('/', '\\').EndsWith("motion")) { Size(250, 300); hud.canvas.enabled = false; yield return Motion(Snap); UnityEditor.EditorApplication.Exit(0); yield break; }
+#endif
             if (dir.TrimEnd('/', '\\').EndsWith("serves"))
             {   // cận cảnh từng kiểu giao và từng trò khởi động
                 Size(300, 340); hud.canvas.enabled = false; int sd = 1;

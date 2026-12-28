@@ -26,9 +26,14 @@ namespace Pickle.View
         Vector3 hand, pdir, pface, lhand;  // toạ độ theo hướng người
         float jump, twist, crouch = 0.1f, leanX, leanZ, moodT;
         Vector2 lastVel;
-        struct Foot { public Vector3 p, from, to; public float t, dur; public bool moving; public float yaw, yawFrom; }
+        struct Foot { public Vector3 p, from, to; public float t, dur, h, yaw, yawFrom, pitch, pitchFrom; public bool moving; }
         readonly Foot[] ft = new Foot[2];
         Vector3 ponyV, ponyP; bool init;
+        public int gesture;               // kiểu ăn mừng / thất vọng
+        float sinceLift = 9, cycle = 0.6f, duty = 0.6f, sway, drop, loco, splitT = 9, hipTwist, step; int lastFoot; Mood lastMood;
+        Vector3 reachS, poleR = new Vector3(0.45f, -0.75f, -0.45f), poleL = new Vector3(-0.55f, -0.75f, -0.4f); Quaternion headQ = Quaternion.identity;
+        /// Nhún tách chân đón bóng, gọi ngay trước lúc đối thủ chạm bóng.
+        public void SplitStep() { if (splitT > 0.45f && !swinging && post > 0.4f && mood == Mood.Ready && vel.magnitude < 1.8f) splitT = 0; }
 
         public static HumanRig Create(string name, Look look, Transform parent, int paddleFace = -1, int paddleEdge = 0)
         {
@@ -43,7 +48,7 @@ namespace Pickle.View
         public void Teleport() { init = false; }
 
         public void BeginSwing(Shot s, bool backhand, Vector3 at, float inSeconds)
-        { swinging = true; shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; }
+        { swinging = true; shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; splitT = 9; }
         public void Struck(Vector3 at) { swinging = false; contact = at; post = 0; }
         public void CancelSwing() { swinging = false; }
         public void UpdateContact(Vector3 at, float left) { contact = at; swingTotal = swingT + Mathf.Max(0.001f, left); }
@@ -59,16 +64,20 @@ namespace Pickle.View
             var q = Quaternion.Euler(0, yaw, 0); var inv = Quaternion.Inverse(q);
             var root = new Vector3(pos.x, 0, pos.y);
             float H = transform.localScale.x;
-            if (!init) { init = true; for (int i = 0; i < 2; i++) { ft[i] = default; ft[i].p = root + q * new Vector3(i == 0 ? -0.16f : 0.16f, 0, 0); ft[i].yaw = yaw; } hand = new Vector3(0.12f, 1.0f, 0.36f); pdir = new Vector3(-0.3f, 0.85f, 0.3f); pface = Vector3.forward; lhand = new Vector3(-0.12f, 1.05f, 0.36f); ponyP = root + Vector3.up * 1.4f; lastVel = vel; }
+            if (!init) { init = true; for (int i = 0; i < 2; i++) { ft[i] = default; ft[i].p = root + q * new Vector3(i == 0 ? -0.16f : 0.16f, 0, 0); ft[i].yaw = yaw; } hand = new Vector3(0.12f, 1.0f, 0.36f); pdir = new Vector3(-0.3f, 0.85f, 0.3f); pface = Vector3.forward; lhand = new Vector3(-0.12f, 1.05f, 0.36f); ponyP = root + Vector3.up * 1.4f; lastVel = vel; sinceLift = 9; headQ = q; drop = sway = loco = beat = step = 0; splitT = 9; }
             float speed = vel.magnitude;
-            moodT += dt;
+            if (mood != lastMood) { lastMood = mood; moodT = 0; } moodT += dt; splitT += dt;
+            step = Mathf.Lerp(step, StepIn(), 1 - Mathf.Exp(-14 * dt));
             Feet(dt, q, root, speed);
+            float split = splitT > 0.08f && splitT < 0.28f ? 0.055f * Mathf.Sin((splitT - 0.08f) / 0.20f * Mathf.PI) : 0;
 
             // --- thân
             var acc = (vel - lastVel) / Mathf.Max(dt, 0.001f); lastVel = vel;
             var la = inv * new Vector3(acc.x, 0, acc.y); var lv = inv * new Vector3(vel.x, 0, vel.y);
             float sm = 1 - Mathf.Exp(-9 * dt);
             float wantCrouch = mood == Mood.Ready ? Mathf.Lerp(0.13f + Mathf.Clamp01(speed / 5f) * 0.03f, 0.055f, stride) : mood == Mood.Sad ? 0.05f : 0.03f;
+            if (mood == Mood.Ready && splitT < 0.45f) wantCrouch += splitT < 0.08f || splitT > 0.26f ? 0.06f : -0.03f;
+            if (mood == Mood.Happy && gesture == 0) wantCrouch = 0.02f + 0.10f * (1 - Mathf.Abs(Mathf.Sin(moodT * 7f)));
             Vector3 lc = inv * (contact - root);
             float swingK = swinging ? Ease(swingT / swingTotal) : Mathf.Clamp01(1 - post / 0.45f);
             if (swinging || post < 0.3f)
@@ -80,88 +89,136 @@ namespace Pickle.View
             crouch = Mathf.Lerp(crouch, wantCrouch, 1 - Mathf.Exp(-13 * dt));
             leanZ = Mathf.Lerp(leanZ, Mathf.Clamp(la.z * 0.7f + lv.z * 2.2f, -13, 17), sm);
             leanX = Mathf.Lerp(leanX, Mathf.Clamp(la.x * 0.6f + lv.x * 1.6f, -13, 13), sm);
-            float breathe = Mathf.Sin(Time.time * 2.1f + seed);
+            float breathe = Mathf.Sin(Time.time * 2.1f + seed), still = Mathf.Clamp01(1 - speed / 0.8f) * (mood == Mood.Ready ? 1 : 0.6f);
 
-            Pose(dt, lc, out var tHand, out var tDir, out var tFace, out var tL, out float tTwist);
+            Pose(dt, lc, out var tHand, out var tDir, out var tFace, out var tL, out float tTwist, out float tHip);
             float follow = swinging || post < 0.2f ? 1 - Mathf.Exp(-38 * dt) : 1 - Mathf.Exp(-Mathf.Lerp(10, 22, arms) * dt);
             hand = Vector3.Lerp(hand, tHand, follow); pdir = Vector3.Slerp(pdir, tDir, follow).normalized; pface = Vector3.Slerp(pface, tFace, follow).normalized;
-            lhand = Vector3.Lerp(lhand, tL, 1 - Mathf.Exp(-Mathf.Lerp(12, 22, arms) * dt)); twist = Mathf.Lerp(twist, tTwist, 1 - Mathf.Exp(-20 * dt));
+            lhand = Vector3.Lerp(lhand, tL, 1 - Mathf.Exp(-Mathf.Lerp(12, 22, arms) * dt)); twist = Mathf.Lerp(twist, tTwist, 1 - Mathf.Exp(-22 * dt)); hipTwist = Mathf.Lerp(hipTwist, tHip, 1 - Mathf.Exp(-22 * dt));
 
-            float hop = mood == Mood.Happy ? Mathf.Abs(Mathf.Sin(moodT * 7f)) * 0.10f : 0;
+            float hop = (mood == Mood.Happy && gesture == 0 ? Mathf.Abs(Mathf.Sin(moodT * 7f)) * 0.10f : 0) + split;
             var mid = (ft[0].p + ft[1].p) * 0.5f; mid.y = 0;
-            var hipXZ = Vector3.Lerp(root, mid, 0.45f);
-            float run = Mathf.Clamp01(speed / 4f);
-            float hipY = (0.95f - crouch) * H + breathe * 0.004f + run * 0.018f * Mathf.Sin((ft[0].moving ? ft[0].t / ft[0].dur : ft[1].moving ? ft[1].t / ft[1].dur : 0) * Mathf.PI) + hop;
+            // dồn trọng tâm lên chân trụ; lúc chờ thì đảo nhẹ từ chân này sang chân kia
+            float wantSway = loco > 0.3f ? (ft[0].moving && !ft[1].moving ? 1 : ft[1].moving && !ft[0].moving ? -1 : 0) : Mathf.Sin(Time.time * (mood == Mood.Ready ? 2.6f : 0.9f) + seed) * 0.9f * still;
+            sway = Mathf.Lerp(sway, wantSway, 1 - Mathf.Exp(-(loco > 0.3f ? 15 : 7) * dt));
+            // hai chân bắt chéo nhịp với hai tay: đo thẳng từ vị trí bàn chân nên luôn khớp
+            float span = Mathf.Max(0.42f, speed * cycle * 0.42f), wantBeat = Mathf.Clamp((Quaternion.Inverse(q) * (ft[0].p - ft[1].p)).z / span, -1, 1) * loco;
+            beat = Mathf.Lerp(beat, wantBeat, 1 - Mathf.Exp(-22 * dt));
+            var hipXZ = Vector3.Lerp(root, mid, Mathf.Lerp(0.45f, 0.15f, loco));
+            float run = Mathf.InverseLerp(1.8f, 4.2f, speed), air = (1 - duty) * cycle - cycle * 0.5f, peak = air > 0 ? air * 0.5f : (1 - duty) * cycle * 0.5f;
+            float bob = Mathf.Cos((Mathf.Min(sinceLift, cycle * 0.5f) - peak) / (cycle * 0.5f) * 6.28318f) * Mathf.Lerp(0.010f, 0.026f, run) * loco;
+            float hipY = (0.95f - crouch) * H + breathe * 0.004f + bob + Mathf.Sin(Time.time * 5.2f + seed * 2) * 0.008f * still + hop;
             // đập bóng: bật người khỏi mặt sân, chạm bóng ở đỉnh rồi rơi xuống
-            float jh = shot == Shot.Smash ? Mathf.Clamp(lc.y - 1.85f, 0.14f, 0.50f) : 0;
+            float jh = shot == Shot.Smash ? Mathf.Clamp(lc.y - 2.12f * H, 0.08f, 0.45f) : 0;
             jump = shot != Shot.Smash ? 0 : swinging ? jh * Ease((swingT / swingTotal - 0.35f) / 0.65f) : post < 0.26f ? jh * (1 - post / 0.26f * (post / 0.26f)) : 0; hipY += jump;
-            // với người về phía bóng
+            // với người về phía bóng, dồn trọng lượng từ chân sau ra chân trước
             var reach = Vector3.zero;
-            if (swinging || post < 0.25f) { reach = new Vector3(Mathf.Clamp(lc.x * 0.16f, -0.16f, 0.16f), 0, Mathf.Clamp(lc.z * 0.12f, -0.03f, 0.12f)) * Mathf.Clamp01(swingK * 1.6f); }
-            b[0].position = hipXZ + Vector3.up * hipY + q * (reach + new Vector3(0, 0, -crouch * 0.38f));
-            float sideLean = -leanX - reach.x * 55f;
-            float pitch = leanZ + crouch * 62f + reach.z * 50f + (mood == Mood.Sad ? 12 : 0) - (shot == Shot.Smash && swinging ? 26 * (1 - swingK) : 0) + (shot == Shot.Smash && !swinging && post < 0.45f ? 24 * Mathf.Sin(post / 0.45f * Mathf.PI) : 0);
-            b[0].rotation = q * Quaternion.Euler(pitch * 0.35f, twist * 0.35f, sideLean * 0.4f);
-            b[1].rotation = q * Quaternion.Euler(pitch * 0.62f, twist * 0.65f, sideLean * 0.7f);
-            b[2].rotation = q * Quaternion.Euler(pitch * 0.85f + breathe * 0.5f, twist, sideLean);
+            if (swinging || post < 0.30f)
+            {
+                float u = swinging ? swingT / swingTotal : 1, load = swinging ? (u < 0.5f ? -0.06f * Ease(u * 2) : Mathf.Lerp(-0.06f, 0.07f, Ease(u * 2 - 1))) : 0.07f;
+                reach = new Vector3(Mathf.Clamp(lc.x * 0.16f, -0.16f, 0.16f), 0, Mathf.Clamp(lc.z * 0.12f, -0.03f, 0.12f)) * Mathf.Clamp01(swingK * 1.6f) + Vector3.forward * (shot == Shot.Soft ? load * 0.4f : load);
+            }
+            reachS = Vector3.Lerp(reachS, reach, 1 - Mathf.Exp(-(swinging ? 30 : 11) * dt)); reach = reachS;
+            float sideLean = -leanX - reach.x * 55f, arch = shot != Shot.Smash ? 0 : swinging ? -24 * Mathf.Sin(Mathf.Clamp01(swingT / swingTotal) * Mathf.PI) : post < 0.55f ? 26 * Mathf.Sin(Mathf.Sqrt(post / 0.55f) * Mathf.PI) : 0;
+            float pitch = leanZ + crouch * 62f + reach.z * 50f + (mood == Mood.Sad && gesture != 1 ? 12 : mood == Mood.Ready ? 5 * (1 - stride) : 0) + arch, gy = beat * Mathf.Lerp(5, 9, run), roll = sway * Mathf.Lerp(1.5f, 3.5f, loco);
+            b[0].rotation = q * Quaternion.Euler(pitch * 0.35f, hipTwist + gy, sideLean * 0.4f + roll);
+            var pelvis = hipXZ + q * (reach + new Vector3(sway * 0.028f, 0, -crouch * 0.38f)); pelvis.y = hipY;
+            // bàn chân: gót nhấc dần khi người đã vượt qua, lăn quanh mũi chân
+            float low = 0;
+            for (int i = 0; i < 2; i++)
+            {
+                float s = i == 0 ? -1 : 1, tp;
+                var fw = Quaternion.Euler(0, ft[i].yaw + s * Mathf.Lerp(9, 3, stride), 0);
+                if (ft[i].moving)
+                {
+                    float k = ft[i].t / ft[i].dur, up = Mathf.Lerp(18, 62, run) * stride + 10 * (1 - stride);
+                    tp = k < 0.35f ? Mathf.Lerp(ft[i].pitchFrom, up, Ease(k / 0.35f)) : Mathf.Lerp(up, Mathf.Lerp(4, Mathf.Lerp(-16, -6, run), stride), Ease((k - 0.35f) / 0.5f));
+                    ft[i].pitch = tp;
+                }
+                else
+                {
+                    float d = Vector3.Dot(pelvis - ft[i].p, fw * Vector3.forward); tp = Mathf.Clamp01((d - 0.10f) / 0.42f) * 48 + (mood == Mood.Ready ? 5 * still : 0);
+                    ft[i].pitch = Mathf.Lerp(ft[i].pitch, tp, 1 - Mathf.Exp(-24 * dt));
+                }
+                float a = ft[i].pitch + hop * 180 + jump * 95; float piv = a >= 0 ? 0.13f : -0.05f;
+                ank[i] = ft[i].p + Vector3.up * (hop + jump * (i == 0 ? 1f : 1.35f)) + fw * new Vector3(0, 0, piv * H) + fw * Quaternion.Euler(a, 0, 0) * new Vector3(0, 0.085f, -piv) * H;
+                b[i == 0 ? HB.ThL + 2 : HB.ThR + 2].rotation = fw * Quaternion.Euler(a, 0, 0);
+                // chân trụ không với tới thì hạ hông, không để bàn chân hụt khỏi sân
+                if (ft[i].moving && ft[i].t < ft[i].dur * 0.8f) continue;
+                var j = pelvis + b[0].rotation * new Vector3(s * 0.092f, -0.04f, 0) * H; float dx = new Vector2(j.x - ank[i].x, j.z - ank[i].z).magnitude, L = 0.818f * H;
+                low = Mathf.Max(low, j.y - ank[i].y - Mathf.Sqrt(Mathf.Max(0.16f, L * L - dx * dx)));
+            }
+            drop = Mathf.Lerp(drop, Mathf.Min(low, 0.20f), 1 - Mathf.Exp(-30 * dt)); pelvis.y -= drop;
+            b[0].position = pelvis;
+            b[1].rotation = q * Quaternion.Euler(pitch * 0.62f, Mathf.Lerp(hipTwist, twist, 0.5f) - gy * 0.2f, sideLean * 0.7f);
+            b[2].rotation = q * Quaternion.Euler(pitch * 0.85f + breathe * 0.5f, twist - gy * 1.15f, sideLean - roll * 0.4f);
 
             // --- đầu nhìn bóng
-            var toBall = inv * (lookAt - b[4].position);
+            var toBall = inv * ((!swinging && post < 0.10f ? contact : lookAt) - b[4].position);
             float ha = Mathf.Atan2(toBall.x, toBall.z) * Mathf.Rad2Deg; if (Mathf.Abs(ha) > 140 && Mathf.Abs(headY) > 5) ha = Mathf.Abs(ha) * Mathf.Sign(headY);   // bóng ngay sau lưng: giữ nguyên bên đang ngoái
             float hy = headY = !glance && stride > 0.3f ? 0 : Mathf.Clamp(ha, -78, 78);
             float hp = Mathf.Clamp(-Mathf.Atan2(toBall.y, new Vector2(toBall.x, toBall.z).magnitude) * Mathf.Rad2Deg, -45, 38);
-            if (mood == Mood.Sad) { hp = 28; hy = 0; } else if (mood == Mood.Happy) { hp = -10; hy = 0; }
+            if (mood == Mood.Sad) { hp = gesture == 1 ? -24 : 28; hy = Mathf.Sin(moodT * 3f) * 9; } else if (mood == Mood.Happy) { hp = gesture == 0 ? -10 : 4; hy = 0; }
             var headT = q * Quaternion.Euler(hp * 0.8f, hy, 0);
-            b[3].rotation = Quaternion.Slerp(b[2].rotation, headT, 0.4f);
-            b[4].rotation = Quaternion.Slerp(b[4].rotation, headT, 1 - Mathf.Exp(-14 * dt));
+            headQ = Quaternion.Slerp(headQ, headT, 1 - Mathf.Exp(-15 * dt));
+            b[3].rotation = Quaternion.Slerp(b[2].rotation, headQ, 0.4f); b[4].rotation = headQ;
 
             // --- chân
             for (int i = 0; i < 2; i++)
             {
-                int th = i == 0 ? HB.ThL : HB.ThR; float s = i == 0 ? -1 : 1;
-                float k = ft[i].moving ? ft[i].t / ft[i].dur : 0;
-                float pitchF = ft[i].moving ? Mathf.Lerp(28, -14, k) * Mathf.Clamp01(speed * 0.4f) : 0;
-                var fq = Quaternion.Euler(0, ft[i].yaw + s * 9, 0);
-                var ankle = ft[i].p + Vector3.up * (0.085f * H + Mathf.Max(0, pitchF) * 0.0016f + hop + jump * (i == 0 ? 1f : 1.35f));
-                var knee = q * new Vector3(s * (0.16f + crouch * 0.9f), 0, 1f);
-                Limb(b[th], b[th + 1], ankle, knee, 0.415f * H, 0.41f * H, true);
-                b[th + 2].rotation = fq * Quaternion.Euler(pitchF + hop * 200 + jump * 95, 0, 0);
+                int th = i == 0 ? HB.ThL : HB.ThR; float s = i == 0 ? -1 : 1; var fr = b[th + 2].rotation;
+                Limb(b[th], b[th + 1], ank[i], q * new Vector3(s * Mathf.Lerp(0.16f + crouch * 0.9f, 0.05f, stride), 0, 1f), 0.415f * H, 0.41f * H, true);
+                b[th + 2].rotation = fr;
             }
 
             // --- tay
+            bool high = (swinging || post < 0.2f) && (shot == Shot.Smash || lc.y > 1.65f); float pk = 1 - Mathf.Exp(-14 * dt);
+            poleR = Vector3.Slerp(poleR, high ? new Vector3(0.85f, 0.05f, -0.5f) : Vector3.Lerp(new Vector3(0.45f, -0.75f, -0.45f), new Vector3(0.18f, -0.35f, -1f), arms), pk);
+            poleL = Vector3.Slerp(poleL, hipHand ? new Vector3(-1f, 0.1f, -0.5f) : back && shot != Shot.Serve && (swinging || post < 0.45f) ? new Vector3(-0.85f, 0.15f, -0.35f) : Vector3.Lerp(new Vector3(-0.55f, -0.75f, -0.4f), new Vector3(-0.18f, -0.35f, -1f), arms), pk);
             var wHand = root + q * (hand * 1f);
             wHand.y = hand.y * 1f + hop;
-            Limb(b[HB.UaR], b[HB.FaR], wHand, q * Vector3.Lerp(new Vector3(0.45f, -0.75f, -0.45f), new Vector3(0.08f, -0.2f, -1f), arms), 0.28f * H, 0.255f * H, false);
+            wHand = Clear(wHand, b[HB.UaR].position, q, 1);
+            Limb(b[HB.UaR], b[HB.FaR], wHand, q * Elbow(ref elbR, inv * (wHand - b[HB.UaR].position), poleR, dt), 0.28f * H, 0.255f * H, false);
             b[HB.HaR].rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(q * pface, q * pdir), -(q * pdir));
             var wl = root + q * lhand; wl.y = lhand.y + hop;
-            Limb(b[HB.UaL], b[HB.FaL], wl, q * Vector3.Lerp(new Vector3(-0.55f, -0.75f, -0.4f), new Vector3(-0.08f, -0.2f, -1f), arms), 0.28f * H, 0.255f * H, false);
+            wl = Clear(wl, b[HB.UaL].position, q, -1);
+            Limb(b[HB.UaL], b[HB.FaL], wl, q * Elbow(ref elbL, inv * (wl - b[HB.UaL].position), poleL, dt), 0.28f * H, 0.255f * H, false);
             b[HB.HaL].rotation = b[HB.FaL].rotation * Quaternion.Euler(-12, 0, 0);
             Pony(dt);
         }
 
         /// Đích của tay theo hệ người (x phải, y lên, z trước).
-        void Pose(float dt, Vector3 lc, out Vector3 h, out Vector3 d, out Vector3 f, out Vector3 l, out float tw)
+        bool hipHand; readonly Vector3[] ank = new Vector3[2];
+        void Pose(float dt, Vector3 lc, out Vector3 h, out Vector3 d, out Vector3 f, out Vector3 l, out float tw, out float th)
         {
-            float low = mood == Mood.Ready ? 0 : 1;
+            th = 0; hipHand = false;
             h = new Vector3(0.13f, 1.08f - crouch * 0.75f, 0.40f); d = new Vector3(-0.42f, 0.82f, 0.36f).normalized; f = new Vector3(0.1f, 0.1f, 1f);
             l = new Vector3(-0.13f, 1.12f - crouch * 0.75f, 0.42f); tw = 0;
             float sp = vel.magnitude;
             if (arms > 0.01f && mood == Mood.Ready && !holdBall)
-            {   // chạy: hai tay buông xuôi, đánh nhịp ngược với chân; chạy nhanh thì gập khuỷu và vung rộng hơn
-                if (ft[0].moving) beat = -Mathf.Cos(Mathf.PI * Mathf.Clamp01(ft[0].t / ft[0].dur)); else if (ft[1].moving) beat = Mathf.Cos(Mathf.PI * Mathf.Clamp01(ft[1].t / ft[1].dur));
-                float A = Mathf.Lerp(0.16f, 0.36f, Mathf.InverseLerp(1.2f, 4.2f, sp)), lift = Mathf.InverseLerp(2.5f, 4.8f, sp) * 0.05f, dn = crouch * 0.9f;
-                Vector3 Swing(float side, float s) => new Vector3(side * (0.27f - 0.05f * Mathf.Max(0, s)), 0.84f - dn + lift + Mathf.Max(0, s) * A * 0.62f + Mathf.Max(0, -s) * A * 0.18f, 0.03f + s * A);
-                h = Vector3.Lerp(h, Swing(1, beat), arms); l = Vector3.Lerp(l, Swing(-1, -beat), arms); d = Vector3.Slerp(d, new Vector3(0.10f, -0.62f + 0.45f * beat, 0.80f).normalized, arms); f = Vector3.Slerp(f, new Vector3(1, 0, 0.1f), arms);
+            {   // đi thì tay buông xuôi, chạy thì gập khuỷu đánh tay từ hông lên ngang ngực
+                float rn = Mathf.InverseLerp(1.8f, 4.2f, sp), A = Mathf.Lerp(0.15f, 0.30f, rn), y = Mathf.Lerp(0.84f, 0.99f, rn) - crouch * 0.9f;
+                Vector3 Swing(float side, float s) => new Vector3(side * (0.27f - Mathf.Lerp(0.02f, 0.11f, rn) * Mathf.Max(0, s)), y + Mathf.Max(0, s) * Mathf.Lerp(0.07f, 0.22f, rn) - Mathf.Max(0, -s) * Mathf.Lerp(-0.03f, 0.05f, rn), Mathf.Lerp(0.03f, 0.10f, rn) + s * A);
+                h = Vector3.Lerp(h, Swing(1, beat), arms); l = Vector3.Lerp(l, Swing(-1, -beat), arms); d = Vector3.Slerp(d, new Vector3(0.10f, Mathf.Lerp(-0.62f, -0.05f, rn) + 0.45f * beat, 0.80f).normalized, arms); f = Vector3.Slerp(f, new Vector3(1, 0, 0.1f), arms);
             }
             if (mood == Mood.Idle || mood == Mood.Sad)
             {
                 float w = Mathf.Sin(Time.time * 1.3f + seed) * 0.015f;
                 h = new Vector3(0.27f, 0.84f + w, 0.10f); d = new Vector3(0.12f, -0.75f, 0.62f).normalized; f = new Vector3(1, 0, 0.1f); l = new Vector3(-0.27f, 0.83f - w, 0.09f);
+                if (gesture != 0) { hipHand = true; l = new Vector3(-0.20f, 0.99f - crouch, 0.02f); }                     // chống tay vào hông
+                else if (mood == Mood.Sad && moodT < 1.1f) { h = new Vector3(0.20f, 0.92f, 0.24f + 0.06f * Mathf.Sin(moodT * 9)); }   // vỗ vợt vào đùi
+                else if (mood == Mood.Idle && moodT > 0.4f && moodT < 1.6f) { h = new Vector3(0.14f, 1.10f, 0.36f); d = new Vector3(-0.35f, 0.85f, 0.35f).normalized; l = new Vector3(-0.02f, 1.24f, 0.42f); }   // ngắm lại mặt vợt
             }
             else if (mood == Mood.Happy)
             {
                 float w = Mathf.Sin(moodT * 7f) * 0.05f;
-                h = new Vector3(0.26f, 1.86f + w, 0.14f); d = new Vector3(0.15f, 0.95f, 0.1f).normalized; l = new Vector3(-0.28f, 1.80f - w, 0.16f);
+                if (gesture == 0) { h = new Vector3(0.26f, 1.86f + w, 0.14f); d = new Vector3(0.15f, 0.95f, 0.1f).normalized; l = new Vector3(-0.28f, 1.80f - w, 0.16f); }
+                else if (gesture == 1)
+                {   // nắm tay giật xuống hai nhịp rồi buông
+                    float a = moodT < 1.2f ? Mathf.Pow(Mathf.Abs(Mathf.Cos(moodT * 5.2f)), 0.7f) : 0, keep = Mathf.Clamp01((1.7f - moodT) * 4);
+                    l = Vector3.Lerp(new Vector3(-0.27f, 0.85f, 0.08f), new Vector3(-0.17f, 1.12f + 0.24f * a, 0.30f + 0.08f * a), keep); h = new Vector3(0.28f, 0.92f, 0.12f); d = new Vector3(0.15f, -0.35f, 0.9f).normalized; f = new Vector3(1, 0, 0.1f); tw = 8 * a * keep;
+                }
+                else { float up = Mathf.Clamp01((1.5f - moodT) * 3); h = Vector3.Lerp(new Vector3(0.27f, 0.86f, 0.10f), new Vector3(0.24f, 1.80f, 0.20f), up); d = Vector3.Slerp(new Vector3(0.12f, -0.6f, 0.75f).normalized, new Vector3(0.05f, 0.98f, 0.15f).normalized, up); l = new Vector3(-0.27f, 0.85f, 0.08f); }   // giơ vợt chào
             }
             if (holdBall && !swinging) { l = new Vector3(0.16f, 0.86f, 0.40f); h = new Vector3(0.34f, 0.92f, 0.05f); d = new Vector3(0.3f, -0.5f, 0.7f).normalized; }
             var hold = serve == ServeStyle.Backhand ? new Vector3(-0.10f, 0.90f, 0.50f) : serve == ServeStyle.Drop ? new Vector3(0.12f, 1.02f, 0.46f) : new Vector3(0.16f, 0.86f, 0.40f);
@@ -176,7 +233,7 @@ namespace Pickle.View
             }
             if (swinging) swingT += dt;
             post += dt;
-            if (!swinging && post > 0.5f) return;
+            if (!swinging && post > 0.62f) return;
 
             // chọn dáng theo loại cú đánh
             Vector3 hb, db, hc, dc, hf, df; float t0, t1, t2; float side = back ? -1 : 1;
@@ -195,14 +252,14 @@ namespace Pickle.View
             }
             else if (over)
             {
-                dc = new Vector3(0.12f, 0.92f, 0.36f); hb = new Vector3(0.34f, 1.70f, -0.30f); db = new Vector3(0.1f, -0.25f, -0.95f);
+                dc = new Vector3(0.12f, 0.92f, 0.36f); hb = new Vector3(0.46f, 1.74f + jump, -0.26f); db = new Vector3(0.1f, -0.25f, -0.95f);
                 hf = new Vector3(-0.24f, 0.86f, 0.48f); df = new Vector3(-0.35f, -0.75f, 0.55f); t0 = 58; t1 = 0; t2 = -52;
             }
             else
             {
                 float dip = Mathf.InverseLerp(0.95f, 0.25f, lc.y);
                 dc = new Vector3(0.86f * side, Mathf.Lerp(0.18f, -0.72f, dip), 0.40f);
-                float a = soft ? 0.35f : shot == Shot.Lob ? 0.7f : 1f;
+                float a = soft ? 0.35f : shot == Shot.Lob ? 0.7f : 1f; a *= Mathf.Lerp(0.4f, 1, Mathf.InverseLerp(0.20f, 0.38f, swingTotal));   // bóng tới gấp thì vung gọn
                 hb = new Vector3(side * (back ? 0.30f : 0.46f), Mathf.Clamp(lc.y + (soft ? 0.05f : 0.10f), 0.55f, 1.35f), Mathf.Lerp(0.20f, -0.26f, a));
                 db = new Vector3(0.62f * side, soft ? -0.1f : 0.35f, Mathf.Lerp(0.2f, -0.72f, a));
                 hf = new Vector3(back ? 0.34f : -0.14f * a, Mathf.Min(1.55f, Mathf.Lerp(lc.y + 0.25f, shot == Shot.Lob ? 1.6f : 1.42f, a)), 0.50f);
@@ -215,50 +272,105 @@ namespace Pickle.View
             if (swinging)
             {
                 float u = swingT / swingTotal, pre = Mathf.Clamp01(u / 0.52f), go = Mathf.Clamp01((u - 0.52f) / 0.48f);
-                if (u < 0.52f) { h = Vector3.Lerp(h, hb, Ease(pre)); d = Vector3.Slerp(d, db, Ease(pre)); tw = Mathf.Lerp(0, t0, Ease(pre)); f = Vector3.Slerp(f, fc, pre); }
-                else { float g = go * go * (2 - go); var midp = Vector3.Lerp(hb, hc, 0.5f) + new Vector3(side * 0.10f, -0.05f, -0.04f); h = Hermite(hb, midp, hc, g); d = Vector3.Slerp(db, dc, g); tw = Mathf.Lerp(t0, t1, g); f = fc; }
+                if (u < 0.52f) { h = Vector3.Lerp(h, hb, Ease(pre)); d = Vector3.Slerp(d, db, Ease(pre)); tw = Mathf.Lerp(0, t0, Ease(pre)); th = Mathf.Lerp(0, t0 * 0.5f, Ease(pre)); f = Vector3.Slerp(f, fc, pre); }
+                else { float g = go * go * (2 - go); var midp = Vector3.Lerp(hb, hc, 0.5f) + (over ? new Vector3(0.16f, 0.16f, -0.02f) : new Vector3(side * 0.10f, -0.05f, -0.04f)); h = Hermite(hb, midp, hc, g); d = Vector3.Slerp(db, dc, Mathf.Pow(g, 1.35f)); tw = Mathf.Lerp(t0, t1, Ease(go * 1.15f)); th = Mathf.Lerp(t0 * 0.5f, t2 * 0.25f, Ease(go * 1.6f)); f = fc; }   // hông mở trước, rồi vai, tay, cuối cùng mới tới đầu vợt
             }
             else
             {
-                float g = Mathf.Clamp01(post / 0.17f), rel = Ease((post - 0.22f) / 0.28f); g = 1 - (1 - g) * (1 - g);
-                var hh = Vector3.Lerp(hc, hf, g); var dd = Vector3.Slerp(dc, df, g); float tt = Mathf.Lerp(t1, t2, g);
-                h = Vector3.Lerp(hh, h, rel); d = Vector3.Slerp(dd, d, rel); tw = Mathf.Lerp(tt, tw, rel); f = Vector3.Slerp(fc, f, rel);
+                float g = Mathf.Clamp01(post / 0.22f), rel = Ease((post - 0.24f) / 0.38f); g = 1 - (1 - g) * (1 - g);
+                var hh = Vector3.Lerp(hc, hf, g) + (over ? new Vector3(0.05f, 0.04f, 0.20f) * Mathf.Sin(g * Mathf.PI) : Vector3.zero); var dd = Vector3.Slerp(dc, df, g); float tt = Mathf.Lerp(t1, t2, g);
+                h = Vector3.Lerp(hh, h, rel); d = Vector3.Slerp(dd, d, rel); tw = Mathf.Lerp(tt, tw, rel); th = Mathf.Lerp(Mathf.Lerp(t2 * 0.25f, t2 * 0.5f, g), 0, rel); f = Vector3.Slerp(fc, f, rel);
             }
             if (shot == Shot.Serve && swinging && swingT / swingTotal < (serve == ServeStyle.Drop ? 0.12f : 0.5f)) l = hold;
-            else if (!back) l = Vector3.Lerp(l, over && swinging ? new Vector3(-0.22f, 1.72f, 0.34f) : new Vector3(-0.42f, 1.10f, 0.24f), 0.8f);
-            else l = Vector3.Lerp(l, new Vector3(-0.36f, 1.02f, 0.05f), post < 0.3f ? 0.8f : 0.2f);
+            else
+            {   // tay kia: chỉ theo bóng lúc lấy đà rồi thu về; trái tay thì đỡ cổ vợt rồi bung ra sau giữ thăng bằng
+                float u = swinging ? swingT / swingTotal : 1, on = swinging ? Ease(u / 0.35f) : 1 - Ease((post - 0.10f) / 0.45f), open = swinging ? Ease((u - 0.5f) / 0.5f) : 1;
+                Vector3 a0 = over ? new Vector3(-0.12f, 1.86f, 0.34f) : back ? hb + new Vector3(0.02f, 0.02f, 0.05f) : new Vector3(-0.10f, Mathf.Clamp(lc.y + 0.32f, 0.95f, 1.35f), 0.46f);
+                Vector3 a1 = over ? new Vector3(-0.20f, 1.16f, 0.24f) : back ? new Vector3(-0.44f, 0.98f, -0.20f) : new Vector3(-0.32f, 1.12f, 0.20f);
+                l = Vector3.Lerp(l, Vector3.Lerp(a0, a1, open), on * (soft ? 0.6f : 0.95f));
+            }
+        }
+
+        /// Bước chân vào cú đánh: thuận tay thì chân trái lên trước, trái tay thì chân phải.
+        float StepIn()
+        {
+            if (holdBall || shot == Shot.Serve && (swinging || post < 0.3f)) return serve == ServeStyle.Backhand ? -0.8f : 1f;
+            if (mood != Mood.Ready || !swinging && post > 0.30f || swinging && swingTotal < 0.28f) return 0;
+            return (back ? -1 : 1) * (shot == Shot.Soft ? 0.6f : 1f);
         }
 
         /// Bàn chân (cả mũi giày) không lấn vạch bếp khi vô-lê.
         Vector3 Guard(Vector3 p) { p.z = guard * Mathf.Max(guard * p.z, Court.Kitchen + 0.20f); return p; }
+        Vector3 Home(int i, Quaternion q, Vector3 root)
+        {
+            float stance = mood == Mood.Ready ? Mathf.Lerp(0.205f + (splitT < 0.6f ? 0.04f : 0), 0.075f, stride) : 0.115f, s = i == 0 ? 1 : -1;
+            return root + q * new Vector3(-s * stance, 0, s * (0.05f * (1 - stride) + 0.15f * step * (1 - loco)));
+        }
+        /// Dáng đi theo chu kỳ: mỗi chân có pha trụ (khoá đất) và pha đưa; chạy nhanh thì pha trụ ngắn, có lúc cả hai chân rời đất.
         void Feet(float dt, Quaternion q, Vector3 root, float speed)
         {
-            float stance = mood == Mood.Ready ? Mathf.Lerp(0.205f, 0.10f, stride) : 0.115f;
-            var v3 = new Vector3(vel.x, 0, vel.y);
-            float dur = Mathf.Lerp(0.23f, 0.135f, speed / 4.5f), thr = 0.09f + speed * 0.035f;
+            var v3 = new Vector3(vel.x, 0, vel.y); var lv = Quaternion.Inverse(q) * v3; bool go = speed > 0.55f;
+            loco = Mathf.MoveTowards(loco, go ? 1 : 0, dt * 6);
+            float fwd = speed > 0.1f ? Mathf.Clamp01(lv.z / speed) : 0, sideways = speed > 0.1f ? Mathf.Abs(lv.x) / speed : 0;
+            // bước/giây và tỉ lệ chạm đất: đi bộ ~2, chạy ~3.5; lướt ngang và lùi thì bước ngắn, dồn hơn
+            float cad = Mathf.Lerp(Mathf.Lerp(2.7f, 4.6f, Mathf.InverseLerp(0.6f, 3.6f, speed)), Mathf.Lerp(2.0f, 3.6f, Mathf.InverseLerp(1f, 4.4f, speed)), fwd * fwd);
+            cycle = 2 / cad; duty = Mathf.Lerp(Mathf.Lerp(0.60f, 0.48f, Mathf.InverseLerp(1f, 3.5f, speed)), Mathf.Lerp(0.62f, 0.37f, Mathf.InverseLerp(1.6f, 4.2f, speed)), fwd * fwd);
+            float run = Mathf.InverseLerp(1.8f, 4.2f, speed), stanceT = duty * cycle; sinceLift += dt;
             for (int i = 0; i < 2; i++)
             {
                 if (!ft[i].moving) continue;
-                ft[i].t += dt; float k = Mathf.Clamp01(ft[i].t / ft[i].dur);
-                var home = root + q * new Vector3(i == 0 ? -stance : stance, 0, i == 0 ? 0.05f : -0.05f) + v3 * ft[i].dur * 0.75f;
-                ft[i].to = Vector3.Lerp(ft[i].to, home, 0.35f);
-                float e = Ease(k);
-                ft[i].p = Vector3.Lerp(ft[i].from, ft[i].to, e) + Vector3.up * Mathf.Sin(k * Mathf.PI) * (0.045f + speed * 0.026f);
+                ft[i].t += dt; float k = Mathf.Clamp01(ft[i].t / ft[i].dur), left = Mathf.Max(0, ft[i].dur - ft[i].t);
+                var land = Land(i, q, root, v3 * (left + stanceT * 0.42f));
+                ft[i].to = Vector3.Lerp(ft[i].to, land, (1 - Mathf.Exp(-20 * dt)) * (1 - k * k));
+                if (guard != 0) ft[i].to = Guard(ft[i].to);
+                float e = Ease(k); ft[i].p = Vector3.Lerp(ft[i].from, ft[i].to, e) + Vector3.up * Mathf.Sin(Mathf.Pow(k, 0.8f) * Mathf.PI) * ft[i].h;
                 ft[i].yaw = Mathf.LerpAngle(ft[i].yawFrom, yaw, e);
-                if (guard != 0) { ft[i].p = Guard(ft[i].p); ft[i].to = Guard(ft[i].to); }
+                if (guard != 0) ft[i].p = Guard(ft[i].p);
                 if (k >= 1) { ft[i].moving = false; ft[i].p.y = 0; }
             }
-            if (ft[0].moving || ft[1].moving) return;
-            float worst = 0; int w = -1;
-            for (int i = 0; i < 2; i++)
+            int w = -1;
+            if (go)
             {
-                var home = root + q * new Vector3(i == 0 ? -stance : stance, 0, i == 0 ? 0.05f : -0.05f);
-                float err = (ft[i].p - home).magnitude + Mathf.Abs(Mathf.DeltaAngle(ft[i].yaw, yaw)) * 0.004f;
-                if (err > worst) { worst = err; w = i; }
+                bool fresh = sinceLift > cycle; int next = 1 - lastFoot;
+                if (fresh) { float a = Vector3.Dot(ft[0].p - ft[1].p, v3); next = sideways > 0.7f ? (lv.x < 0 ? 0 : 1) : a < 0 ? 0 : 1; }   // lướt ngang: chân cùng phía đi trước; còn lại: chân sau bước trước
+                bool lead = sideways > 0.7f && next == (lv.x < 0 ? 0 : 1);
+                float wait = cycle * 0.5f * (1 + (sideways > 0.7f ? (lead ? 0.22f : -0.22f) : 0));
+                float lag = Vector3.Dot(Home(next, q, root) - ft[next].p, v3.normalized);
+                if (!ft[next].moving && (fresh || sinceLift >= wait || lag > 0.56f && sinceLift > wait * 0.6f)) w = next;
             }
-            if (worst < thr) return;
-            ft[w].moving = true; ft[w].t = 0; ft[w].dur = dur; ft[w].from = ft[w].p; ft[w].yawFrom = ft[w].yaw;
-            ft[w].to = root + q * new Vector3(w == 0 ? -stance : stance, 0, 0) + v3 * dur * 0.75f;
+            else if (!ft[0].moving && !ft[1].moving)
+            {
+                float worst = 0.09f;
+                for (int i = 0; i < 2; i++) { float err = (ft[i].p - Home(i, q, root)).magnitude + Mathf.Abs(Mathf.DeltaAngle(ft[i].yaw, yaw)) * 0.004f; if (err > worst) { worst = err; w = i; } }
+            }
+            if (w < 0) return;
+            float dur = go ? (1 - duty) * cycle : 0.22f;
+            ft[w].moving = true; ft[w].t = 0; ft[w].dur = dur; ft[w].from = ft[w].p; ft[w].yawFrom = ft[w].yaw; ft[w].pitchFrom = ft[w].pitch;
+            ft[w].h = go ? Mathf.Lerp(0.07f, Mathf.Lerp(0.08f, 0.27f, run), fwd * fwd) : 0.05f;
+            ft[w].to = Land(w, q, root, v3 * (dur + stanceT * 0.42f)); if (guard != 0) ft[w].to = Guard(ft[w].to); lastFoot = w; sinceLift = 0;
+        }
+        /// Chỗ đặt chân, không cho hai chân vướng hay bắt chéo nhau khi lướt ngang.
+        Vector3 Land(int i, Quaternion q, Vector3 root, Vector3 ahead)
+        {
+            var p = Home(i, q, root) + ahead; if (stride > 0.5f) return p;
+            var o = ft[1 - i].moving ? ft[1 - i].to : ft[1 - i].p; var d = Quaternion.Inverse(q) * (p - o); float s = i == 0 ? -1 : 1, gap = 0.17f - d.x * s;
+            return gap > 0 ? p + q * new Vector3(s * gap, 0, 0) : p;
+        }
+
+        Vector3 elbR, elbL;
+        /// Bàn tay không đi xuyên qua vai: tay vợt vòng ra trước, tay kia vòng ra ngoài.
+        static Vector3 Clear(Vector3 h, Vector3 shoulder, Quaternion q, float side)
+        {
+            const float M = 0.25f; var d = Quaternion.Inverse(q) * (h - shoulder); if (d.sqrMagnitude >= M * M) return h;
+            if (side > 0) d.z = Mathf.Sqrt(M * M - d.x * d.x - d.y * d.y); else d.x = -Mathf.Sqrt(M * M - d.z * d.z - d.y * d.y);
+            return shoulder + q * d;
+        }
+        /// Hướng khuỷu có quán tính: khi tay gần thẳng hàng với hướng mong muốn thì giữ phía cũ, không lật đột ngột.
+        static Vector3 Elbow(ref Vector3 mem, Vector3 arm, Vector3 want, float dt)
+        {
+            if (mem == Vector3.zero) mem = want; float k = 1 - Mathf.Exp(-16 * dt);
+            var v = Vector3.ProjectOnPlane(mem, arm) * (1 - k) + Vector3.ProjectOnPlane(want.normalized, arm) * k; if (v.sqrMagnitude < 1e-5f) v = Vector3.ProjectOnPlane(Vector3.down + Vector3.back * 0.1f, arm);
+            return mem = v.normalized;
         }
 
         /// IK hai khúc; trục -Y của xương chỉ về khớp kế tiếp.
