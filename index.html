@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pickble Ball CenterPoint</title>
-<link rel="icon" type="image/png" href="icon.png?v=261228112734"><link rel="apple-touch-icon" href="icon.png?v=261228112734">
+<link rel="icon" type="image/png" href="icon.png?v=261228125731"><link rel="apple-touch-icon" href="icon.png?v=261228125731">
 <style>
 html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
@@ -14,11 +14,11 @@ html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
-<div id="l"><img src="logo.png?v=261228112734" alt="Pickble Ball CenterPoint" style="width:min(420px,70vw,90vh);height:auto"><span id="t">Đang tải…</span><div id="b"><div id="f"></div></div></div>
-<script src="Build/WebGL.loader.js?v=261228112734"></script>
+<div id="l"><img src="logo.png?v=261228125731" alt="Pickble Ball CenterPoint" style="width:min(420px,70vw,90vh);height:auto"><span id="t">Đang tải…</span><div id="b"><div id="f"></div></div></div>
+<script src="Build/WebGL.loader.js?v=261228125731"></script>
 <script>
 createUnityInstance(document.getElementById('c'),{
-  dataUrl:'Build/WebGL.data?v=261228112734',frameworkUrl:'Build/WebGL.framework.js?v=261228112734',codeUrl:'Build/WebGL.wasm?v=261228112734',
+  dataUrl:'Build/WebGL.data?v=261228125731',frameworkUrl:'Build/WebGL.framework.js?v=261228125731',codeUrl:'Build/WebGL.wasm?v=261228125731',
   streamingAssetsUrl:'StreamingAssets',companyName:"Hong Hoa",productName:"Pickble Ball CenterPoint",productVersion:"0.1.0",
   cacheControl:function(u){return /\?v=/.test(u)?'immutable':'must-revalidate'},matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
 },function(p){document.getElementById('f').style.width=p*100+'%';document.getElementById('t').textContent=p<0.9?'Đang tải… '+Math.round(p/0.9*100)+'%':'Sắp vào sân…'}).then(function(g){window.unity=g;document.getElementById('l').remove()}).catch(function(e){document.getElementById('t').textContent='Không tải được game: '+e});
