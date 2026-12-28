@@ -1,0 +1,306 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Pickle.Tests
+{
+    public class RulesTests
+    {
+        [Test] public void FirstTeamGetsOnlyOneServer()
+        {
+            var r = new Rules(11, 0) { server = 0 };
+            Assert.AreEqual(2, r.serverNumber);
+            Assert.AreEqual(RallyResult.SideOut, r.EndRally(1));
+            Assert.AreEqual(1, r.servingTeam);
+            Assert.AreEqual(1, r.serverNumber);
+            Assert.AreEqual(0, r.score[0] + r.score[1]);
+        }
+
+        [Test] public void ServingTeamScoresAndSwitchesSides()
+        {
+            var r = new Rules(11, 0) { server = 0 };
+            Assert.IsTrue(r.ServeFromRight);
+            r.EndRally(0);
+            Assert.AreEqual(1, r.score[0]);
+            Assert.AreEqual(0, r.server);
+            Assert.IsFalse(r.ServeFromRight);
+        }
+
+        [Test] public void SecondServerThenSideOut()
+        {
+            var r = new Rules(11, 0) { server = 0 };
+            r.EndRally(1);
+            int first = r.server;
+            Assert.AreEqual(RallyResult.SecondServer, r.EndRally(0));
+            Assert.AreEqual(1 - first, r.server);
+            Assert.AreEqual(RallyResult.SideOut, r.EndRally(0));
+            Assert.AreEqual(0, r.servingTeam);
+        }
+
+        [Test] public void MustWinByTwo()
+        {
+            var r = new Rules(11, 0);
+            r.score[0] = 11; r.score[1] = 10;
+            Assert.AreEqual(-1, r.Winner);
+            r.score[0] = 12;
+            Assert.AreEqual(0, r.Winner);
+        }
+
+        [Test] public void TwoBounceRuleAndKitchen()
+        {
+            var r = new Rules(11, 0) { server = 0 };
+            r.BeginRally();
+            r.OnHit(0, false);
+            Assert.AreEqual(Fault.TwoBounceRule, r.OnHit(1, false));
+            r.BeginRally();
+            r.OnHit(0, false); Assert.AreEqual(-1, r.OnBounce(new Vector3(-1.5f, 0, 5), out _));
+            r.OnHit(1, false); Assert.AreEqual(-1, r.OnBounce(new Vector3(1, 0, -5), out _));
+            Assert.AreEqual(Fault.None, r.OnHit(0, false));
+            Assert.AreEqual(Fault.KitchenVolley, r.OnHit(1, true));
+        }
+
+        [Test] public void ServeMustLandDiagonalPastKitchen()
+        {
+            var r = new Rules(11, 0) { server = 0 };
+            Vector3 good = new Vector3(-1.5f, 0, 5), wrong = new Vector3(1.5f, 0, 5), shortBall = new Vector3(-1.5f, 0, 1.5f);
+            r.BeginRally(); r.OnHit(0, false); Assert.AreEqual(-1, r.OnBounce(good, out _));
+            r.BeginRally(); r.OnHit(0, false); Assert.AreEqual(0, r.OnBounce(wrong, out var f1)); Assert.AreEqual(Fault.ServeOut, f1);
+            r.BeginRally(); r.OnHit(0, false); Assert.AreEqual(0, r.OnBounce(shortBall, out var f2)); Assert.AreEqual(Fault.ServeShort, f2);
+        }
+
+        [Test] public void SecondBounceLosesRallyAndLinesAreIn()
+        {
+            var r = new Rules(11, 0);
+            r.BeginRally(); r.OnHit(0, false); r.OnBounce(new Vector3(-1, 0, 5), out _); r.OnHit(1, false);
+            Assert.AreEqual(-1, r.OnBounce(new Vector3(Court.HalfW, 0, -Court.HalfL), out _));
+            Assert.AreEqual(0, r.OnBounce(new Vector3(0, 0, -9), out var f)); Assert.AreEqual(Fault.DoubleBounce, f);
+        }
+    }
+
+    public class SimTests
+    {
+        [Test] public void SolvedShotLandsOnTarget()
+        {
+            var path = new List<BallSample>();
+            foreach (var z in new[] { 1.4f, 4f, 6.3f })
+            {
+                var t = new Vector3(1.2f, Court.BallR, z);
+                var v = BallPath.SolveOverNet(new Vector3(-1, 0.8f, -5), t, 12f, 0.1f);
+                BallPath.Compute(new Vector3(-1, 0.8f, -5), v, path);
+                var land = path.First(s => s.mark == BallMark.Bounce).pos;
+                Assert.Less((land - t).magnitude, 0.25f);
+            }
+        }
+
+        [Test] public void LowBallHitsNet()
+        {
+            var path = new List<BallSample>();
+            BallPath.Compute(new Vector3(0, 0.5f, -3), new Vector3(0, 0, 12), path);
+            Assert.IsTrue(path.Any(s => s.mark == BallMark.Net));
+            Assert.IsTrue(path.All(s => s.pos.z < 0));
+        }
+
+        /// Chạy nhiều trận máy đấu máy: trận phải kết thúc, đường bóng đủ dài, lỗi đa dạng.
+        [TestCase(Level.Easy)] [TestCase(Level.Normal)] [TestCase(Level.Pro)]
+        public void AiMatchesFinishWithRealRallies(Level level)
+        {
+            var hits = new List<int>(); var faults = new Dictionary<Fault, int>(); var wins = new int[2]; float secs = 0; int smash = 0, smashWin = 0; float smashV = 0, driveV = 0; int drives = 0;
+            System.Threading.Tasks.Parallel.For(0, 12, seed =>
+            {
+                int cur = 0; bool ls = false; int lt = 0;
+                var m = new MatchSim(7, level, false, seed);
+                m.onEvent = e =>
+                {
+                    if (e.kind == EvKind.Hit) { cur++; ls = e.shot == Shot.Smash; lt = e.team; float v = m.ballVel.magnitude; lock (hits) { if (ls) { smash++; smashV += v; } else if (e.shot == Shot.Drive) { drives++; driveV += v; } } }
+                    if (e.kind == EvKind.Result && ls && e.team == lt) lock (hits) smashWin++;
+                    if (e.kind == EvKind.Fault) lock (hits) { hits.Add(cur); cur = 0; faults.TryGetValue(e.fault, out var n); faults[e.fault] = n + 1; }
+                };
+                int i = 0;
+                for (; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++)
+                {
+                    m.Step(HumanInput.None);
+                    foreach (var a in m.agents) Assert.IsFalse(float.IsNaN(a.pos.x));
+                }
+                Assert.AreEqual(Phase.MatchOver, m.phase, "trận không kết thúc, seed " + seed);
+                lock (hits) { wins[m.rules.Winner]++; secs += i / 120f; }
+            });
+            Debug.Log($"[STATS] {level}: rallies={hits.Count} avgHits={hits.Average():0.0} max={hits.Max()} wins={wins[0]}-{wins[1]} avgMatch={secs / 12:0}s faults={string.Join(",", faults.Select(k => k.Key + ":" + k.Value))} | smash={smash} ({smash / (float)hits.Count:0.00}/rally) win={smashWin} speed={smashV / Mathf.Max(1, smash):0.0} vs drive={driveV / Mathf.Max(1, drives):0.0}");
+            Assert.Greater(smash / (float)hits.Count, 0.25f, "phải có smash thường xuyên"); Assert.Greater(smashV / smash, driveV / drives * 1.25f, "smash phải nhanh hơn hẳn drive");
+            Assert.Greater(hits.Average(), 4.0);
+            Assert.Less(hits.Average(), 40.0);
+            Assert.GreaterOrEqual(faults.Count, 3);
+            Assert.IsFalse(faults.ContainsKey(Fault.TwoBounceRule));
+        }
+
+        /// Người chơi giữ nút Mạnh như bình thường (bấm khi bóng sang, đôi lúc thả sớm) phải gặp smash đều.
+        [Test] public void HumanGetsSmashes([Values(Level.Easy, Level.Normal, Level.Pro)] Level level)
+        {
+            int smash = 0, hit = 0, rallies = 0, win = 0; float v = 0, secs = 0; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, 40, seed =>
+            {
+                float hold = 0; var rnd = new System.Random(seed); int btn = 0; float stop = 1; bool mine = false;
+                var m = new MatchSim(7, level, true, seed);
+                m.onEvent = e => { lock (gate) { if (e.kind == EvKind.Hit && e.shot != Shot.Serve) { mine = e.agent == 0 && e.shot == Shot.Smash; if (e.agent == 0) { hit++; if (mine) { smash++; v += m.ballVel.magnitude; } } } if (e.kind == EvKind.Result) { rallies++; if (mine && e.team == 0) win++; mine = false; } } };
+                for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++)
+                {
+                    var inp = HumanInput.None; bool inc = m.phase == Phase.Rally && m.responder == 0 && m.rules.lastTeam == 1;
+                    if (!inc && hold == 0) { btn = rnd.Next(10) < 8 ? 0 : 1; stop = rnd.Next(2) == 0 ? 9f : 0.4f + (float)rnd.NextDouble() * 0.6f; }
+                    bool want = inc && hold < stop || (m.HumanServing && m.phaseTime > 1.5f && m.phaseTime % 1f < 0.4f);
+                    if (want) { inp.held = btn; hold += MatchSim.Dt; inp.power = Mathf.Clamp01(hold / 0.85f); } else if (hold > 0 && !inc) { inp.released = btn; inp.power = Mathf.Clamp01(hold / 0.85f); hold = 0; } else if (hold > 0 && hold < 50) { inp.released = btn; inp.power = Mathf.Clamp01(hold / 0.85f); hold = 99; }
+                    m.Step(inp); lock (gate) secs += MatchSim.Dt;
+                }
+            });
+            Debug.Log($"[STATS] human smash {level}: {smash} of {hit} hits, {smash / (float)rallies:0.00}/rally, one per {secs / Mathf.Max(1, smash):0}s, speed={v / Mathf.Max(1, smash):0.0}, outright wins={win}");
+            Assert.Greater(smash / (float)rallies, 0.35f);
+        }
+
+        /// Người chơi chỉ bấm nút (tự chạy bật) vẫn đỡ và giao được bóng.
+        [Test] public void ButtonOnlyHumanCanPlay()
+        {
+            int mateHits = 0, humanHits = 0, humanServes = 0, wins = 0, done = 0; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, 8, seed =>
+            {
+                float hold = 0; int btn = 0; var rnd = new System.Random(seed);
+                var m = new MatchSim(7, Level.Easy, true, seed);
+                m.onEvent = e => { if (e.kind == EvKind.Hit && e.agent == 1 && e.shot != Shot.Serve) lock (gate) mateHits++; if (e.kind == EvKind.Hit && e.agent == 0) lock (gate) { if (e.shot == Shot.Serve) humanServes++; else humanHits++; } };
+                for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++)
+                {
+                    var inp = HumanInput.None;
+                    bool incoming = m.phase == Phase.Rally && m.responder == 0 && m.rules.lastTeam == 1;
+                    bool want = incoming || (m.HumanServing && m.phaseTime > 1.5f && m.phaseTime % 1f < 0.4f);
+                    if (want)
+                    {
+                        if (hold == 0) btn = rnd.Next(10) < 5 ? 0 : rnd.Next(5) < 4 ? 1 : 2;
+                        inp.held = btn; hold += MatchSim.Dt; inp.power = Mathf.Clamp01(hold);
+                    }
+                    else if (hold > 0) { inp.released = btn; inp.power = Mathf.Clamp01(hold); hold = 0; }
+                    m.Step(inp);
+                }
+                lock (gate) { if (m.phase == Phase.MatchOver) done++; if (m.rules.Winner == 0) wins++; }
+            });
+            Assert.AreEqual(8, done);
+            Debug.Log($"[STATS] human hits={humanHits} mate hits={mateHits} serves={humanServes} wins={wins}/8");
+            Assert.Greater(humanHits, 30); Assert.Greater(humanServes, 5);
+            float share = mateHits / (float)(mateHits + humanHits); Assert.That(share, Is.InRange(0.3f, 0.7f), "đồng đội phải đánh cân với người chơi");
+        }
+
+        /// Người chơi không bấm gì trong pha bóng: đồng đội phải tự đỡ được một phần.
+        [Test] public void PartnerCoversIdleHuman()
+        {
+            int mate = 0; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, 6, seed =>
+            {
+                var m = new MatchSim(7, Level.Easy, true, seed); float hold = 0;
+                m.onEvent = e => { if (e.kind == EvKind.Hit && e.agent == 1 && e.shot != Shot.Serve) lock (gate) mate++; };
+                for (int i = 0; i < 120 * 60 * 6 && m.phase != Phase.MatchOver; i++)
+                {
+                    var inp = HumanInput.None; if (m.HumanServing && m.phaseTime > 1.5f && m.phaseTime % 1f < 0.4f) { inp.held = 0; hold = inp.power = 0.4f; } else if (hold > 0) { inp.released = 0; inp.power = hold; hold = 0; }
+                    m.Step(inp);
+                }
+            });
+            Debug.Log($"[STATS] idle human: mate hits={mate}"); Assert.Greater(mate, 25);
+        }
+
+        [Test] public void ServesUseManyStyles()
+        {
+            var seen = new int[5]; int repeat = 0, last = -1, bad = 0, n = 0;
+            for (int seed = 0; seed < 4; seed++)
+            {
+                var m = new MatchSim(11, Level.Normal, false, seed);
+                m.onEvent = e => { if (e.kind == EvKind.Hit && e.shot == Shot.Serve) { int s = (int)m.agents[e.agent].serveStyle; seen[s]++; if (s == last) repeat++; last = s; if (e.pos.y > 0.95f) bad++; n++; } };
+                for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++) m.Step(HumanInput.None); last = -1;
+            }
+            Debug.Log("[STATS] serve styles " + string.Join(",", seen)); Assert.IsTrue(seen.All(x => x > n / 12)); Assert.AreEqual(0, repeat); Assert.AreEqual(0, bad);
+        }
+
+        [Test] public void RosterIsComplete()
+        {
+            CollectionAssert.AreEqual(new[] { "Tuấn Anh", "Linh", "Toàn", "Trang", "Thuận", "Thuỳ", "Đăng", "Hương" }, GameConfig.Roster.Select(c => c.name));
+            Assert.AreEqual(4, GameConfig.DefaultCast.Distinct().Count());
+        }
+        [Test] public void CupRunsThreeRoundsAndSurvivesSaving()
+        {
+            for (int seed = 0; seed < 50; seed++)
+            {
+                var c = Cup.New(3, 5, new System.Random(seed)); var seen = new System.Collections.Generic.HashSet<int>();
+                for (int r = 0; r < 3; r++)
+                {
+                    c = Cup.Unpack(c.Pack()); Assert.NotNull(c); Assert.AreEqual(r, c.round);
+                    var q = c.Cast; Assert.AreEqual(3, q[0]); Assert.AreEqual(5, q[1]); Assert.IsTrue(seen.Add(q[2]) && seen.Add(q[3]));
+                    if (r < 2) Assert.IsFalse(GameConfig.Roster[q[2]].alt || GameConfig.Roster[q[3]].alt);
+                    Assert.AreEqual(r == 2, c.Win(11, 5));
+                }
+                Assert.AreEqual(6, seen.Count);
+            }
+            Assert.IsNull(Cup.Unpack("")); Assert.IsNull(Cup.Unpack(null)); Assert.IsNull(Cup.Unpack("1,1,2,3,4,5,6,7,0,0,0,0,0,0,0")); Assert.IsNull(Cup.Unpack("x"));
+        }
+        [Test] public void FeetOnKitchenLineCount()
+        {
+            Assert.IsTrue(Court.InKitchen(new Vector2(0, -Court.Kitchen)), "đứng trên vạch");
+            Assert.IsTrue(Court.InKitchen(new Vector2(1, Court.Kitchen + 0.15f)), "mũi giày chạm vạch");
+            Assert.IsFalse(Court.InKitchen(new Vector2(1, Court.VolleyLine)));
+            Assert.IsFalse(Court.InKitchen(new Vector2(Court.HalfW + 0.5f, 1)), "ngoài biên dọc không phải bếp");
+            var r = new Rules(11, 0); r.BeginRally(); r.OnHit(0, false); r.OnBounce(new Vector3(-1.5f, 0, 5), out _); r.OnHit(1, false); r.OnBounce(new Vector3(1, 0, -5), out _); r.OnHit(0, false); r.OnBounce(new Vector3(1, 0, 1), out _);
+            Assert.AreEqual(Fault.None, r.OnHit(1, true), "bóng đã nảy thì được đứng trong bếp đánh");
+        }
+
+        /// Mọi cú vô-lê: chân trong bếp thì phải bị bắt lỗi ngay; máy không bao giờ phạm, không ai bị dịch chuyển tức thời.
+        [Test] public void KitchenRuleIsAlwaysEnforced([Values(Level.Easy, Level.Normal, Level.Pro)] Level lv, [Values(false, true)] bool rushNet)
+        {
+            int volleys = 0, bad = 0, missed = 0, ai = 0, momentum = 0, kitchenBounce = 0, humanFaults = 0; float jump = 0; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, 10, seed =>
+            {
+                MatchSim m = null; bool bounced = false, expect = false; int who = -1; float after = 0;
+                m = new MatchSim(7, lv, true, 900 + seed) { onEvent = e => { lock (gate) {
+                    if (e.kind == EvKind.Bounce) bounced = true;
+                    if (e.kind == EvKind.Hit) { if (expect) missed++; expect = false; bool inside = Court.InKitchen(m.agents[e.agent].pos); if (e.shot != Shot.Serve && !bounced) { volleys++; who = e.agent; after = 0.4f; if (inside) { bad++; expect = true; if (e.agent > 0) ai++; } } else { who = -1; if (inside) kitchenBounce++; } bounced = false; }
+                    if (e.kind == EvKind.Fault) { if (e.fault == Fault.KitchenVolley) { if (who > 0) ai++; else humanFaults++; if (!expect) momentum++; } else if (expect) missed++; expect = false; who = -1; } } } };
+                bool down = false; var last = new Vector2[4]; for (int k = 0; k < 4; k++) last[k] = m.agents[k].pos;
+                for (int i = 0; i < 120 * 60 * 10 && m.phase != Phase.MatchOver; i++)
+                {
+                    var inp = HumanInput.None; bool want = i % 90 < 60; if (want) { inp.held = i / 90 % 3 == 2 ? 1 : 0; inp.power = 0.6f; } else if (down) { inp.released = 0; inp.power = 0.6f; } down = want; if (rushNet && m.phase == Phase.Rally) inp.move = new Vector2(0, 1); m.Step(inp);
+                    lock (gate) { if (who >= 0 && after > 0) { after -= MatchSim.Dt; if (m.phase == Phase.Rally && Court.InKitchen(m.agents[who].pos)) missed++; } for (int k = 0; k < 4; k++) { jump = Mathf.Max(jump, (m.agents[k].pos - last[k]).magnitude); last[k] = m.agents[k].pos; } }
+                }
+            });
+            Debug.Log($"[STATS] kitchen {lv} rush={rushNet}: volleys={volleys} inside={bad} missed={missed} ai={ai} momentum={momentum} humanFaults={humanFaults} legal kitchen hits after bounce={kitchenBounce} maxStep={jump:0.000}m");
+            Assert.AreEqual(0, missed); Assert.AreEqual(0, ai); Assert.Greater(volleys, 40); Assert.Greater(kitchenBounce, 5); Assert.Less(jump, 0.2f); if (lv != Level.Pro) Assert.AreEqual(0, humanFaults); else if (rushNet) Assert.Greater(humanFaults, 0);
+        }
+
+        /// Trận bốn cao thủ phải mãn nhãn: pha bóng dài, nhiều smash, hai bên cân sức, trận vẫn kết thúc.
+        [Test] public void MastersPutOnAShow()
+        {
+            var len = new List<int>(); int smash = 0, saved = 0, done = 0, w0 = 0; float secs = 0; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, 24, seed =>
+            {
+                MatchSim m = null; bool sm = false; var sk = Enumerable.Range(0, 4).Select(i => Skill.Master(GameConfig.Roster[(seed + i * 3) % 8])).ToArray();
+                m = new MatchSim(11, Level.Pro, false, seed, sk, true) { onEvent = e => { lock (gate) { if (e.kind == EvKind.Hit) { if (sm) saved++; sm = e.shot == Shot.Smash; if (sm) smash++; } if (e.kind == EvKind.Fault) { sm = false; len.Add(m.rules.hitCount); } } } };
+                int i = 0; for (; i < 120 * 60 * 40 && m.phase != Phase.MatchOver; i++) m.Step(HumanInput.None); lock (gate) { if (m.phase == Phase.MatchOver) { done++; if (m.rules.Winner == 0) w0++; } secs += i / 120f; }
+            });
+            Debug.Log($"[STATS] masters {GameConfig.MasterEdge}/{GameConfig.MasterSloppy}: avgHits={len.Average():0.0} max={len.Max()} over10={len.Count(x => x >= 10) * 100 / len.Count}% smash/rally={smash / (float)len.Count:0.00} smashes returned={saved}/{smash} team1 wins={w0}/24 match={secs / 24 / 60:0.0}min done={done}");
+            Assert.AreEqual(24, done); Assert.That(len.Average(), Is.InRange(9, 22)); Assert.Greater(smash / (float)len.Count, 0.8f); Assert.Greater(saved, smash * 0.35f); Assert.That(w0, Is.InRange(5, 19)); Assert.Less(secs / 24, 60 * 16);
+        }
+
+        /// Bóng không vọt lên trời, đồng đội không chạy xuyên nhau, bóng ra ngoài kết thúc nhanh.
+        [TestCase(Level.Easy)] [TestCase(Level.Normal)] [TestCase(Level.Pro)] public void NoMoonballsAndPartnersKeepApart(Level lv)
+        {
+            float top = 0, hit = 0, outWait = 0; int high = 0, hits = 0, bumps = 0, close = 0, steps = 0, outs = 0, rallies = 0; var was = new bool[2];
+            for (int seed = 0; seed < 6; seed++)
+            {
+                MatchSim m = null; float t = 0, crossed = -1; bool lob = false;
+                m = new MatchSim(11, lv, true, 700 + seed) { onEvent = e => {
+                    if (e.kind == EvKind.Hit) { hits++; lob = e.shot == Shot.Lob; float a = m.path.Max(x => x.pos.y); top = Mathf.Max(top, a); if (a > (lob ? 6.2f : 4.3f)) high++; crossed = -1; }
+                    if (e.kind == EvKind.Fault) { rallies++; if (e.fault == Fault.Out && crossed >= 0) { outs++; outWait += t - crossed; } } } };
+                bool down = false;
+                for (int i = 0; i < 120 * 60 * 8 && m.phase != Phase.MatchOver; i++)
+                {
+                    t += MatchSim.Dt; var inp = HumanInput.None; bool want = i % 90 < 60; if (want) { inp.held = i / 90 % 3 == 2 ? 1 : 0; inp.power = 0.6f; } else if (down) { inp.released = i / 90 % 3 == 2 ? 1 : 0; inp.power = 0.6f; } down = want; m.Step(inp);
+                    if (m.phase == Phase.Rally && crossed < 0 && (Mathf.Abs(m.ballPos.x) > Court.HalfW + 0.4f || Mathf.Abs(m.ballPos.z) > Court.HalfL + 0.4f)) crossed = t;
+                    if (m.phase == Phase.Rally || m.phase == Phase.ServePrep) for (int k = 0; k < 2; k++) { float d = (m.agents[k * 2].pos - m.agents[k * 2 + 1].pos).magnitude; steps++; if (d < 0.8f) close++; bool b = d < 0.72f; if (b && !was[k]) bumps++; was[k] = b; }
+                }
+            }
+            Debug.Log($"[STATS] space {lv}: top={top:0.0}m high={high}/{hits} bumps={bumps} per {rallies} rallies close={100f * close / steps:0.00}% out-wait={outWait / Mathf.Max(1, outs):0.00}s n={outs}");
+            Assert.AreEqual(0, high); Assert.Less(bumps, rallies * 0.06f);
+        }
+    }
+}

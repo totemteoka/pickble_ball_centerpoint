@@ -1,0 +1,41 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Pickle.UI
+{
+    public class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        public RectTransform knob; public float radius = 46; public Vector2 value; RectTransform rt;
+        void Awake() => rt = (RectTransform)transform;
+        public void OnPointerDown(PointerEventData e) => OnDrag(e);
+        public void OnDrag(PointerEventData e)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, e.position, e.pressEventCamera, out var p);
+            value = Vector2.ClampMagnitude(p / radius, 1); knob.anchoredPosition = value * radius;
+        }
+        public void OnPointerUp(PointerEventData e) => Clear();
+        void OnDisable() => Clear();
+        void Clear() { value = Vector2.zero; if (knob) knob.anchoredPosition = Vector2.zero; }
+    }
+
+    /// Giữ để lấy lực, trượt để nhắm, thả để đánh.
+    public class ShotButton : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        public int id; public bool down, released; public Vector2 aim; Vector2 start; int ptr = -99;
+        public void OnPointerDown(PointerEventData e) { if (down) return; down = true; ptr = e.pointerId; aim = Vector2.zero; start = e.position; transform.localScale = Vector3.one * 0.93f; }
+        public void OnDrag(PointerEventData e) { if (e.pointerId != ptr) return; aim = Vector2.ClampMagnitude((e.position - start) / (90f * transform.lossyScale.x), 1); if (aim.magnitude < 0.16f) aim = Vector2.zero; }
+        public void OnPointerUp(PointerEventData e) { if (e.pointerId != ptr) return; if (down) released = true; Reset(); }
+        void OnDisable() { released = false; Reset(); }
+        void Reset() { down = false; ptr = -99; transform.localScale = Vector3.one; }
+    }
+
+    public class SafeArea : MonoBehaviour
+    {
+        Rect last;
+        void Update()
+        {
+            var s = Screen.safeArea; if (s == last || Screen.width < 1) return; last = s; var r = (RectTransform)transform;
+            r.anchorMin = new Vector2(s.xMin / Screen.width, s.yMin / Screen.height); r.anchorMax = new Vector2(s.xMax / Screen.width, s.yMax / Screen.height); r.offsetMin = r.offsetMax = Vector2.zero;
+        }
+    }
+}

@@ -1,0 +1,52 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Pickle.UI
+{
+    /// Bảng giải đấu và phần thống kê sau trận.
+    public partial class Hud
+    {
+        GameObject cupP; Text cupTeam; readonly Text[] cupAt = new Text[3], cupVs = new Text[3], cupSt = new Text[3]; readonly Image[] cupLine = new Image[3]; readonly CanvasGroup[] cupG = new CanvasGroup[3];
+        void BuildCup()
+        {
+            var root = Fill("Cup", transform); cupP = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, 0.62f), true); var r = Fill("in", root); var C = Vector2.one * 0.5f;
+            Tx(r, "PICKBALL CENTERPOINT CUP", 38, Gold, C, new Vector2(0, 318), new Vector2(740, 50), w: true); cupTeam = Tx(r, "", 28, Color.white, C, new Vector2(0, 262), new Vector2(700, 40));
+            for (int i = 0; i < 3; i++)
+            {
+                var b = R("round" + i, r, C, new Vector2(0, 166 - i * 126), new Vector2(620, 112)); Img(b, "round", new Color32(18, 62, 104, 245)); cupG[i] = b.gameObject.AddComponent<CanvasGroup>(); cupLine[i] = Img(Fill("l", b), "round_line", Color.white);
+                Tx(b, Cup.Rounds[i], 30, Color.white, new Vector2(0, 0.5f), new Vector2(26, 20), new Vector2(260, 36), TextAnchor.MiddleLeft); cupAt[i] = Tx(b, "", 21, new Color(1, 1, 1, 0.75f), new Vector2(0, 0.5f), new Vector2(26, -20), new Vector2(260, 28), TextAnchor.MiddleLeft, shadow: false);
+                cupVs[i] = Tx(b, "", 27, Color.white, new Vector2(1, 0.5f), new Vector2(-26, 20), new Vector2(320, 36), TextAnchor.MiddleRight); cupSt[i] = Tx(b, "", 22, Gold, new Vector2(1, 0.5f), new Vector2(-26, -20), new Vector2(320, 28), TextAnchor.MiddleRight, shadow: false);
+            }
+            Pill(r, "Play match", "cupplay", new Vector2(0, -232), new Vector2(620, 74), true); Pill(r, "Menu", "menu", new Vector2(-158, -314), new Vector2(304, 58), false); Pill(r, "New cup", "cupnew", new Vector2(158, -314), new Vector2(304, 58), false);
+        }
+        public void ShowCup(Cup c)
+        {
+            string N(int i) => GameConfig.Roster[c.who[i]].name; cupTeam.text = N(0) + " · " + N(1);
+            for (int i = 0; i < 3; i++)
+            {
+                cupAt[i].text = Lang.T(View.BeachWorld.Venues[GameConfig.CupVenues[i]]) + (GameConfig.CupVenues[i] == 1 ? "" : " · " + Lang.T(View.BeachWorld.Times[i])); bool done = i < c.round, now = i == c.round; cupVs[i].text = N(2 + i * 2) + " · " + N(3 + i * 2); cupSt[i].text = done ? Lang.T("Won") + " " + c.won[i] + " – " + c.lost[i] : now ? Lang.T("Next match") + " · " + c.Target + " " + Lang.T("points") : "–";
+                cupLine[i].color = now ? Gold : new Color(1, 1, 1, 0.3f); cupG[i].alpha = done || now ? 1 : 0.55f;
+            }
+        }
+
+        readonly Text[] statV = new Text[4], statL = new Text[4]; static readonly string[] Mine = { "Your smashes", "Your winners" }, All = { "Smashes", "Winners" }; GameObject bAgain, bNext, bNewCup, bChange, bBracket; Text record;
+        void BuildResult()
+        {
+            var c = Card("Result", out result, 590); resTitle = Tx(c, "", 42, Gold, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(380, 56), w: true); resScore = Tx(c, "", 76, Color.white, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(380, 90));
+            string[] s = { "Your smashes", "Your winners", "Fastest shot", "Longest rally" };
+            for (int i = 0; i < 4; i++) { float y = -186 - i * 31; statL[i] = Tx(c, s[i], 21, new Color(1, 1, 1, 0.8f), new Vector2(0, 1), new Vector2(46, y), new Vector2(220, 28), TextAnchor.MiddleLeft, shadow: false); statV[i] = Tx(c, "", 23, Color.white, new Vector2(1, 1), new Vector2(-46, y), new Vector2(150, 28), TextAnchor.MiddleRight, shadow: false); }
+            var big1 = new Vector2(0, -62); var sz = new Vector2(310, 64); var two = new Vector2(0, -139); var s2 = new Vector2(310, 56);
+            bAgain = Pill(c, "Play again", "play", big1, sz, true).gameObject; bNext = Pill(c, "Next round", "cupopen", big1, sz, true).gameObject; bNewCup = Pill(c, "New cup", "cupnew", big1, sz, true).gameObject;
+            bChange = Pill(c, "Change players", "pick", two, s2, false).gameObject; bBracket = Pill(c, "Bracket", "cupopen", two, s2, false).gameObject; Pill(c, "Menu", "menu", new Vector2(0, -208), s2, false);
+        }
+        /// mode: 0 trận thường, 1 thua ở giải, 2 qua vòng, 3 vô địch, 4 xem máy đấu (champs = đội thắng).
+        public void Result(bool win, int a, int b, int mode, int smashes, int winners, float kmh, int rally, string champs = null)
+        {
+            for (int i = 0; i < 2; i++) statL[i].text = Lang.T((mode == 4 ? All : Mine)[i]); resTitle.fontSize = mode == 4 ? 30 : 42;
+            resTitle.text = mode == 4 ? champs : Lang.T(mode == 3 ? "CHAMPIONS!" : win ? "You win!" : "You lose"); resScore.text = a + " – " + b;
+            statV[0].text = smashes.ToString(); statV[1].text = winners.ToString(); statV[2].text = Mathf.RoundToInt(kmh) + " km/h"; statV[3].text = rally + " " + Lang.T("shots");
+            bAgain.SetActive(mode < 2 || mode == 4); bNext.SetActive(mode == 2); bNewCup.SetActive(mode == 3); bChange.SetActive((mode == 0 || mode == 4) && GameConfig.ChoosePlayers); bBracket.SetActive(mode == 1);
+        }
+        public void Record(int wins, int games, int streak, int cups) => record.text = games == 0 ? "" : Lang.T("Wins") + " " + wins + "/" + games + "   ·   " + Lang.T("Streak") + " " + streak + "   ·   " + Lang.T("Cups") + " " + cups;
+    }
+}

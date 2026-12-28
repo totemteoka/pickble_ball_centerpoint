@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Pickle.UI
+{
+    /// Giao diện dựng bằng code, bố cục theo ảnh mẫu.
+    public partial class Hud : MonoBehaviour
+    {
+        public Canvas canvas; public Joystick stick; public ShotButton[] btn = new ShotButton[3];
+        public Action<string> onAction;
+        Font cond, wide; RectTransform safe; GameObject play, menu, pause, result;
+        readonly Text[] scoreT = new Text[2], names = new Text[2]; readonly Image[][] balls = new Image[2][]; readonly RectTransform[] flip = new RectTransform[2]; readonly float[] flipT = { 9, 9 };
+        readonly Image[] charge = new Image[3]; Text shots, big, small, hint, resTitle, resScore; CanvasGroup msg; float msgT; RectTransform shotBox, scoreBox, scoreSh; string nameA = "", nameB = ""; Text toast; CanvasGroup toastG; float toastT; float shotPop; int lastShots = -1;
+        readonly List<Action> relabel = new List<Action>();
+        static readonly Color Navy = new Color32(18, 78, 134, 235), Dark = new Color32(13, 20, 30, 235), Gold = new Color32(247, 184, 44, 255), Glass = new Color(0.10f, 0.16f, 0.18f, 0.34f);
+
+        public static Hud Create()
+        {
+            var h = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)).AddComponent<Hud>(); h.Build();
+            if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            return h;
+        }
+
+        static readonly Dictionary<string, Sprite> sp = new Dictionary<string, Sprite>();
+        static Sprite Sp(string n)
+        {
+            if (sp.TryGetValue(n, out var s) && s) return s; var t = Resources.Load<Texture2D>("UI/" + n);
+            float b = n.StartsWith("round") ? 20 : 0; return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * b);
+        }
+        static RectTransform R(string n, Transform p, Vector2 anchor, Vector2 pos, Vector2 size, Vector2? pivot = null)
+        { var r = new GameObject(n, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(p, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? anchor; r.anchoredPosition = pos; r.sizeDelta = size; return r; }
+        static Image Img(RectTransform r, string s, Color c, bool ray = false) { var i = r.gameObject.AddComponent<Image>(); i.sprite = s == null ? null : Sp(s); if (s != null && s.StartsWith("round")) { i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 1.6f; } i.color = c; i.raycastTarget = ray; return i; }
+        static RectTransform Fill(string n, Transform p, float inset = 0) { var r = R(n, p, Vector2.zero, Vector2.zero, Vector2.zero); r.anchorMax = Vector2.one; r.offsetMin = Vector2.one * inset; r.offsetMax = Vector2.one * -inset; return r; }
+        Text Tx(Transform p, string s, int size, Color c, Vector2 anchor, Vector2 pos, Vector2 box, TextAnchor al = TextAnchor.MiddleCenter, bool w = false, bool shadow = true)
+        {
+            var r = R("t", p, anchor, pos, box); var t = r.gameObject.AddComponent<Text>(); t.font = w ? wide : cond; t.fontSize = size; t.color = c; t.alignment = al; t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
+            if (shadow) { var sh = r.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.55f); sh.effectDistance = new Vector2(1.2f, -1.6f); }
+            if (s != "") relabel.Add(() => t.text = Lang.T(s)); t.text = Lang.T(s); return t;
+        }
+
+        void Build()
+        {
+            cond = Resources.Load<Font>("Fonts/PickleCond"); wide = Resources.Load<Font>("Fonts/PickleWide");
+            canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
+            safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
+            BuildPlay(); BuildMenu(); BuildPick(); BuildCup(); BuildPause(); BuildResult();
+        }
+
+        void BuildPlay()
+        {
+            var p = Fill("Play", safe); play = p.gameObject; Vector2 TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = new Vector2(1, 0), C = Vector2.one * 0.5f;
+            // bảng điểm
+            var sh = scoreSh = R("shadow", p, TL, new Vector2(34, -30), new Vector2(226, 80)); Img(sh, "round", new Color(0, 0, 0, 0.35f));
+            var b = scoreBox = R("Score", p, TL, new Vector2(32, -26), new Vector2(226, 80)); Img(b, "round", Navy); Img(Fill("line", b, 3), "round_line", new Color(1, 1, 1, 0.92f));
+            for (int t = 0; t < 2; t++)
+            {
+                float y = t == 0 ? 17 : -17; names[t] = Tx(b, "", 21, Color.white, new Vector2(0, 0.5f), new Vector2(14, y), new Vector2(120, 30), TextAnchor.MiddleLeft);
+                balls[t] = new Image[2]; for (int i = 0; i < 2; i++) balls[t][i] = Img(R("ball", b, new Vector2(1, 0.5f), new Vector2(-54 - i * 16, y), new Vector2(15, 15)), "ball", Color.white);
+                var d = R("num", b, new Vector2(1, 0.5f), new Vector2(-28, y), new Vector2(40, 30), C); flip[t] = d; Img(d, "round", Dark); scoreT[t] = Tx(d, "0", 27, Color.white, C, new Vector2(0, 0), new Vector2(40, 30)); Img(R("cut", d, C, Vector2.zero, new Vector2(40, 1)), null, new Color(1, 1, 1, 0.14f));
+            }
+            shotBox = R("Shots", p, TL, new Vector2(58, -146), new Vector2(56, 54), C); Img(shotBox, "round", Dark); Img(R("cut", shotBox, C, Vector2.zero, new Vector2(56, 1)), null, new Color(1, 1, 1, 0.16f));
+            shots = Tx(shotBox, "0", 43, Gold, C, new Vector2(0, 0), new Vector2(60, 50)); Tx(p, "shots", 22, Color.white, TL, new Vector2(97, -132), new Vector2(80, 28), TextAnchor.MiddleLeft);
+            // tạm dừng
+            var pz = R("Pause", p, TR, new Vector2(-44, -26), new Vector2(52, 52)); Img(pz, "disc", new Color(0.16f, 0.20f, 0.24f, 0.72f), true); Img(R("i", pz, C, Vector2.zero, new Vector2(40, 40)), "pause", Color.white); Btn(pz, "pause");
+            // cần chạy
+            var j = R("Stick", p, BL, new Vector2(146, 176), new Vector2(128, 128), C); Img(j, "disc", Glass, true); Img(Fill("r", j), "ring", new Color(1, 1, 1, 0.8f)); stick = j.gameObject.AddComponent<Joystick>();
+            var kn = R("knob", j, C, Vector2.zero, new Vector2(38, 38)); Img(kn, "disc", new Color(0.86f, 0.89f, 0.88f, 0.92f)); stick.knob = kn; Tx(j, "Run", 19, Color.white, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(90, 24));
+            // nút đánh
+            ShotBtn(0, "Drive", new Vector2(-119, 169), 102, "ball", 38, 20); ShotBtn(1, "Soft", new Vector2(-220, 151), 77, "up", 40, 18, true); ShotBtn(2, "Lob", new Vector2(-184, 249), 77, "up", 40, 18);
+            hint = Tx(p, "Hold: power. Slide: aim", 17, Color.white, BR, new Vector2(-84, 80), new Vector2(190, 24), TextAnchor.MiddleRight);
+            watchTag = Tx(p, "Masters exhibition", 20, Gold, new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(400, 28)); watchTag.gameObject.SetActive(false);
+            // thông báo giữa sân
+            var m = R("Msg", p, new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(520, 120)); msg = m.gameObject.AddComponent<CanvasGroup>(); msg.blocksRaycasts = false; big = Tx(m, "", 50, Color.white, C, new Vector2(0, 16), new Vector2(520, 60), w: true); small = Tx(m, "", 25, Gold, C, new Vector2(0, -30), new Vector2(520, 34)); msg.alpha = 0;
+            smashT = Tx(p, "SMASH!", 84, Gold, C, new Vector2(0, 190), new Vector2(700, 110), w: true); smashT.raycastTarget = false; smashT.canvasRenderer.SetAlpha(0); smashK = Tx(p, "", 34, Color.white, C, new Vector2(0, 128), new Vector2(300, 44)); smashK.canvasRenderer.SetAlpha(0);
+            var ts = R("Toast", p, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(300, 48)); Img(ts, "round", Dark); Img(Fill("l", ts), "round_line", Gold); toastG = ts.gameObject.AddComponent<CanvasGroup>(); toastG.alpha = 0; toastG.blocksRaycasts = false; toast = Tx(ts, "", 25, Gold, C, Vector2.zero, new Vector2(290, 40), shadow: false);
+        }
+
+        void ShotBtn(int id, string label, Vector2 pos, float d, string icon, float ic, int fs, bool flipY = false)
+        {
+            var C = Vector2.one * 0.5f; var r = R(label, play.transform, new Vector2(1, 0), pos, Vector2.one * d, C); Img(r, "disc", Glass, true); Img(Fill("r", r), "ring", new Color(1, 1, 1, 0.8f));
+            var ch = Img(Fill("charge", r, -5), "ring_thick", Gold); ch.type = Image.Type.Filled; ch.fillMethod = Image.FillMethod.Radial360; ch.fillOrigin = 2; ch.fillAmount = 0; charge[id] = ch;
+            var i = R("icon", r, C, new Vector2(0, d * 0.12f), Vector2.one * ic); Img(i, icon, Color.white); if (flipY) i.localScale = new Vector3(1, -1, 1);
+            var lt = Tx(r, label, fs, Color.white, new Vector2(0.5f, 0), new Vector2(0, d * 0.13f), new Vector2(d, 24)); if (id == 0) { driveT = lt; driveBg = r.GetComponent<Image>(); } btn[id] = r.gameObject.AddComponent<ShotButton>(); btn[id].id = id;
+        }
+
+        void Btn(RectTransform r, string act) { var b = r.gameObject.AddComponent<Button>(); b.onClick.AddListener(() => onAction?.Invoke(act)); }
+        RectTransform Pill(Transform p, string label, string act, Vector2 pos, Vector2 size, bool main)
+        { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, size); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); Tx(r, label, main ? 30 : 23, main ? new Color32(30, 34, 40, 255) : (Color)Color.white, C, Vector2.zero, size, shadow: !main); Btn(r, act); return r; }
+
+        readonly Dictionary<string, Text> optT = new Dictionary<string, Text>(); public Func<string, string> optionValue;
+        void Option(Transform p, string label, string act, float y)
+        {
+            var C = Vector2.one * 0.5f; var r = R(label, p, C, new Vector2(0, y), new Vector2(360, 41)); Img(r, "round", new Color(0.03f, 0.10f, 0.16f, 0.86f), true); Btn(r, act);
+            Tx(r, label, 21, new Color(1, 1, 1, 0.85f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(180, 30), TextAnchor.MiddleLeft, shadow: false); optT[act] = Tx(r, "", 22, Gold, new Vector2(1, 0.5f), new Vector2(-18, 0), new Vector2(170, 30), TextAnchor.MiddleRight, shadow: false);
+        }
+
+        void BuildMenu()
+        {
+            var r = Fill("Menu", transform); menu = r.gameObject; Img(r, null, new Color(0.02f, 0.08f, 0.14f, 0.36f), true); var C = Vector2.one * 0.5f; var top = new Vector2(0.5f, 0.5f);
+            Tx(r, "PICKBLE BALL CENTERPOINT", 48, Color.white, top, new Vector2(0, 268), new Vector2(860, 80), w: true); Tx(r, "Pickleball doubles", 27, Gold, top, new Vector2(0, 214), new Vector2(500, 40));
+            Pill(r, GameConfig.ChoosePlayers ? "Choose players" : "Play", "play", new Vector2(0, 126), new Vector2(360, 70), true); Pill(r, "Cup", "cup", new Vector2(-92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(28, 122, 128, 245); Pill(r, "Watch AI", "watch", new Vector2(92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(112, 62, 140, 245);
+            record = Tx(r, "", 21, Color.white, top, new Vector2(0, -330), new Vector2(700, 30));
+            string[] op = { "Difficulty", "level", "Points to win", "points", "Court", "court", "Time of day", "time", "Auto-run", "auto", "Sound", "sound", "Language", "lang" };
+            for (int i = 0; i < 7; i++) Option(r, op[i * 2], op[i * 2 + 1], -5 - i * 45);
+        }
+        RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); return c; }
+        void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
+        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); if (s == "menu") RefreshOptions(); }
+        public void RefreshOptions() { foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); }
+        public void Names(string a, string b) { nameA = a; nameB = b; ApplyNames(); }
+        /// Bảng điểm tự rộng theo tên dài nhất, chừa sẵn chỗ cho hai quả bóng giao.
+        void ApplyNames()
+        {
+            names[0].text = nameA; names[1].text = nameB; float w = Mathf.Max(204, 16 + Mathf.Max(names[0].preferredWidth, names[1].preferredWidth) + 14 + 85);
+            scoreBox.sizeDelta = scoreSh.sizeDelta = new Vector2(w, 80);
+        }
+        Text driveT, smashT, smashK; Image driveBg; bool ready; float smashA;
+        /// Bóng bổng đập được: nút Mạnh sáng cam và đổi chữ.
+        public void SmashReady(bool on)
+        {
+            if (on != ready) { ready = on; driveT.text = Lang.T(on ? "SMASH" : "Drive"); if (!on) { driveBg.color = Glass; driveBg.transform.localScale = Vector3.one; } }
+            if (on) { float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 16); driveBg.color = Color.Lerp(new Color(0.95f, 0.40f, 0.08f, 0.85f), new Color(1f, 0.66f, 0.12f, 0.95f), p); driveBg.transform.localScale = Vector3.one * (1.10f + p * 0.08f); }
+        }
+        public void Smash(bool mine, float kmh) { smashA = 1; smashK.text = Mathf.RoundToInt(kmh) + " km/h"; smashT.color = mine ? new Color(1f, 0.72f, 0.15f, 1) : new Color(1f, 0.42f, 0.32f, 1); }
+        public void Toast(string t) { toast.text = t; ((RectTransform)toast.transform.parent).sizeDelta = new Vector2(toast.preferredWidth + 44, 48); toastT = 1.5f; }
+        public void Score(int a, int b, int serving, int num)
+        {
+            for (int t = 0; t < 2; t++) { var s = (t == 0 ? a : b).ToString(); if (scoreT[t].text != s) { scoreT[t].text = s; flipT[t] = 0; } for (int i = 0; i < 2; i++) balls[t][i].enabled = serving == t && i < num; }
+        }
+        public void Shots(int n) { if (n == lastShots) return; lastShots = n; shots.text = n.ToString(); if (n > 0) shotPop = 1; }
+        public void Message(string b, string s, Color c, float time = 1.7f) { big.text = Lang.T(b); small.text = Lang.T(s); big.color = c; msgT = time; }
+        public void HideMessage() => msgT = 0;
+        /// Mode xem: giấu cần chạy và nút đánh, chỉ còn bảng điểm.
+        public void Watching(bool on) { stick.gameObject.SetActive(!on); hint.gameObject.SetActive(!on); foreach (var b in btn) b.gameObject.SetActive(!on); watchTag.gameObject.SetActive(on); }
+        Text watchTag;
+        public void Charge(int id, float v) { for (int i = 0; i < 3; i++) charge[i].fillAmount = i == id ? Mathf.Max(0.03f, v) : 0; }
+
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime; smashA = Mathf.MoveTowards(smashA, 0, dt * 1.25f); smashT.canvasRenderer.SetAlpha(Mathf.Clamp01(smashA * 2.2f)); smashK.canvasRenderer.SetAlpha(Mathf.Clamp01(smashA * 2.2f)); smashT.transform.localScale = Vector3.one * (0.92f + Mathf.Pow(Mathf.Max(0, smashA - 0.8f) * 5, 2) * 0.8f); toastT -= dt; toastG.alpha = Mathf.MoveTowards(toastG.alpha, toastT > 0 ? 1 : 0, dt * 6); msgT -= dt; msg.alpha = Mathf.MoveTowards(msg.alpha, msgT > 0 ? 1 : 0, dt * 7); msg.transform.localScale = Vector3.one * (1 + (1 - msg.alpha) * 0.12f);
+            shotPop = Mathf.MoveTowards(shotPop, 0, dt * 5); shotBox.localScale = Vector3.one * (1 + shotPop * 0.13f);
+            for (int t = 0; t < 2; t++) { flipT[t] += dt * 3.2f; flip[t].localScale = new Vector3(1, flipT[t] < 1 ? Mathf.Abs(Mathf.Cos(flipT[t] * Mathf.PI)) : 1, 1); }
+        }
+    }
+}

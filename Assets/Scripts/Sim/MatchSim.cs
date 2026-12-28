@@ -1,0 +1,686 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Pickle
+{
+    public enum Shot { Serve, Drive, Soft, Lob, Smash }
+    /// Kiểu giao: vung quả lắc, thả nảy rồi đánh, trái tay, vòng ngang, lấy đà mạnh.
+    public enum ServeStyle { Classic, Drop, Backhand, Side, Power }
+    public enum Phase { ServePrep, Rally, PointOver, MatchOver }
+    public enum Level { Easy, Normal, Pro }
+
+    public struct HumanInput
+    {
+        public Vector2 move;     // cần Run, theo trục sân
+        public int held;         // nút đang giữ: -1 không, 0 Drive, 1 Soft, 2 Lob
+        public int released;     // nút vừa thả trong khung này
+        public float power;      // 0..1
+        public Vector2 aim;      // -1..1, x sang phải, y sâu hơn
+        public static HumanInput None => new HumanInput { held = -1, released = -1 };
+    }
+
+    public class Agent
+    {
+        public int id, team, slot;     // slot 0/1 trong đội
+        public bool human;
+        public Skill skill = new Skill();
+        public Vector2 from;            // chỗ đứng lúc đối thủ vừa đánh
+        public Vector2 pos, vel, home;
+        public float maxSpeed = 4.6f, accel = 22f;
+        public bool swinging;
+        public Shot shot;
+        public float contactIn;        // giây tới lúc chạm bóng
+        public float swingTime;        // giây kể từ lúc bắt đầu vung
+        public Vector3 contactPos;
+        public bool backhand;
+        public float recover;
+        public bool volley;             // đang vung cú vô-lê: chân không được vào bếp
+        public float outFor = 9;        // hai chân đã ở ngoài bếp được bao lâu
+        public float momentum;          // còn đà sau cú vô-lê: bước vào bếp là lỗi
+        public bool atNet;
+        public float power = 0.4f;
+        public Vector2 aim;
+        public bool hasAim;
+        public ServeStyle serveStyle;
+        public bool eager = true;       // quả này có lao vào đập không
+    }
+
+    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save }
+    public struct SimEvent
+    {
+        public EvKind kind;
+        public int agent, team;
+        public Shot shot;
+        public Fault fault;
+        public RallyResult result;
+        public Vector3 pos;
+        public float strength;
+    }
+
+    /// Toàn bộ trận đấu, không phụ thuộc hình ảnh: chạy được trong test và trên server.
+    public class MatchSim
+    {
+        public const float Dt = BallPath.Dt;
+        const float SwingLead = 0.26f, Reach = 1.2f, SmashY = 1.42f, MaxY = 2.55f;
+        Shot lastShot;
+
+        public readonly Rules rules;
+        public readonly Agent[] agents = new Agent[4];
+        public readonly List<BallSample> path = new List<BallSample>(700);
+        public Phase phase;
+        public float phaseTime;
+        public Vector3 ballPos, ballVel;
+        public bool ballInHand = true;
+        public int responder = -1;
+        public bool hasLanding;
+        public Vector3 landing;
+        public bool landingIn;
+        public bool autoRun = true;
+        public Level level;
+        public int longestRally;
+        public Action<SimEvent> onEvent;
+        /// Người chơi đang nhắm: để giao diện vẽ vòng đích.
+        public Vector3 aimTarget;
+        public bool aiming;
+
+        readonly System.Random rng, styleRng; int lastStyle = -1;
+        int idx;
+        float armedFor; int armedBtn = -1; float armedPower; Vector2 armedAim;
+        int plannedFor = -1; Vector2 planStand; bool planLeave; float thinkIn;
+
+        readonly bool showcase;
+        /// showcase = trận bốn cao thủ: hai đội ngang sức tuyệt đối, ưu tiên pha bóng dài và smash.
+        public MatchSim(int target, Level level, bool humanPlays, int seed, Skill[] skills = null, bool showcase = false)
+        {
+            this.showcase = showcase;
+            rng = new System.Random(seed); styleRng = new System.Random(seed ^ 0x5E4E);
+            this.level = level;
+            rules = new Rules(target, rng.Next(2));
+            for (int i = 0; i < 4; i++)
+                agents[i] = new Agent { id = i, team = i / 2, slot = i % 2, human = humanPlays && i == 0, skill = skills?[i] ?? new Skill() };
+            for (int t = 0; t < 2; t++) rules.rightPlayer[t] = 0;
+            rules.server = rules.rightPlayer[rules.servingTeam];
+            foreach (var a in agents)
+            {
+                a.maxSpeed = a.human ? 4.5f : Mate(a) ? 4.1f : level == Level.Easy ? 3.7f : level == Level.Normal ? 4.1f : 4.6f;
+                a.maxSpeed = Mathf.Lerp(a.maxSpeed, Mathf.Max(a.maxSpeed, 4.6f), a.skill.edge) * a.skill.speed;
+                a.pos = SpotFor(a);
+            }
+            EnterServe();
+        }
+
+        public Agent Server => agents[rules.servingTeam * 2 + rules.server];
+        public bool HumanServing => phase == Phase.ServePrep && Server.human;
+        float R => (float)rng.NextDouble();
+        float Gauss() => (R + R + R + R - 2f) * 0.87f;
+        void Emit(SimEvent e) => onEvent?.Invoke(e);
+        /// 0 = rất chuẩn, càng lớn càng dễ hỏng.
+        float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy;
+        bool Mate(Agent a) => a.team == 0 && !showcase;
+        float Eager(Agent a) => a.human ? 1f : Mate(a) ? 0.95f : (level == Level.Easy ? 0.35f : level == Level.Normal ? 0.5f : 0.75f) + 0.2f * a.skill.edge;
+        float ReachOf(Agent a) => Reach + a.skill.reach;
+        float BaseSloppy(Agent a) => a.human ? 0.24f : Mate(a) ? (level == Level.Pro ? 0.34f : 0.44f)
+            : level == Level.Easy ? 0.60f : level == Level.Normal ? 0.43f : 0.30f;
+        float Pace(Agent a) => Mathf.Lerp(BasePace(a), Mathf.Max(BasePace(a), a.team == 1 && level == Level.Easy ? 0.84f : 0.97f), a.skill.edge) * a.skill.pace;
+        float BasePace(Agent a) => a.human ? 1f : Mate(a) ? 0.92f : level == Level.Easy ? 0.76f : level == Level.Normal ? 0.92f : 1f;
+
+        bool OnRight(Agent a) => rules.rightPlayer[a.team] == a.slot;
+
+        Vector2 SpotFor(Agent a)
+        {
+            float s = Court.SideSign(a.team), rx = Court.RightX(a.team) * (OnRight(a) ? 1f : -1f);
+            if (a.team == rules.servingTeam)
+                return new Vector2(rx * (a == Server ? 1.1f : 1.7f), s * (Court.HalfL + 0.42f));
+            bool recv = a.slot == rules.Receiver;
+            return recv ? new Vector2(rx * 1.75f, s * (Court.HalfL + 0.55f)) : new Vector2(rx * 1.55f, s * (Court.Kitchen + 0.52f));
+        }
+
+        void EnterServe()
+        {
+            phase = Phase.ServePrep; phaseTime = 0; ballInHand = true;
+            hasLanding = false; responder = -1; plannedFor = -1; armedFor = 0; aiming = false;
+            rules.BeginRally();
+            int st; do st = styleRng.Next(5); while (st == lastStyle); lastStyle = st; Server.serveStyle = (ServeStyle)st;   // không lặp kiểu liền nhau
+            foreach (var a in agents)
+            {
+                a.swinging = false; a.recover = 0; a.momentum = 0; a.home = SpotFor(a);
+                a.atNet = a.team != rules.servingTeam && a.slot != rules.Receiver;
+            }
+        }
+
+        public void Step(HumanInput input)
+        {
+            phaseTime += Dt;
+            HandleHumanButtons(input);
+            switch (phase)
+            {
+                case Phase.ServePrep: StepServe(); break;
+                case Phase.Rally: StepRally(); break;
+                case Phase.PointOver:
+                    if (!ballInHand) AdvanceBall(false);
+                    if (phaseTime > pointPause)
+                    {
+                        if (rules.Winner >= 0) { phase = Phase.MatchOver; phaseTime = 0; Emit(new SimEvent { kind = EvKind.MatchOver, team = rules.Winner }); }
+                        else EnterServe();
+                    }
+                    break;
+            }
+            foreach (var a in agents) Move(a, a.human ? input.move : Vector2.zero);
+            SeparatePartners();
+            foreach (var a in agents) Kitchen(a);
+        }
+
+        // ---------- Luật bếp ----------
+        /// Được trợ giúp giữ chân ngoài vạch: máy, và bạn ở mức Dễ, Vừa. Mức Khó thì tự lo.
+        bool Assisted(Agent a) => !a.human || level != Level.Pro;
+        /// Kịp đưa cả hai chân ra khỏi bếp trong t giây không.
+        bool CanVolley(Agent a, float t) => !Court.InKitchen(a.pos) && a.outFor > 0.08f || (Court.VolleyLine - Mathf.Abs(a.pos.y)) / a.maxSpeed + 0.16f < t;
+        /// Sau mỗi bước: chặn chân ở vạch, đếm thời gian ngoài bếp, bắt lỗi theo đà.
+        void Kitchen(Agent a)
+        {
+            if (Assisted(a) && a.outFor > 0 && phase != Phase.ServePrep && (a.volley && a.swinging || a.momentum > 0) && Mathf.Abs(a.pos.y) < Court.VolleyLine && Mathf.Abs(a.pos.x) <= Court.HalfW + 0.12f)
+            {
+                float s = Court.SideSign(a.team), step = Mathf.Abs(a.pos.y) >= Court.Kitchen + Court.Foot ? 1.2f * Dt : 9f; a.pos.y = s * Mathf.Max(Court.Kitchen + Court.Foot + 0.01f, Mathf.Min(Court.VolleyLine, Mathf.Abs(a.pos.y) + step)); if (a.vel.y * s < 0) a.vel.y = 0;
+            }
+            bool inside = Court.InKitchen(a.pos); a.outFor = inside ? 0 : a.outFor + Dt; if (a.momentum <= 0) return;
+            a.momentum -= Dt; if (inside && phase == Phase.Rally) { a.momentum = 0; End(1 - a.team, Fault.KitchenVolley); }
+        }
+
+        // ---------- Người chơi ----------
+        void HandleHumanButtons(HumanInput input)
+        {
+            aiming = false;
+            if (!agents[0].human) return;
+            if (input.held >= 0)
+            {
+                armedBtn = input.held; armedPower = input.power; armedAim = input.aim; armedFor = 0.12f;
+                aiming = true;
+                aimTarget = phase == Phase.ServePrep ? ServeTarget(agents[0], armedPower, armedAim) : Target(agents[0], BtnShot(armedBtn), armedPower, armedAim, true);
+            }
+            else if (input.released >= 0)
+            {   // thả tay trước khi bóng tới: cú đánh vẫn chờ sẵn một nhịp
+                armedBtn = input.released; armedPower = input.power; armedAim = input.aim; armedFor = 0.75f;
+            }
+            else if (armedFor > 0) armedFor -= Dt;
+        }
+        static Shot BtnShot(int b) => b == 1 ? Shot.Soft : b == 2 ? Shot.Lob : Shot.Drive;
+
+        // ---------- Giao bóng ----------
+        void StepServe()
+        {
+            var sv = Server;
+            ballPos = HandBall(sv); ballVel = Vector3.zero;
+            bool ready = phaseTime > 1.1f && (sv.pos - sv.home).magnitude < 0.25f || phaseTime > 4f;
+            if (sv.swinging)
+            {
+                sv.swingTime += Dt; sv.contactIn -= Dt;
+                if (sv.contactIn <= 0) DoServe(sv);
+                return;
+            }
+            if (!ready) return;
+            if (sv.human)
+            {
+                if (armedFor <= 0 || aiming) return;
+                sv.power = armedPower; sv.aim = armedAim; armedFor = 0;
+            }
+            else
+            {
+                if (phaseTime < 1.7f) return;
+                sv.power = 0.35f + R * 0.4f; sv.aim = new Vector2(R * 1.4f - 0.7f, 0);
+            }
+            sv.swinging = true; sv.shot = Shot.Serve; sv.swingTime = 0; sv.backhand = sv.serveStyle == ServeStyle.Backhand;
+            // chỗ chạm bóng theo người: x bên phải, y cao (luôn dưới thắt lưng), z phía trước
+            Vector3 c;
+            switch (sv.serveStyle)
+            {
+                case ServeStyle.Drop: sv.contactIn = 0.76f; c = new Vector3(0.38f, 0.50f, 0.52f); break;
+                case ServeStyle.Backhand: sv.contactIn = 0.48f; c = new Vector3(-0.20f, 0.78f, 0.56f); break;
+                case ServeStyle.Side: sv.contactIn = 0.52f; c = new Vector3(0.54f, 0.82f, 0.38f); break;
+                case ServeStyle.Power: sv.contactIn = 0.62f; c = new Vector3(0.32f, 0.72f, 0.66f); break;
+                default: sv.contactIn = 0.44f; c = new Vector3(0.26f, 0.76f, 0.64f); break;
+            }
+            sv.contactPos = new Vector3(sv.pos.x + Court.RightX(sv.team) * c.x, c.y, sv.pos.y - Court.SideSign(sv.team) * c.z);
+        }
+
+        static Vector3 HandBall(Agent a)
+        {
+            float s = Court.SideSign(a.team), r = Court.RightX(a.team);
+            return new Vector3(a.pos.x + r * 0.26f, 0.88f, a.pos.y - s * 0.42f);
+        }
+
+        Vector3 ServeTarget(Agent a, float power, Vector2 aim)
+        {
+            int recv = rules.ReceivingTeam;
+            bool right = rules.ServeFromRight;
+            float side = Court.RightX(recv) * (right ? 1f : -1f);
+            float x = Mathf.Clamp(side * Court.HalfW * 0.5f + aim.x * 1.15f, side > 0 ? 0.3f : -2.75f, side > 0 ? 2.75f : -0.3f);
+            return new Vector3(x, Court.BallR, Court.SideSign(recv) * Mathf.Lerp(3.7f, 6.25f, Mathf.Clamp01(power)));
+        }
+
+        void DoServe(Agent a)
+        {
+            ballInHand = false;
+            var tgt = ServeTarget(a, a.power, a.aim);
+            float e = Sloppy(a) * (0.7f + a.power * 0.8f);
+            tgt += new Vector3(Gauss() * e * 0.8f, 0, Gauss() * e);
+            Launch(a, a.contactPos, tgt, Mathf.Lerp(9f, 13.5f, a.power) * Pace(a), 0.32f, Shot.Serve);
+            a.swinging = false; a.recover = 0.35f;
+            phase = Phase.Rally; phaseTime = 0;
+        }
+
+        // ---------- Pha bóng ----------
+        void StepRally()
+        {
+            AdvanceBall(true);
+            if (phase != Phase.Rally) return;
+            if (rules.hitCount > 1 && GoneOut()) { End(1 - rules.lastTeam, Fault.Out); return; }
+            if (thinkIn > 0) thinkIn -= Dt;
+
+            foreach (var a in agents)
+            {
+                if (a.recover > 0) a.recover -= Dt;
+                if (a.swinging)
+                {
+                    a.swingTime += Dt; a.contactIn -= Dt;
+                    if (a.contactIn <= 0) Contact(a);
+                    if (phase != Phase.Rally) return;
+                    continue;
+                }
+                if (a.human) HumanSwing(a);
+            }
+            int recvTeam = 1 - rules.lastTeam;
+            if (responder < 0 || agents[responder].team != recvTeam) return;
+            if (GameConfig.PartnerCovers) Cover();
+            var r = agents[responder];
+            if (!r.human && !r.swinging && thinkIn <= 0)
+            {
+                Plan(r);
+                if (!planLeave) TryStartAiSwing(r);
+            }
+            else if (r.human) Plan(r);
+            PositionTeams();
+        }
+
+        float coverIn;
+        /// Bạn không với tới hoặc chưa bấm nút mà bóng sắp qua: đồng đội chủ động đỡ thay.
+        void Cover()
+        {
+            var h = agents[responder];
+            if (!h.human || h.swinging || planLeave || rules.hitCount < 2 || (coverIn -= Dt) > 0) return;
+            coverIn = 0.06f; var m = agents[h.id ^ 1]; if (m.swinging) return;
+            var ho = BestIntercept(h); var mo = BestIntercept(m); if (mo.i < 0) return;
+            bool cannot = ho.i < 0 || ho.shortage > 0.2f, idle = !aiming && armedFor <= 0 && ho.i * Dt < 0.32f;
+            if (cannot && mo.shortage < (ho.i < 0 ? 9f : ho.shortage) - 0.05f || idle && mo.shortage < 0.03f) { responder = m.id; plannedFor = -1; thinkIn = 0; }
+        }
+
+        /// Bóng đã bay hẳn ra ngoài và không ai định đánh: bắt lỗi ngay, khỏi chờ rơi xuống.
+        bool GoneOut()
+        {
+            if (landingIn || !hasLanding || path[idx].bounces > 0 || Mathf.Sign(ballPos.z) == Court.SideSign(rules.lastTeam)) return false;
+            if (Mathf.Abs(ballPos.x) < Court.HalfW + 0.25f && Mathf.Abs(ballPos.z) < Court.HalfL + 0.25f) return false;
+            foreach (var a in agents) if (a.swinging) return false;
+            if (ballPos.y > MaxY) return true;
+            return responder < 0 || (agents[responder].human ? !aiming && armedFor <= 0 : planLeave || plan.i < 0);
+        }
+
+        void AdvanceBall(bool live)
+        {
+            if (idx + 1 >= path.Count) { if (live) End(1 - rules.lastTeam, Fault.DoubleBounce); return; }
+            idx++;
+            var s = path[idx];
+            ballPos = s.pos; ballVel = s.vel;
+            if (s.mark == BallMark.Net) Emit(new SimEvent { kind = EvKind.Net, pos = s.pos });
+            if (s.mark == BallMark.Bounce)
+            {
+                Emit(new SimEvent { kind = EvKind.Bounce, pos = s.pos, strength = Mathf.Clamp01(s.vel.y / 5f) });
+                if (!live) return;
+                int bad = rules.OnBounce(s.pos, out var f);
+                hasLanding = false;
+                if (bad >= 0) End(1 - bad, f);
+            }
+        }
+
+        /// Nghỉ giữa hai pha: bóng ra ngoài hoặc hỏng thì ngắn, ăn điểm đẹp thì dài hơn.
+        public float pointPause = 2.2f;
+        void End(int winner, Fault f)
+        {
+            pointPause = f == Fault.DoubleBounce ? 2.2f : 1.5f;
+            int servedBy = rules.servingTeam;
+            longestRally = Mathf.Max(longestRally, rules.hitCount);
+            Emit(new SimEvent { kind = EvKind.Fault, team = 1 - winner, fault = f, pos = ballPos });
+            var res = rules.EndRally(winner);
+            Emit(new SimEvent { kind = EvKind.Result, team = winner, result = res, agent = servedBy });
+            phase = Phase.PointOver; phaseTime = 0; hasLanding = false; responder = -1; armedFor = 0;
+            foreach (var a in agents) { a.swinging = false; a.home = a.pos; }
+        }
+
+        bool Hittable(BallSample s, int team)
+        {
+            if (Mathf.Sign(s.pos.z) != Court.SideSign(team) || Mathf.Abs(s.pos.z) < 0.12f) return false;
+            int b = s.bounces;
+            // path đếm từ lúc đánh; nảy đầu có thể đã xảy ra
+            return b == 1 || (b == 0 && rules.VolleyAllowed);
+        }
+
+        void HumanSwing(Agent a)
+        {
+            if (armedFor <= 0 || a.recover > 0.12f || rules.lastTeam == a.team || rules.lastTeam < 0 || agents[a.id ^ 1].swinging) return;
+            // bóng của đồng đội: chỉ cắt khi thật gần
+            float reach = responder == a.id ? ReachOf(a) + 0.25f : 0.95f;
+            float best = float.MaxValue; int bi = -1;
+            int look = Mathf.RoundToInt(0.42f / Dt);
+            for (int i = 1; i <= look && idx + i < path.Count; i++)
+            {
+                var s = path[idx + i];
+                if (s.bounces > 1) break;
+                if (!Hittable(s, a.team) || s.pos.y < 0.16f || s.pos.y > MaxY) continue;
+                // trợ lực: đang trong bếp thì chờ bóng nảy, tránh lỗi oan (trừ mức Pro)
+                if (s.bounces == 0 && level != Level.Pro && !CanVolley(a, i * Dt)) continue;
+                var feet = a.pos + Vector2.ClampMagnitude(a.vel, 3f) * Mathf.Min(i * Dt, 0.25f);
+                float d = (new Vector2(s.pos.x, s.pos.z) - feet).magnitude;
+                if (d > reach) continue;
+                float score = Mathf.Abs(d - 0.6f) + Mathf.Abs(s.pos.y - 0.95f) * 0.35f + (i * Dt < 0.1f ? 0.3f : 0f);
+                // giữ Drive khi bóng bổng: chờ đúng tầm cao để đập
+                if (armedBtn == 0 && CanSmash(a, s)) score = Mathf.Abs(s.pos.y - 2.15f) * 0.4f - 1f;
+                if (score < best) { best = score; bi = i; }
+            }
+            if (bi < 0) return;
+            // còn sớm mà bóng đang tới gần hơn thì chờ thêm
+            if (bi * Dt > SwingLead + 0.02f) return;
+            a.power = armedPower; a.aim = armedAim; a.hasAim = true;
+            StartSwing(a, BtnShot(armedBtn), bi);
+            armedFor = 0;
+        }
+
+        void StartSwing(Agent a, Shot shot, int ahead)
+        {
+            var s = path[idx + ahead];
+            a.swinging = true; a.swingTime = 0; a.contactIn = ahead * Dt; a.contactPos = s.pos;
+            a.volley = s.bounces == 0;
+            a.shot = shot == Shot.Drive && CanSmash(a, s) ? Shot.Smash : shot;
+            a.backhand = (s.pos.x - a.pos.x) * Court.RightX(a.team) < -0.08f && s.pos.y < 1.6f;
+        }
+
+        /// Người chơi được nới tầm: thấp hơn và sâu hơn một chút vẫn đập được.
+        static bool CanSmash(Agent a, BallSample s) => s.pos.y >= (a.human ? 1.28f : SmashY) && s.pos.y <= MaxY && Mathf.Abs(s.pos.z) < (a.human ? 6.6f : 5.6f);
+        /// Bóng đang tới đủ cao để bạn đập: giao diện bật sáng nút Mạnh.
+        public bool SmashChance => phase == Phase.Rally && responder == 0 && agents[0].human && !agents[0].swinging && plannedFor == 0 && !planLeave && plan.i >= 0 && plan.shortage <= 0.05f && idx + plan.i < path.Count && CanSmash(agents[0], path[idx + plan.i]);
+
+        /// Còn bao lâu người này phải chạm bóng (9 = chưa phải lượt): để hình ảnh biết lúc nào phải quay lại thế thủ.
+        public float HitIn(int id) => agents[id].swinging ? agents[id].contactIn : phase == Phase.Rally && responder == id && plannedFor == id && !planLeave && plan.i >= 0 ? plan.i * Dt : 9f;
+
+        struct Option { public int i; public Vector2 stand; public float shortage, cost; }
+
+        Option BestIntercept(Agent a)
+        {
+            var best = new Option { i = -1, cost = float.MaxValue, shortage = 9f };
+            float s = Court.SideSign(a.team), rx = Court.RightX(a.team);
+            for (int i = 6; idx + i < path.Count; i += 4)
+            {
+                var b = path[idx + i];
+                if (b.bounces > 1) break;
+                if (!Hittable(b, a.team) || b.pos.y < 0.28f || b.pos.y > MaxY) continue;
+                float t = i * Dt;
+                // đứng lệch để đánh thuận tay; bóng lệch hẳn bên trái thì trái tay
+                float off = (b.pos.x - a.pos.x) * rx < -0.35f ? -0.5f : 0.55f;
+                var stand = new Vector2(b.pos.x - rx * off, b.pos.z + s * 0.38f);
+                bool volley = b.bounces == 0;
+                if (volley && Mathf.Abs(stand.y) < Court.VolleyLine) stand.y = s * Court.VolleyLine;
+                if (volley && !CanVolley(a, t)) continue;
+                if (Mathf.Abs(stand.y) < 0.45f) stand.y = s * 0.45f;
+                float gap = (new Vector2(b.pos.x, b.pos.z) - stand).magnitude;
+                if (gap > ReachOf(a)) continue;
+                float dist = Mathf.Max(0, (stand - a.pos).magnitude - (ReachOf(a) - gap) * 0.45f);
+                float shortage = Mathf.Max(0, dist / a.maxSpeed + 0.12f - t);
+                float ideal = volley ? 1.25f : 0.8f;
+                float cost = shortage * 12f + Mathf.Abs(b.pos.y - ideal) * 0.55f + t * 0.35f + dist * 0.06f;
+                // kịp tới thì ưu tiên đập bóng cao thay vì chờ bóng rơi xuống
+                if (a.eager && shortage <= 0 && CanSmash(a, b)) cost = Mathf.Abs(b.pos.y - 2.15f) * 0.5f + t * 0.35f + dist * 0.06f - 1.1f;
+                if (cost < best.cost) best = new Option { i = i, stand = stand, cost = cost, shortage = shortage };
+            }
+            return best;
+        }
+
+        Option plan;
+        void Plan(Agent a)
+        {
+            plan = BestIntercept(a);
+            plannedFor = a.id; planStand = plan.i >= 0 ? plan.stand : a.pos;
+        }
+
+        void TryStartAiSwing(Agent a)
+        {
+            if (plan.i < 0 || a.recover > 0.05f) return;
+            if (plan.i * Dt > SwingLead) return;
+            var b = path[idx + plan.i];
+            ChooseShot(a, b, out var shot, out a.power);
+            a.hasAim = false;
+            StartSwing(a, shot, plan.i);
+        }
+
+        void ChooseShot(Agent a, BallSample b, out Shot shot, out float power)
+        {
+            float depth = Mathf.Abs(b.pos.z), y = b.pos.y, r = R;
+            power = 0.35f + R * 0.35f;
+            if (CanSmash(a, b) && rules.hitCount > 2) { shot = Shot.Smash; power = 0.65f + R * 0.35f; return; }
+            if (showcase && rules.hitCount > 2) { shot = y > 0.95f && depth < 3.6f ? (r < 0.78f ? Shot.Drive : Shot.Soft) : r < 0.40f ? Shot.Drive : r < 0.84f ? Shot.Soft : Shot.Lob; return; }
+            if (rules.hitCount == 1) { shot = r < 0.8f ? Shot.Drive : Shot.Lob; return; }
+            if (rules.hitCount == 2) { shot = r < 0.55f ? Shot.Soft : Shot.Drive; return; }
+            if (depth < 3.6f)
+            {
+                if (y < 0.95f) shot = r < 0.72f ? Shot.Soft : r < 0.82f ? Shot.Lob : Shot.Drive;
+                else shot = r < 0.62f ? Shot.Drive : r < 0.95f ? Shot.Soft : Shot.Lob;
+                return;
+            }
+            shot = r < 0.5f ? Shot.Drive : r < 0.88f ? Shot.Soft : Shot.Lob;
+        }
+
+        void Contact(Agent a)
+        {
+            a.swinging = false; a.recover = 0.34f; a.momentum = rules.bounces == 0 && rules.hitCount > 1 ? 0.45f : 0;
+            var bxz = new Vector2(ballPos.x, ballPos.z);
+            float d = (bxz - a.pos).magnitude;
+            if (d > ReachOf(a) + 0.12f || rules.lastTeam == a.team)
+            {
+                Emit(new SimEvent { kind = EvKind.Whiff, agent = a.id, team = a.team });
+                return;
+            }
+            var target = Target(a, a.shot, a.power, a.aim, a.hasAim);
+            float stretch = Mathf.Clamp01((d - 0.75f) / 0.55f), low = Mathf.Clamp01((0.35f - ballPos.y) * 4f);
+            float incoming = Mathf.Clamp01(ballVel.magnitude / 16f);
+            if (a.skill.alt)
+            {
+                bool hard = rules.hitCount > 1 && (stretch > 0.45f || incoming > 0.85f || (a.pos - a.from).magnitude > 2.3f);
+                if (hard) Emit(new SimEvent { kind = EvKind.Save, agent = a.id, team = a.team, pos = ballPos });
+                float g = a.skill.edge; stretch *= 1 - 0.7f * g; low *= 1 - 0.7f * g; incoming *= 1 - 0.65f * g;
+            }
+            float e = Sloppy(a) * (0.7f + stretch * 1.7f + low * 0.9f + incoming * 1.3f + a.power * 0.7f);
+            if (showcase && lastShot == Shot.Smash) e *= 1.7f;
+            target += new Vector3(Gauss() * e * 1.5f, 0, Gauss() * e * 2.0f);
+            if (lastShot == Shot.Smash) e *= 1.4f - 0.4f * a.skill.edge;   // đỡ cú đập rất khó
+            float speed, margin;
+            switch (a.shot)
+            {
+                case Shot.Smash: speed = Mathf.Lerp(21f, 29f, a.power); margin = 0.10f; break;
+                case Shot.Soft: speed = Mathf.Lerp(5.6f, 6.6f, a.power); margin = 0.16f; break;
+                case Shot.Lob: speed = Mathf.Lerp(5.2f, 6.2f, a.power); margin = 1.9f; break;
+                default: speed = Mathf.Lerp(11f, 17f, a.power); margin = 0.14f; break;
+            }
+            margin += Gauss() * e * (a.shot == Shot.Lob ? 0.1f : 0.42f);
+            // đối thủ đỡ bóng hay bị nẩy bổng, ngắn: cơ hội cho bạn đập
+            if (a.team == 1 && agents[0].human && rules.hitCount > 2 && a.shot != Shot.Lob && a.shot != Shot.Smash && R < (level == Level.Easy ? 0.62f : level == Level.Normal ? 0.36f : 0.24f) * (1f - 0.6f * a.skill.edge))
+            { target.z = Court.SideSign(0) * (3.6f + R * 1.5f); speed = 7f; margin = 1.0f + R * 0.7f; }
+            // thỉnh thoảng thả bóng nhẹ bị bổng: cơ hội cho đối thủ đập
+            if (a.shot == Shot.Soft && !a.human && R < (showcase ? 0.17f : 0.16f * (1f - a.skill.edge))) margin += 0.7f + R * 0.5f;
+            Launch(a, ballPos, target, speed * Pace(a), margin, a.shot);
+        }
+
+        /// Điểm nhắm bên sân đối thủ.
+        Vector3 Target(Agent a, Shot shot, float power, Vector2 aim, bool aimed)
+        {
+            int opp = 1 - a.team;
+            float s = Court.SideSign(opp), depth;
+            switch (shot)
+            {
+                case Shot.Soft: depth = 1.35f + power * 0.55f; break;
+                case Shot.Lob: depth = 5.3f + power * 0.7f; break;
+                case Shot.Smash: depth = 4.1f + power * 1.1f; break;
+                default: depth = 4.9f + power * 1.1f; break;
+            }
+            float x;
+            if (aimed)
+            {
+                x = aim.sqrMagnitude < 0.02f ? OpenSpot(a, opp, depth) * 0.6f : aim.x * 2.75f;
+                depth = Mathf.Clamp(depth + aim.y * 1.0f, 0.75f, 6.45f);
+            }
+            else x = R < 0.55f + 0.33f * a.skill.edge ? OpenSpot(a, opp, depth) : (R * 2f - 1f) * 2.3f;
+            return new Vector3(Mathf.Clamp(x, -2.8f, 2.8f), Court.BallR, s * depth);
+        }
+
+        float OpenSpot(Agent a, int opp, float depth)
+        {
+            float best = -1, bx = 0;
+            for (float x = -2.4f; x <= 2.41f; x += 0.6f)
+            {
+                var p = new Vector2(x, Court.SideSign(opp) * depth);
+                float d = Mathf.Min((agents[opp * 2].pos - p).magnitude, (agents[opp * 2 + 1].pos - p).magnitude) - Mathf.Abs(x - ballPos.x) * 0.08f;
+                if (d > best) { best = d; bx = x; }
+            }
+            return bx;
+        }
+
+        void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot)
+        {
+            var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
+            var v = BallPath.SolveOverNet(from, target, speed, margin, shot == Shot.Lob ? 5.2f : 3.6f);
+            BallPath.Compute(from, v, path);
+            idx = 0; ballPos = from; ballVel = v; lastShot = shot;
+            Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
+            if (fault != Fault.None) { End(1 - a.team, fault); return; }
+
+            hasLanding = false;
+            foreach (var smp in path)
+                if (smp.mark == BallMark.Bounce) { landing = smp.pos; hasLanding = true; break; }
+            bool serve = rules.hitCount == 1;
+            landingIn = hasLanding && Mathf.Sign(landing.z) != Court.SideSign(a.team) &&
+                (serve ? Court.InServiceBox(landing, 1 - a.team, rules.ServeFromRight) : Court.InBounds(landing));
+
+            // ai đỡ quả này
+            int o = (1 - a.team) * 2;
+            if (serve) responder = o + rules.Receiver;
+            else
+            {
+                float c0 = BestIntercept(agents[o]).cost, c1 = BestIntercept(agents[o + 1]).cost;
+                // hai người gần ngang nhau thì ai đứng cùng phía bóng rơi đỡ
+                float lx = hasLanding ? landing.x : ballPos.x;
+                float side = Mathf.Clamp((Mathf.Abs(agents[o].pos.x - lx) - Mathf.Abs(agents[o + 1].pos.x - lx)) * 0.35f, -0.6f, 0.6f);
+                c0 += side;
+                responder = c0 <= c1 ? o : o + 1;
+            }
+            var r = agents[responder];
+            plannedFor = -1; coverIn = 0.1f; foreach (var g in agents) { g.from = g.pos; g.eager = R < Eager(g); }
+            thinkIn = Mate(r) ? 0.17f : level == Level.Easy ? 0.28f : level == Level.Normal ? 0.18f : 0.11f;
+            if (shot == Shot.Smash) thinkIn += 0.05f;
+            thinkIn *= r.skill.react;
+            // bóng rõ ràng ra ngoài thì để yên
+            float over = hasLanding ? Mathf.Max(Mathf.Abs(landing.x) - Court.HalfW, Mathf.Abs(landing.z) - Court.HalfL) : 0;
+            float judge = Mathf.Lerp(0.25f + Sloppy(r) * 0.8f, 0.08f, r.skill.edge);
+            planLeave = !landingIn && (over > judge || (over > 0.05f && R < 0.5f));
+
+            // đội vừa đánh: sau cú thứ ba hoặc cú trả giao thì lên lưới
+            if (rules.hitCount == 2) a.atNet = true;
+            if (rules.hitCount >= 3)
+            {
+                bool advance = shot == Shot.Soft || shot == Shot.Lob || Mathf.Abs(a.pos.y) < 4.5f;
+                if (advance) { agents[a.team * 2].atNet = true; agents[a.team * 2 + 1].atNet = true; }
+            }
+            if (shot == Shot.Lob) { agents[o].atNet = false; agents[o + 1].atNet = false; }
+        }
+
+        void PositionTeams()
+        {
+            foreach (var a in agents)
+            {
+                if (a.id == responder && plannedFor == a.id && !planLeave) { a.home = planStand; continue; }
+                float s = Court.SideSign(a.team);
+                var mate = agents[a.id ^ 1];
+                bool chase = mate.id == responder && plannedFor == mate.id && !planLeave;   // đồng đội đang đuổi bóng: chiếm phía còn lại
+                float mx = chase ? planStand.x : mate.pos.x, gapX = a.pos.x - mx;
+                bool leftSide = Mathf.Abs(gapX) > 0.35f ? gapX < 0 : mate.pos.x != a.pos.x ? a.pos.x < mate.pos.x : a.id < mate.id;
+                float focus = Mathf.Clamp(hasLanding ? landing.x : ballPos.x, -3f, 3f);
+                float x = (leftSide ? -1.45f : 1.45f) + focus * 0.28f;
+                float z = a.atNet ? Court.Kitchen + 0.5f : Court.HalfL + 0.1f;
+                if (chase) x = leftSide ? Mathf.Min(x, mx - 1.5f) : Mathf.Max(x, mx + 1.5f);
+                x = Mathf.Clamp(x, -3.4f, 3.4f);
+                a.home = new Vector2(x, s * z);
+            }
+        }
+
+        void Move(Agent a, Vector2 stick)
+        {
+            Vector2 want;
+            float top = a.maxSpeed;
+            if (a.human && stick.sqrMagnitude > 0.02f && phase == Phase.Rally) want = Vector2.ClampMagnitude(stick, 1f) * (top * 1.05f);
+            else if (a.human && !autoRun && phase == Phase.Rally) want = Vector2.zero;
+            else
+            {
+                var d = a.home - a.pos;
+                float walk = phase == Phase.ServePrep ? 3.4f : phase == Phase.Rally ? (a.id == responder ? top : top * 0.8f) : 0f;
+                want = Yield(a, Vector2.ClampMagnitude(d * 5f, walk));
+            }
+            if (a.swinging && phase == Phase.Rally)
+            {   // bước với theo bóng trong lúc vung
+                var b = new Vector2(a.contactPos.x, a.contactPos.z);
+                var gap = b - a.pos;
+                float far = gap.magnitude - 0.68f;
+                want = far > 0 ? gap.normalized * Mathf.Min(top, far / Mathf.Max(0.05f, a.contactIn)) : want * 0.35f;
+            }
+            if (a.recover > 0.15f) want *= 0.45f;
+            if (a.volley && a.swinging && Assisted(a) && Court.InKitchen(a.pos)) want.y = Court.SideSign(a.team) * top;   // lùi hẳn ra rồi mới vô-lê
+            a.vel = Vector2.MoveTowards(a.vel, want, a.accel * Dt);
+            a.pos += a.vel * Dt;
+            float s = Court.SideSign(a.team);
+            float z = Mathf.Clamp(a.pos.y * s, 0.42f, Court.HalfL + 2.6f);
+            a.pos = new Vector2(Mathf.Clamp(a.pos.x, -5.2f, 5.2f), z * s);
+        }
+
+        /// Ai được đi thẳng: người đuổi bóng, người giao, rồi tới bạn. Người kia nhường.
+        bool GoesFirst(Agent a)
+        {
+            var m = agents[a.id ^ 1]; if (a.swinging != m.swinging) return a.swinging;
+            if (phase == Phase.Rally && responder >= 0 && agents[responder].team == a.team) return a.id == responder;
+            if (phase == Phase.ServePrep && Server.team == a.team) return a == Server;
+            return a.id < m.id;
+        }
+
+        /// Nhìn trước gần một giây: sắp cắt mặt nhau thì người nhường lách sang bên và vòng qua.
+        Vector2 Yield(Agent a, Vector2 want)
+        {
+            const float Room = 1.15f; if (phase == Phase.PointOver || phase == Phase.MatchOver || GoesFirst(a)) return want;
+            var m = agents[a.id ^ 1]; var rel = m.pos - a.pos; var rv = want - m.vel; float dist = rel.magnitude;
+            float t = rv.sqrMagnitude < 0.04f ? 0 : Mathf.Clamp(Vector2.Dot(rel, rv) / rv.sqrMagnitude, 0, 0.9f);
+            var c = rel - rv * t; float near = Mathf.Min(c.magnitude, dist); if (near >= Room) return want;
+            var dir = rv.sqrMagnitude > 0.04f ? new Vector2(-rv.y, rv.x).normalized : -rel / Mathf.Max(0.01f, dist);
+            float side = Vector2.Dot(dir, -c); if (Mathf.Abs(side) < 0.12f) side = dir.y * Court.SideSign(a.team);   // đâm thẳng nhau: vòng ra phía sau
+            if (rv.sqrMagnitude > 0.04f && side < 0) dir = -dir;
+            float k = 1 - near / Room, top = a.maxSpeed * 0.9f;
+            if (dist < Room) dir = (dir - rel / Mathf.Max(0.01f, dist) * (1.5f - dist / Room)).normalized;
+            return Vector2.ClampMagnitude(want * (1 - 0.6f * k) + dir * (top * Mathf.Clamp01(k * 1.6f + 0.15f)), top);
+        }
+
+        void SeparatePartners()
+        {
+            for (int t = 0; t < 2; t++)
+            {
+                var a = agents[t * 2]; var b = agents[t * 2 + 1];
+                var d = b.pos - a.pos; float m = d.magnitude;
+                if (m > 0.85f) continue;
+                var n = m > 0.01f ? d / m : Vector2.right;
+                float push = (0.85f - m) * 0.14f; bool af = GoesFirst(a);
+                if (!a.swinging) a.pos -= n * (push * (af ? 0.2f : 1f));
+                if (!b.swinging) b.pos += n * (push * (af ? 1f : 0.2f));
+            }
+        }
+    }
+}

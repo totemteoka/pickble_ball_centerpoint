@@ -1,0 +1,365 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using Pickle.UI;
+using Pickle.View;
+
+namespace Pickle
+{
+    /// Nối trận đấu (Sim) với hình ảnh, âm thanh và điều khiển.
+    public class Game : MonoBehaviour
+    {
+        MatchSim sim; BeachWorld world; Hud hud; Sfx sfx; Camera cam; readonly HumanRig[] rigs = new HumanRig[4]; readonly bool[] wasSwing = new bool[4];
+        Transform ball, ring, aimRing, youRing; Material ringM, aimM; TrailRenderer trail; float acc, hold; int heldBtn = -1; bool demo = true, paused; string screen; float fitFov = 51, camX, camBack, shake, ringPulse; Vector3 spin;
+        Level level; int points; bool autoRun, sound; float aspectFit = -1; Vector3 camBase; float camPitch; bool shooting;
+
+        void Start()
+        {
+            Mats.Clear(); Application.targetFrameRate = Application.platform == RuntimePlatform.WebGLPlayer ? -1 : 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; Input.multiTouchEnabled = true;
+            Lang.Load(); level = (Level)PlayerPrefs.GetInt("level", 0); points = PlayerPrefs.GetInt("points", 11); autoRun = PlayerPrefs.GetInt("auto", 1) == 1; sound = PlayerPrefs.GetInt("sound", 1) == 1; tod = PlayerPrefs.GetInt("time", 0); court = PlayerPrefs.GetInt("court", 0); cup = Cup.Unpack(PlayerPrefs.GetString("cup", "")); AudioListener.volume = sound ? 1 : 0;
+            world = BeachWorld.Create(); MakeCamera(); MakeBall(); sfx = Sfx.Create();
+            hud = Hud.Create(); hud.optionValue = Opt; hud.onAction = Act; MakeFaces();
+            var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
+            NewMatch(true); Go("menu");
+            if (si >= 0) StartCoroutine(Shots(args[si + 1]));
+        }
+
+        string Opt(string k) => k == "level" ? Lang.T(level.ToString()) : k == "points" ? points.ToString() : k == "time" ? Lang.T(court == 1 ? "Indoor" : BeachWorld.Times[tod]) : k == "court" ? Lang.T(BeachWorld.Venues[court]) : k == "auto" ? Lang.T(autoRun ? "On" : "Off") : k == "sound" ? Lang.T(sound ? "On" : "Off") : Lang.vi ? "Tiếng Việt" : "English";
+        void Act(string a)
+        {
+            sfx.Tick();
+            switch (a)
+            {
+                case "watch": inCup = false; watch = true; NewMatch(true); Faces(); hud.BeginPick(4, true); Go("pick"); break;
+                case "play": if (screen == "menu") watch = false; if (GameConfig.ChoosePlayers && screen == "menu") { Faces(); hud.BeginPick(); Go("pick"); } else { NewMatch(false); Go("play"); } break;
+                case "pick": inCup = false; NewMatch(true); Faces(); hud.BeginPick(4, watch); Go("pick"); break;
+                case "cup": case "cupopen": if (cup == null) goto case "cupnew"; watch = false; inCup = true; NewMatch(true); hud.ShowCup(cup); Go("cup"); break;
+                case "cupnew": watch = inCup = false; NewMatch(true); Faces(); hud.BeginPick(2); Go("pick"); break;
+                case "cupplay": cast = cup.Cast; NewMatch(false); Go("play"); break;
+                case "time": if (court != 1) tod = (tod + 1) % 3; Place(court, tod); break;
+                case "court": court = (court + 1) % 4; Place(court, tod); break;
+                case "start": if (hud.need == 2) { cup = Cup.New(hud.picks[0], hud.picks[1], new System.Random()); PlayerPrefs.SetString("cup", cup.Pack()); goto case "cup"; } cast = hud.picks.ToArray(); NewMatch(false); Go("play"); break;
+                case "tick": return;
+                case "pause": Go("pause"); break;
+                case "resume": Go("play"); break;
+                case "menu": watch = inCup = false; NewMatch(true); Go("menu"); break;
+                case "level": level = (Level)(((int)level + 1) % 3); break;
+                case "points": points = points == 11 ? 15 : points == 15 ? 7 : 11; break;
+                case "auto": autoRun = !autoRun; break;
+                case "sound": sound = !sound; AudioListener.volume = sound ? 1 : 0; break;
+                case "lang": Lang.vi = !Lang.vi; Records(); break;
+            }
+            PlayerPrefs.SetInt("level", (int)level); PlayerPrefs.SetInt("points", points); PlayerPrefs.SetInt("auto", autoRun ? 1 : 0); PlayerPrefs.SetInt("sound", sound ? 1 : 0); PlayerPrefs.SetInt("time", tod); PlayerPrefs.SetInt("court", court); PlayerPrefs.SetInt("vi", Lang.vi ? 1 : 0); PlayerPrefs.Save();
+            hud.RefreshOptions();
+        }
+        bool watch;   // bốn cao thủ máy tự đấu, bạn ngồi xem
+        string Team(int t) => GameConfig.Roster[cast[t * 2]].name + " · " + GameConfig.Roster[cast[t * 2 + 1]].name;
+        Cup cup; bool inCup; int court; void Place(int v, int t) { world.Set(v, t); sfx.Ambient(v); }
+        int tod, smashes, winners, lastHitter = -1; float fastest;
+        /// Ảnh chân dung nằm trên card đồ hoạ, Android có thể xoá khi chuyển app: mất thì chụp lại.
+        void Faces() { foreach (var t in faces) if (!t || !t.IsCreated()) { MakeFaces(); return; } }
+        RenderTexture[] faces;
+        void Records() => hud.Record(PlayerPrefs.GetInt("wins", 0), PlayerPrefs.GetInt("games", 0), PlayerPrefs.GetInt("streak", 0), PlayerPrefs.GetInt("cups", 0));
+        void Finish(bool win)
+        {
+            int a = sim.rules.score[0], b = sim.rules.score[1], mode = 0;
+            if (watch) { Confetti.Burst(transform, 7); hud.Result(win, a, b, 4, smashes, winners, fastest * 3.6f, sim.longestRally, Team(win ? 0 : 1)); StartCoroutine(ResultSoon()); return; }
+            PlayerPrefs.SetInt("games", PlayerPrefs.GetInt("games", 0) + 1); PlayerPrefs.SetInt("wins", PlayerPrefs.GetInt("wins", 0) + (win ? 1 : 0)); PlayerPrefs.SetInt("streak", win ? PlayerPrefs.GetInt("streak", 0) + 1 : 0);
+            if (inCup) { mode = 1; if (win) { mode = 2; if (cup.Win(a, b)) { mode = 3; cup = null; PlayerPrefs.SetInt("cups", PlayerPrefs.GetInt("cups", 0) + 1); } PlayerPrefs.SetString("cup", cup == null ? "" : cup.Pack()); } }
+            PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
+            hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); StartCoroutine(ResultSoon());
+        }
+        void Go(string s) { if (s == "menu") Records(); screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); aspectFit = -1; }
+        void OnApplicationPause(bool p) { if (p && screen == "play" && !shooting) Go("pause"); }
+
+        void NewMatch(bool isDemo, int seed = 0)
+        {
+            demo = isDemo; MakePlayers(); int rd = cup != null ? cup.Now : 2; if (inCup) Place(GameConfig.CupVenues[rd], rd); else Place(court, tod); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; sim = new MatchSim(cm ? cup.Target : points, isDemo ? Level.Normal : watch ? Level.Pro : cm ? cup.LevelFor(level) : level, !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, System.Array.ConvertAll(cast, c => watch && !isDemo ? Skill.Master(GameConfig.Roster[c]) : Skill.Of(GameConfig.Roster[c])), watch && !isDemo) { onEvent = OnEvent, autoRun = autoRun };
+            acc = 0; hold = 0; heldBtn = -1; for (int i = 0; i < 4; i++) { rigs[i].pos = sim.agents[i].pos; rigs[i].vel = Vector2.zero; rigs[i].Teleport(); wasSwing[i] = turned[i] = false; away[i] = 0; rigs[i].CancelSwing(); }
+            hud.Watching(watch && !isDemo); hud.HideMessage(); trail.Clear(); lastWinner = -1; smashBall = false; world.SetScore(0, 0);
+        }
+
+        void MakeCamera()
+        {
+            cam = Camera.main; if (!cam) { cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>(); cam.tag = "MainCamera"; }
+            cam.clearFlags = CameraClearFlags.Skybox; cam.nearClipPlane = 0.3f; cam.farClipPlane = 1500; cam.allowHDR = true;
+            var d = cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.antialiasing = AntialiasingMode.None; d.renderShadows = true;
+            var v = new GameObject("Post").AddComponent<Volume>(); v.isGlobal = true; var p = ScriptableObject.CreateInstance<VolumeProfile>(); v.profile = p;
+            var tm = p.Add<Tonemapping>(); tm.mode.Override(TonemappingMode.ACES);
+            var bl = p.Add<Bloom>(); bl.threshold.Override(1.05f); bl.intensity.Override(0.30f); bl.scatter.Override(0.62f);
+            var ca = p.Add<ColorAdjustments>(); ca.postExposure.Override(0.42f); ca.contrast.Override(4f); ca.saturation.Override(4f);
+            var wb = p.Add<WhiteBalance>(); wb.temperature.Override(5f); var vg = p.Add<Vignette>(); vg.intensity.Override(0.17f); vg.smoothness.Override(0.5f);
+        }
+
+        int[] cast = (int[])GameConfig.DefaultCast.Clone();
+        /// Dựng bốn người theo đội hình đã chọn, thay đồ mỗi trận.
+        void MakePlayers()
+        {
+            var used = new System.Collections.Generic.HashSet<int>(); var rng = new System.Random();
+            for (int i = 0; i < 4; i++)
+            {
+                if (rigs[i]) { foreach (var m in rigs[i].GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in rigs[i].GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); rigs[i].gameObject.SetActive(false); Destroy(rigs[i].gameObject); }
+                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
+            }
+            string N(int i) => GameConfig.Roster[cast[i]].name;
+            hud.Names(N(0) + " · " + N(1), N(2) + " · " + N(3));
+        }
+
+        /// Chụp chân dung 8 nhân vật một lần cho màn chọn.
+        void MakeFaces()
+        {
+            var c = new GameObject("FaceCam").AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.10f, 0.33f, 0.50f); c.fieldOfView = 21; c.nearClipPlane = 0.2f; c.farClipPlane = 6;
+            var d = c.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false; var o = new Vector3(0, -200, 0); var t = new RenderTexture[GameConfig.Roster.Length]; if (faces != null) foreach (var old in faces) if (old) Destroy(old);
+            for (int i = 0; i < t.Length; i++)
+            {
+                var look = Wardrobe.Own(i, out _, out _); var g = new GameObject("face"); g.transform.SetPositionAndRotation(o, Quaternion.Euler(0, 164, 0)); var r = HumanBuilder.Build(look, g.transform, out _);
+                float y = 1.53f * look.height; c.transform.SetPositionAndRotation(o + new Vector3(0, y + 0.05f, -2.0f), Quaternion.Euler(1.5f, 0, 0));
+                var rt = new RenderTexture(304, 268, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; c.targetTexture = rt; c.Render(); t[i] = rt; Destroy(r.sharedMesh); DestroyImmediate(g);
+            }
+            c.targetTexture = null; Destroy(c.gameObject); faces = t; hud.SetFaces(t);
+        }
+
+        void MakeBall()
+        {
+            var k = new MeshKit(); k.Ellipsoid(Vector3.zero, Vector3.one * 0.058f, 22, 14); ball = k.Spawn("Ball", Mats.Surf("ball", 0.35f, 0.10f, 0, 0.55f, tex: "ball"), transform).transform;
+            var tg = new GameObject("trail"); tg.transform.SetParent(ball, false); trail = tg.AddComponent<TrailRenderer>(); trail.time = 0.16f; trail.startWidth = 0.10f; trail.endWidth = 0.01f; trail.minVertexDistance = 0.05f; trail.sharedMaterial = Mats.Fx(2, new Color(1f, 0.95f, 0.55f, 0.55f)); trail.shadowCastingMode = ShadowCastingMode.Off;
+            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) }); trail.colorGradient = g;
+            Transform Ring(string n, float r, Color c, out Material m) { var q = new MeshKit(); q.Face(new Vector3(-r, 0, -r), new Vector3(-r, 0, r), new Vector3(r, 0, r), new Vector3(r, 0, -r), new Rect(0, 0, 1, 1)); m = Mats.Fx(0, c); var t = q.Spawn(n, m, transform, false).transform; t.gameObject.SetActive(false); return t; }
+            ring = Ring("Landing", 0.52f, new Color(1f, 0.86f, 0.30f, 0.95f), out ringM); aimRing = Ring("Aim", 0.46f, new Color(1f, 0.52f, 0.20f, 0.95f), out aimM); burst = Ring("Burst", 0.40f, new Color(1f, 0.62f, 0.2f, 1), out burstM); youRing = Ring("You", 0.40f, new Color(1, 1, 1, 0.30f), out _);
+        }
+
+        void OnEvent(SimEvent e)
+        {
+            switch (e.kind)
+            {
+                case EvKind.Hit:
+                    lastHitter = e.agent; if (e.agent == 0 || watch) { fastest = Mathf.Max(fastest, sim.ballVel.magnitude); if (e.shot == Shot.Smash) smashes++; }
+                    rigs[e.agent].Struck(e.pos); wasSwing[e.agent] = false; sfx.Hit(e.shot, e.strength); spin = Random.onUnitSphere * (300 + e.strength * 700); bool sm = e.shot == Shot.Smash; if (sm) { shake = e.agent == 0 ? 1.5f : 1f; Burst(e.pos, true); smashBall = true; if (!demo) { hud.Smash(e.team == 0, sim.ballVel.magnitude * 3.6f); slowUntil = Time.unscaledTime + 0.13f; } } else smashBall = false; trail.startWidth = sm ? 0.22f : 0.10f; trail.time = sm ? 0.42f : 0.16f; trail.startColor = sm ? new Color(1f, 0.55f, 0.15f, 1) : Color.white; trail.endColor = sm ? new Color(1f, 0.25f, 0.05f, 0) : new Color(1, 1, 1, 0); if (e.agent == 0 && !watch && !demo && !shooting && e.shot == Shot.Smash) Haptic(); break;
+                case EvKind.Save: if (GameConfig.ShowSaves && !demo) hud.Toast(string.Format(Lang.T("{0} saves it!"), GameConfig.Roster[cast[e.agent]].name)); break;
+                case EvKind.Bounce: sfx.Bounce(e.strength); ringPulse = 0; if (smashBall) { smashBall = false; Burst(e.pos, false); shake = Mathf.Max(shake, 0.7f); } break;
+                case EvKind.Net: sfx.Net(); world.ShakeNet(); break;
+                case EvKind.Fault:
+                    if (demo) break; if (e.fault == Fault.DoubleBounce && (watch || lastHitter == 0 && e.team == 1)) winners++;
+                    string f = e.fault == Fault.Out ? "OUT" : e.fault == Fault.Net ? "NET" : e.fault == Fault.KitchenVolley ? "KITCHEN" : e.fault == Fault.TwoBounceRule ? "TWO-BOUNCE RULE" : e.fault == Fault.ServeOut ? "SERVE OUT" : e.fault == Fault.ServeShort ? "SERVE SHORT" : "WINNER";
+                    lastFault = f; break;
+                case EvKind.Result:
+                    lastWinner = e.team;
+                    world.SetScore(sim.rules.score[0], sim.rules.score[1]); world.Cheer(e.result == RallyResult.Point ? 1 : 0.5f); sfx.Clap(e.result == RallyResult.Point ? 0.75f : 0.35f);
+                    if (!demo) hud.Message(lastFault, e.result == RallyResult.Point ? (watch ? Lang.T("Point!") + "  " + Team(e.team) : e.team == 0 ? "Point!" : "Point to them") : e.result == RallyResult.SecondServer ? "Second server" : "Side out", e.team == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), sim.pointPause - 0.3f);
+                    break;
+                case EvKind.MatchOver:
+                    sfx.Whistle(); sfx.Clap(1); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
+                    break;
+            }
+        }
+        string lastFault = "";
+        void NewMatchSoon() => StartCoroutine(Later());
+        IEnumerator Later() { yield return new WaitForSeconds(3); if (demo) NewMatch(true); }
+        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(2.2f); if (sim == s && !demo) Go("result"); }
+        static void Haptic()
+        {
+#if UNITY_IOS || UNITY_ANDROID
+            Handheld.Vibrate();
+#endif
+        }
+
+        HumanInput ReadInput()
+        {
+            var i = HumanInput.None; if (demo || watch || screen != "play") return i;
+            i.move = hud.stick.value; float kx = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1 : 0), ky = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1 : 0) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1 : 0);
+            if (kx != 0 || ky != 0) i.move = new Vector2(kx, ky).normalized;
+            int b = -1; Vector2 aim = Vector2.zero; for (int n = 0; n < 3; n++) if (hud.btn[n].down) { b = n; aim = hud.btn[n].aim; }
+            KeyCode[] keys = { KeyCode.J, KeyCode.K, KeyCode.L }; for (int n = 0; n < 3; n++) if (Input.GetKey(keys[n])) { b = n; aim = new Vector2(kx, ky) * 0.8f; }
+            if (b >= 0) { if (heldBtn != b) hold = 0; heldBtn = b; hold += Time.deltaTime; i.held = b; i.power = Mathf.Clamp01(hold / 0.85f); i.aim = aim; lastAim = aim; }
+            else if (heldBtn >= 0) { i.released = heldBtn; i.power = Mathf.Clamp01(hold / 0.85f); i.aim = lastAim; for (int n = 0; n < 3; n++) if (hud.btn[n].released) { i.aim = hud.btn[n].aim; hud.btn[n].released = false; } heldBtn = -1; hold = 0; }
+            hud.Charge(i.held, i.power); return i;
+        }
+        Vector2 lastAim; public HumanInput? scripted;
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) && (screen == "pick" || screen == "cup")) Act("menu");
+            else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
+            if (paused) return;
+            var inp = scripted ?? ReadInput(); sim.autoRun = autoRun; acc += Mathf.Min(Time.deltaTime, 0.1f);
+            while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; sim.Step(inp); if (s != sim) break; inp.released = -1; }
+            Present();
+            if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : 1;   // khựng một nhịp lúc đập
+        }
+        float slowUntil, burstT = 9; bool smashBall, burstAir; Transform burst; Material burstM;
+        /// Vòng xung kích: lúc vợt chạm bóng (air) và lúc bóng cắm xuống sân.
+        void Burst(Vector3 at, bool air) { burstT = 0; burstAir = air; burst.position = air ? at : new Vector3(at.x, 0.02f, at.z); burst.gameObject.SetActive(true); }
+
+        int ritual = 3; float lastPrep = 9; Vector3 serveFrom; bool dropped;
+        /// Quả bóng trước khi giao: cầm tay, đập nảy khởi động, tung hoặc thả nảy theo kiểu giao.
+        void ServeBall(Agent a, HumanRig r)
+        {
+            if (sim.phaseTime < lastPrep) { int n; do n = Random.Range(0, 4); while (n == ritual); ritual = n; dropped = false; } lastPrep = sim.phaseTime;
+            r.serve = a.serveStyle; r.ritual = ritual; r.ritualT = sim.phaseTime % 3.6f; r.dribble = -1; const float R = 0.04f;
+            if (!a.swinging)
+            {
+                float k = (r.ritualT - 0.45f) / 0.58f;
+                if (ritual == 0 && k > 0 && k < 2 && (a.pos - a.home).magnitude < 0.4f)
+                {
+                    float p = Mathf.Repeat(k + 0.5f, 1), y = R + 0.80f * (1 - (2 * p - 1) * (2 * p - 1)); r.dribble = y; ball.position = new Vector3(a.pos.x, 0, a.pos.y) + Quaternion.Euler(0, r.yaw, 0) * new Vector3(0.12f, y, 0.44f);
+                    int floor = (int)(k + 0.5f); if (floor > 0 && floor != dribbles && !demo) sfx.Bounce(0.35f); dribbles = floor;
+                }
+                else { ball.position = r.b[HumanBuilder.HaL].position + Vector3.down * 0.10f; dribbles = 0; }
+                serveFrom = ball.position; return;
+            }
+            float t = a.swingTime, T = t + a.contactIn, u = t / T; var c = a.contactPos;
+            if (a.serveStyle == ServeStyle.Drop)
+            {
+                float tf = Mathf.Min(Mathf.Sqrt(2 * Mathf.Max(0.02f, serveFrom.y - R) / 9.81f), T * 0.7f), up = T - tf, v = (c.y - R + 4.905f * up * up) / up, y = t < tf ? Mathf.Lerp(serveFrom.y, R, t / tf * (t / tf)) : R + v * (t - tf) - 4.905f * (t - tf) * (t - tf);
+                if (t >= tf && !dropped) { dropped = true; if (!demo) sfx.Bounce(0.5f); }
+                var g = Vector3.Lerp(serveFrom, c, u); g.y = y; ball.position = g; return;
+            }
+            if (u < 0.5f) { ball.position = serveFrom = Vector3.Lerp(serveFrom, r.b[HumanBuilder.HaL].position + Vector3.down * 0.10f, 0.5f); return; }
+            float w = (u - 0.5f) * 2; ball.position = Vector3.Lerp(serveFrom, c, w) + Vector3.up * (0.32f * w * (1 - w));
+        }
+        int dribbles; readonly bool[] turned = new bool[4]; readonly float[] away = new float[4];
+        /// Hướng thân: chạy xa thì xoay theo đường chạy, sắp chạm bóng hoặc gần tới nơi mới quay lại nhìn lưới.
+        float Facing(int i, Agent a, HumanRig r, float baseYaw, float off, float dt)
+        {
+            float sp = a.vel.magnitude, dir = Mathf.Atan2(a.vel.x, a.vel.y) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(baseYaw, dir); bool stick = a.human && sim.phase == Phase.Rally && (hud.stick.value.sqrMagnitude > 0.02f || scripted.HasValue || !autoRun);
+            float left = stick ? 9 : (a.home - a.pos).magnitude, hit = sim.HitIn(a.id); bool can = !a.swinging && a.recover < 0.12f && hit > (turned[i] ? 0.42f : 0.62f) && sim.phase != Phase.MatchOver;
+            away[i] = sp > 1.1f && Mathf.Abs(d) > 40 ? away[i] + dt : 0;
+            if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 0.95f && away[i] > (stick ? 0.14f : 0.05f);
+            r.stride = Mathf.MoveTowards(r.stride, turned[i] ? Mathf.Clamp01(sp / 2.5f) : 0, dt * 6);
+            bool free = !a.swinging && a.recover < 0.15f && hit > 0.40f && (sp > 1.0f || r.arms > 0.5f && sp > 0.6f); r.arms = Mathf.MoveTowards(r.arms, free ? 1 : 0, dt * (free ? 5 : 8));
+            return turned[i] ? baseYaw + d * Mathf.Lerp(0.6f, 1, Mathf.InverseLerp(40, 100, Mathf.Abs(d))) : baseYaw + off;
+        }
+
+        void Present()
+        {
+            float dt = Time.deltaTime; ball.position = sim.ballPos; ball.Rotate(spin * dt, Space.World); trail.emitting = sim.phase == Phase.Rally && sim.ballVel.magnitude > 6;
+            for (int i = 0; i < 4; i++)
+            {
+                var a = sim.agents[i]; var r = rigs[i]; r.pos = a.pos; r.vel = a.vel; r.lookAt = sim.ballPos;
+                bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle;
+                if (serverIdle) ServeBall(a, r);
+                float baseYaw = a.team == 0 ? 0 : 180; var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
+                if (sim.phase == Phase.PointOver) off = 0; r.yaw = Mathf.LerpAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), 1 - Mathf.Exp(-(turned[i] ? 11 : 8) * dt));
+                r.guard = a.volley && a.swinging && a.outFor > 0 || a.momentum > 0 ? Court.SideSign(a.team) : 0; r.glance = sim.phase == Phase.Rally;
+                bool won = sim.phase == Phase.MatchOver ? sim.rules.Winner == a.team : lastWinner == a.team;
+                r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
+                if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
+                else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
+            }
+            hud.Score(sim.rules.score[0], sim.rules.score[1], sim.rules.servingTeam, sim.rules.serverNumber); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount);
+            // vòng điểm rơi
+            bool mine = sim.hasLanding && sim.landing.z < 0 && sim.rules.lastTeam == 1 && sim.phase == Phase.Rally && !demo && !watch; ring.gameObject.SetActive(mine); ringPulse = (ringPulse + dt * 1.6f) % 1;
+            if (mine) { ring.position = new Vector3(sim.landing.x, 0.012f, sim.landing.z); ringM.SetFloat("_Pulse", ringPulse); ringM.SetColor("_Color", sim.landingIn ? new Color(1f, 0.86f, 0.30f, 0.95f) : new Color(1f, 0.35f, 0.25f, 0.85f)); }
+            bool aim = sim.aiming && !demo && (sim.phase == Phase.Rally || sim.HumanServing); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
+            youRing.gameObject.SetActive(!demo && !watch); youRing.position = new Vector3(sim.agents[0].pos.x, 0.010f, sim.agents[0].pos.y);
+            if (!demo && sim.phase == Phase.ServePrep && sim.phaseTime > 0.05f && sim.phaseTime < 1.05f) { int sv = sim.rules.servingTeam, x = sim.rules.score[sv] + 1; if (x >= sim.rules.target && x - sim.rules.score[1 - sv] >= 2) hud.Message("MATCH POINT", watch ? Team(sv) : sv == 0 ? "One point to win" : "Save this one", sv == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), 0.2f); }
+            if (sim.HumanServing && sim.phaseTime > 1.1f && !sim.agents[0].swinging) hud.Message("Your serve", "Hold, then release", Color.white, 0.15f);
+            hud.SmashReady(!demo && sim.SmashChance);
+            if (burst.gameObject.activeSelf) { burstT += Time.unscaledDeltaTime; float k = burstT / 0.38f; if (k >= 1) burst.gameObject.SetActive(false); else { burst.localScale = Vector3.one * Mathf.Lerp(0.3f, burstAir ? 2.4f : 3.2f, 1 - (1 - k) * (1 - k)); burst.rotation = burstAir ? cam.transform.rotation * Quaternion.Euler(-90, 0, 0) : Quaternion.identity; burstM.SetColor("_Color", new Color(1f, 0.62f, 0.20f, 1 - k)); } }
+            Cam(dt);
+        }
+        int lastWinner = -1;
+
+        void Cam(float dt)
+        {
+            if (Mathf.Abs(cam.aspect - aspectFit) > 0.001f) Fit();
+            camX = Mathf.Lerp(camX, Mathf.Clamp(sim.ballPos.x * 0.12f, -0.45f, 0.45f), 1 - Mathf.Exp(-2.5f * dt)); shake = Mathf.MoveTowards(shake, 0, dt * 2.6f);
+            // người chơi lùi sâu thì camera lùi theo để không bị cắt chân ở mép dưới
+            float edge = camBase.z + camBase.y / Mathf.Tan((camPitch + fitFov * 0.5f) * Mathf.Deg2Rad), need = demo ? 0 : Mathf.Clamp(edge - (Mathf.Min(sim.agents[0].pos.y, sim.agents[1].pos.y) - 0.75f), 0, 3.5f);
+            camBack = Mathf.Lerp(camBack, need, 1 - Mathf.Exp(-5f * dt));
+            var p = camBase + new Vector3(camX, 0, -camBack); float py = camPitch, yw = -camX * 1.6f;
+            if (screen == "menu" || screen == "pick" || screen == "cup") { float t = Time.unscaledTime * 0.09f; p = new Vector3(Mathf.Sin(t) * 7.5f - 1f, 3.1f + Mathf.Sin(t * 1.7f) * 0.4f, -11.0f); var l = Quaternion.LookRotation(new Vector3(0, 1.7f, 4) - p).eulerAngles; py = l.x; yw = l.y; }
+            if (aspectFit > 0) cam.fieldOfView = fitFov - shake * 1.6f;
+            cam.transform.SetPositionAndRotation(p + (Vector3)Random.insideUnitCircle * shake * 0.075f, Quaternion.Euler(py, yw, 0));
+        }
+
+        /// Giữ trọn vạch cuối sân trong khung ở mọi tỉ lệ màn hình.
+        void Fit()
+        {
+            aspectFit = cam.aspect; float fov = 51f, back = 0; float needHalf = 3.42f; camPitch = 21.6f;
+            if (aspectFit < 1.0f) { fov = Mathf.Lerp(62, 51, Mathf.InverseLerp(0.46f, 1f, aspectFit)); camPitch = Mathf.Lerp(27, 21.6f, Mathf.InverseLerp(0.46f, 1f, aspectFit)); }
+            var pos = new Vector3(0, 4.85f, -12.25f);
+            for (int i = 0; i < 60; i++)
+            {
+                var pp = pos + Quaternion.Euler(camPitch, 0, 0) * Vector3.back * back; var c = Quaternion.Inverse(Quaternion.Euler(camPitch, 0, 0)) * (new Vector3(needHalf, 0, -Court.HalfL) - pp);
+                if (c.z > 0.5f && c.x / c.z < Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * aspectFit) break; back += 0.2f;
+            }
+            camBase = pos + Quaternion.Euler(camPitch, 0, 0) * Vector3.back * back; cam.fieldOfView = fitFov = fov;
+        }
+
+        // ---------- Tự chụp hình để kiểm tra (chạy bằng tham số -shots <thư mục>) ----------
+        IEnumerator Shots(string dir)
+        {
+            shooting = true; Directory.CreateDirectory(dir); Time.captureDeltaTime = 1 / 60f; Lang.vi = false; hud.RefreshOptions();
+            var uiCam = new GameObject("UICam").AddComponent<Camera>(); uiCam.orthographic = true; uiCam.cullingMask = 1 << 5; uiCam.clearFlags = CameraClearFlags.Depth; uiCam.transform.position = new Vector3(0, 500, 0); var ud = uiCam.GetUniversalAdditionalCameraData(); ud.renderType = CameraRenderType.Overlay; cam.GetUniversalAdditionalCameraData().cameraStack.Add(uiCam); cam.cullingMask &= ~(1 << 5);
+            foreach (var t in hud.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 5; hud.canvas.renderMode = RenderMode.ScreenSpaceCamera; hud.canvas.worldCamera = uiCam; hud.canvas.planeDistance = 10; Destroy(hud.GetComponentInChildren<SafeArea>());
+            RenderTexture rt = null; void Size(int w, int h) { rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; cam.targetTexture = rt; cam.aspect = w / (float)h; aspectFit = -1; }
+            void Snap(string n) { cam.Render(); var o = RenderTexture.active; RenderTexture.active = rt; var x = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); x.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); x.Apply(); RenderTexture.active = o; File.WriteAllBytes(Path.Combine(dir, n + ".png"), x.EncodeToPNG()); Destroy(x); Debug.Log("[SHOT] " + n); }
+            if (dir.TrimEnd('/', '\\').EndsWith("extras"))
+            {   // ba buổi trong ngày, bảng giải, kết quả (không đụng dữ liệu người chơi)
+                Size(1280, 720); inCup = false; Lang.vi = true; hud.RefreshOptions();
+                // chuỗi chạy về: mỗi pha 12 khung, cắt quanh người đang xoay
+                watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; int got = 0; float cool = 0;
+                for (int f = 0; f < 60 * 150 && got < 4; f++)
+                {
+                    yield return null; cool -= Time.deltaTime; int w = turned[0] ? 0 : turned[1] ? 1 : got > 1 && sim.agents[0].vel.magnitude > 1.8f ? 0 : -1; if (w < 0 || cool > 0 || sim.phase != Phase.Rally) continue;
+                    for (int n = 0; n < 12; n++) { var sp = cam.WorldToViewportPoint(new Vector3(sim.agents[w].pos.x, 0.9f, sim.agents[w].pos.y)); Snap($"run{got}_{n:00}_{Mathf.RoundToInt(sp.x * 1280)}_{Mathf.RoundToInt((1 - sp.y) * 720)}"); for (int q = 0; q < 3; q++) yield return null; }
+                    got++; cool = 3;
+                }
+                hud.canvas.enabled = true; for (int f = 0; f < 30; f++) yield return null; Snap("watch"); hud.Result(true, 11, 8, 4, 14, 9, 30 * 3.6f, 31, Team(0)); Go("result"); for (int f = 0; f < 60; f++) yield return null; Snap("watchres"); hud.BeginPick(4, true); Go("pick"); for (int f = 0; f < 10; f++) yield return null; Snap("watchpick"); watch = false;
+                for (int v = 1; v < 3; v++) { tod = v; court = v; NewMatch(true); Go("play"); hud.canvas.enabled = false; for (int f = 0; f < 60; f++) yield return null; Snap("v" + v); hud.canvas.enabled = true; }
+                court = 0;
+                tod = 0; NewMatch(true); Go("menu"); for (int f = 0; f < 20; f++) yield return null; Snap("menu");
+                cup = Cup.New(1, 2, new System.Random(4)); cup.Win(7, 4); inCup = true; NewMatch(true); hud.ShowCup(cup); Go("cup"); for (int f = 0; f < 20; f++) yield return null; Snap("cup");
+                Faces(); hud.BeginPick(2); Go("pick"); for (int f = 0; f < 20; f++) yield return null; Snap("pick2");
+                for (int m = 0; m < 4; m++) { if (m == 3) Confetti.Burst(transform, 9); hud.Result(m > 1, 11, 7, m, 6, 5, 21.4f * 3.6f, 14); Go("result"); for (int f = 0; f < 90; f++) yield return null; Snap("result" + m); }
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.Exit(0);
+#endif
+                yield break;
+            }
+            if (dir.TrimEnd('/', '\\').EndsWith("serves"))
+            {   // cận cảnh từng kiểu giao và từng trò khởi động
+                Size(300, 340); hud.canvas.enabled = false; int sd = 1;
+                for (int st = 0; st < 5; st++)
+                {
+                    do NewMatch(false, sd++); while (!sim.HumanServing); Go("play"); lastPrep = 9; int n = 0; bool rel = false; float k = -1;
+                    for (int f = 0; f < 260 && n < 26; f++)
+                    {
+                        sim.Server.serveStyle = (ServeStyle)st; var inp = HumanInput.None; if (sim.phaseTime > 1.7f && !rel && sim.phase == Phase.ServePrep) { rel = true; inp.released = 0; inp.power = 0.6f; }
+                        scripted = inp; yield return null; if (st < 3 && sim.phaseTime < 0.05f) ritual = st;
+                        var g = sim.agents[0]; bool pre = st < 3 && sim.phase == Phase.ServePrep && !g.swinging && sim.phaseTime > 0.45f && n < 12; if (g.swinging && k < 0) { k = 0; n = 12; }
+                        if (!(pre && f % 6 == 0 || k >= 0 && f % 4 == 0)) continue;
+                        var at = new Vector3(g.pos.x, 0.95f, g.pos.y); cam.fieldOfView = 34; cam.transform.position = at + new Vector3(2.9f, 0.5f, 2.6f); cam.transform.LookAt(at); Snap($"s{st}_{n++:00}");
+                    }
+                }
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.Exit(0);
+#endif
+                yield break;
+            }
+            Size(938, 868); for (int i = 0; i < 200; i++) yield return null; Snap("menu");
+            NewMatch(false, 11); Go("play"); autoRun = true; hold = 0; int taken = 0; float lastSnap = 0; int btnSel = 0; bool ringShot = false, swingShot = false, serveShot = false, faultShot = false;
+            for (int f = 0; f < 60 * 90 && taken < 9; f++)
+            {
+                var inp = HumanInput.None; bool inc = sim.phase == Phase.Rally && sim.responder == 0 && sim.rules.lastTeam == 1, sv = sim.HumanServing && sim.phaseTime > 1.6f && sim.phaseTime % 1.2f < 0.6f;
+                if (inc || sv) { if (hold == 0) btnSel = (btnSel + 1) % 2; hold += 1 / 60f; inp.held = btnSel; inp.power = Mathf.Clamp01(hold); } else if (hold > 0) { inp.released = btnSel; inp.power = Mathf.Clamp01(hold); hold = 0; }
+                scripted = inp; hud.Charge(inp.held, inp.power); yield return null; float now = f / 60f;
+                if (!serveShot && sim.HumanServing && inp.held >= 0 && hold > 0.3f) { serveShot = true; taken++; Snap("serve"); }
+                else if (!ringShot && ring.gameObject.activeSelf && sim.rules.hitCount >= 4) { ringShot = true; taken++; lastSnap = now; Snap("ring"); }
+                else if (!swingShot && sim.agents[0].swinging && sim.agents[0].contactIn < 0.03f && sim.rules.hitCount > 3) { swingShot = true; taken++; Snap("contact"); var k = cam.transform.position; var q = cam.transform.rotation; float fv = cam.fieldOfView; var a = rigs[0].transform.TransformPoint(Vector3.zero); a = new Vector3(sim.agents[0].pos.x, 1, sim.agents[0].pos.y); cam.fieldOfView = 34; cam.transform.position = a + new Vector3(1.6f, 0.7f, -4.0f); cam.transform.LookAt(a); Snap("close_back"); var b = new Vector3(sim.agents[2].pos.x, 1, sim.agents[2].pos.y); cam.transform.position = b + new Vector3(-1.2f, 0.6f, -3.9f); cam.transform.LookAt(b); Snap("close_front"); cam.transform.SetPositionAndRotation(k, q); cam.fieldOfView = fv; }
+                else if (!faultShot && sim.phase == Phase.PointOver && sim.phaseTime > 0.8f) { faultShot = true; taken++; Snap("point"); }
+                else if (sim.phase == Phase.Rally && sim.rules.hitCount >= 5 && now - lastSnap > 1.7f) { lastSnap = now; taken++; Snap("rally" + taken); }
+            }
+            Size(1560, 720); yield return null; yield return null; yield return null; Snap("phone_land"); Size(540, 1170); yield return null; yield return null; yield return null; Snap("phone_port");
+            Debug.Log("[SHOT] done");
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(0);
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}

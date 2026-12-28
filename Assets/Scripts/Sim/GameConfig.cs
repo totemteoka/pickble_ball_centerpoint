@@ -1,0 +1,68 @@
+namespace Pickle
+{
+    public enum ScreenMode { Landscape, Portrait, Both }
+    public enum OutfitMode { Signature, Random }
+
+    /// Một nhân vật. Chỉ số 1..10.
+    public class Character
+    {
+        public string name; public int speed, power, control;
+        public int[] card;   // số vẽ trên thẻ chọn
+        public bool alt;     // dùng bộ hệ số thứ hai
+        public Character(string n, int sp, int po, int co, bool al = false, int[] cd = null) { card = cd ?? new[] { sp, po, co }; name = n; speed = sp; power = po; control = co; alt = al; }
+    }
+
+    /// MỌI TUỲ CHỌN CỦA GAME NẰM Ở ĐÂY. Sửa xong build lại là áp dụng.
+    public static class GameConfig
+    {
+        /// Hướng màn hình: Landscape (khoá ngang), Portrait (khoá dọc), Both (tự xoay).
+        public static ScreenMode Orientation = ScreenMode.Landscape;
+        /// Hiện màn chọn nhân vật trước trận. false = vào thẳng với DefaultCast.
+        public static bool ChoosePlayers = true;
+        /// Random = mỗi trận một bộ đồ, Signature = luôn mặc bộ riêng của từng người.
+        public static OutfitMode Outfits = OutfitMode.Random;
+        /// Hiện dòng chữ khi có pha cứu bóng khó.
+        public static bool ShowSaves = false;
+        /// Hệ số phản xạ của bộ thứ hai (0..1).
+        public static float AltGain = 0.08f;
+        /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân CenterPoint (sân thượng thành phố), 3 làng quê.
+        public static int[] CupVenues = { 3, 2, 1 };
+        /// Trận bốn cao thủ: tài cứu bóng (0..1) và độ hỏng tay (cao = pha bóng ngắn hơn).
+        public static float MasterEdge = 0.5f, MasterSloppy = 1.4f;
+        /// Đồng đội tự đỡ thay khi bạn không với tới hoặc không bấm.
+        public static bool PartnerCovers = true;
+        /// Thứ tự: bạn, đồng đội, đối thủ 1, đối thủ 2 (vị trí trong Roster).
+        public static int[] DefaultCast = { 0, 1, 2, 3 };
+
+        public static readonly Character[] Roster =
+        {
+            //            tên       nhanh lực chuẩn
+            new Character("Tuấn Anh", 8, 7, 8, true, new[] { 7, 6, 6 }),
+            new Character("Linh",      6, 5, 8),
+            new Character("Toàn",      5, 9, 5),
+            new Character("Trang",     7, 5, 7),
+            new Character("Thuận",     8, 6, 5),
+            new Character("Thuỳ",      5, 6, 8),
+            new Character("Đăng",      6, 8, 6),
+            new Character("Hương",     8, 5, 6),
+        };
+    }
+
+    /// Hệ số thi đấu suy ra từ nhân vật; mặc định là người trung bình.
+    public class Skill
+    {
+        public float sloppy = 1, speed = 1, pace = 1, react = 1, reach = 0, edge = 0; public bool alt;
+        /// Trận biểu diễn: ai cũng là cao thủ, chỉ khác nhau chút tính cách.
+        public static Skill Master(Character c)
+        {
+            float N(int v) => (v - 6.5f) / 3.5f;
+            return new Skill { alt = true, edge = GameConfig.MasterEdge, speed = 1.06f + N(c.speed) * 0.05f, pace = 1.03f + N(c.power) * 0.05f, sloppy = GameConfig.MasterSloppy * (1 - N(c.control) * 0.08f), react = 0.6f, reach = 0.18f };
+        }
+        public static Skill Of(Character c)
+        {
+            float N(int v) => (v - 6.5f) / 3.5f;
+            float g = c.alt ? GameConfig.AltGain : 0;
+            return new Skill { alt = c.alt, edge = g, speed = 1 + N(c.speed) * 0.09f, pace = 1 + N(c.power) * 0.07f, sloppy = 1 - N(c.control) * 0.16f, react = 1 - 0.6f * g, reach = 0.22f * g };
+        }
+    }
+}

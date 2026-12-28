@@ -1,0 +1,103 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Pickle.EditorTools
+{
+    /// Cấu hình project và build bằng dòng lệnh (tools/unity.sh).
+    public static class Builder
+    {
+        const string Scene = "Assets/Scenes/Game.unity", Id = "com.honghoa.picklebeach";
+
+        [MenuItem("Pickle/Setup project")]
+        public static void setup()
+        {
+            Directory.CreateDirectory("Assets/Settings"); Directory.CreateDirectory("Assets/Scenes");
+            const string rp = "Assets/Settings/Renderer.asset", ap = "Assets/Settings/URP.asset";
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rp);
+            if (!rd)
+            {
+                rd = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(rd, rp); ResourceReloader.ReloadAllNullIn(rd, "Packages/com.unity.render-pipelines.universal");
+                var pd = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset"); rd.postProcessData = pd;
+                var ao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>(); ao.name = "SSAO"; AssetDatabase.AddObjectToAsset(ao, rd); rd.rendererFeatures.Add(ao);
+                var so = new SerializedObject(ao); void F(string n, float v) { var q = so.FindProperty("m_Settings." + n); if (q != null) q.floatValue = v; else Debug.LogWarning("[BUILD] thiếu " + n); }
+                F("Intensity", 1.5f); F("Radius", 0.28f); F("DirectLightingStrength", 0.22f); F("Falloff", 60); so.FindProperty("m_Settings.Downsample").boolValue = true; so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(rd); AssetDatabase.SaveAssets();
+            }
+            var ur = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(ap); if (!ur) { ur = UniversalRenderPipelineAsset.Create(rd); AssetDatabase.CreateAsset(ur, ap); }
+            ur.supportsHDR = true; ur.msaaSampleCount = 4; ur.shadowDistance = 46; ur.shadowCascadeCount = 3; ur.cascade3Split = new Vector2(0.38f, 0.62f); ur.mainLightShadowmapResolution = 4096; ur.shadowDepthBias = 0.6f; ur.shadowNormalBias = 0.5f; ur.renderScale = 1; ur.supportsCameraDepthTexture = false; ur.supportsCameraOpaqueTexture = false;
+            var us = new SerializedObject(ur); var ss = us.FindProperty("m_SoftShadowsSupported"); if (ss != null) ss.boolValue = true; var sq = us.FindProperty("m_SoftShadowQuality"); if (sq != null) sq.intValue = 3; us.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(ur);
+            GraphicsSettings.defaultRenderPipeline = ur; int q0 = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = ur; } QualitySettings.SetQualityLevel(q0, false);
+            var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)); cam.tag = "MainCamera"; new GameObject("Game", typeof(Game)); EditorSceneManager.SaveScene(sc, Scene);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
+            PlayerSettings.companyName = "Hong Hoa"; PlayerSettings.productName = "Pickble Ball CenterPoint"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.bundleVersion = "0.1.0";
+            foreach (var t in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android, NamedBuildTarget.Standalone }) PlayerSettings.SetApplicationIdentifier(t, Id);
+            Orientation(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 960; PlayerSettings.runInBackground = true;
+            var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var ih = ps.FindProperty("activeInputHandler"); if (ih != null) ih.intValue = 0; ps.ApplyModifiedPropertiesWithoutUndo();
+            Textures(); AssetDatabase.SaveAssets(); Debug.Log("[BUILD] setup ok");
+        }
+
+        static void Orientation()
+        {
+            var o = GameConfig.Orientation; PlayerSettings.defaultInterfaceOrientation = o == ScreenMode.Portrait ? UIOrientation.Portrait : UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false; PlayerSettings.allowedAutorotateToPortrait = o != ScreenMode.Landscape;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = o != ScreenMode.Portrait;
+        }
+
+        static void Textures()
+        {
+            foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Resources" }))
+            {
+                var p = AssetDatabase.GUIDToAssetPath(g); var ti = AssetImporter.GetAtPath(p) as TextureImporter; if (!ti) continue; bool ui = p.Contains("/UI/"), data = p.EndsWith("noise.png") || p.EndsWith("waves.png") || p.EndsWith("court_text.png");
+                ti.textureType = TextureImporterType.Default; ti.sRGBTexture = !data; ti.mipmapEnabled = true; ti.alphaIsTransparency = ui; ti.anisoLevel = ui ? 1 : 8; ti.wrapMode = data && !p.EndsWith("court_text.png") || p.EndsWith("ball.png") && !ui ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; ti.npotScale = TextureImporterNPOTScale.None; ti.textureCompression = ui || data ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ; ti.SaveAndReimport();
+            }
+        }
+
+        /// Vào Play mode không cần cửa sổ, Game tự chụp rồi thoát (cần -shots <thư mục>).
+        public static void shots() { EditorSceneManager.OpenScene(Scene); EditorApplication.EnterPlaymode(); }
+
+        public static void win() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/PickleBeach.exe");
+        public static void ios() => Build(BuildTarget.iOS, "Builds/iOS");
+        public static void android() => Build(BuildTarget.Android, "Builds/Android/PickleBeach.apk");
+        /// Bản web chạy thử: không nén để máy chủ tĩnh nào cũng mở được.
+        public static void webgl()
+        {
+            PlayerSettings.WebGL.template = "PROJECT:Full"; PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; PlayerSettings.WebGL.dataCaching = false; PlayerSettings.WebGL.nameFilesAsHashes = false;
+            Build(BuildTarget.WebGL, "Builds/WebGL");
+            // gắn dấu phiên bản để trình duyệt không dùng lại file cũ sau mỗi lần cập nhật
+            var page = "Builds/WebGL/index.html"; var html = System.IO.File.ReadAllText(page); var stamp = System.DateTime.UtcNow.ToString("yyMMddHHmmss");
+            System.IO.File.WriteAllText(page, System.Text.RegularExpressions.Regex.Replace(html, @"(Build/WebGL\.[a-z.]+|logo\.png|icon\.png)(?=['""])", "$1?v=" + stamp));
+        }
+        /// Logo riêng thay logo Unity. Bản web đã có logo ở trang tải nên không cần thêm màn hình mở đầu.
+        static void Brand(bool web)
+        {
+            Texture2D Tex(string n, bool sprite)
+            {
+                var p = "Assets/Brand/" + n + ".png"; var ti = (TextureImporter)AssetImporter.GetAtPath(p); var want = sprite ? TextureImporterType.Sprite : TextureImporterType.Default;
+                if (ti.textureType != want || ti.textureCompression != TextureImporterCompression.Uncompressed || ti.mipmapEnabled) { ti.textureType = want; if (sprite) ti.spriteImportMode = SpriteImportMode.Single; ti.mipmapEnabled = false; ti.alphaIsTransparency = true; ti.npotScale = TextureImporterNPOTScale.None; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.SaveAndReimport(); }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            }
+            Tex("logo", true); var icon = Tex("icon", false); var bg = Tex("icon_bg", false); var fg = Tex("icon_fg", false);
+            PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.show = !web; PlayerSettings.SplashScreen.backgroundColor = new Color32(13, 42, 69, 255); PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
+            PlayerSettings.SplashScreen.logos = new[] { PlayerSettings.SplashScreenLogo.Create(2f, AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Brand/logo.png")) };
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
+            {
+                var set = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind); foreach (var i in set) if (i.maxLayerCount >= 2) i.SetTextures(bg, fg); else i.SetTexture(icon);
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, set);
+            }
+        }
+
+        static void Build(BuildTarget t, string path)
+        {
+            Brand(t == BuildTarget.WebGL); Orientation(); AssetDatabase.SaveAssets();
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, locationPathName = path }); Debug.Log($"[BUILD] {t} {r.summary.result} {r.summary.totalSize / 1048576}MB lỗi={r.summary.totalErrors} {r.summary.totalTime.TotalSeconds:0}s");
+            if (r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+        }
+    }
+}
