@@ -6,7 +6,7 @@ namespace Pickle
 {
     public enum Shot { Serve, Drive, Soft, Lob, Smash }
     /// Kiểu giao: vung quả lắc, thả nảy rồi đánh, trái tay, vòng ngang, lấy đà mạnh.
-    public enum ServeStyle { Classic, Drop, Backhand, Side, Power }
+    public enum ServeStyle { Drive, Drop, Lob, Power }
     public enum Phase { ServePrep, Rally, PointOver, MatchOver }
     public enum Level { Easy, Normal, Pro }
 
@@ -145,7 +145,7 @@ namespace Pickle
             phase = Phase.ServePrep; phaseTime = 0; ballInHand = true; disputing = false;
             hasLanding = false; responder = -1; plannedFor = -1; armedFor = 0; aiming = false;
             rules.BeginRally();
-            int st; do st = styleRng.Next(5); while (st == lastStyle); lastStyle = st; Server.serveStyle = (ServeStyle)st;   // không lặp kiểu liền nhau
+            int st; do st = styleRng.NextDouble() < 0.2 ? (int)ServeStyle.Lob : new[] { 0, 1, 3 }[styleRng.Next(3)]; while (st == lastStyle); lastStyle = st; Server.serveStyle = (ServeStyle)st;   // đa phần drive, thỉnh thoảng lốp, không lặp kiểu liền nhau
             foreach (var a in agents)
             {
                 a.swinging = false; a.recover = 0; a.momentum = 0; a.settled = 0; a.home = SpotFor(a);
@@ -242,16 +242,15 @@ namespace Pickle
                 if (phaseTime < 1.7f || sv.settled < 1.0f && phaseTime < 5f) return;   // tới nơi, đưa bóng lên rồi mới giao
                 sv.power = 0.35f + R * 0.4f; sv.aim = new Vector2(R * 1.4f - 0.7f, 0);
             }
-            sv.swinging = true; sv.shot = Shot.Serve; sv.swingTime = 0; sv.backhand = sv.serveStyle == ServeStyle.Backhand;
+            sv.swinging = true; sv.shot = Shot.Serve; sv.swingTime = 0; sv.backhand = false;
             // chỗ chạm bóng theo người: x bên phải, y cao (luôn dưới thắt lưng), z phía trước
             Vector3 c;
             switch (sv.serveStyle)
             {
-                case ServeStyle.Drop: sv.contactIn = 0.76f; c = new Vector3(0.38f, 0.50f, 0.52f); break;
-                case ServeStyle.Backhand: sv.contactIn = 0.48f; c = new Vector3(-0.20f, 0.78f, 0.56f); break;
-                case ServeStyle.Side: sv.contactIn = 0.52f; c = new Vector3(0.54f, 0.82f, 0.38f); break;
-                case ServeStyle.Power: sv.contactIn = 0.62f; c = new Vector3(0.32f, 0.72f, 0.66f); break;
-                default: sv.contactIn = 0.44f; c = new Vector3(0.26f, 0.76f, 0.64f); break;
+                case ServeStyle.Drop: sv.contactIn = 0.86f; c = new Vector3(0.38f, 0.50f, 0.52f); break;
+                case ServeStyle.Lob: sv.contactIn = 0.82f; c = new Vector3(0.30f, 0.66f, 0.58f); break;
+                case ServeStyle.Power: sv.contactIn = 0.78f; c = new Vector3(0.32f, 0.72f, 0.66f); break;
+                default: sv.contactIn = 0.70f; c = new Vector3(0.42f, 0.78f, 0.58f); break;
             }
             sv.contactPos = new Vector3(sv.pos.x + Court.RightX(sv.team) * c.x, c.y, sv.pos.y - Court.SideSign(sv.team) * c.z);
         }
@@ -277,7 +276,12 @@ namespace Pickle
             var tgt = ServeTarget(a, a.power, a.aim);
             float e = Sloppy(a) * (0.7f + a.power * 0.8f);
             tgt += new Vector3(Gauss() * e * 0.8f, 0, Gauss() * e);
-            Launch(a, a.contactPos, tgt, Mathf.Lerp(9f, 13.5f, a.power) * Pace(a), 0.32f, Shot.Serve);
+            if (a.serveStyle == ServeStyle.Lob)
+            {   // lốp: bóng vòng cao, rơi sâu về cuối ô
+                tgt.z = Mathf.Sign(tgt.z) * Mathf.Lerp(Mathf.Abs(tgt.z), 5.7f, 0.5f);
+                Launch(a, a.contactPos, tgt, 6.4f, 1.6f, Shot.Serve, 0, 4.4f);
+            }
+            else Launch(a, a.contactPos, tgt, Mathf.Lerp(10.5f, 15f, a.power) * (a.serveStyle == ServeStyle.Power ? 1.1f : 1f) * Pace(a), 0.26f, Shot.Serve);
             a.swinging = false; a.recover = 0.35f;
             phase = Phase.Rally; phaseTime = 0;
         }
@@ -610,10 +614,10 @@ namespace Pickle
             return bx;
         }
 
-        void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot, float push = 0)
+        void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot, float push = 0, float top = 0)
         {
             var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
-            var v = BallPath.SolveOverNet(from, target, speed, margin, shot == Shot.Lob ? 5.2f : 3.6f, push);
+            var v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push);
             BallPath.Compute(from, v, path);
             idx = 0; bounced = false; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });

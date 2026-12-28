@@ -55,7 +55,7 @@ namespace Pickle.View
         public void Teleport() { init = false; }
 
         public void BeginSwing(Shot s, bool backhand, Vector3 at, float inSeconds)
-        { swinging = true; shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; splitT = 9; }
+        { swinging = true; shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; splitT = 9; sH = hand; sD = pdir; sF = pface; sL = lhand; sTw = twist; sHip = hipTwist; }
         public void Struck(Vector3 at) { swinging = false; contact = at; post = 0; }
         public void CancelSwing() { swinging = false; }
         public void UpdateContact(Vector3 at, float left) { contact = at; swingTotal = swingT + Mathf.Max(0.001f, left); }
@@ -104,10 +104,11 @@ namespace Pickle.View
             if (mood == Mood.Happy && gesture == 0) wantCrouch = 0.02f + 0.10f * (1 - Mathf.Abs(Mathf.Sin(moodT * 7f)));
             Vector3 lc = inv * (contact - root);
             float swingK = swinging ? Ease(swingT / swingTotal) : Mathf.Clamp01(1 - post / 0.45f);
+            if (shot == Shot.Serve) { if (swinging ? swingT < swingTotal * 0.62f : false) wantCrouch = serve == ServeStyle.Power ? 0.20f : 0.16f; else if (swinging || post < 0.55f) wantCrouch = 0.045f; }   // chùng gối lấy đà rồi duỗi chân đẩy lên
+            else
             if (swinging || post < 0.3f)
             {
-                if (shot == Shot.Serve && serve == ServeStyle.Power) wantCrouch = swinging && swingT / swingTotal < 0.6f ? 0.22f : 0.02f;
-                else if (shot == Shot.Smash || lc.y > 1.7f) wantCrouch = 0.0f;
+                if (shot == Shot.Smash || lc.y > 1.7f) wantCrouch = 0.0f;
                 else if (lc.y < 0.75f) wantCrouch = Mathf.Lerp(0.18f, 0.40f, Mathf.InverseLerp(0.75f, 0.2f, lc.y));
             }
             if (lunge >= 0) wantCrouch = Mathf.Max(wantCrouch, 0.12f + 0.10f * lungeAmt);
@@ -117,9 +118,9 @@ namespace Pickle.View
             float breathe = Mathf.Sin(Time.time * 2.1f + seed), still = Mathf.Clamp01(1 - speed / 0.8f) * (mood == Mood.Ready ? 1 : 0.6f);
 
             Pose(dt, lc, out var tHand, out var tDir, out var tFace, out var tL, out float tTwist, out float tHip);
-            float follow = swinging || post < 0.2f ? 1 - Mathf.Exp(-38 * dt) : 1 - Mathf.Exp(-Mathf.Lerp(10, 22, arms) * dt);
+            bool serving = shot == Shot.Serve && (swinging || post < ServeEnd); float follow = serving ? 1 - Mathf.Exp(-90 * dt) : swinging || post < 0.2f ? 1 - Mathf.Exp(-38 * dt) : 1 - Mathf.Exp(-Mathf.Lerp(10, 22, arms) * dt);
             hand = Vector3.Lerp(hand, tHand, follow); pdir = Vector3.Slerp(pdir, tDir, follow).normalized; pface = Vector3.Slerp(pface, tFace, follow).normalized;
-            if (five > 0) tL = Vector3.Lerp(tL, inv * (fiveAt - root), five); lhand = Vector3.Lerp(lhand, tL, 1 - Mathf.Exp(-Mathf.Max(Mathf.Lerp(12, 22, arms), Mathf.Max(38 * twoHand, 24 * five)) * dt)); twist = Mathf.Lerp(twist, tTwist, 1 - Mathf.Exp(-22 * dt)); hipTwist = Mathf.Lerp(hipTwist, tHip, 1 - Mathf.Exp(-22 * dt));
+            if (five > 0) tL = Vector3.Lerp(tL, inv * (fiveAt - root), five); lhand = Vector3.Lerp(lhand, tL, 1 - Mathf.Exp(-Mathf.Max(Mathf.Lerp(12, 22, arms), Mathf.Max(serving ? 45 : 38 * twoHand, 24 * five)) * dt)); float tf = 1 - Mathf.Exp(-(serving ? 60 : 22) * dt); twist = Mathf.Lerp(twist, tTwist, tf); hipTwist = Mathf.Lerp(hipTwist, tHip, tf);
 
             float hop = (mood == Mood.Happy && gesture == 0 ? Mathf.Abs(Mathf.Sin(moodT * 7f)) * (0.10f - 0.03f * fem) : 0) + split;
             var mid = (ft[0].p + ft[1].p) * 0.5f; mid.y = 0;
@@ -147,7 +148,8 @@ namespace Pickle.View
                 float u = swinging ? swingT / swingTotal : 1, load = swinging ? (u < 0.5f ? -0.06f * Ease(u * 2) : Mathf.Lerp(-0.06f, 0.07f, Ease(u * 2 - 1))) : 0.07f;
                 reach = new Vector3(Mathf.Clamp(lc.x * 0.16f, -0.16f, 0.16f), 0, Mathf.Clamp(lc.z * 0.12f, -0.03f, 0.12f)) * Mathf.Clamp01(swingK * 1.6f) + Vector3.forward * (shot == Shot.Soft ? load * 0.4f : load);
             }
-            reachS = Vector3.Lerp(reachS, reach, 1 - Mathf.Exp(-(swinging ? 30 : 11) * dt)); reach = reachS;
+            if (serving) reach = new Vector3(0.015f, 0, serveLoad);
+            reachS = Vector3.Lerp(reachS, reach, 1 - Mathf.Exp(-(swinging || serving ? 30 : 11) * dt)); reach = reachS;
             float sideLean = -leanX * (1 - 0.7f * lungeW) - reach.x * Mathf.Lerp(40f, 26f, lungeW), arch = shot != Shot.Smash ? 0 : swinging ? -24 * Mathf.Sin(Mathf.Clamp01(swingT / swingTotal) * Mathf.PI) : post < 0.55f ? 26 * Mathf.Sin(Mathf.Sqrt(post / 0.55f) * Mathf.PI) : 0;
             float pitch = leanZ + crouch * 62f + reach.z * 50f + (mood == Mood.Argue && talking ? 9 + 3 * Mathf.Sin(moodT * 9f) : mood == Mood.Sad && gesture != 1 ? 12 : mood == Mood.Ready ? 5 * (1 - stride) * (1 - carry) : 0) + arch, gy = beat * (Mathf.Lerp(5, 9, run) + 3f * fem), roll = sway * (1.5f + 2.6f * fem);
             b[0].rotation = q * Quaternion.Euler(pitch * 0.35f, hipTwist + gy + legs * 0.72f, sideLean * 0.4f + roll);
@@ -291,37 +293,25 @@ namespace Pickle.View
             }
             Vector3 ch = h, cd = d, cf = f, cl = l;   // dáng thõng tay
             if (holdBall && !swinging) { l = new Vector3(0.16f, 0.86f, 0.40f); h = new Vector3(0.34f, 0.92f, 0.05f); d = new Vector3(0.3f, -0.5f, 0.7f).normalized; }
-            var hold = serve == ServeStyle.Backhand ? new Vector3(-0.10f, 0.90f, 0.50f) : serve == ServeStyle.Drop ? new Vector3(0.12f, 1.02f, 0.46f) : new Vector3(0.16f, 0.86f, 0.40f);
+            var hold = serve == ServeStyle.Drop ? new Vector3(0.12f, 1.02f, 0.46f) : new Vector3(0.16f, 0.86f, 0.40f);
             if (holdBall && !swinging)
             {
                 l = hold;
-                if (serve == ServeStyle.Backhand) { h = new Vector3(-0.02f, 0.92f, 0.30f); d = new Vector3(-0.75f, -0.1f, 0.45f).normalized; }
-                else if (serve == ServeStyle.Power) { h = new Vector3(0.38f, 1.02f, -0.02f); d = new Vector3(0.25f, 0.6f, 0.45f).normalized; }
+                if (serve == ServeStyle.Power) { h = new Vector3(0.38f, 1.02f, -0.02f); d = new Vector3(0.25f, 0.6f, 0.45f).normalized; }
                 if (dribble >= 0) l = new Vector3(0.10f, Mathf.Max(dribble, 0.60f) + 0.09f, 0.42f);
                 else if (ritual == 1 && ritualT > 0.35f && ritualT < 1.45f) { h = new Vector3(0.24f, 1.04f, 0.38f); d = new Vector3(0.1f, 0.95f, 0.25f).normalized; float a = (ritualT - 0.35f) * 13f; f = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)); }
                 else if (ritual == 2 && ritualT > 0.35f && ritualT < 1.25f) { h = new Vector3(0.26f, 1.30f, 0.50f); d = new Vector3(-0.05f, 0.22f, 0.97f).normalized; f = Vector3.up; tw = -10; }
                 float c = Ease(carry); h = Vector3.Lerp(h, ch, c); d = Vector3.Slerp(d, cd, c); f = Vector3.Slerp(f, cf, c); l = Vector3.Lerp(l, cl, c); tw *= 1 - c;
             }
             if (swinging) swingT += dt;
-            post += dt;
+            post += dt; serveLoad = 0;
+            if (shot == Shot.Serve) { if (swinging || post < ServeEnd) ServePath(lc, ref h, ref d, ref f, ref l, ref tw, ref th); return; }
             if (!swinging && post > 0.62f) return;
 
             // chọn dáng theo loại cú đánh
             Vector3 hb, db, hc, dc, hf, df; float t0, t1, t2; float side = back ? -1 : 1;
             bool over = shot == Shot.Smash || lc.y > 1.65f, soft = shot == Shot.Soft;
-            if (shot == Shot.Serve)
-            {
-                dc = new Vector3(0.35f, -0.62f, 0.62f); hb = new Vector3(0.36f, 0.90f, -0.42f); db = new Vector3(0.2f, -0.45f, -0.85f);
-                hf = new Vector3(0.02f, 1.50f, 0.50f); df = new Vector3(-0.35f, 0.85f, 0.3f); t0 = 38; t1 = 2; t2 = -30;
-                switch (serve)
-                {
-                    case ServeStyle.Drop: dc = new Vector3(0.50f, -0.72f, 0.48f); hb = new Vector3(0.50f, 1.08f, -0.36f); db = new Vector3(0.35f, 0.55f, -0.75f); hf = new Vector3(-0.16f, 1.46f, 0.46f); df = new Vector3(-0.6f, 0.7f, 0.2f); t0 = 48; t1 = 6; t2 = -36; break;
-                    case ServeStyle.Backhand: dc = new Vector3(-0.60f, -0.50f, 0.62f); hb = new Vector3(-0.32f, 0.84f, 0.06f); db = new Vector3(-0.65f, -0.1f, -0.70f); hf = new Vector3(0.46f, 1.42f, 0.46f); df = new Vector3(0.6f, 0.72f, 0.25f); t0 = -44; t1 = -8; t2 = 28; break;
-                    case ServeStyle.Side: dc = new Vector3(0.86f, -0.28f, 0.42f); hb = new Vector3(0.62f, 0.96f, -0.28f); db = new Vector3(0.75f, 0.05f, -0.65f); hf = new Vector3(-0.26f, 1.24f, 0.44f); df = new Vector3(-0.85f, 0.35f, 0.3f); t0 = 54; t1 = 8; t2 = -46; break;
-                    case ServeStyle.Power: dc = new Vector3(0.32f, -0.66f, 0.66f); hb = new Vector3(0.42f, 1.30f, -0.48f); db = new Vector3(0.15f, 0.70f, -0.70f); hf = new Vector3(-0.14f, 1.70f, 0.40f); df = new Vector3(-0.5f, 0.75f, -0.35f); t0 = 60; t1 = 0; t2 = -50; break;
-                }
-            }
-            else if (over)
+            if (over)
             {
                 dc = new Vector3(0.12f, 0.92f, 0.36f); hb = new Vector3(0.46f, 1.74f + jump, -0.26f); db = new Vector3(0.1f, -0.25f, -0.95f);
                 hf = new Vector3(-0.24f, 0.86f, 0.48f); df = new Vector3(-0.35f, -0.75f, 0.55f); t0 = 58; t1 = 0; t2 = -52;
@@ -337,8 +327,8 @@ namespace Pickle.View
                 df = new Vector3((back ? 0.5f : -0.5f) * a + 0.3f * side * (1 - a), 0.72f, 0.45f);
                 t0 = side * 44 * a; t1 = side * 4; t2 = -side * 30 * a;
             }
-            float hp = 0.5f + 0.2f * fem; bool two = fem > 0.5f && back && !over && !soft && shot != Shot.Serve && swingTotal > 0.28f && Mathf.Abs(lc.x) < 0.72f && lc.y > 0.42f;
-            if (fem > 0.5f && !over && shot != Shot.Serve && !soft)
+            float hp = 0.5f + 0.2f * fem; bool two = fem > 0.5f && back && !over && !soft && swingTotal > 0.28f && Mathf.Abs(lc.x) < 0.72f && lc.y > 0.42f;
+            if (fem > 0.5f && !over && !soft)
             {   // nữ: vung mềm, kết thúc gọn trên vai; trái tay cầm hai tay
                 float a = Mathf.InverseLerp(0.20f, 0.38f, swingTotal);
                 if (two) { hf = new Vector3(0.13f, Mathf.Lerp(lc.y + 0.2f, 1.45f, a), 0.38f); df = new Vector3(0.55f, 0.62f, Mathf.Lerp(0.3f, -0.35f, a)); }
@@ -359,8 +349,6 @@ namespace Pickle.View
                 var hh = Vector3.Lerp(hc, hf, g) + (over ? new Vector3(0.05f, 0.04f, 0.20f) * Mathf.Sin(g * Mathf.PI) : Vector3.zero); var dd = Vector3.Slerp(dc, df, g); float tt = Mathf.Lerp(t1, t2, g);
                 h = Vector3.Lerp(hh, h, rel); d = Vector3.Slerp(dd, d, rel); tw = Mathf.Lerp(tt, tw, rel); th = Mathf.Lerp(Mathf.Lerp(t2 * hp * 0.5f, t2 * hp, g), 0, rel); f = Vector3.Slerp(fc, f, rel);
             }
-            if (shot == Shot.Serve && swinging && swingT / swingTotal < (serve == ServeStyle.Drop ? 0.12f : 0.5f)) l = hold;
-            else
             {   // tay kia: chỉ theo bóng lúc lấy đà rồi thu về; trái tay thì đỡ cổ vợt rồi bung ra sau giữ thăng bằng
                 float u = swinging ? swingT / swingTotal : 1, on = swinging ? Ease(u / 0.35f) : 1 - Ease((post - 0.10f) / 0.45f), open = swinging ? Ease((u - 0.5f) / 0.5f) : 1;
                 Vector3 a0 = over ? new Vector3(-0.12f, 1.86f, 0.34f) : back ? hb + new Vector3(0.02f, 0.02f, 0.05f) : new Vector3(-0.10f, Mathf.Clamp(lc.y + 0.32f, 0.95f, 1.35f), 0.46f);
@@ -370,10 +358,49 @@ namespace Pickle.View
             }
         }
 
+        // ---------- Giao bóng: một đường vung liền từ tay cầm bóng, lấy đà, hạ vợt dưới bóng, chạm bóng, theo đà lên vai rồi thu về ----------
+        const float ServeEnd = 0.95f; const int KN = 10;
+        Vector3 sH, sD, sF, sL; float sTw, sHip, serveLoad;
+        readonly float[] kt = new float[KN]; readonly Vector3[] kh = new Vector3[KN], kd = new Vector3[KN], kf = new Vector3[KN], kl = new Vector3[KN], kb = new Vector3[KN];   // kb: vặn vai, vặn hông, dồn trọng tâm
+
+        /// Đường cong đi qua mọi mốc, vận tốc liền nhau ở từng mốc nên không khựng, không giật.
+        static Vector3 Spline(float[] t, Vector3[] p, int i, float x)
+        {
+            float w = t[i + 1] - t[i], u = Mathf.Clamp01((x - t[i]) / w), u2 = u * u, u3 = u2 * u;
+            var m0 = i == 0 ? Vector3.zero : (p[i + 1] - p[i - 1]) / (t[i + 1] - t[i - 1]); var m1 = i + 2 >= KN ? Vector3.zero : (p[i + 2] - p[i]) / (t[i + 2] - t[i]);
+            return p[i] * (2 * u3 - 3 * u2 + 1) + m0 * (w * (u3 - 2 * u2 + u)) + p[i + 1] * (3 * u2 - 2 * u3) + m1 * (w * (u3 - u2));
+        }
+
+        void ServePath(Vector3 lc, ref Vector3 h, ref Vector3 d, ref Vector3 f, ref Vector3 l, ref float tw, ref float th)
+        {
+            float T = swingTotal, x = (swinging ? swingT - T : post) + 0.011f; bool lob = serve == ServeStyle.Lob, power = serve == ServeStyle.Power, drop = serve == ServeStyle.Drop;
+            // đầu vợt luôn chúc xuống dưới cổ tay lúc chạm bóng, vung từ thấp lên cao
+            var dc = (lob ? new Vector3(0.28f, -0.74f, 0.60f) : power ? new Vector3(0.45f, -0.64f, 0.62f) : drop ? new Vector3(0.50f, -0.72f, 0.48f) : new Vector3(0.60f, -0.56f, 0.56f)).normalized; var hc = lc - dc * 0.30f;
+            var hb = lob ? new Vector3(0.33f, 0.80f, -0.40f) : power ? new Vector3(0.48f, 1.22f, -0.40f) : drop ? new Vector3(0.52f, 1.06f, -0.34f) : new Vector3(0.52f, 1.00f, -0.36f);
+            var db = lob ? new Vector3(0.15f, -0.45f, -0.88f) : power ? new Vector3(0.35f, 0.62f, -0.70f) : new Vector3(0.45f, 0.30f, -0.84f);
+            var hf = lob ? new Vector3(0.12f, 1.66f, 0.46f) : power ? new Vector3(-0.24f, 1.42f, 0.32f) : new Vector3(-0.23f, 1.33f, 0.35f);
+            var df = lob ? new Vector3(-0.12f, 0.96f, 0.22f) : power ? new Vector3(-0.62f, 0.60f, -0.50f) : new Vector3(-0.66f, 0.68f, -0.15f);
+            float t0 = (lob ? 28 : power ? 58 : 50) * (1 - 0.1f * fem), t1 = 4, t2 = (lob ? -14 : power ? -48 : -40) * (1 - 0.1f * fem), hp = 0.5f + 0.15f * fem, low = lob ? 0.10f : 0.04f;
+            void K(int i, float t, Vector3 hh, Vector3 dd, Vector3 ff, Vector3 ll, float a, float b, float load) { kt[i] = t; kh[i] = hh; kd[i] = dd.normalized; kf[i] = ff.normalized; kl[i] = ll; kb[i] = new Vector3(a, b, load); }
+            var open = new Vector3(-0.35f, 1.12f, 0.16f); var toss = drop ? new Vector3(-0.10f, 1.10f, 0.44f) : new Vector3(0.12f, 0.93f, 0.44f);
+            K(0, -T, sH, sD, sF, sL, sTw, sHip, 0);
+            K(1, -T * 0.74f, Vector3.Lerp(sH, hb, 0.5f) + new Vector3(0.06f, lob ? -0.03f : -0.02f, 0.02f), power ? new Vector3(0.70f, 0.70f, 0.10f) : lob ? new Vector3(0.35f, -0.92f, 0.05f) : new Vector3(0.90f, -0.35f, 0.05f), new Vector3(0, 0, 1), drop ? toss : Vector3.Lerp(sL, toss, 0.35f), t0 * 0.55f, t0 * hp * 0.6f, -0.05f);
+            K(2, -T * 0.45f, hb, db, power ? new Vector3(0.90f, -0.20f, 0.30f) : new Vector3(0.35f, -0.88f, -0.10f), drop ? new Vector3(-0.22f, 1.18f, 0.36f) : toss, t0, t0 * hp, -0.10f);
+            K(3, -0.105f, Vector3.Lerp(hb, hc, 0.48f) + new Vector3(0.05f, -low, -0.02f), lob ? new Vector3(0.28f, -0.92f, -0.30f) : power ? new Vector3(0.72f, -0.50f, -0.48f) : new Vector3(0.80f, -0.52f, -0.30f), new Vector3(0.28f, -0.20f, 0.92f), new Vector3(-0.24f, 1.12f, 0.32f), t0 * 0.50f, -t0 * hp * 0.05f, -0.01f);
+            K(4, 0, hc, dc, Vector3.ProjectOnPlane(new Vector3(0, lob ? 0.45f : 0.05f, 1), dc), open + new Vector3(0.05f, 0, 0.08f), t1, t2 * hp * 0.6f, 0.07f);
+            K(5, 0.12f, Vector3.Lerp(hc, hf, 0.52f) + new Vector3(0.06f, 0, 0.12f), lob ? new Vector3(0.05f, 0.45f, 0.90f) : new Vector3(0.05f, 0.18f, 0.97f), lob ? new Vector3(-0.10f, 0.90f, -0.45f) : new Vector3(-0.35f, 0.92f, -0.15f), open, Mathf.Lerp(t1, t2, 0.70f), t2 * hp, 0.11f);
+            K(6, 0.29f, hf, df, new Vector3(-0.45f, -0.10f, -0.88f), open + new Vector3(0.02f, 0, 0.02f), t2, t2 * hp, 0.11f);
+            K(7, 0.46f, hf + new Vector3(0.02f, -0.05f, -0.02f), df + new Vector3(0, 0.05f, 0.05f), new Vector3(-0.80f, -0.05f, -0.60f), new Vector3(-0.30f, 1.10f, 0.22f), t2 * 0.85f, t2 * hp * 0.8f, 0.08f);
+            K(8, 0.70f, Vector3.Lerp(hf, h, 0.60f), Vector3.Lerp(df.normalized, d, 0.6f), new Vector3(-0.85f, 0.05f, 0.50f), Vector3.Lerp(open, l, 0.65f), t2 * 0.30f + tw * 0.7f, t2 * hp * 0.25f, 0.03f);
+            K(9, ServeEnd, h, d, f, l, tw, 0, 0);
+            int n = 0; while (n < KN - 2 && x >= kt[n + 1]) n++;
+            h = Spline(kt, kh, n, x); d = Spline(kt, kd, n, x).normalized; f = Spline(kt, kf, n, x).normalized; l = Spline(kt, kl, n, x); var bd = Spline(kt, kb, n, x); tw = bd.x; th = bd.y; serveLoad = bd.z;
+        }
+
         /// Bước chân vào cú đánh: thuận tay thì chân trái lên trước, trái tay thì chân phải.
         float StepIn()
         {
-            if (holdBall || shot == Shot.Serve && (swinging || post < 0.3f)) return (serve == ServeStyle.Backhand ? -0.8f : 1f) * (1 - carry);
+            if (holdBall || shot == Shot.Serve && (swinging || post < 0.55f)) return 1 - carry;
             if (mood != Mood.Ready || !swinging && post > 0.30f || swinging && swingTotal < 0.28f) return 0;
             return (back ? -1 : 1) * (shot == Shot.Soft ? 0.6f : 1f) * (1 - lungeW);
         }

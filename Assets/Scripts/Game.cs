@@ -411,10 +411,10 @@ namespace Pickle
             if (dir.TrimEnd('/', '\\').EndsWith("serves"))
             {   // cận cảnh từng kiểu giao và từng trò khởi động
                 Size(300, 340); hud.canvas.enabled = false; int sd = 1;
-                for (int st = 0; st < 5; st++)
+                for (int st = 0; st < 4; st++)
                 {
                     do NewMatch(false, sd++); while (!sim.HumanServing); Go("play"); lastPrep = 9; int n = 0; bool rel = false; float k = -1;
-                    for (int f = 0; f < 260 && n < 26; f++)
+                    for (int f = 0; f < 300 && n < 34; f++)
                     {
                         sim.Server.serveStyle = (ServeStyle)st; var inp = HumanInput.None; if (sim.phaseTime > 1.7f && !rel && sim.phase == Phase.ServePrep) { rel = true; inp.released = 0; inp.power = 0.6f; }
                         scripted = inp; yield return null; if (st < 3 && sim.phaseTime < 0.05f) ritual = st;

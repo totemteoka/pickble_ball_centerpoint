@@ -249,14 +249,17 @@ namespace Pickle.Tests
 
         [Test] public void ServesUseManyStyles()
         {
-            var seen = new int[5]; int repeat = 0, last = -1, bad = 0, n = 0;
+            var seen = new int[4]; var top = new float[4]; int style = 0, faults = 0; bool fly = false; int repeat = 0, last = -1, bad = 0, n = 0;
             for (int seed = 0; seed < 4; seed++)
             {
                 var m = new MatchSim(11, Level.Normal, false, seed);
-                m.onEvent = e => { if (e.kind == EvKind.Hit && e.shot == Shot.Serve) { int s = (int)m.agents[e.agent].serveStyle; seen[s]++; if (s == last) repeat++; last = s; if (e.pos.y > 0.95f) bad++; n++; } };
-                for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++) m.Step(HumanInput.None); last = -1;
+                m.onEvent = e => { if (e.kind == EvKind.Hit && e.shot == Shot.Serve) { int s = (int)m.agents[e.agent].serveStyle; seen[s]++; style = s; fly = true; if (s == last) repeat++; last = s; if (e.pos.y > 0.95f) bad++; n++; } else if (fly && e.kind != EvKind.Hit) { fly = false; if (e.kind != EvKind.Bounce) faults++; } };
+                for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++) { m.Step(HumanInput.None); if (fly) top[style] = Mathf.Max(top[style], m.ballPos.y); }
+                last = -1;
             }
-            Debug.Log("[STATS] serve styles " + string.Join(",", seen)); Assert.IsTrue(seen.All(x => x > n / 12)); Assert.AreEqual(0, repeat); Assert.AreEqual(0, bad);
+            Debug.Log("[STATS] serve styles " + string.Join(",", seen) + $" top {top[0]:0.0},{top[1]:0.0},{top[2]:0.0},{top[3]:0.0} faults {faults}/{n}");
+            int lob = seen[(int)ServeStyle.Lob]; Assert.IsTrue(seen.All(x => x > n / 12)); Assert.Less(lob, n * 0.35f);   // đa phần là drive
+            Assert.Greater(top[2], 3.3f); Assert.Less(Mathf.Max(top[0], top[1], top[3]), 3f); Assert.Less(faults, n * 0.12f); Assert.AreEqual(0, repeat); Assert.AreEqual(0, bad);
         }
 
         [Test] public void RosterIsComplete()

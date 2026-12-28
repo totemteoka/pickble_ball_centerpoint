@@ -139,7 +139,7 @@ namespace Pickle
             yield return Play("stop", 1.5f, 5, -90, t => new Vector2(0, t < 0.7f ? Ramp(t, 4.5f) : Mathf.Max(0, 4.5f - (t - 0.7f) * 22)), t => { if (t < 0.6f) Run(1); else { r.stride = Mathf.MoveTowards(r.stride, 0, 0.1f); r.arms = Mathf.MoveTowards(r.arms, 0, 0.12f); } }, 0.5f);
             yield return Play("carry", 2.6f, 9, -115, t => new Vector2(0, t < 1.1f ? Ramp(t, 3.2f) : Mathf.Max(0, 3.2f - (t - 1.1f) * 11)), t =>
             {
-                float a = t < 1.2f ? 1 : 0; r.stride = Mathf.MoveTowards(r.stride, a, 0.1f); r.arms = Mathf.MoveTowards(r.arms, a, a > 0 ? 0.08f : 0.13f); r.serve = ServeStyle.Classic; r.ritual = 3; r.dribble = -1;
+                float a = t < 1.2f ? 1 : 0; r.stride = Mathf.MoveTowards(r.stride, a, 0.1f); r.arms = Mathf.MoveTowards(r.arms, a, a > 0 ? 0.08f : 0.13f); r.serve = ServeStyle.Drive; r.ritual = 3; r.dribble = -1;
                 r.holdBall = true; r.carry = Mathf.MoveTowards(r.carry, t < 1.9f ? 1 : 0, 3.2f / 60); r.inHand = ball; r.lookAt = Vector3.Lerp(ball.position, new Vector3(0, 1.3f, 6), Mathf.Max(r.carry, 0.35f));
             }, 0.4f); r.inHand = null; r.holdBall = false; r.carry = 0; ball.position = Vector3.up * -5;
             IEnumerator Hit(string n, Shot s, bool bh, Vector3 c, float lead, float step, float yawCam)
@@ -151,6 +151,19 @@ namespace Pickle
                     if (!begun && t >= T0) { begun = true; r.BeginSwing(s, bh, at, lead); } else if (begun && !done && t < T0 + lead) r.UpdateContact(at, T0 + lead - t); if (!done && t >= T0 + lead) { done = true; r.Struck(at); }
                 });
             }
+            foreach (ServeStyle st in Enum.GetValues(typeof(ServeStyle)))
+            {   // giao bóng: ghi đường đi của đầu vợt để soi chỗ giật
+                float lead = st == ServeStyle.Drop ? 0.86f : st == ServeStyle.Lob ? 0.82f : st == ServeStyle.Power ? 0.78f : 0.70f; var c = st == ServeStyle.Drop ? new Vector3(0.38f, 0.50f, 0.52f) : st == ServeStyle.Lob ? new Vector3(0.30f, 0.66f, 0.58f) : st == ServeStyle.Power ? new Vector3(0.32f, 0.72f, 0.66f) : new Vector3(0.42f, 0.78f, 0.58f);
+                bool begun = false, done = false; var at = c + new Vector3(0, 0, -5); const float T0 = 0.6f; Vector3 p1 = default, v1 = default; float acc = 0, accT = 0, top = 0, miss = 0; int k = 0; Vector3 from = default;
+                yield return Play("serve" + st, T0 + lead + 1.0f, 3, st == ServeStyle.Lob ? -60 : -75, t => Vector2.zero, t =>
+                {
+                    var tip = r.transform.InverseTransformPoint(r.b[HB.HaR].position - r.b[HB.HaR].up * 0.30f); var v = (tip - p1) * 60; if (k > 3 && t > T0) { float a = (v - v1).magnitude * 60; if (a > acc) { acc = a; accT = t - T0 - lead; } top = Mathf.Max(top, v.magnitude); } p1 = tip; v1 = v; k++;
+                    r.serve = st; r.ritual = 3; r.holdBall = t < T0 + lead; r.carry = 0;
+                    if (!begun) { r.inHand = ball; from = r.Palm; } else if (t < T0 + lead) { float u = (t - T0) / lead; r.inHand = u < 0.5f ? ball : null; if (u < 0.5f) from = r.Palm; else { float w = (u - 0.5f) * 2; ball.position = Vector3.Lerp(from, at, w) + Vector3.up * (0.32f * w * (1 - w)); } } else ball.position += new Vector3(0, 0.03f, 0.2f);
+                    r.lookAt = ball.position; if (!begun && t >= T0) { begun = true; r.BeginSwing(Shot.Serve, false, at, lead); } else if (begun && !done && t < T0 + lead) r.UpdateContact(at, T0 + lead - t); if (!done && t >= T0 + lead) { done = true; miss = (r.b[HB.HaR].position - r.b[HB.HaR].up * 0.30f - at).magnitude; r.Struck(at); r.inHand = null; }
+                }, 0.5f); Debug.Log($"[SHOT] #M   serve {st}: tip top {top:0.0} m/s, max accel {acc:0} m/s2 at {accT:0.00}, off ball {miss * 100:0} cm");
+            }
+            r.holdBall = false; r.inHand = null; ball.position = Vector3.up * -5;
             yield return Hit("fore", Shot.Drive, false, new Vector3(0.62f, 0.85f, 0.42f), 0.42f, 0.7f, 205);
             yield return Hit("back", Shot.Drive, true, new Vector3(-0.58f, 0.85f, 0.42f), 0.42f, 0.7f, 155);
             yield return Hit("dink", Shot.Soft, false, new Vector3(0.45f, 0.40f, 0.60f), 0.40f, 0.4f, 215);
