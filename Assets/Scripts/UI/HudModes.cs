@@ -32,7 +32,7 @@ namespace Pickle.UI
         {
             var s = p.season; Coins(p.coins); lgDiv.text = Lang.T(Divs[s.div]); lgDays.text = string.Format(Lang.T("{0} days left"), daysLeft); var o = s.Table();
             for (int i = 0; i < Season.Teams; i++) { int t = o[i]; lgT[i][0].text = (i + 1).ToString(); lgT[i][1].text = Lang.T(Season.Clubs[t]); lgT[i][2].text = s.won[t] + " – " + (s.round - s.won[t]); lgT[i][3].text = (s.diff[t] > 0 ? "+" : "") + s.diff[t]; lgBg[i].color = t == 0 ? Teal : Panel; }
-            var f = s.Faces(s.Foe, a, m); lgHead.text = s.Over ? Lang.T("Season finished") : string.Format(Lang.T("Round {0}"), s.round + 1) + "/" + Season.Rounds; lgFoe.text = s.Over ? "" : Lang.T(Season.Clubs[s.Foe]); lgWho.text = s.Over ? "" : Lang.T(GameConfig.Roster[f[0]].name) + " · " + Lang.T(GameConfig.Roster[f[1]].name);
+            var f = s.Faces(s.Foe, a, m); lgHead.text = s.Over ? Lang.T("Season finished") : string.Format(Lang.T("Round {0}"), s.round + 1) + "/" + Season.Rounds; lgFoe.text = s.Over ? "" : Lang.T(Season.Clubs[s.Foe]); lgWho.text = s.Over ? "" : Lang.T(GameConfig.Of(f[0]).name) + " · " + Lang.T(GameConfig.Of(f[1]).name);
             lgAt.text = s.Over ? "" : VenueText(s.Venue, s.Time); lgCup.SetActive(s.Over); lgGo.alpha = s.Over ? 0.35f : 1; lgNote.text = Lang.T(s.Over ? "A new season starts next month." : "Finish in the top two to move up and win the season outfit.");
         }
 
@@ -47,7 +47,7 @@ namespace Pickle.UI
         }
         public void ShowDaily(Progress p, Daily d, int today)
         {
-            Coins(p.coins); string N(int i) => Lang.T(GameConfig.Roster[d.cast[i]].name); dyName.text = Lang.T(d.name); dyA.text = d.a + d.b > 0 ? string.Format(Lang.T("You start at {0}"), d.a + " – " + d.b) : d.target + " " + Lang.T("points"); dyB.text = GoalOf(Goal.Win, 0); dyC.text = d.goal == Goal.Win ? "" : GoalOf(d.goal, d.need);
+            Coins(p.coins); string N(int i) => Lang.T(GameConfig.Of(d.cast[i]).name); dyName.text = Lang.T(d.name); dyA.text = d.a + d.b > 0 ? string.Format(Lang.T("You start at {0}"), d.a + " – " + d.b) : d.target + " " + Lang.T("points"); dyB.text = GoalOf(Goal.Win, 0); dyC.text = d.goal == Goal.Win ? "" : GoalOf(d.goal, d.need);
             dyWho.text = (d.solo ? N(2) : N(2) + " · " + N(3)) + "   ·   " + VenueText(d.venue, d.time) + "   ·   " + Lang.T(d.level.ToString()); bool done = p.DailyDone(today); dyPay.text = "+" + p.DailyPrize(today); int run = p.DailyStreak(today); dyRun.text = run > 0 ? Lang.T("Streak") + ": " + run : ""; dyGo.text = Lang.T(done ? "Done. Play again" : "Play match");
         }
 

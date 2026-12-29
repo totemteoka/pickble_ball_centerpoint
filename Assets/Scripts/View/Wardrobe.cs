@@ -75,8 +75,15 @@ namespace Pickle.View
                 case 4: return new Look { skin = 0xC48A62, hair = 0x1A1512, hat = Hat.Cap, height = 0.99f, bulk = 0.97f };
                 case 5: return new Look { skin = 0xD8A17C, hair = 0x120E0D, skirt = true, hat = Hat.Cap, hairStyle = Hair.Pony, height = 0.965f };
                 case 6: return new Look { skin = 0xD3A07C, hair = 0x3A2A20, height = 1.05f, bulk = 1.04f, cut = 1 };
+                case Persona.Id: return Mine(GameConfig.Mine);
                 default: return new Look { skin = 0xCB946E, hair = 0x6A3B22, skirt = true, hairStyle = Hair.Pony, height = 0.94f };
             }
+        }
+
+        static Look Mine(Persona p)
+        {
+            bool g = p.Girl; int h = p.v[3]; Hair[] girl = { Hair.Pony, Hair.Bun, Hair.Bob, Hair.Twin, Hair.Afro, Hair.Short }, man = { Hair.Short, Hair.Short, Hair.Short, Hair.Bun, Hair.Afro, Hair.Mohawk, Hair.Bald };
+            return new Look { skin = Persona.Skins[p.v[2]], hair = Persona.Hairs[p.v[4]], skirt = g, hairStyle = (g ? girl : man)[h], cut = g ? 0 : h % 3, height = (g ? 0.955f : 1.005f) + (p.v[5] - 1) * 0.04f, bulk = g ? 0.98f + (p.v[6] - 1) * 0.045f : 1.02f + (p.v[6] - 1) * 0.08f };
         }
 
         static Look Dress(int who, Kit k, out int face, out int edge)
@@ -91,9 +98,9 @@ namespace Pickle.View
         public static Look ForMatch(int who, HashSet<int> used, System.Random rng, out int face, out int edge)
         {
             int k = KitOf(who);
-            if (GameConfig.Outfits == OutfitMode.Random) do k = rng.Next(Kits.Length); while (used.Contains(k));
+            if (GameConfig.Outfits == OutfitMode.Random && who != Persona.Id) do k = rng.Next(Kits.Length); while (used.Contains(k));
             used.Add(k); var l = Dress(who, Kits[k], out face, out edge);
-            if (GameConfig.Outfits == OutfitMode.Random) { int h = rng.Next(3); l.hat = h == 0 ? Hat.None : h == 1 ? Hat.Band : Hat.Cap; }
+            if (GameConfig.Outfits == OutfitMode.Random && who != Persona.Id) { int h = rng.Next(3); l.hat = h == 0 ? Hat.None : h == 1 ? Hat.Band : Hat.Cap; }
             return l;
         }
     }

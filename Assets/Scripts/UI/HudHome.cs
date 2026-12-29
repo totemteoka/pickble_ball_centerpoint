@@ -9,14 +9,14 @@ namespace Pickle.UI
     public class BoxFit : MonoBehaviour
     {
         struct Spot { public RectTransform r; public Vector2 at, size, wideAt, wideSize; public float k; }
-        public float w, h; Vector2 seen; readonly List<Spot> spots = new List<Spot>(); bool up;
+        public float w, h; public Action<bool> after; Vector2 seen; readonly List<Spot> spots = new List<Spot>(); bool up; public bool Up => up;
         public void Tall(RectTransform r, float x, float y, float k = 1, float sx = 0, float sy = 0) => spots.Add(new Spot { r = r, at = new Vector2(x, y), k = k, size = sx > 0 ? new Vector2(sx, sy) : r.sizeDelta, wideAt = r.anchoredPosition, wideSize = r.sizeDelta });
         void OnEnable() => seen = Vector2.zero;
         void Update()
         {
             var s = ((RectTransform)transform.parent).rect.size; if (s == seen || s.y < 1) return; seen = s; bool tall = s.y > s.x * 1.1f && spots.Count > 0;
             if (tall != up) { up = tall; foreach (var p in spots) { p.r.anchoredPosition = up ? p.at : p.wideAt; p.r.sizeDelta = up ? p.size : p.wideSize; p.r.localScale = Vector3.one * (up ? p.k : 1); } }
-            transform.localScale = Vector3.one * (up ? Mathf.Min(s.x / 480, s.y / 960, 2.4f) : Mathf.Min(s.x / w, s.y / h, 2.4f));
+            transform.localScale = Vector3.one * (up ? Mathf.Min(s.x / 480, s.y / 960, 2.4f) : Mathf.Min(s.x / w, s.y / h, 2.4f)); after?.Invoke(up);
         }
     }
 
@@ -52,7 +52,7 @@ namespace Pickle.UI
             var lg = R("logo", b, Mid, new Vector2(-235, 122), new Vector2(430, 119)); Img(lg, "logo_wide", Color.white); record = Tx(b, "", 19, Color.white, Mid, new Vector2(-235, 44), new Vector2(440, 28));
             var go = R("career", b, Mid, new Vector2(-235, -22), new Vector2(420, 84)); Img(go, "round", Gold, true); Img(R("i", go, Mid, new Vector2(-168, 0), Vector2.one * 50), "map", Ink); Tx(go, "Journey", 32, Ink, Mid, new Vector2(24, 13), new Vector2(300, 40), shadow: false); goSub = Tx(go, "", 20, new Color32(80, 60, 20, 255), Mid, new Vector2(24, -21), new Vector2(300, 28), shadow: false); Btn(go, "career");
             Icon(b, "Quick match", new Vector2(-377, -122), new Vector2(136, 92), "ball", Teal, () => Do("play"), 19); Icon(b, "1 vs 1", new Vector2(-235, -122), new Vector2(136, 92), "duel", Coral, () => Do("one"), 23); Icon(b, "Cup", new Vector2(-93, -122), new Vector2(136, 92), "trophy", Teal, () => Do("cup"), 19);
-            var sz = new Vector2(104, 116); string[] n = { "Practice", "My club", "League", "Challenge", "Daily tasks", "Shop", "Upgrades", "2 players" }, ic = { "target", "club", "league", "flame", "gift", "bag", "up", "duo" }, ac = { "practice", "club", "league", "daily", "tasks", "shop", "self", "duo" }; Color[] bg = { Panel, Teal, Plum, Coral, Coral, Panel, Teal, Plum }; var tile = new RectTransform[8];
+            var sz = new Vector2(104, 116); string[] n = { "Practice", "My club", "League", "Challenge", "Daily tasks", "Shop", "My player", "2 players" }, ic = { "target", "club", "league", "flame", "gift", "bag", "user", "duo" }, ac = { "practice", "club", "league", "daily", "tasks", "shop", "me", "duo" }; Color[] bg = { Panel, Teal, Plum, Coral, Coral, Panel, Teal, Plum }; var tile = new RectTransform[8];
             for (int i = 0; i < 8; i++) { int k = i; tile[i] = Icon(b, n[i], new Vector2(72 + i % 4 * 112, i < 4 ? 66 : -60), sz, ic[i], bg[i], () => Do(ac[k]), 18); Tall(tile[i], (i % 4 - 1.5f) * 113, i < 4 ? -84 : -216, 1.05f); }
             var t = tile[4]; string[] m = { "Watch AI", "Medals", "Settings" }, ma = { "watch", "medals", "settings" }; for (int i = 0; i < 3; i++) { int k = i; var q = Icon(b, m[i], new Vector2(90 + i * 150, -146), new Vector2(140, 44), null, new Color(0.02f, 0.08f, 0.14f, 0.8f), () => Do(ma[k]), 20); Tall(q, (i - 1) * 151, -322, 1.05f); }
             var d3 = R("dot3", tile[3], Vector2.one, new Vector2(4, 4), Vector2.one * 24); Img(d3, "disc", new Color32(230, 50, 50, 255)); dot3 = d3.gameObject;
@@ -134,7 +134,7 @@ namespace Pickle.UI
         }
         public void ShowCareer(Progress p, int a, int m)
         {
-            prog = p; you = a; mate = m; Coins(p.coins); int ch = stageAt / Career.Per; string N(int i) => Lang.T(GameConfig.Roster[i].name); teamT.text = N(a) + " · " + N(m);
+            prog = p; you = a; mate = m; Coins(p.coins); int ch = stageAt / Career.Per; string N(int i) => Lang.T(GameConfig.Of(i).name); teamT.text = N(a) + " · " + N(m);
             for (int i = 0; i < Career.Chapters; i++) { int s = 0; for (int k = 0; k < Career.Per; k++) s += Career.Stars(p.stars[i * Career.Per + k]); chapT[i].text = Lang.T(View.BeachWorld.Venues[Career.Venues[i]]); chapS[i].text = s + "/15"; chapBg[i].color = i == ch ? Teal : Panel; }
             for (int i = 0; i < Career.Per; i++)
             {
@@ -203,7 +203,7 @@ namespace Pickle.UI
         }
         public void ShowShop(Progress p)
         {
-            prog = p; Coins(p.coins); for (int i = 0; i < Tabs; i++) tabBg[i].color = i == tab ? Teal : Panel; pager.SetActive(Pages > 1); pagerT.text = (page + 1) + "/" + Pages + "  ›"; var bar = buyBg.rectTransform; bool tall = Screen.height > Screen.width; bar.sizeDelta = new Vector2((tall ? 440 : 650) - (Pages > 1 ? 104 : 0), bar.sizeDelta.y); bar.anchoredPosition = new Vector2((tall ? 0 : 144) - (Pages > 1 ? 52 : 0), bar.anchoredPosition.y);
+            prog = p; Coins(p.coins); for (int i = 0; i < Tabs; i++) tabBg[i].color = i == tab ? Teal : Panel; pager.SetActive(Pages > 1); pagerT.text = (page + 1) + "/" + Pages + "  >"; var bar = buyBg.rectTransform; var fitBox = bar.GetComponentInParent<BoxFit>(true); fitBox.after = tall => { bar.sizeDelta = new Vector2((tall ? 440 : 650) - (Pages > 1 ? 104 : 0), bar.sizeDelta.y); bar.anchoredPosition = new Vector2((tall ? 0 : 144) - (Pages > 1 ? 52 : 0), bar.anchoredPosition.y); }; fitBox.after(fitBox.Up);
             for (int i = 0; i < 8; i++)
             {
                 var it = At(i); var c = cells[i]; c.line.transform.parent.gameObject.SetActive(it != null); if (it == null) continue; bool sold = it.price > 0, own = p.owned.Contains(it.Key), on = own && p.wear[(int)it.kind] == it.id; var (x, z) = itemColors(it); c.a.color = View.MeshKit.Hex(x); c.b.color = View.MeshKit.Hex(z); c.name.text = Lang.T(it.name); c.line.enabled = i == pickAt; c.tick.SetActive(on); c.coin.enabled = !own && sold; c.price.text = own ? Lang.T(on ? (it.kind == Wear.Move ? "In use" : "Wearing") : "Owned") : sold ? it.price.ToString() : Lang.T(it.id > 11 ? "Event prize" : "League prize"); c.price.rectTransform.anchoredPosition = new Vector2(own || !sold ? 0 : 12, -38);

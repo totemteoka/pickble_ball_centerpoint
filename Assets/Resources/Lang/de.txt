@@ -593,3 +593,100 @@ Rate the game|Spiel bewerten
 Not now|Nicht jetzt
 Challenge streak|Aufgabenserie
 Play with me in Pickble Ball Center Point!|Spiel mit mir Pickble Ball Center Point!
+Tropical|Tropisch
+Camo|Tarnmuster
+Retro waves|Retrowellen
+Checkers|Karos
+Lightning|Blitz
+Galaxy|Galaxie
+Cherry blossom|Kirschblüte
+Watermelon|Wassermelone
+Pickle|Gurke
+Honeycomb|Honigwabe
+Starry night|Sternennacht
+Rainbow|Regenbogen
+Big wave|Große Welle
+Tiger|Tiger
+Dragon fruit|Drachenfrucht
+Visor|Schirmband
+Backward cap|Kappe verkehrt
+Bucket hat|Fischerhut
+Cat ears|Katzenohren
+Bunny ears|Hasenohren
+Flower crown|Blumenkranz
+Pickle hat|Gurkenhut
+Crown|Krone
+Court classic|Klassiker
+Chunky runner|Dicke Sohle
+High top|Knöchelhoch
+Sock knit|Sockenschuh
+Neon glow|Neonglanz
+Retro gum|Retrosohle
+Black and white|Schwarz-weiß
+Golden step|Goldschritt
+Sunglasses|Sonnenbrille
+Round glasses|Runde Brille
+Sport goggles|Sportbrille
+Arm sleeve|Armling
+Knee pads|Knieschoner
+Gold chain|Goldkette
+Headphones|Kopfhörer
+Little wings|Kleine Flügel
+Fist pump|Faust hoch
+Spin jump|Drehsprung
+Airplane|Flugzeug
+Big heart|Großes Herz
+Take a bow|Verbeugung
+Dance|Tanz
+Muscles|Muskeln
+Air guitar|Luftgitarre
+Shoes|Schuhe
+Extras|Extras
+Moves|Jubel
+In use|Aktiv
+My player|Mein Spieler
+Character|Figur
+Skills|Fähigkeiten
+Training|Training
+Random look|Zufallslook
+Play as this character|Mit dieser Figur spielen
+You play as this character|Du spielst diese Figur
+Create yours|Selbst erstellen
+Good shots fill the skill button. When it glows, tap it.|Gute Schläge füllen den Knopf. Leuchtet er, tippe darauf.
+Skill ready! Tap the glowing button.|Fähigkeit bereit! Tippe auf den leuchtenden Knopf.
+Body|Körper
+Name|Name
+Skin|Haut
+Hair style|Frisur
+Hair color|Haarfarbe
+Height|Größe
+Build|Statur
+Play style|Spielstil
+Man|Mann
+Woman|Frau
+Short|Klein
+Medium|Mittel
+Tall|Groß
+Slim|Schlank
+Strong|Kräftig
+All-round|Allrounder
+Fast feet|Schnelle Füße
+Big hitter|Harter Schlag
+Soft hands|Sanfte Hände
+Thunder hit|Donnerschlag
+Curve ball|Kurvenball
+Dead drop|Toter Stopp
+Rocket serve|Raketenaufschlag
+Wind step|Windschritt
+Flying save|Flugrettung
+Net wall|Netzmauer
+Sky lob|Himmelslob
+Your next hit is fast and very hard to return.|Dein nächster Schlag ist schnell und kaum zu erreichen.
+Your next ball swerves away from them.|Dein nächster Ball dreht vom Gegner weg.
+Your next hit is a soft drop that barely bounces.|Dein nächster Schlag ist ein Stopp, der kaum springt.
+Your next two serves fly at top speed.|Deine nächsten zwei Aufschläge sind blitzschnell.
+Run much faster and stay balanced for a while.|Lauf eine Weile viel schneller und sicherer.
+Dive for balls that are far away.|Hechte nach weit entfernten Bällen.
+Lightning hands: steady shots for a while.|Blitzhände: eine Weile sichere Schläge.
+Your next hit falls deep from high in the sky.|Dein nächster Schlag fällt tief aus dem Himmel.
+Upgrade|Verbessern

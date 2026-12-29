@@ -593,3 +593,100 @@ Rate the game|게임 평가하기
 Not now|다음에
 Challenge streak|도전 연속 기록
 Play with me in Pickble Ball Center Point!|저와 함께 Pickble Ball Center Point 해요!
+Tropical|트로피컬
+Camo|위장 무늬
+Retro waves|레트로 물결
+Checkers|체크
+Lightning|번개
+Galaxy|은하
+Cherry blossom|벚꽃
+Watermelon|수박
+Pickle|피클
+Honeycomb|벌집
+Starry night|별밤
+Rainbow|무지개
+Big wave|큰 파도
+Tiger|호랑이
+Dragon fruit|용과
+Visor|선바이저
+Backward cap|거꾸로 쓴 모자
+Bucket hat|버킷햇
+Cat ears|고양이 귀
+Bunny ears|토끼 귀
+Flower crown|화관
+Pickle hat|피클 모자
+Crown|왕관
+Court classic|코트 클래식
+Chunky runner|두꺼운 밑창
+High top|하이톱
+Sock knit|양말 니트
+Neon glow|네온 빛
+Retro gum|레트로 밑창
+Black and white|흑백
+Golden step|황금 발걸음
+Sunglasses|선글라스
+Round glasses|동그란 안경
+Sport goggles|스포츠 고글
+Arm sleeve|팔 토시
+Knee pads|무릎 보호대
+Gold chain|금목걸이
+Headphones|헤드폰
+Little wings|작은 날개
+Fist pump|주먹 불끈
+Spin jump|회전 점프
+Airplane|비행기
+Big heart|큰 하트
+Take a bow|인사
+Dance|춤
+Muscles|근육 자랑
+Air guitar|에어 기타
+Shoes|신발
+Extras|소품
+Moves|세리머니
+In use|사용 중
+My player|내 선수
+Character|캐릭터
+Skills|스킬
+Training|훈련
+Random look|무작위 모습
+Play as this character|이 캐릭터로 플레이
+You play as this character|이 캐릭터로 플레이 중
+Create yours|직접 만들기
+Good shots fill the skill button. When it glows, tap it.|좋은 샷이 스킬 버튼을 채워요. 빛나면 누르세요.
+Skill ready! Tap the glowing button.|스킬 준비 완료! 빛나는 버튼을 누르세요.
+Body|몸
+Name|이름
+Skin|피부
+Hair style|머리 모양
+Hair color|머리 색
+Height|키
+Build|체격
+Play style|플레이 스타일
+Man|남자
+Woman|여자
+Short|작음
+Medium|보통
+Tall|큼
+Slim|날씬함
+Strong|튼튼함
+All-round|만능형
+Fast feet|빠른 발
+Big hitter|강타자
+Soft hands|섬세한 손
+Thunder hit|천둥 샷
+Curve ball|커브 볼
+Dead drop|데드 드롭
+Rocket serve|로켓 서브
+Wind step|바람 걸음
+Flying save|날아서 세이브
+Net wall|네트의 벽
+Sky lob|하늘 로브
+Your next hit is fast and very hard to return.|다음 샷이 빠르고 받아치기 아주 어려워요.
+Your next ball swerves away from them.|다음 공이 상대에게서 휘어져 나가요.
+Your next hit is a soft drop that barely bounces.|다음 샷은 거의 튀지 않는 드롭이에요.
+Your next two serves fly at top speed.|다음 서브 두 번이 최고 속도로 날아가요.
+Run much faster and stay balanced for a while.|잠시 훨씬 빠르게 달리고 균형을 잃지 않아요.
+Dive for balls that are far away.|멀리 있는 공에 몸을 던져요.
+Lightning hands: steady shots for a while.|번개 같은 손: 잠시 안정적으로 쳐요.
+Your next hit falls deep from high in the sky.|다음 샷이 하늘 높이서 깊숙이 떨어져요.
+Upgrade|강화

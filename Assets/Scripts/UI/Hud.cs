@@ -47,7 +47,7 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore();
+            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
@@ -74,7 +74,7 @@ namespace Pickle.UI
             var j = R("Stick", p, BL, new Vector2(146, 176), new Vector2(128, 128), C); Img(j, "disc", Glass, true); Img(Fill("r", j), "ring", new Color(1, 1, 1, 0.8f)); stick = j.gameObject.AddComponent<Joystick>();
             var kn = R("knob", j, C, Vector2.zero, new Vector2(38, 38)); Img(kn, "disc", new Color(0.86f, 0.89f, 0.88f, 0.92f)); stick.knob = kn; stickRing = j.Find("r").GetComponent<Image>(); stickT = Tx(j, "Run", 19, Color.white, new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(90, 24));
             // nút đánh
-            ShotBtn(0, "Drive", new Vector2(-119, 169), 102, "ball", 38, 20); ShotBtn(1, "Soft", new Vector2(-220, 151), 77, "up", 40, 18, true); ShotBtn(2, "Lob", new Vector2(-184, 249), 77, "up", 40, 18);
+            ShotBtn(0, "Drive", new Vector2(-119, 169), 102, "ball", 38, 20); ShotBtn(1, "Soft", new Vector2(-220, 151), 77, "up", 40, 18, true); ShotBtn(2, "Lob", new Vector2(-184, 249), 77, "up", 40, 18); BuildSuper(p);
             hint = Tx(p, "Hold: power. Slide: aim", 17, Color.white, BR, new Vector2(-84, 80), new Vector2(190, 24), TextAnchor.MiddleRight);
             watchTag = Tx(p, "Masters exhibition", 20, Gold, new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(400, 28)); watchTag.gameObject.SetActive(false);
             BuildDuoPad();

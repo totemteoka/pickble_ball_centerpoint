@@ -3,7 +3,7 @@
 Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline, làm bằng Unity 6000.6.6f1 (URP). Android, iOS và WebGL.
 
 - 4 sân: Bãi biển, Nhà thi đấu, Center Point (sân thượng thành phố), Làng quê
-- Hành trình 20 chặng, mỗi chặng ba sao; quà và nhiệm vụ hằng ngày; cửa hàng trang phục, vợt, mũ mua bằng xu kiếm trong game
+- Hành trình 20 chặng, mỗi chặng ba sao; quà và nhiệm vụ hằng ngày; cửa hàng có thử đồ trực tiếp: trang phục, vợt, giày, mũ, phụ kiện, điệu ăn mừng, mua bằng xu kiếm trong game
 - Thầy dạy: 9 tình huống bóng (đánh cú nào, đánh vào đâu, mặt vợt thế nào), có xem mẫu, đánh thử và bài kiểm tra (`Sim/Coach.cs`)
 - 14 bài tập kiểu dân chuyên: tường tập, bỏ nhỏ chéo sân, thả bóng cú thứ ba, tay nhanh, trận 7–11… (`Sim/Pro.cs`); thêm hai bài nhắm và đập bóng
 - Quản lý sân kiểu idle: khách ra vào khu sân 3D, trả vé, ghé quán, xử lý chuyện phát sinh, tổ chức giải, lấy xu nâng cấp (`Sim/Club.cs`, `Sim/ClubLife.cs`, `View/ClubView.cs`)
@@ -11,6 +11,7 @@ Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline
 - Mùa giải theo tháng, có lên xuống hạng và bộ đồ thưởng; thử thách mỗi ngày; 24 danh hiệu
 - Hai người chung một máy: đối mặt (máy dọc ngồi đối diện, máy ngang ngồi cạnh nhau) hoặc cùng đội; bàn phím A S D và J K L (`GameModes.cs`)
 - Quay chậm cú ăn điểm đẹp từ góc máy khác (`GameReplay.cs`)
+- Tự tạo nhân vật (dáng, da, tóc, chiều cao, lối chơi) và 8 kỹ năng mua, nâng bậc bằng xu; đánh hay thì nút kỹ năng đầy, chạm để dùng (`Sim/Supers.cs`, `UI/HudMe.cs`, `GameMe.cs`)
 - Nâng cấp nhân vật bằng xu: di chuyển, sức mạnh, cảm giác bóng, tầm với
 - Thời tiết: gió đẩy bóng lệch (có mũi tên), mưa và tuyết làm bóng nảy thấp hơn; tự đổi theo mùa hoặc tự chọn (`Sim/Weather.cs`, `View/Skies.cs`)
 - Sự kiện theo lịch: mùa đông, Tết, hè, Giáng sinh, mỗi dịp có đồ trang trí và bộ đồ riêng
@@ -21,7 +22,7 @@ Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline
 - Hình, âm thanh và sân đều dựng bằng code; tuỳ chọn nằm ở `Assets/Scripts/Sim/GameConfig.cs`
 
 ## Điều khiển trên máy tính
-WASD / mũi tên để chạy, giữ rồi thả J (Mạnh), K (Nhẹ), L (Bổng).
+WASD / mũi tên để chạy, giữ rồi thả J (Mạnh), K (Nhẹ), L (Bổng). Phím cách để dùng kỹ năng.
 
 ## Lệnh
 `tools/unity.sh test | webgl | android | aab | ios`; chụp từng màn trên bản web: `tools/web_tour.mjs`

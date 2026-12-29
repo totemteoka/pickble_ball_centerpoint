@@ -11,7 +11,7 @@ namespace Pickle
         enum Sp { None, Daily, League, Crew, Duo, First, Fest }
         Sp sp; bool duoTeam; Daily daily; RenderTexture[] guestFaces; bool Versus => sp == Sp.Duo && !duoTeam && !demo; bool Both => watch || sp == Sp.Duo;
         /// Mã người từ 100 trở lên là khách của câu lạc bộ.
-        const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Roster[c] : Crew.Guests[c - Guest];
+        const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Of(c) : Crew.Guests[c - Guest];
         string NameOf(int seat) => sp == Sp.Duo && !demo && (duoTeam ? seat < 2 : seat == 0 || seat == 2) ? string.Format(Lang.T("Player {0}"), seat == 0 ? 1 : 2) : Lang.T(Who(cast[seat]).name);
         static int DaysLeft => Season.DaysLeft(System.DateTime.Now); int Second => duoTeam ? 1 : 2;
 
@@ -20,6 +20,7 @@ namespace Pickle
             if (sp == Sp.Duo && a == "pick") a = duoTeam ? "duoteam" : "duovs"; else if (a == "pick") sp = Sp.None;
             if (a.StartsWith("crewpick:")) { if (prog.crew.Pick(int.Parse(a.Substring(9)))) Keep(); hud.ShowTeam(prog, guestFaces); return true; }
             if (a.StartsWith("crew:")) { if (prog.crew.Pay(int.Parse(a.Substring(5)), prog)) { sfx.Chime(); Keep(); } hud.ShowTeam(prog, guestFaces); return true; }
+            if (MeAct(a)) return true;
             switch (a)
             {
                 case "league": Leave(); teamFor = "cup"; if (prog.season.Sync(Season.Month(System.DateTime.Now))) Keep(); hud.ShowLeague(prog, youAre, mateOf, DaysLeft); Go("league"); return true;

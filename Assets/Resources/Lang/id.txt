@@ -593,3 +593,100 @@ Rate the game|Beri nilai
 Not now|Lain kali
 Challenge streak|Tantangan beruntun
 Play with me in Pickble Ball Center Point!|Ayo main Pickble Ball Center Point bersamaku!
+Tropical|Tropis
+Camo|Loreng
+Retro waves|Ombak retro
+Checkers|Kotak-kotak
+Lightning|Petir
+Galaxy|Galaksi
+Cherry blossom|Bunga sakura
+Watermelon|Semangka
+Pickle|Acar
+Honeycomb|Sarang lebah
+Starry night|Malam berbintang
+Rainbow|Pelangi
+Big wave|Ombak besar
+Tiger|Harimau
+Dragon fruit|Buah naga
+Visor|Topi visor
+Backward cap|Topi terbalik
+Bucket hat|Topi bucket
+Cat ears|Telinga kucing
+Bunny ears|Telinga kelinci
+Flower crown|Mahkota bunga
+Pickle hat|Topi acar
+Crown|Mahkota
+Court classic|Klasik lapangan
+Chunky runner|Sol tebal
+High top|Sepatu tinggi
+Sock knit|Rajut kaus kaki
+Neon glow|Kilau neon
+Retro gum|Sol retro
+Black and white|Hitam putih
+Golden step|Langkah emas
+Sunglasses|Kacamata hitam
+Round glasses|Kacamata bulat
+Sport goggles|Kacamata olahraga
+Arm sleeve|Lengan panjang
+Knee pads|Pelindung lutut
+Gold chain|Kalung emas
+Headphones|Headphone
+Little wings|Sayap kecil
+Fist pump|Kepalan tangan
+Spin jump|Lompat putar
+Airplane|Pesawat
+Big heart|Hati besar
+Take a bow|Membungkuk
+Dance|Menari
+Muscles|Pamer otot
+Air guitar|Gitar khayal
+Shoes|Sepatu
+Extras|Aksesori
+Moves|Selebrasi
+In use|Dipakai
+My player|Pemainku
+Character|Karakter
+Skills|Keahlian
+Training|Latihan
+Random look|Tampilan acak
+Play as this character|Main dengan karakter ini
+You play as this character|Kamu memakai karakter ini
+Create yours|Buat sendiri
+Good shots fill the skill button. When it glows, tap it.|Pukulan bagus mengisi tombol. Saat menyala, ketuk.
+Skill ready! Tap the glowing button.|Keahlian siap! Ketuk tombol yang menyala.
+Body|Tubuh
+Name|Nama
+Skin|Kulit
+Hair style|Gaya rambut
+Hair color|Warna rambut
+Height|Tinggi badan
+Build|Postur
+Play style|Gaya main
+Man|Pria
+Woman|Wanita
+Short|Pendek
+Medium|Sedang
+Tall|Tinggi
+Slim|Ramping
+Strong|Kuat
+All-round|Serba bisa
+Fast feet|Kaki cepat
+Big hitter|Pukulan keras
+Soft hands|Tangan halus
+Thunder hit|Pukulan guntur
+Curve ball|Bola melengkung
+Dead drop|Drop mati
+Rocket serve|Servis roket
+Wind step|Langkah angin
+Flying save|Selamat terbang
+Net wall|Tembok net
+Sky lob|Lob langit
+Your next hit is fast and very hard to return.|Pukulan berikutnya cepat dan sangat sulit dibalas.
+Your next ball swerves away from them.|Bola berikutnya melengkung menjauh dari lawan.
+Your next hit is a soft drop that barely bounces.|Pukulan berikutnya drop halus yang nyaris tak memantul.
+Your next two serves fly at top speed.|Dua servis berikutnya melesat sangat cepat.
+Run much faster and stay balanced for a while.|Lari jauh lebih cepat dan tetap seimbang sebentar.
+Dive for balls that are far away.|Terbang menjangkau bola yang jauh.
+Lightning hands: steady shots for a while.|Tangan kilat: pukulan mantap untuk sementara.
+Your next hit falls deep from high in the sky.|Pukulan berikutnya jatuh jauh dari langit.
+Upgrade|Tingkatkan

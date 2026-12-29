@@ -593,3 +593,100 @@ Rate the game|Đánh giá game
 Not now|Để lúc khác
 Challenge streak|Chuỗi thử thách
 Play with me in Pickble Ball Center Point!|Chơi Pickble Ball Center Point với mình nhé!
+Tropical|Nhiệt đới
+Camo|Rằn ri
+Retro waves|Sóng cổ điển
+Checkers|Ca rô
+Lightning|Tia chớp
+Galaxy|Dải ngân hà
+Cherry blossom|Hoa anh đào
+Watermelon|Dưa hấu
+Pickle|Dưa chuột
+Honeycomb|Tổ ong
+Starry night|Đêm đầy sao
+Rainbow|Cầu vồng
+Big wave|Sóng lớn
+Tiger|Vằn hổ
+Dragon fruit|Thanh long
+Visor|Mũ nửa đầu
+Backward cap|Mũ đội ngược
+Bucket hat|Mũ tai bèo
+Cat ears|Tai mèo
+Bunny ears|Tai thỏ
+Flower crown|Vòng hoa
+Pickle hat|Mũ dưa chuột
+Crown|Vương miện
+Court classic|Giày sân cổ điển
+Chunky runner|Giày đế dày
+High top|Giày cổ cao
+Sock knit|Giày dệt cổ chun
+Neon glow|Giày neon
+Retro gum|Giày đế kếp
+Black and white|Giày đen trắng
+Golden step|Bước chân vàng
+Sunglasses|Kính râm
+Round glasses|Kính tròn
+Sport goggles|Kính thể thao
+Arm sleeve|Ống tay
+Knee pads|Bó gối
+Gold chain|Dây chuyền vàng
+Headphones|Tai nghe
+Little wings|Đôi cánh nhỏ
+Fist pump|Đấm tay ăn mừng
+Spin jump|Nhảy xoay
+Airplane|Máy bay
+Big heart|Trái tim lớn
+Take a bow|Cúi chào
+Dance|Nhảy múa
+Muscles|Khoe cơ bắp
+Air guitar|Đàn tưởng tượng
+Shoes|Giày
+Extras|Phụ kiện
+Moves|Điệu mừng
+In use|Đang dùng
+My player|Nhân vật của tôi
+Character|Nhân vật
+Skills|Kỹ năng
+Training|Tập luyện
+Random look|Kiểu ngẫu nhiên
+Play as this character|Chơi bằng nhân vật này
+You play as this character|Đang chơi nhân vật này
+Create yours|Tự tạo
+Good shots fill the skill button. When it glows, tap it.|Đánh hay thì nút kỹ năng đầy dần. Khi nút sáng, hãy chạm vào.
+Skill ready! Tap the glowing button.|Kỹ năng đã sẵn sàng! Chạm vào nút đang sáng.
+Body|Giới tính
+Name|Tên
+Skin|Màu da
+Hair style|Kiểu tóc
+Hair color|Màu tóc
+Height|Chiều cao
+Build|Dáng người
+Play style|Lối chơi
+Man|Nam
+Woman|Nữ
+Short|Thấp
+Medium|Vừa
+Tall|Cao
+Slim|Mảnh
+Strong|Khỏe
+All-round|Toàn diện
+Fast feet|Nhanh chân
+Big hitter|Đánh mạnh
+Soft hands|Khéo tay
+Thunder hit|Đập sấm sét
+Curve ball|Bóng xoáy cong
+Dead drop|Bỏ nhỏ chết bóng
+Rocket serve|Giao thần tốc
+Wind step|Bước chân gió
+Flying save|Bay người cứu
+Net wall|Tường lưới
+Sky lob|Lốp chạm mây
+Your next hit is fast and very hard to return.|Cú đánh kế tiếp rất nhanh và rất khó đỡ.
+Your next ball swerves away from them.|Bóng kế tiếp lượn cong ra xa đối thủ.
+Your next hit is a soft drop that barely bounces.|Cú kế tiếp bỏ nhỏ, bóng gần như không nảy.
+Your next two serves fly at top speed.|Hai quả giao kế tiếp bay nhanh hết cỡ.
+Run much faster and stay balanced for a while.|Chạy nhanh hơn hẳn và giữ thăng bằng một lúc.
+Dive for balls that are far away.|Bay người cứu những quả bóng ở xa.
+Lightning hands: steady shots for a while.|Tay nhanh như chớp, đánh chắc trong một lúc.
+Your next hit falls deep from high in the sky.|Cú kế tiếp rơi sâu từ tít trên trời.
+Upgrade|Nâng cấp

@@ -55,7 +55,7 @@ namespace Pickle.View
         public void Teleport() { init = false; }
 
         public void BeginSwing(Shot s, bool backhand, Vector3 at, float inSeconds)
-        { swinging = true; punch = Volley && s == Shot.Drive; if (Diving) { diveT = 0; diveOn = true; } shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; splitT = 9; sH = hand; sD = pdir; sF = pface; sL = lhand; sTw = twist; sHip = hipTwist; }
+        { swinging = true; punch = Volley && s == Shot.Drive; if (Diving) diveOn = true; shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; splitT = 9; sH = hand; sD = pdir; sF = pface; sL = lhand; sTw = twist; sHip = hipTwist; }
         public void Struck(Vector3 at) { swinging = false; contact = at; post = 0; }
         public void CancelSwing() { swinging = false; }
         public void UpdateContact(Vector3 at, float left) { contact = at; swingTotal = swingT + Mathf.Max(0.001f, left); }

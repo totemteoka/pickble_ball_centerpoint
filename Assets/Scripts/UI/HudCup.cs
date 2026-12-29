@@ -21,7 +21,7 @@ namespace Pickle.UI
         }
         public void ShowCup(Cup c)
         {
-            string N(int i) => Lang.T(GameConfig.Roster[c.who[i]].name); cupTeam.text = N(0) + " · " + N(1);
+            string N(int i) => Lang.T(GameConfig.Of(c.who[i]).name); cupTeam.text = N(0) + " · " + N(1);
             for (int i = 0; i < 3; i++)
             {
                 cupAt[i].text = Lang.T(View.BeachWorld.Venues[GameConfig.CupVenues[i]]) + (GameConfig.CupVenues[i] == 1 ? "" : " · " + Lang.T(View.BeachWorld.Times[i])); bool done = i < c.round, now = i == c.round; cupVs[i].text = N(2 + i * 2) + " · " + N(3 + i * 2); cupSt[i].text = done ? Lang.T("Won") + " " + c.won[i] + " – " + c.lost[i] : now ? Lang.T("Next match") + " · " + c.Target + " " + Lang.T("points") : "–";

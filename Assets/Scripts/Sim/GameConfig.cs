@@ -54,6 +54,9 @@ namespace Pickle
         public static int[] DefaultCast = { 0, 1, 2, 3 };
 
         /// Tên ở đây là tiếng Anh, tiếng khác lấy trong Resources/Lang như mọi dòng chữ. Chỉ dùng tên gọi thông thường.
+        /// Nhân vật tự tạo đứng sau 8 người dưới đây, mang số Persona.Id.
+        public static Persona Mine = new Persona();
+        public static Character Of(int i) => i == Persona.Id ? Mine.Who : Roster[i];
         public static readonly Character[] Roster =
         {
             //            tên       nhanh lực chuẩn

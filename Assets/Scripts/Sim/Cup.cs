@@ -19,7 +19,7 @@ namespace Pickle
         {
             var o = Enumerable.Range(0, 8).Where(i => i != you && i != mate).OrderBy(_ => rng.Next()).ToList();
             int s = o.FindIndex(i => GameConfig.Roster[i].alt); if (s >= 0) { int x = o[s]; o.RemoveAt(s); o.Add(x); }
-            var c = new Cup(); c.who[0] = you; c.who[1] = mate; for (int i = 0; i < 6; i++) c.who[2 + i] = o[i]; return c;
+            while (o.Count > 6) o.RemoveAt(rng.Next(6)); var c = new Cup(); c.who[0] = you; c.who[1] = mate; for (int i = 0; i < 6; i++) c.who[2 + i] = o[i]; return c;
         }
         /// Trả về true nếu vừa vô địch.
         public bool Win(int a, int b) { won[Now] = a; lost[Now] = b; round++; return round >= 3; }
@@ -28,7 +28,7 @@ namespace Pickle
         {
             var p = (s ?? "").Split(','); if (p.Length != 15) return null; var v = new int[15]; for (int i = 0; i < 15; i++) if (!int.TryParse(p[i], out v[i])) return null;
             var c = new Cup { who = v.Take(8).ToArray(), round = v[8], won = v.Skip(9).Take(3).ToArray(), lost = v.Skip(12).ToArray() };
-            return c.who.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, 8)) && c.round >= 0 && c.round < 3 ? c : null;
+            return c.who.Distinct().Count() == 8 && c.who[0] >= 0 && c.who[0] <= Persona.Id && c.who.Skip(1).All(i => i >= 0 && i < 8) && c.round >= 0 && c.round < 3 ? c : null;
         }
     }
 }

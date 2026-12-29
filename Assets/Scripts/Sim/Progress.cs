@@ -80,17 +80,18 @@ namespace Pickle
         public string Pack()
         {
             string J(IEnumerable<int> a) => string.Join(",", a);
-            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal), J(lesson), J(pro), J(proBest), J(club.Save()), J(self), J(crew.Save()), J(season.Save()), dailyDay + "," + dailyRun, J(decor.Concat(decorOwn)), festId + "," + festPts + "," + festGot);
+            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal), J(lesson), J(pro), J(proBest), J(club.Save()), J(self), J(crew.Save()), J(season.Save()), dailyDay + "," + dailyRun, J(decor.Concat(decorOwn)), festId + "," + festPts + "," + festGot, SaveMe());
         }
         /// Bản lưu cũ chỉ có ba ô đồ: ô thiếu là chưa mặc gì.
         static int[] Worn(int[] w, string raw) { for (int k = raw.Split(',').Length; k < w.Length; k++) w[k] = -1; return w; }
         public static Progress Unpack(string s)
         {
-            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 && f.Length != 17 && f.Length != 21 && f.Length != 22 || f[0] != "1") return p;
+            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 && f.Length != 17 && f.Length != 21 && f.Length != 22 && f.Length != 23 || f[0] != "1") return p;
             try
             {
                 int[] A(string x, int n, int old = 0) { var a = x.Split(',').Select(int.Parse).ToArray(); if (a.Length > n || a.Length < (old > 0 ? old : n)) throw new FormatException(); Array.Resize(ref a, n); return a; }   // old: số mục của bản đầu tiên, thiếu thì coi như 0
                 var g = A(f[6], 3); var q = new Progress { coins = Math.Max(0, int.Parse(f[1])), stars = A(f[2], Career.Count), wear = Worn(A(f[3], 6, 3), f[3]), best = A(f[4], 2), day = g[0], giftDay = g[1], giftRun = g[2], task = A(f[7], 3), got = A(f[8], 3), paid = A(f[9], 3) };
+                if (f.Length >= 23) q.LoadMe(A(f[22], MeFields));
                 if (f.Length >= 22) { var fe = A(f[21], 3); q.festId = Math.Max(0, fe[0]); q.festPts = Math.Max(0, Math.Min(Festival.Need[2], fe[1])); q.festGot = fe[2] & 7; }
                 if (f.Length >= 21) { q.crew = Crew.Load(A(f[17], Crew.Fields)); q.season = Season.Load(A(f[18], Season.Fields)); var dy = A(f[19], 2); q.dailyDay = dy[0]; q.dailyRun = dy[1]; q.LoadDecor(A(f[20], Decor.Kinds * 2)); } if (f.Length >= 17) { q.club = Club.Load(A(f[15], Club.Fields)); q.self = A(f[16], 4).Select(x => Math.Max(0, Math.Min(Training.Max, x))).ToArray(); q.lesson = A(f[12], Lesson.Count + 1); q.pro = A(f[13], ProDrill.Count); q.proBest = A(f[14], ProDrill.Count); } if (f.Length >= 12) { q.total = A(f[10], Counted, 7); q.medal = A(f[11], Medals.Length, 12); }   // bản cũ chưa có danh hiệu
                 foreach (var o in f[5].Split(',')) if (Shop.Any(i => i.Key == o) || Prizes.Any(i => i.Key == o)) q.owned.Add(o);

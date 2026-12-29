@@ -593,3 +593,100 @@ Rate the game|評価する
 Not now|今はしない
 Challenge streak|チャレンジ連続
 Play with me in Pickble Ball Center Point!|一緒に Pickble Ball Center Point で遊ぼう！
+Tropical|トロピカル
+Camo|迷彩
+Retro waves|レトロウェーブ
+Checkers|チェック
+Lightning|稲妻
+Galaxy|銀河
+Cherry blossom|桜
+Watermelon|スイカ
+Pickle|ピクルス
+Honeycomb|ハニカム
+Starry night|星空
+Rainbow|虹
+Big wave|大波
+Tiger|トラ
+Dragon fruit|ドラゴンフルーツ
+Visor|サンバイザー
+Backward cap|後ろかぶり帽
+Bucket hat|バケットハット
+Cat ears|ネコ耳
+Bunny ears|ウサ耳
+Flower crown|花かんむり
+Pickle hat|ピクルス帽
+Crown|王冠
+Court classic|クラシック
+Chunky runner|厚底
+High top|ハイカット
+Sock knit|ソックニット
+Neon glow|ネオン
+Retro gum|レトロソール
+Black and white|白黒
+Golden step|黄金のステップ
+Sunglasses|サングラス
+Round glasses|丸メガネ
+Sport goggles|スポーツゴーグル
+Arm sleeve|アームカバー
+Knee pads|ひざ当て
+Gold chain|金チェーン
+Headphones|ヘッドホン
+Little wings|小さな羽
+Fist pump|ガッツポーズ
+Spin jump|スピンジャンプ
+Airplane|ひこうき
+Big heart|大きなハート
+Take a bow|おじぎ
+Dance|ダンス
+Muscles|筋肉ポーズ
+Air guitar|エアギター
+Shoes|シューズ
+Extras|小物
+Moves|ポーズ
+In use|使用中
+My player|マイ選手
+Character|キャラ
+Skills|スキル
+Training|トレーニング
+Random look|おまかせ
+Play as this character|このキャラでプレイ
+You play as this character|このキャラでプレイ中
+Create yours|自分で作る
+Good shots fill the skill button. When it glows, tap it.|良いショットでボタンがたまります。 光ったらタップ。
+Skill ready! Tap the glowing button.|スキル準備完了！光るボタンをタップ。
+Body|体
+Name|名前
+Skin|肌
+Hair style|髪型
+Hair color|髪の色
+Height|身長
+Build|体格
+Play style|プレースタイル
+Man|男性
+Woman|女性
+Short|低め
+Medium|ふつう
+Tall|高め
+Slim|細め
+Strong|がっしり
+All-round|万能
+Fast feet|俊足
+Big hitter|強打
+Soft hands|器用
+Thunder hit|サンダーヒット
+Curve ball|カーブボール
+Dead drop|デッドドロップ
+Rocket serve|ロケットサーブ
+Wind step|風のステップ
+Flying save|フライングセーブ
+Net wall|ネットの壁
+Sky lob|スカイロブ
+Your next hit is fast and very hard to return.|次のショットが速くなり、 とても返しにくくなります。
+Your next ball swerves away from them.|次のボールが相手から逃げるように曲がります。
+Your next hit is a soft drop that barely bounces.|次のショットはほとんど弾まないドロップです。
+Your next two serves fly at top speed.|次の2本のサーブが最高速になります。
+Run much faster and stay balanced for a while.|しばらくとても速く走れ、 体勢も崩れません。
+Dive for balls that are far away.|遠いボールに飛び込みます。
+Lightning hands: steady shots for a while.|しばらく稲妻の手で確実に打てます。
+Your next hit falls deep from high in the sky.|次のショットが空高くから奥に落ちます。
+Upgrade|強化

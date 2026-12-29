@@ -51,7 +51,7 @@ namespace Pickle
         public bool eager = true;       // quả này có lao vào đập không
     }
 
-    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save, Drill, Coach }
+    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save, Drill, Coach, Super }
     public struct SimEvent
     {
         public EvKind kind;
@@ -139,10 +139,10 @@ namespace Pickle
         float Gauss() => (R + R + R + R - 2f) * 0.87f;
         void Emit(SimEvent e) => onEvent?.Invoke(e);
         /// 0 = rất chuẩn, càng lớn càng dễ hỏng.
-        float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy;
+        float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy * (Under(a, Super.Wall) ? 0.4f : Under(a, Super.Dive) ? 0.7f : Under(a, Super.Wind) ? 0.55f : 1);
         bool Mate(Agent a) => a.team == 0 && !showcase && !singles;
         float Eager(Agent a) => a.human ? 1f : Mate(a) ? 0.95f : (level == Level.Easy ? 0.35f : level == Level.Normal ? 0.5f : 0.75f) + 0.2f * a.skill.edge;
-        float ReachOf(Agent a) => Reach + a.skill.reach;
+        float ReachOf(Agent a) => Reach + a.skill.reach + (Under(a, Super.Dive) ? 0.55f : Under(a, Super.Wall) ? 0.2f : 0);
         float BaseSloppy(Agent a) => a.human ? 0.24f : Mate(a) ? (level == Level.Pro ? 0.34f : 0.44f)
             : (level == Level.Easy ? 0.60f : level == Level.Normal ? 0.43f : 0.30f) * (singles ? GameConfig.SoloShake[(int)level] : 1);
         float Pace(Agent a) => Mathf.Lerp(BasePace(a), Mathf.Max(BasePace(a), a.team == 1 && level == Level.Easy ? 0.84f : 0.97f), a.skill.edge) * a.skill.pace;
@@ -176,7 +176,7 @@ namespace Pickle
         public void Step(HumanInput input) => Step(input, HumanInput.None);
         public void Step(HumanInput input, HumanInput other)
         {
-            phaseTime += Dt;
+            phaseTime += Dt; SuperClock();
             HandleHumanButtons(pads[0], agents[0], input); if (second >= 0) HandleHumanButtons(pads[1], agents[second], other);
             if (pro == null || !ProClock()) switch (phase)
             {
@@ -222,7 +222,7 @@ namespace Pickle
             {
                 p.armedBtn = input.held; p.armedPower = input.power; p.armedAim = input.aim; p.armedFor = 0.12f;
                 p.aiming = true;
-                p.target = phase == Phase.ServePrep ? ServeTarget(me, p.armedPower, p.armedAim) : AimPoint(me, BtnShot(p.armedBtn), p.armedPower, p.armedAim);
+                p.target = phase == Phase.ServePrep ? ServeTarget(me, p.armedPower, p.armedAim) : AimPoint(me, Want(me, p.armedBtn), p.armedPower, p.armedAim);
             }
             else if (input.released >= 0)
             {   // thả tay trước khi bóng tới: cú đánh vẫn chờ sẵn một nhịp
@@ -231,7 +231,7 @@ namespace Pickle
             else if (p.armedFor > 0) p.armedFor -= Dt;
             if (!p.aiming && (steer || p.armedFor > 0))
             {   // chỉ hướng hoặc đang chờ bóng: vẫn cho thấy điểm nhắm
-                var aim = steer ? input.steer : p.armedAim; p.target = phase == Phase.ServePrep ? ServeTarget(me, p.armedPower, aim) : AimPoint(me, BtnShot(p.armedBtn), p.armedPower, aim);
+                var aim = steer ? input.steer : p.armedAim; p.target = phase == Phase.ServePrep ? ServeTarget(me, p.armedPower, aim) : AimPoint(me, Want(me, p.armedBtn), p.armedPower, aim);
             }
             p.shown = p.aiming || steer || p.armedFor > 0;
         }
@@ -302,6 +302,7 @@ namespace Pickle
                 tgt.z = Mathf.Sign(tgt.z) * Mathf.Lerp(Mathf.Abs(tgt.z), 5.7f, 0.5f);
                 Launch(a, a.contactPos, tgt, 6.4f, 1.6f, Shot.Serve, 0, 4.4f);
             }
+            else if (a.id == 0 && primed && On(Super.Rocket)) { primed = --rockets > 0; trick = 3f; tgt.x = Mathf.Sign(tgt.x) * Mathf.Clamp(Mathf.Abs(tgt.x), 0.5f, 2.5f); tgt.z = Mathf.Sign(tgt.z) * Mathf.Clamp(Mathf.Abs(tgt.z), 4.6f, 6.2f); Emit(new SimEvent { kind = EvKind.Super, agent = 0, strength = 1, pos = a.contactPos }); Launch(a, a.contactPos, tgt, 24f, 0.08f, Shot.Serve); }
             else Launch(a, a.contactPos, tgt, Mathf.Lerp(10.5f, 15f, a.power) * (a.serveStyle == ServeStyle.Power ? 1.1f : 1f) * Pace(a), 0.26f, Shot.Serve);
             a.swinging = false; a.recover = 0.35f;
             phase = Phase.Rally; phaseTime = 0;
@@ -416,7 +417,7 @@ namespace Pickle
             int servedBy = rules.servingTeam;
             longestRally = Mathf.Max(longestRally, rules.hitCount);
             Emit(new SimEvent { kind = EvKind.Fault, agent = by, team = 1 - winner, fault = f, pos = ballPos });
-            var res = rules.EndRally(winner);
+            if (winner == 0) Charge(1); var res = rules.EndRally(winner);
             phase = Phase.PointOver; phaseTime = 0; hasLanding = false; responder = -1; foreach (var p in pads) p.armedFor = 0;
             foreach (var a in agents) { a.swinging = false; a.home = a.pos; }
             Dispute(f); Emit(new SimEvent { kind = EvKind.Result, team = winner, result = res, agent = servedBy, fault = f });
@@ -456,7 +457,7 @@ namespace Pickle
             // còn sớm mà bóng đang tới gần hơn thì chờ thêm
             if (bi * Dt > SwingLead + 0.02f) return;
             a.power = p.armedPower; a.aim = p.armedAim; a.hasAim = true;
-            StartSwing(a, BtnShot(p.armedBtn), bi);
+            StartSwing(a, Want(a, p.armedBtn), bi);
             p.armedFor = 0;
         }
 
@@ -464,7 +465,7 @@ namespace Pickle
         {
             var s = path[idx + ahead];
             a.swinging = true; a.swingTime = 0; a.contactIn = ahead * Dt; a.contactPos = s.pos;
-            a.volley = s.bounces == 0; { var feet = a.pos + Vector2.ClampMagnitude(a.vel, 4f) * a.contactIn; float far = (new Vector2(s.pos.x, s.pos.z) - feet).magnitude; a.dive = !drill && s.pos.y < 1.15f && a.contactIn > 0.16f && far > 1.12f && Mathf.Abs(s.pos.z) > Court.Kitchen; }
+            a.volley = s.bounces == 0; { var feet = a.pos + Vector2.ClampMagnitude(a.vel, 4f) * a.contactIn; float far = (new Vector2(s.pos.x, s.pos.z) - feet).magnitude; a.dive = !drill && s.pos.y < 1.15f && a.contactIn > 0.16f && far > (Under(a, Super.Dive) ? 0.95f : 1.12f) && Mathf.Abs(s.pos.z) > Court.Kitchen; }
             a.shot = shot == Shot.Drive && CanSmash(a, s) ? Shot.Smash : shot;
             a.backhand = (s.pos.x - a.pos.x) * Court.RightX(a.team) < -0.08f && s.pos.y < 1.6f;
         }
@@ -575,9 +576,9 @@ namespace Pickle
                 pull = Mathf.Clamp01((Mathf.Abs(a.pos.x - a.from.x) - 0.5f) / 1.3f); e *= GameConfig.DuelShake * (1 + GameConfig.DuelPull * pull); duelPop = R < 0.10f + 0.30f * pull; pull = 0;
             }
             e *= 1 + (singles ? GameConfig.SoloPull[(int)level] : GameConfig.PullGain) * pull; byHuman = a.human;
+            var (speed, margin) = Speeds(a.shot, a.power); float top = 0; Infuse(a, ref target, ref speed, ref margin, ref e, ref top); if (a.id == 0) Charge(a.shot == Shot.Smash ? 2 : 1);
             target += new Vector3(Gauss() * e * 1.5f * (a.human && a.hasAim ? GameConfig.AimSteady : 1), 0, Gauss() * e * 2.0f);
             if (lastShot == Shot.Smash) e *= 1.4f - 0.4f * a.skill.edge;   // đỡ cú đập rất khó
-            var (speed, margin) = Speeds(a.shot, a.power);
             bool net = showcase && GameConfig.NetPush > 0 && rules.hitCount > 2 && Mathf.Abs(ballPos.z) < 3.8f && (a.shot == Shot.Soft || a.shot == Shot.Drive);
             margin += Gauss() * e * (a.shot == Shot.Lob ? 0.1f : 0.42f) * (net ? GameConfig.NetShake : 1); if (net) margin -= 0.05f;
             // đối thủ đỡ bóng hay bị nẩy bổng, ngắn: cơ hội cho bạn đập
@@ -586,7 +587,7 @@ namespace Pickle
             if (duelPop) { duelPop = false; if (a.shot != Shot.Lob && a.shot != Shot.Smash) { target.z = Mathf.Sign(target.z) * (3.6f + R * 1.5f); speed = 7f; margin = 1.0f + R * 0.7f; } }
             // thỉnh thoảng thả bóng nhẹ bị bổng: cơ hội cho đối thủ đập
             if (a.shot == Shot.Soft && !a.human && R < (net ? GameConfig.NetPop : Seven ? 0.03f : showcase ? 0.17f : 0.16f * (1f - a.skill.edge))) { margin += 0.7f + R * 0.5f; net = false; }
-            Launch(a, ballPos, target, speed * Pace(a), margin, a.shot, net ? GameConfig.NetPush : 0);
+            Launch(a, ballPos, target, speed * Pace(a), margin, a.shot, net ? GameConfig.NetPush : 0, top);
         }
 
         /// Điểm nhắm bên sân đối thủ.
@@ -639,17 +640,23 @@ namespace Pickle
             return bx;
         }
 
+        float bendTo;
         void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot, float push = 0, float top = 0)
         {
             var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
             var v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push);
-            BallPath.Compute(from, v, path, 5, air.Push, air.Bounce);
-            if (air.wind != 0)
+            BallPath.Compute(from, v, path, 5, air.Push + bend, air.Bounce * dead);
+            for (int k = 0; k < 2 && bend != Vector3.zero; k++)
+            {   // bóng cong: nhắm lệch để vẫn rơi đúng chỗ đã chọn, nảy lên mới chạy ra ngoài
+                float want = k == 0 ? target.x : bendTo; bendTo = want; foreach (var smp in path) if (smp.mark == BallMark.Bounce) { target.x -= smp.pos.x - want; break; }
+                v = BallPath.SolveOverNet(from, target, speed, margin, 3.6f, push); BallPath.Compute(from, v, path, 5, air.Push + bend, air.Bounce * dead);
+            }
+            if (air.wind != 0 && bend == Vector3.zero)
             {   // ai cũng biết đánh bù gió, nhưng bù không hết
                 foreach (var smp in path) if (smp.mark == BallMark.Bounce) { target.x -= (smp.pos.x - target.x) * Weather.Correct; break; }
-                v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push); BallPath.Compute(from, v, path, 5, air.Push, air.Bounce);
+                v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push); BallPath.Compute(from, v, path, 5, air.Push, air.Bounce * dead);
             }
-            spinOn = shot == Shot.Smash ? 0 : a.skill.spin;
+            spinOn = (shot == Shot.Smash ? 0 : a.skill.spin) + trick; float late = trick * 0.07f; trick = 0; dead = 1; bend = Vector3.zero;
             idx = 0; bounced = false; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
             if (fault != Fault.None) { End(1 - a.team, fault, a.id); return; }
@@ -677,7 +684,7 @@ namespace Pickle
             plannedFor = -1; coverIn = 0.1f; foreach (var g in agents) { g.from = g.pos; g.eager = R < Eager(g); }
             thinkIn = Mate(r) ? 0.17f : level == Level.Easy ? 0.28f : level == Level.Normal ? 0.18f : 0.11f;
             if (shot == Shot.Smash) thinkIn += 0.05f;
-            thinkIn *= r.skill.react;
+            thinkIn = thinkIn * r.skill.react + late;
             // bóng rõ ràng ra ngoài thì để yên
             float over = hasLanding ? Mathf.Max(Mathf.Abs(landing.x) - Court.HalfW, Mathf.Max(Mathf.Abs(landing.z) - Court.HalfL, Seven ? -landing.x : -9)) : 0;
             float judge = Mathf.Lerp(0.25f + Sloppy(r) * 0.8f, 0.08f, r.skill.edge);

@@ -8,7 +8,7 @@ namespace Pickle.View
         /// Từ số này trở lên là điệu ăn mừng riêng (gesture = Cheers + số điệu).
         public const int Cheers = 10, CheerCount = 8;
         public bool Volley, Diving;       // đặt trước khi gọi BeginSwing
-        bool punch, diveOn, aElbow; float diveT = 9, diveK, diveHand, diveUp, tiltS, aCrouch, aSway, aPitch, aRoll, aLift, aSpin, aHead; readonly Vector3[] aFoot = new Vector3[2];
+        bool punch, diveOn, aElbow; float diveK, diveHand, diveUp, tiltS, aCrouch, aSway, aPitch, aRoll, aLift, aSpin, aHead; readonly Vector3[] aFoot = new Vector3[2];
 
         static float Hump(float t, float a, float b) => t <= a || t >= b ? 0 : Mathf.Sin((t - a) / (b - a) * Mathf.PI);
         static float Arc(float t, float a, float b) { float u = (t - a) / (b - a); return u <= 0 || u >= 1 ? 0 : 4 * u * (1 - u); }

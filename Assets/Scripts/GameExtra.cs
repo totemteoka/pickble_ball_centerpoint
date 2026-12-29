@@ -17,7 +17,7 @@ namespace Pickle
         /// Các nút của phần mở rộng; trả về true nếu đã xử lý.
 #if UNITY_WEBGL
         /// Trang web gọi để nạp dữ liệu mẫu khi chụp ảnh giới thiệu (tools/store_shots.mjs).
-        [UnityEngine.Scripting.Preserve] void Demo(string pack) { prog = Progress.Unpack(pack); prog.Today(Today); tips = 63; Go("menu"); }
+        [UnityEngine.Scripting.Preserve] void Demo(string pack) { prog = Progress.Unpack(pack); GameConfig.Mine = prog.me; faces[0].Release(); prog.Today(Today); tips = 63; Go("menu"); }
         /// Xem trước một ngày khác trong năm, để soi đồ trang trí từng dịp lễ.
         [UnityEngine.Scripting.Preserve] void When(string day) { when = System.DateTime.Parse(day, System.Globalization.CultureInfo.InvariantCulture); Go("menu"); }
         /// Kết thúc trận ngay với tỉ số cho trước, để chụp màn kết quả.
@@ -60,11 +60,12 @@ namespace Pickle
 
         HumanRig fitRig; Camera fitCam; Wear fitKind; float fitT; const int FitLayer = 31;
         /// Nhân vật của bạn mặc thử món đang chọn, đứng xoay nhẹ và làm mẫu điệu ăn mừng.
-        Texture TryOn(Item it)
+        Texture TryOn(Item it) { var w = (int[])prog.wear.Clone(); w[(int)it.kind] = it.id; return Model(youAre, w, it.kind, it.id); }
+        Texture Model(int who, int[] w, Wear kind, int id)
         {
-            var w = (int[])prog.wear.Clone(); w[(int)it.kind] = it.id; EndFit(); var look = Wardrobe.Own(youAre, out int face, out int edge); look = Wardrobe.Wearing(youAre, look, w, ref face, ref edge);
-            fitKind = it.kind; fitT = 0; fitCam = new GameObject("FitCam").AddComponent<Camera>(); fitCam.enabled = false; fitCam.clearFlags = CameraClearFlags.SolidColor; fitCam.backgroundColor = new Color(0.10f, 0.33f, 0.50f); fitCam.nearClipPlane = 0.2f; fitCam.farClipPlane = 9; fitCam.cullingMask = 1 << FitLayer; var d = fitCam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
-            var r = fitRig = HumanRig.Create("fit", look, null, face, edge); r.pos = FitAt; r.yaw = 160; r.mood = Mood.Ready; r.gesture = HumanRig.Cheers + it.id; r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f, FitAt.y - 6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f); foreach (var t in r.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = FitLayer;
+            EndFit(); var look = Wardrobe.Own(who, out int face, out int edge); look = Wardrobe.Wearing(who, look, w, ref face, ref edge);
+            fitKind = kind; fitT = 0; fitCam = new GameObject("FitCam").AddComponent<Camera>(); fitCam.enabled = false; fitCam.clearFlags = CameraClearFlags.SolidColor; fitCam.backgroundColor = new Color(0.10f, 0.33f, 0.50f); fitCam.nearClipPlane = 0.2f; fitCam.farClipPlane = 9; fitCam.cullingMask = 1 << FitLayer; var d = fitCam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
+            var r = fitRig = HumanRig.Create("fit", look, null, face, edge); r.pos = FitAt; r.yaw = 160; r.mood = kind == Wear.Outfit || kind == Wear.Extra || kind == Wear.Hat ? Mood.Idle : Mood.Ready; r.gesture = r.mood == Mood.Idle ? 0 : HumanRig.Cheers + id; r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f, FitAt.y - 6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f); foreach (var t in r.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = FitLayer;
             if (!fitting || !fitting.IsCreated()) fitting = new RenderTexture(512, 744, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; fitCam.targetTexture = fitting; FitPose(0, true); fitCam.Render(); return fitting;
         }
         static readonly Vector2 FitAt = new Vector2(0, -420);
@@ -76,11 +77,11 @@ namespace Pickle
         void FitPose(float dt, bool snap = false)
         {
             var r = fitRig; fitT += dt; float H = r.transform.localScale.x, sway = Mathf.Sin(fitT * 0.8f); bool feet = fitKind == Wear.Shoes, bat = fitKind == Wear.Paddle, head = fitKind == Wear.Hat, move = fitKind == Wear.Move;
-            r.mood = move && fitT > 0.4f && fitT % 4.4f > 0.4f ? Mood.Happy : Mood.Ready; r.yaw = move ? 170 : 162 + sway * (feet ? 34 : 24); r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f * H, FitAt.y - 6);
+            r.mood = move && fitT > 0.4f && fitT % 4.4f > 0.4f ? Mood.Happy : !bat && !move && !feet ? Mood.Idle : Mood.Ready; if (r.mood == Mood.Idle) r.gesture = 0; r.yaw = move ? 170 : 162 + sway * (feet ? 34 : 24); r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f * H, FitAt.y - 6);
             var at = new Vector3(FitAt.x, (feet ? 0.16f : head ? 1.60f : bat ? 1.06f : 0.86f) * H, FitAt.y); if (bat && r.paddle) at = Vector3.Lerp(at, r.paddle.TransformPoint(new Vector3(0, -0.18f, 0)), 0.8f);
             fitCam.fieldOfView = feet ? 16 : head ? 13 : bat ? 14 : move ? 36 : 30; float tilt = feet ? 20 : 2; var q = Quaternion.Euler(tilt, 0, 0); fitCam.transform.SetPositionAndRotation(at + Vector3.up * (feet || head || bat ? 0 : 0.06f) - q * Vector3.forward * 4.1f, q);
         }
         /// Mỗi khung hình vẽ lại người mẫu khi trang cửa hàng đang mở.
-        void FitTick() { if (!fitRig) return; if (screen != "shop" && screen != "fest") { EndFit(); return; } FitPose(Time.unscaledDeltaTime); fitCam.enabled = true; }
+        void FitTick() { if (!fitRig) return; if (screen != "shop" && screen != "fest" && screen != "me") { EndFit(); return; } FitPose(Time.unscaledDeltaTime); fitCam.enabled = true; }
     }
 }

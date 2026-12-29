@@ -5,7 +5,7 @@ using Ring = Pickle.View.MeshKit.Ring;
 namespace Pickle.View
 {
     public enum Hat { None, Cap, Band, Conical, Santa, Beanie, Visor, Back, Bucket, Pickle, Crown, Cat, Bunny, Flower }   // từ Crown trở đi: tóc để lộ như không mũ
-    public enum Hair { Short, Pony, Bun }
+    public enum Hair { Short, Pony, Bun, Bob, Twin, Afro, Mohawk, Bald }
 
     public class Look
     {
@@ -160,7 +160,7 @@ namespace Pickle.View
             else k.Loft(new[]
             {
                 new Ring(P(0,1.00f,0), wa*B, 0.100f*B, paD, O(Hips)), new Ring(P(0,0.93f,0), 0.160f*B, 0.114f*B, pa, O(Hips)),
-                new Ring(P(0,0.86f,0), 0.166f*B, 0.116f*B, pa, O(Hips)), new Ring(P(0,0.80f,0), 0.110f*B, 0.085f*B, paD, O(Hips)), new Ring(P(0,0.78f,0), 0.04f, 0.04f, paD, O(Hips)),
+                new Ring(P(0,0.86f,0), 0.166f*B, 0.116f*B, pa, O(Hips)), new Ring(P(0,0.815f,0), 0.128f*B, 0.100f*B, pa, O(Hips)), new Ring(P(0,0.775f,0), 0.070f, 0.076f, pa, O(Hips)), new Ring(P(0,0.755f,0), 0.030f, 0.045f, pa, O(Hips)),
             }, 18);
             if (L.skirt)
             {
@@ -195,14 +195,18 @@ namespace Pickle.View
                     float hem = L.longPants ? 0.11f : 0.535f;
                     var p = new List<Ring>
                     {
-                        new Ring(P(side*0.070f,0.93f,0), 0.080f*B,0.108f*B, pa, M(Hips,th,0.15f)), new Ring(P(side*0.084f,0.86f,0), 0.090f*B,0.112f*B, pa, M(Hips,th,0.55f)),
+                        new Ring(P(side*0.064f,0.915f,0), 0.070f*B,0.084f*B, pa, M(Hips,th,0.15f)), new Ring(P(side*0.084f,0.85f,0), 0.088f*B,0.106f*B, pa, M(Hips,th,0.55f)),
                         new Ring(P(x,0.78f,0), 0.092f*B,0.106f*B, pa, O(th)), new Ring(P(x,0.66f,0.002f), 0.086f*B,0.094f*B, pa, O(th)),
                     };
                     if (L.longPants) { p.Add(new Ring(P(x,0.56f,0.004f),0.074f,0.079f,pa,M(th,shn,0.12f))); p.Add(new Ring(P(x,0.52f,0.006f),0.071f,0.077f,pa,M(th,shn,0.35f))); p.Add(new Ring(P(x,0.49f,0.005f),0.070f,0.076f,pa,M(th,shn,0.6f))); p.Add(new Ring(P(x,0.455f,0),0.069f,0.074f,pa,M(th,shn,0.88f))); p.Add(new Ring(P(x,0.3f,-0.005f),0.066f,0.070f,pa,O(shn))); }
                     int hb = L.longPants ? shn : th;
                     p.Add(new Ring(P(x+side*0.003f,hem,0.004f), L.longPants?0.064f:0.086f,L.longPants?0.068f:0.090f, pa, O(hb)));
                     p.Add(new Ring(P(x+side*0.003f,hem+0.004f,0.004f), L.longPants?0.05f:0.070f,L.longPants?0.05f:0.074f, paD, O(hb)));
-                    k.Loft(p, 16, true, false);
+                    int leg0 = k.v.Count; k.Loft(p, 16, true, false);
+                    for (int i = leg0; i < k.v.Count; i++)
+                    {   // mặt trong đùi bám theo hông nên đứng dạng chân đáy quần vẫn liền
+                        var q = k.v[i]; if (q.y < 0.70f || q.y > 0.80f) continue; k.w[i] = M(Hips, th, Mathf.Lerp(0.45f, 1, Mathf.Abs(q.x) / 0.10f));
+                    }
                 }
                 // tất + giày
                 Shoe(k, L, side, x, shn, ft, fem);
@@ -289,6 +293,7 @@ namespace Pickle.View
 
             // tóc: vỏ phồng quanh sọ, chừa mặt
             // tóc luôn có, nón lá chụp bên ngoài
+            bool afro = L.hairStyle == Hair.Afro, hawk = L.hairStyle == Hair.Mohawk; if (L.hairStyle != Hair.Bald)
             {
                 float Line(Vector3 d) => d.y - (d.z > 0.35f ? (fem ? 0.56f : 0.50f) : d.z > -0.05f ? Mathf.Lerp(-0.02f, 0.50f, (d.z + 0.05f) / 0.40f) : Mathf.Lerp(-0.62f, -0.02f, Mathf.InverseLerp(-0.75f, -0.05f, d.z)));
                 int h0 = k.v.Count; var hi = Color32.Lerp(hair, MeshKit.Hex(0x7A5A40), 0.18f);
@@ -296,7 +301,7 @@ namespace Pickle.View
                 {
                     var d = D(i, j); float m = Mathf.Clamp01(Line(d) / 0.22f);
                     float tuft = Mathf.PerlinNoise(i % seg * 0.9f + 3, j * 0.55f + 7);
-                    float puff = (L.hairStyle == Hair.Short ? 0.010f + 0.013f * tuft : 0.009f) * (L.Open ? 1f : 0.6f);
+                    float puff = (afro ? 0.046f + 0.012f * Mathf.PerlinNoise(i % seg * 1.9f, j * 1.7f) : hawk ? 0.003f : L.hairStyle == Hair.Short ? 0.010f + 0.013f * tuft : 0.009f) * (L.Open ? 1f : afro ? 0.25f : 0.6f);
                     k.color = Color32.Lerp(hair, hi, tuft); k.V(HeadShape(d, fem) + d * Mathf.Lerp(-0.004f, puff, m));
                 }
                 for (int j = 0; j < rows; j++) for (int i = 0; i < seg; i++)
@@ -316,7 +321,8 @@ namespace Pickle.View
                 }
                 k.color = hair;
             }
-            if (fem)
+            MoreHair(k, L, fem, hair);
+            if (fem && !afro)
             {   // tóc mai ôm mặt và mái lệch
                 bool bare = L.Bare; Vector3 On(float x, float y, float off) { var d = new Vector3(x, y, Mathf.Sqrt(Mathf.Max(0.02f, 1 - x * x - y * y))); return HeadShape(d, true) + d * off; }
                 for (int s = -1; s <= 1; s += 2)

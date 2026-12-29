@@ -136,6 +136,28 @@ namespace Pickle.View
             }
         }
 
+        /// Kiểu tóc của nhân vật tự tạo.
+        static void MoreHair(MeshKit k, Look L, bool fem, Color32 hair)
+        {
+            k.color = hair; k.bone = MeshKit.One(Head); var hi = Color32.Lerp(hair, X(0x7A5A40), 0.18f);
+            if (L.hairStyle == Hair.Bob) for (int i = 0; i < 19; i++)
+                {   // từng lọn dài tới cằm, ôm vòng sau gáy
+                    float a = Mathf.Lerp(62, 298, i / 18f) * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a), side = Mathf.Abs(s), end = Mathf.Lerp(1.545f, 1.565f, side); k.color = i % 2 == 0 ? hair : hi;
+                    k.Tube(new[] { new Vector3(s * 0.045f, 1.765f, c * 0.055f), new Vector3(s * 0.082f, 1.715f, c * 0.100f + 0.004f), new Vector3(s * 0.092f, 1.655f, c * 0.112f + 0.004f), new Vector3(s * 0.090f, 1.600f, c * 0.108f + 0.002f), new Vector3(s * 0.076f, end, c * 0.092f + 0.004f) }, q => 0.0195f * (1 - 0.45f * q * q), 7);
+                }
+            else if (L.hairStyle == Hair.Twin) for (int s = -1; s <= 1; s += 2)
+                {
+                    k.color = X(L.hatCol); k.Ellipsoid(new Vector3(s * 0.088f, 1.735f, -0.045f), Vector3.one * 0.021f, 10, 7); k.color = hair;
+                    k.Tube(new[] { new Vector3(s * 0.070f, 1.738f, -0.038f), new Vector3(s * 0.112f, 1.742f, -0.052f), new Vector3(s * 0.136f, 1.705f, -0.060f), new Vector3(s * 0.140f, 1.640f, -0.062f), new Vector3(s * 0.134f, 1.565f, -0.058f), new Vector3(s * 0.122f, 1.500f, -0.050f) }, q => q < 0.12f ? 0.016f : 0.034f * Mathf.Sin(Mathf.PI * Mathf.Lerp(0.26f, 0.96f, q)), 10, null, q => q < 0.4f ? MeshKit.One(Head) : MeshKit.Mix(Head, Po1, 0.35f * (q - 0.4f)));
+                }
+            else if (L.hairStyle == Hair.Mohawk && L.Open) for (int i = 0; i < 12; i++)
+                {   // mào dựng từ trán ra gáy
+                    float a = Mathf.Lerp(58, -62, i / 11f) * Mathf.Deg2Rad, h = 0.058f * Mathf.Sin(Mathf.PI * Mathf.Lerp(0.22f, 0.86f, i / 11f)); var d = new Vector3(0, Mathf.Cos(a), Mathf.Sin(a)); var o = HeadShape(d, fem); k.color = i % 2 == 0 ? hair : hi;
+                    k.Tube(new[] { o - d * 0.006f, o + d * h * 0.55f + Vector3.back * 0.004f, o + d * h + Vector3.back * 0.014f }, q => 0.0185f * (1 - 0.80f * q * q), 7);
+                }
+            k.color = hair;
+        }
+
         static void BodyGear(MeshKit k, Look L, bool fem)
         {
             BoneWeight O(int b) => MeshKit.One(b); BoneWeight M(int a, int b, float x) => MeshKit.Mix(a, b, x); float r = (fem ? 0.78f : 1.06f) * L.bulk; var c = X(L.shirt2);

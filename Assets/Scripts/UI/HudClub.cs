@@ -71,11 +71,11 @@ namespace Pickle.UI
         readonly Image[][] selfPip = new Image[4][]; readonly Text[] selfCost = new Text[4]; readonly Image[] selfBtn = new Image[4];
         void BuildSelf()
         {
-            var b = PageBox("self", "Upgrades"); CoinPill(b, new Vector2(324, 190)); string[] ic = { "up", "ball", "target", "paddle" };
+            var b = PageBox("self", "My player"); CoinPill(b, new Vector2(324, 190)); HubTabs(b, 2); string[] ic = { "up", "ball", "target", "paddle" };
             for (int i = 0; i < 4; i++)
             {
-                int k = i; var r = R("k" + i, b, Mid, new Vector2(i * 235 - 352.5f, -24), new Vector2(226, 310)); Img(r, "round", i % 2 == 0 ? Panel : Teal); Img(R("i", r, Mid, new Vector2(0, 98), Vector2.one * 74), ic[i], Gold); Tx(r, Training.Kinds[i].name, 27, Color.white, Mid, new Vector2(0, 36), new Vector2(206, 38), shadow: false); Tx(r, Training.Kinds[i].what, 19, Pale, Mid, new Vector2(0, 4), new Vector2(206, 28), shadow: false);
-                selfPip[i] = new Image[Training.Max]; for (int s = 0; s < Training.Max; s++) selfPip[i][s] = Img(R("p" + s, r, Mid, new Vector2((s - 2) * 32, -42), Vector2.one * 24), "disc", Gold); var bt = R("b", r, Mid, new Vector2(0, -108), new Vector2(190, 60)); selfBtn[i] = Img(bt, "round", Gold, true); selfCost[i] = Tx(bt, "", 25, Ink, Mid, Vector2.zero, new Vector2(170, 38), shadow: false); bt.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("train:" + k)); Tall(r, i % 2 == 0 ? -117 : 117, i < 2 ? 176 : -156);
+                int k = i; var r = R("k" + i, b, Mid, new Vector2(i * 235 - 352.5f, -58), new Vector2(226, 292)); Img(r, "round", i % 2 == 0 ? Panel : Teal); Img(R("i", r, Mid, new Vector2(0, 98), Vector2.one * 74), ic[i], Gold); Tx(r, Training.Kinds[i].name, 27, Color.white, Mid, new Vector2(0, 36), new Vector2(206, 38), shadow: false); Tx(r, Training.Kinds[i].what, 19, Pale, Mid, new Vector2(0, 4), new Vector2(206, 28), shadow: false);
+                selfPip[i] = new Image[Training.Max]; for (int s = 0; s < Training.Max; s++) selfPip[i][s] = Img(R("p" + s, r, Mid, new Vector2((s - 2) * 32, -42), Vector2.one * 24), "disc", Gold); var bt = R("b", r, Mid, new Vector2(0, -108), new Vector2(190, 60)); selfBtn[i] = Img(bt, "round", Gold, true); selfCost[i] = Tx(bt, "", 25, Ink, Mid, Vector2.zero, new Vector2(170, 38), shadow: false); bt.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("train:" + k)); Tall(r, i % 2 == 0 ? -117 : 117, i < 2 ? 148 : -160);
             }
         }
         public void ShowSelf(Progress p)

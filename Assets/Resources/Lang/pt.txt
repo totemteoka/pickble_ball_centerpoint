@@ -593,3 +593,100 @@ Rate the game|Avaliar o jogo
 Not now|Agora não
 Challenge streak|Sequência de desafios
 Play with me in Pickble Ball Center Point!|Jogue Pickble Ball Center Point comigo!
+Tropical|Tropical
+Camo|Camuflado
+Retro waves|Ondas retrô
+Checkers|Xadrez
+Lightning|Relâmpago
+Galaxy|Galáxia
+Cherry blossom|Flor de cerejeira
+Watermelon|Melancia
+Pickle|Picles
+Honeycomb|Favo de mel
+Starry night|Noite estrelada
+Rainbow|Arco-íris
+Big wave|Grande onda
+Tiger|Tigre
+Dragon fruit|Pitaia
+Visor|Viseira
+Backward cap|Boné para trás
+Bucket hat|Chapéu bucket
+Cat ears|Orelhas de gato
+Bunny ears|Orelhas de coelho
+Flower crown|Coroa de flores
+Pickle hat|Chapéu de picles
+Crown|Coroa
+Court classic|Clássico
+Chunky runner|Sola grossa
+High top|Cano alto
+Sock knit|Tipo meia
+Neon glow|Brilho neon
+Retro gum|Sola retrô
+Black and white|Preto e branco
+Golden step|Passo dourado
+Sunglasses|Óculos de sol
+Round glasses|Óculos redondos
+Sport goggles|Óculos esportivos
+Arm sleeve|Manguito
+Knee pads|Joelheiras
+Gold chain|Corrente de ouro
+Headphones|Fones
+Little wings|Asinhas
+Fist pump|Soco no ar
+Spin jump|Salto giratório
+Airplane|Avião
+Big heart|Coração grande
+Take a bow|Reverência
+Dance|Dança
+Muscles|Músculos
+Air guitar|Guitarra no ar
+Shoes|Tênis
+Extras|Acessórios
+Moves|Festejos
+In use|Em uso
+My player|Meu jogador
+Character|Personagem
+Skills|Habilidades
+Training|Treino
+Random look|Visual aleatório
+Play as this character|Jogar com este personagem
+You play as this character|Você joga com este personagem
+Create yours|Crie o seu
+Good shots fill the skill button. When it glows, tap it.|Boas jogadas enchem o botão. Quando brilhar, toque nele.
+Skill ready! Tap the glowing button.|Habilidade pronta! Toque no botão brilhante.
+Body|Corpo
+Name|Nome
+Skin|Pele
+Hair style|Penteado
+Hair color|Cor do cabelo
+Height|Altura
+Build|Porte
+Play style|Estilo de jogo
+Man|Homem
+Woman|Mulher
+Short|Baixo
+Medium|Médio
+Tall|Alto
+Slim|Magro
+Strong|Forte
+All-round|Completo
+Fast feet|Pés rápidos
+Big hitter|Pancada forte
+Soft hands|Mãos suaves
+Thunder hit|Golpe trovão
+Curve ball|Bola curva
+Dead drop|Deixada mortal
+Rocket serve|Saque foguete
+Wind step|Passo do vento
+Flying save|Defesa voadora
+Net wall|Muro na rede
+Sky lob|Lob nas nuvens
+Your next hit is fast and very hard to return.|Seu próximo golpe é rápido e muito difícil de devolver.
+Your next ball swerves away from them.|Sua próxima bola faz curva para longe do rival.
+Your next hit is a soft drop that barely bounces.|Seu próximo golpe é uma deixada que quase não quica.
+Your next two serves fly at top speed.|Seus dois próximos saques vão a toda velocidade.
+Run much faster and stay balanced for a while.|Corra muito mais e mantenha o equilíbrio por um tempo.
+Dive for balls that are far away.|Mergulhe para pegar bolas distantes.
+Lightning hands: steady shots for a while.|Mãos de raio: golpes firmes por um tempo.
+Your next hit falls deep from high in the sky.|Seu próximo golpe cai no fundo, vindo do céu.
+Upgrade|Melhorar
