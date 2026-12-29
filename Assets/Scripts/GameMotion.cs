@@ -39,7 +39,7 @@ namespace Pickle
         IEnumerator Looks(Action<string> snap)
         {
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true; foreach (var x in rigs) x.gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
-            foreach (int who in new[] { 1, 3, 5, 7, 0 })
+            foreach (int who in new[] { 1, 5, 0, 2, 6 })
             {
                 var r = HumanRig.Create("look" + who, Wardrobe.Own(who, out int pf, out int pe), transform, pf, pe); r.pos = new Vector2(0, -5); r.yaw = 0; r.mood = Mood.Ready; r.lookAt = new Vector3(0, 1.5f, 6); r.Teleport(); int n = 0;
                 void Shot(float yaw, float y, float dist, float fov) { var at = new Vector3(0, y, -5); cam.fieldOfView = fov; cam.transform.position = at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.1f, -dist); cam.transform.LookAt(at); snap($"{who}look_{n++:00}"); }
@@ -64,16 +64,16 @@ namespace Pickle
         IEnumerator Wide(Action<string> snap, float secs)
         {
             UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false;
-            var c = System.Globalization.CultureInfo.InvariantCulture; var sb = new System.Text.StringBuilder("t,i,shot,back,lx,ly,lz,left,pelx,peltilt,chtilt,headx,feetx,feetgap,palm,speed,fl,fr\n"); float t = 0; int who = -1, row = 0, n = 0; float side = 0;
+            var c = System.Globalization.CultureInfo.InvariantCulture; var sb = new System.Text.StringBuilder("t,i,shot,back,lx,ly,lz,left,pelx,peltilt,chtilt,headx,feetx,feetgap,palm,speed,fl,fr\n"); float t = 0; int who = -1, row = 0, n = 0; float side = 0; var since = new float[4]; for (int i = 0; i < 4; i++) since[i] = 9;
             while (t < secs && sim.phase != Phase.MatchOver)
             {
                 yield return null; t += Time.deltaTime;
                 for (int i = 0; i < 4; i++)
                 {
-                    var a = sim.agents[i]; var r = rigs[i]; r.Tick(0); if (!a.swinging || a.shot == Shot.Serve) continue; var root = new Vector3(r.pos.x, 0, r.pos.y); var inv = Quaternion.Inverse(Quaternion.Euler(0, r.yaw, 0)); var lc = inv * (a.contactPos - root); Vector3 L(int k) => inv * (r.b[k].position - root);
+                    var a = sim.agents[i]; var r = rigs[i]; r.Tick(0); since[i] = a.swinging ? 0 : since[i] + Time.deltaTime; if (since[i] > 0.45f || a.shot == Shot.Serve) continue; float left = a.swinging ? a.contactIn : -since[i]; var root = new Vector3(r.pos.x, 0, r.pos.y); var inv = Quaternion.Inverse(Quaternion.Euler(0, r.yaw, 0)); var lc = inv * (a.contactPos - root); Vector3 L(int k) => inv * (r.b[k].position - root);
                     Vector3 pu = inv * (r.b[0].rotation * Vector3.up), cu = inv * (r.b[HB.Chest].rotation * Vector3.up), fl = L(HB.FtL), fr = L(HB.FtR); float s = Mathf.Sign(lc.x);
-                    foreach (var v in new[] { t, i, (int)a.shot, a.backhand ? 1 : 0, lc.x, lc.y, lc.z, a.contactIn, L(0).x * s, Mathf.Atan2(pu.x, pu.y) * Mathf.Rad2Deg * s, Mathf.Atan2(cu.x, cu.y) * Mathf.Rad2Deg * s, L(HB.Head).x * s, (fl.x + fr.x) * 0.5f * s, fr.x - fl.x, (L(HB.HaR) - lc).magnitude, r.vel.magnitude, fl.x * s, fr.x * s }) sb.Append(v.ToString("0.000", c)).Append(','); sb.Length--; sb.Append('\n');
-                    if (who < 0 && row < 10 && Mathf.Abs(lc.x) > 0.62f && a.contactIn > 0.16f && a.contactIn < 0.45f && (row % 2 == 0) == lc.x > 0) { who = i; n = 0; side = r.yaw; }
+                    foreach (var v in new[] { t, i, (int)a.shot, a.backhand ? 1 : 0, lc.x, lc.y, lc.z, left, L(0).x * s, Mathf.Atan2(pu.x, pu.y) * Mathf.Rad2Deg * s, Mathf.Atan2(cu.x, cu.y) * Mathf.Rad2Deg * s, L(HB.Head).x * s, (fl.x + fr.x) * 0.5f * s, fr.x - fl.x, (L(HB.HaR) - lc).magnitude, r.vel.magnitude, fl.x * s, fr.x * s }) sb.Append(v.ToString("0.000", c)).Append(','); sb.Length--; sb.Append('\n');
+                    if (who < 0 && row < 10 && r.fem < 0.5f && Mathf.Abs(lc.x) > 0.62f == row < 2 && left > 0.16f && left < 0.45f && (row % 2 == 0) == lc.x > 0) { who = i; n = 0; side = r.yaw; }
                 }
                 if (who < 0) continue; var p = rigs[who].pos;
                 if (n % 3 == 0) { var at = new Vector3(p.x, 0.95f, p.y); cam.fieldOfView = 30; cam.transform.position = at + Quaternion.Euler(0, who < 2 ? 180 : 0, 0) * new Vector3(0, 0.5f, -4.4f); cam.transform.LookAt(at); snap($"wide{row:00}_{n / 3:00}"); }
@@ -108,7 +108,7 @@ namespace Pickle
             if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "look") { yield return Looks(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "leave") { yield return Leave(snap); yield break; }
-            if (Environment.GetEnvironmentVariable("MOTION") == "wide") { yield return Wide(snap, 90); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "wide") { yield return Wide(snap, 60); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "trace") { yield return Trace(150); yield break; }
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true;
             int me = Mathf.Max(0, Array.FindIndex(rigs, x => x.fem > 0.5f == (Environment.GetEnvironmentVariable("GIRL") == "1"))); for (int i = 0; i < 4; i++) rigs[i].gameObject.SetActive(i == me); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);

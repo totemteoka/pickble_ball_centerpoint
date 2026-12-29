@@ -26,7 +26,7 @@ namespace Pickle.View
             new Vector3(0.092f, 0.91f, 0), new Vector3(0.092f, 0.495f, 0), new Vector3(0.092f, 0.085f, 0),
             new Vector3(0, 1.69f, -0.105f), new Vector3(0, 1.57f, -0.15f), new Vector3(0, 1.0f, 0),
         };
-        const float FemHead = 0.026f, FemShoulder = 0.152f;   // vai nữ hẹp hơn
+        const float FemHead = 0.026f, FemShoulder = 0.152f, ManHead = 0.012f, ManShoulder = 0.202f;   // vai nữ hẹp, vai nam rộng và cổ ngắn, dày hơn
         static readonly int[] Parent = { -1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15, 4, 17, 0 };
 
         public static SkinnedMeshRenderer Build(Look L, Transform root, out Transform[] bones)
@@ -36,7 +36,7 @@ namespace Pickle.View
             {
                 bones[i] = new GameObject("b" + i).transform;
                 bones[i].SetParent(Parent[i] < 0 ? root : bones[Parent[i]], false);
-                var at = Bind[i]; if (L.skirt && i >= UaL && i <= HaR) at.x = Mathf.Sign(at.x) * FemShoulder; if (L.skirt && (i == Head || i == Po1 || i == Po2)) at.y -= FemHead;
+                var at = Bind[i]; if (i >= UaL && i <= HaR) at.x = Mathf.Sign(at.x) * (L.skirt ? FemShoulder : ManShoulder); if (i == Head || i == Po1 || i == Po2) at.y -= L.skirt ? FemHead : ManHead;
                 bones[i].position = root.TransformPoint(at);
                 bones[i].rotation = root.rotation;
             }
@@ -48,7 +48,7 @@ namespace Pickle.View
             Vector3 P(float x, float y, float z) => new Vector3(x, y, z);
 
             // --- thân áo
-            float wa = fem ? 0.125f : 0.152f, ch = (fem ? 0.158f : 0.180f) * B;
+            float wa = fem ? 0.125f : 0.147f, ch = (fem ? 0.158f : 0.190f) * B;
             var torso = fem ? new List<Ring>
             {   // áo ôm, cổ rộng, thắt eo, nhét trong váy
                 new Ring(P(0,1.446f,-0.006f), 0.103f, 0.076f, sh2, O(Chest)),
@@ -65,18 +65,18 @@ namespace Pickle.View
                 new Ring(P(0,0.950f,0), 0.130f, 0.105f, sh, O(Hips)),
             } : new List<Ring>
             {
-                new Ring(P(0,1.490f,-0.012f), 0.062f, 0.060f, sh2, O(Neck)),
-                new Ring(P(0,1.472f,-0.012f), 0.078f, 0.070f, sh2, M(Chest,Neck,0.4f)),
-                new Ring(P(0,1.456f,-0.012f), 0.124f*B, 0.080f, sh, O(Chest)),
-                new Ring(P(0,1.432f,-0.012f), 0.172f*B, 0.090f, sh, O(Chest)),
-                new Ring(P(0,1.385f,-0.010f), ch+0.010f, 0.108f*B, sh, O(Chest), 0.08f),
-                new Ring(P(0,1.320f,fem?0.006f:-0.002f), ch, (fem?0.124f:0.121f)*B, sh, O(Chest), 0.08f),
+                new Ring(P(0,1.490f,-0.012f), 0.068f, 0.065f, sh2, O(Neck)),
+                new Ring(P(0,1.472f,-0.012f), 0.086f, 0.074f, sh2, M(Chest,Neck,0.4f)),
+                new Ring(P(0,1.456f,-0.012f), 0.136f*B, 0.084f, sh, O(Chest)),
+                new Ring(P(0,1.432f,-0.012f), 0.186f*B, 0.095f, sh, O(Chest)),
+                new Ring(P(0,1.385f,-0.010f), ch+0.012f, 0.114f*B, sh, O(Chest), 0.08f),
+                new Ring(P(0,1.320f,fem?0.006f:-0.002f), ch, (fem?0.124f:0.128f)*B, sh, O(Chest), 0.08f),
                 new Ring(P(0,1.250f,0), ch-0.010f, 0.116f*B, sh, M(Chest,Spine,0.3f), 0.06f),
                 new Ring(P(0,1.170f,0), wa*B+0.004f, 0.106f*B, sh, M(Chest,Spine,0.75f)),
                 new Ring(P(0,1.090f,0), wa*B, 0.102f*B, sh, M(Spine,Hips,0.35f)),
                 new Ring(P(0,1.010f,0), wa*B+0.012f, 0.112f*B, sh, M(Spine,Hips,0.75f)),
-                new Ring(P(0,0.930f,0), wa*B+0.026f, 0.125f*B, sh, O(Hips)),
-                new Ring(P(0,0.900f,0), wa*B+0.028f, 0.127f*B, sh2, O(Hips)),
+                new Ring(P(0,0.930f,0), wa*B+0.022f, 0.122f*B, sh, O(Hips)),
+                new Ring(P(0,0.900f,0), wa*B+0.024f, 0.124f*B, sh2, O(Hips)),
                 new Ring(P(0,0.905f,0), wa*B+0.010f, 0.110f*B, sh2, O(Hips)),
             };
             k.Loft(torso, 22, !fem, false);
@@ -86,13 +86,13 @@ namespace Pickle.View
                 new Ring(P(0,1.58f,0.004f), 0.043f,0.047f, skinD, O(Head)), new Ring(P(0,1.535f,-0.002f), 0.0425f,0.046f, skinD, M(Neck,Head,0.55f)), new Ring(P(0,1.502f,-0.008f), 0.047f,0.049f, skin, O(Neck)),
                 new Ring(P(0,1.478f,-0.010f), 0.066f,0.056f, skin, M(Neck,Chest,0.5f)), new Ring(P(0,1.458f,-0.009f), 0.091f,0.066f, skin, O(Chest)), new Ring(P(0,1.440f,-0.007f), 0.108f,0.076f, skin, O(Chest)), new Ring(P(0,1.420f,-0.006f), 0.112f,0.078f, skin, O(Chest)),
             }, 18, false, false);
-            else k.Loft(new[] { new Ring(P(0,1.60f,0.004f), 0.050f,0.054f, skinD, O(Head)), new Ring(P(0,1.54f,-0.004f), 0.050f,0.054f, skinD, M(Neck,Head,0.5f)), new Ring(P(0,1.47f,-0.012f), 0.058f,0.060f, skin, O(Neck)) }, 14, false, false);
+            else k.Loft(new[] { new Ring(P(0,1.60f,0.004f), 0.058f,0.061f, skinD, O(Head)), new Ring(P(0,1.54f,-0.004f), 0.058f,0.061f, skinD, M(Neck,Head,0.5f)), new Ring(P(0,1.47f,-0.012f), 0.066f,0.066f, skin, O(Neck)) }, 14, false, false);
 
             // --- tay
             for (int side = -1; side <= 1; side += 2)
             {
-                int ua = side < 0 ? UaL : UaR, fa = ua + 1, ha = ua + 2; float x = (fem ? FemShoulder : 0.182f) * side, z = -0.005f;
-                float r = (fem ? 0.75f : 1f) * B;
+                int ua = side < 0 ? UaL : UaR, fa = ua + 1, ha = ua + 2; float x = (fem ? FemShoulder : ManShoulder) * side, z = -0.005f;
+                float r = (fem ? 0.75f : 1.10f) * B;
                 float slv = L.longSleeve ? 0.90f : fem ? 1.310f : 1.215f; bool cap = fem && !L.longSleeve;
                 var a = cap ? new List<Ring>
                 {
@@ -102,8 +102,8 @@ namespace Pickle.View
                     new Ring(P(x+side*0.004f,1.342f,z), 0.0425f,0.0475f, sh, O(ua)),
                 } : new List<Ring>
                 {
-                    new Ring(P(side*0.110f,1.415f,z), 0.028f,0.050f, sh, O(Chest)),
-                    new Ring(P(side*0.150f,1.403f,z), 0.046f,0.064f, sh, M(Chest,ua,0.35f)){ q = Quaternion.Euler(0,0,side*50) },
+                    new Ring(P(side*0.122f,1.417f,z), 0.030f,0.054f, sh, O(Chest)),
+                    new Ring(P(side*0.166f,1.405f,z), 0.050f,0.070f, sh, M(Chest,ua,0.35f)){ q = Quaternion.Euler(0,0,side*50) },
                     new Ring(P(x+side*0.004f,1.380f,z), 0.056f*r,0.066f*r, sh, M(Chest,ua,0.75f)){ q = Quaternion.Euler(0,0,side*22) },
                     new Ring(P(x+side*0.006f,1.335f,z), 0.060f*r,0.066f*r, sh, O(ua)),
                     new Ring(P(x,Mathf.Max(slv,1.24f),z), 0.062f*r,0.066f*r, sh, O(ua)),
@@ -166,7 +166,7 @@ namespace Pickle.View
             }
             for (int side = -1; side <= 1; side += 2)
             {
-                int th = side < 0 ? ThL : ThR, shn = th + 1, ft = th + 2; float x = 0.092f * side, r = (fem ? 0.88f : 1f) * B, rt = fem ? 0.98f : r;
+                int th = side < 0 ? ThL : ThR, shn = th + 1, ft = th + 2; float x = 0.092f * side, r = (fem ? 0.88f : 1.07f) * B, rt = fem ? 0.98f : r;
                 k.Loft(new[]
                 {
                     new Ring(P(x,fem?0.84f:0.76f,0), 0.060f*rt,0.068f*rt, skin, O(th)), new Ring(P(x,fem?0.77f:0.72f,0), 0.070f*rt,0.078f*rt, skin, O(th)),
@@ -201,7 +201,7 @@ namespace Pickle.View
                 k.Loft(new[] { S(-0.092f,0.013f,0.022f,0.012f,so), S(-0.075f,0.014f,0.040f,0.014f,so), S(0.03f,0.013f,0.046f,0.013f,so), S(0.12f,0.014f,0.049f,0.013f,so), S(0.175f,0.018f,0.032f,0.011f,so), S(0.188f,0.022f,0.012f,0.006f,so) }, 12);
             }
 
-            int hd0 = k.v.Count; BuildHead(k, L, skin, hair); if (fem) for (int i = hd0; i < k.v.Count; i++) k.v[i] += Vector3.down * FemHead;
+            int hd0 = k.v.Count; BuildHead(k, L, skin, hair); for (int i = hd0; i < k.v.Count; i++) k.v[i] += Vector3.down * (fem ? FemHead : ManHead);
             if (L.emblem >= 0)
             {   // huy hiệu tròn sau lưng áo
                 void Disc(float r0, float r1, Color32 co, float off)
