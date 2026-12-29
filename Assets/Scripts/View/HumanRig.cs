@@ -411,7 +411,7 @@ namespace Pickle.View
         Vector3 Guard(Vector3 p) { p.z = guard * Mathf.Max(guard * p.z, Court.Kitchen + 0.20f); return p; }
         Vector3 Home(int i, Quaternion q, Vector3 root)
         {
-            float stance = mood == Mood.Ready ? Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(0.265f - 0.090f * fem, 0.315f - 0.060f * fem, brace) + (splitT < 0.6f ? 0.04f : 0), 0.13f - 0.045f * fem, carry), 0.085f - 0.05f * fem, stride * (1 - 0.8f * brace)) : 0.165f - 0.095f * fem, s = i == 0 ? 1 : -1;
+            float stance = mood == Mood.Ready ? Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(0.265f - 0.090f * fem, 0.315f - 0.030f * fem, brace) + (splitT < 0.6f ? 0.04f : 0), 0.13f - 0.045f * fem, carry), 0.085f - 0.05f * fem, stride * (1 - 0.8f * brace)) : 0.165f - 0.095f * fem, s = i == 0 ? 1 : -1;
             return root + q * new Vector3(-s * stance, 0, s * ((0.05f + (mood == Mood.Ready ? 0 : 0.035f * fem)) * (1 - stride) + 0.15f * step * (1 - loco)));
         }
         /// Dáng đi theo chu kỳ: mỗi chân có pha trụ (khoá đất) và pha đưa; chạy nhanh thì pha trụ ngắn, có lúc cả hai chân rời đất.
@@ -468,9 +468,9 @@ namespace Pickle.View
                 float worst = 0.09f; quick = Mathf.Min(Out(0), Out(1)) < 0.04f ? 0.14f : 0;
                 for (int i = 0; i < 2; i++) { float err = (ft[i].p - Home(i, q, root)).magnitude + Mathf.Abs(Mathf.DeltaAngle(ft[i].yaw, yaw + legs)) * 0.004f; if (err > worst) { worst = err; w = i; } }
             }
-            if (lunge >= 0) { int o = 1 - lunge; w = !ft[o].moving && !ft[lunge].moving && (ft[o].p - root).magnitude > 0.54f ? o : -1; }
+            if (lunge >= 0) { int o = 1 - lunge; bool lost = Out(o) < 0.02f; if (lost) quick = 0.14f; w = !ft[o].moving && (!ft[lunge].moving || lost && ft[lunge].t > ft[lunge].dur * 0.55f) && (lost || (ft[o].p - root).magnitude > 0.80f - 0.06f * fem) ? o : -1; }
             bool cross = false;
-            if (w < 0 && brace > 0.3f && !ft[0].moving && !ft[1].moving && (Quaternion.Inverse(q) * (ft[1].p - ft[0].p)).x < 0.36f - 0.10f * fem)
+            if (w < 0 && brace > 0.3f && !ft[0].moving && !ft[1].moving && (Quaternion.Inverse(q) * (ft[1].p - ft[0].p)).x < 0.36f - 0.02f * fem)
             {   // hai chân díu vào nhau lúc đánh: bước ngay một chân ra
                 cross = true; w = lunge >= 0 ? 1 - lunge : (ft[0].p - Home(0, q, root)).sqrMagnitude > (ft[1].p - Home(1, q, root)).sqrMagnitude ? 0 : 1;
             }   // chân kia trụ lại, chỉ kéo theo khi đã quá xa
@@ -499,7 +499,7 @@ namespace Pickle.View
         Vector3 Apart(int i, Quaternion q, Vector3 p)
         {
             var o = ft[1 - i].moving ? ft[1 - i].to : ft[1 - i].p; var d = Quaternion.Inverse(q) * (p - o); float s = i == 0 ? -1 : 1, side = d.x * s;
-            return p + q * new Vector3(s * (Mathf.Clamp(side, Mathf.Lerp(Mathf.Lerp(0.30f - 0.16f * fem, 0.18f - 0.04f * fem, loco), 0.50f - 0.16f * fem, brace), 0.95f - 0.12f * fem) - side), 0, 0);
+            return p + q * new Vector3(s * (Mathf.Clamp(side, Mathf.Lerp(Mathf.Lerp(0.30f - 0.16f * fem, 0.18f - 0.04f * fem, loco), 0.50f - 0.05f * fem, brace), 0.95f - 0.12f * fem) - side), 0, 0);
         }
 
         Vector3 elbR, elbL;
