@@ -122,13 +122,14 @@ namespace Pickle.View
                 };
                 if (L.longSleeve)
                 {
-                    a.Add(new Ring(P(x,1.15f,z), 0.050f,0.052f, sh, M(ua,fa,0.25f))); a.Add(new Ring(P(x,1.10f,z), 0.050f,0.052f, sh, M(ua,fa,0.75f)));
+                    float lr = fem ? 0.86f : r; a.Add(new Ring(P(x,1.165f,z), 0.050f*lr,0.053f*lr, sh, M(ua,fa,0.15f))); a.Add(new Ring(P(x,1.125f,z), 0.049f*lr,0.052f*lr, sh, M(ua,fa,0.5f))); a.Add(new Ring(P(x,1.085f,z), 0.049f*lr,0.051f*lr, sh, M(ua,fa,0.85f))); a.Add(new Ring(P(x,1.02f,z), 0.048f*lr,0.048f*lr, sh, O(fa)));
                     a.Add(new Ring(P(x,slv,z), 0.044f,0.044f, sh, O(fa)));
                 }
                 a.Add(new Ring(P(x,slv-0.012f,z), cap?0.0445f:0.062f*r*(L.longSleeve?0.7f:1),cap?0.0480f:0.066f*r*(L.longSleeve?0.7f:1), sh2, O(L.longSleeve?fa:ua)));
                 a.Add(new Ring(P(x,slv-0.006f,z), 0.046f*r*(L.longSleeve?0.7f:1),0.048f*r*(L.longSleeve?0.7f:1), sh2, O(L.longSleeve?fa:ua)));
                 k.Loft(a, 14, true, false);
-                k.Loft(new[]
+                if (L.longSleeve) k.Loft(new[] { new Ring(P(x,0.935f,z), 0.029f*r,0.027f*r, skin, O(fa)), new Ring(P(x,0.895f,z), 0.025f*r,0.022f*r, skin, M(fa,ha,0.2f)), new Ring(P(x,0.865f,z), 0.026f*r,0.022f*r, skin, O(ha)) }, 12, false, false);
+                else k.Loft(new[]
                 {
                     new Ring(P(x,1.36f,z), 0.047f*r,0.050f*r, skin, O(ua)), new Ring(P(x,1.26f,z), 0.047f*r,0.051f*r, skin, O(ua)),
                     new Ring(P(x,1.18f,z), 0.041f*r,0.043f*r, skin, M(ua,fa,0.10f)), new Ring(P(x,1.145f,z), 0.038f*r,0.040f*r, skin, M(ua,fa,0.32f)),

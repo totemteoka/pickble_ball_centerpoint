@@ -336,7 +336,7 @@ namespace Pickle
                 {   // nhìn đối phương khi cãi, người ở chỗ bóng rơi thì cúi chỉ xuống sân
                     bool rep = sim.speaker[a.team] == i, at = !rep && a.team != sim.disputeHitter; r.mood = Mood.Argue; r.spot = sim.disputeSpot; r.pointing = at; var foeAt = rigs[sim.speaker[1 - a.team]].pos; r.lookAt = at && Mathf.Repeat(sim.phaseTime, 1.6f) < 1f ? sim.disputeSpot : new Vector3(foeAt.x, 1.5f, foeAt.y);
                 }
-                if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
+                if (a.swinging && !wasSwing[i]) { r.Volley = a.volley; r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
                 else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn + MatchSim.Dt - acc); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }
             if (heldResult == null) { shownScore[0] = sim.rules.score[0]; shownScore[1] = sim.rules.score[1]; shownServe = sim.rules.servingTeam; shownNo = sim.rules.serverNumber; } if (sim.coach) hud.CoachBoard(sim.coachGood, sim.coachTries, sim.coachTest ? Lesson.TestBalls - sim.coachTries : Mathf.Max(0, Lesson.Need - sim.coachGood)); else if (sim.drill) hud.DrillBoard(sim.drillScore, Mathf.CeilToInt(sim.drillLeft), sim.drillCombo); else { hud.Score(shownScore[0], shownScore[1], shownServe, shownNo); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount); }
