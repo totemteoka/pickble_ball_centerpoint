@@ -1,0 +1,206 @@
+Journey|Hành trình
+Quick match|Đánh nhanh
+Practice|Tập luyện
+Daily tasks|Nhiệm vụ ngày
+Shop|Cửa hàng
+Settings|Cài đặt
+Stage|Chặng
+stars|sao
+Big match|Trận lớn
+Change team|Đổi đội
+Win the match|Thắng trận
+Win by {0} or more|Thắng cách biệt từ {0} điểm
+Concede at most {0}|Để thua nhiều nhất {0} điểm
+Hit {0} smashes|Đập bóng {0} lần
+Hit {0} winners|Đánh ăn điểm {0} lần
+A rally of {0} shots|Có pha bóng dài {0} cú
+Aim training|Tập nhắm
+Smash training|Tập đập bóng
+Hit the ball into the ring. The closer, the more points.|Đánh bóng vào vòng tròn, càng gần tâm càng nhiều điểm.
+Smash the high balls into the ring. Smashes count double.|Đập bóng bổng vào vòng tròn, cú đập được gấp đôi điểm.
+Start|Bắt đầu
+Best|Kỷ lục
+Get gift|Nhận quà
+Come back tomorrow|Mai quay lại nhé
+Day {0}|Ngày {0}
+Claim|Nhận
+Done|Đạt
+Missed|Chưa đạt
+Play {0} matches|Chơi {0} trận
+Win {0} matches|Thắng {0} trận
+Score {0} in practice|Ghi {0} điểm khi tập luyện
+Earn {0} new stars|Kiếm {0} sao mới
+Outfits|Trang phục
+Paddles|Vợt
+Hats|Mũ, băng đô
+Wearing|Đang dùng
+Owned|Đã có
+Take off|Cởi ra
+Use|Dùng
+Buy|Mua
+coins|xu
+Need {0} more coins|Còn thiếu {0} xu
+Score|Điểm
+Seconds|Giây
+New record!|Kỷ lục mới!
+Time!|Hết giờ!
+Next stage|Chặng tiếp
+Missed it|Trượt rồi
+Aim at the ring|Nhắm vào vòng tròn
+Smash into the ring|Đập vào vòng tròn
+Ocean|Đại dương
+Lotus|Hoa sen
+Forest|Rừng xanh
+Red star|Sao đỏ
+Neon|Dạ quang
+Lavender|Oải hương
+Midnight|Nửa đêm
+Royal gold|Vàng hoàng gia
+Sunny|Nắng
+Cherry|Anh đào
+Mint|Bạc hà
+Sky|Trời xanh
+Volcano|Núi lửa
+Violet|Tím
+Carbon|Than chì
+Gold|Vàng
+White band|Băng trắng
+Red band|Băng đỏ
+Gold band|Băng vàng
+Black cap|Mũ đen
+Red cap|Mũ đỏ
+Blue cap|Mũ xanh
+Pink cap|Mũ hồng
+Conical hat|Nón lá
+Run|Chạy
+Lob|Bổng
+Soft|Nhẹ
+Drive|Mạnh
+shots|cú
+Hold: power. Slide: aim|Giữ: lực. Trượt: nhắm
+Aim|Hướng
+Hold: power. Left stick: aim|Giữ: lực. Cần trái: hướng
+Play|Vào trận
+Paused|Tạm dừng
+Resume|Chơi tiếp
+Quit match|Thoát trận
+Play again|Đấu lại
+Menu|Về menu
+Easy|Dễ
+Normal|Vừa
+Pro|Khó
+Difficulty|Độ khó
+Points to win|Điểm thắng
+Auto-run|Tự chạy
+Sound|Âm thanh
+On|Bật
+Off|Tắt
+Language|Ngôn ngữ
+You win!|Thắng rồi!
+You lose|Thua trận
+Longest rally|Pha bóng dài nhất
+Watch AI|Tự giao lưu
+Masters exhibition|Trận biểu diễn của cao thủ
+Choose team 1|Chọn đội 1
+Choose team 2|Chọn đội 2
+Team 1|Đội 1
+Team 2|Đội 2
+Smashes|Số cú smash
+Winners|Điểm đánh ăn
+Point!|Ghi điểm!
+Point to them|Đối thủ ghi điểm
+Second server|Đổi người giao
+Side out|Đổi quyền giao
+Your serve|Bạn giao bóng
+SMASH|ĐẬP!
+Cup|Giải đấu
+PICKBALL CENTERPOINT CUP|GIẢI PICKBALL CENTERPOINT
+Quarter-final|Tứ kết
+Semi-final|Bán kết
+Final|Chung kết
+Time of day|Buổi
+Court|Sân
+Beach|Bãi biển
+Arena|Nhà thi đấu
+Village|Làng quê
+Indoor|Trong nhà
+Morning|Ban ngày
+Sunset|Hoàng hôn
+Night|Ban đêm
+Play match|Vào trận
+New cup|Giải mới
+Next round|Vòng tiếp theo
+Bracket|Bảng đấu
+Won|Thắng
+Next match|Trận tới
+points|điểm
+CHAMPIONS!|VÔ ĐỊCH!
+Your smashes|Smash của bạn
+Your winners|Điểm bạn đánh ăn
+Fastest shot|Cú nhanh nhất
+Wins|Thắng
+Streak|Chuỗi
+Cups|Cúp
+MATCH POINT|ĐIỂM QUYẾT ĐỊNH
+One point to win|Còn một điểm là thắng
+Save this one|Phải giữ được quả này
+Choose players|Chọn nhân vật
+Change players|Đổi người chơi
+Choose your player|Chọn nhân vật của bạn
+Choose your partner|Chọn đồng đội
+Choose opponent 1|Chọn đối thủ 1
+Choose opponent 2|Chọn đối thủ 2
+Ready to play|Sẵn sàng
+You|Bạn
+Partner|Đồng đội
+Opponent 1|Đối thủ 1
+Opponent 2|Đối thủ 2
+Speed|Tốc độ
+Power|Lực
+Control|Chuẩn
+Back|Quay lại
+Random|Ngẫu nhiên
+Start match|Bắt đầu
+{0} saves it!|{0} cứu bóng!
+Hold, then release|Giữ nút rồi thả
+OUT|RA NGOÀI
+IN|BÓNG TRONG
+IN OR OUT?|TRONG HAY NGOÀI?
+NET|RÚC LƯỚI
+WINNER|ĂN ĐIỂM
+KITCHEN|LỖI BẾP
+TWO-BOUNCE RULE|PHẢI CHỜ BÓNG NẢY
+SERVE OUT|GIAO HỎNG
+SERVE SHORT|GIAO VÀO BẾP
+IN!|BÓNG TRONG!
+OUT!|BÓNG NGOÀI!
+That was IN!|TRONG mà!
+It hit the line!|Chạm vạch rõ ràng!
+Told you!|Đã bảo mà!
+Oh come on…|Ơ kìa…
+In, I swear!|Trong, thề luôn!
+Look at the mark!|Nhìn vết bóng kìa!
+See?|Thấy chưa!
+Fine, fine…|Thôi được rồi…
+Clearly in!|Bóng trong rồi!
+It caught the line!|Dính vạch mà!
+Yes!|Chuẩn luôn!
+So close!|Tiếc quá đi!
+In by a mile!|Trong một gang!
+Hey, ref!|Trọng tài ơi!
+Ha ha!|Ha ha!
+Next time!|Tính sau nhé!
+That was OUT!|NGOÀI rồi!
+Out by a foot!|Ngoài cả gang tay!
+Way out!|Ngoài mười mươi!
+Get some glasses!|Đeo kính vào bạn ơi!
+Exactly!|Chính xác!
+OK, it was in…|Ừ thì trong…
+No way, out!|Làm gì có, ngoài!
+I was right here!|Tôi đứng ngay đây!
+Eagle eyes!|Mắt tôi tinh lắm!
+I give up…|Chịu luôn…
+Out!|Ngoài mà!
+Check the replay!|Xem lại camera đi!
+Spot on!|Quá chuẩn!
+So unfair!|Oan quá!

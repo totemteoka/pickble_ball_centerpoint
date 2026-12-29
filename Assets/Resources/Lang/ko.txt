@@ -1,0 +1,206 @@
+Journey|여정
+Quick match|빠른 경기
+Practice|연습
+Daily tasks|일일 임무
+Shop|상점
+Settings|설정
+Stage|스테이지
+stars|별
+Big match|빅 매치
+Change team|팀 변경
+Win the match|경기에서 승리
+Win by {0} or more|{0}점 차 이상으로 승리
+Concede at most {0}|{0}점 이하로 실점
+Hit {0} smashes|스매시 {0}번 성공
+Hit {0} winners|위너 {0}번 성공
+A rally of {0} shots|{0}번 이어지는 랠리
+Aim training|조준 연습
+Smash training|스매시 연습
+Hit the ball into the ring. The closer, the more points.|공을 원 안에 넣으세요. 가까울수록 점수가 높아요.
+Smash the high balls into the ring. Smashes count double.|높은 공을 원 안으로 스매시! 스매시는 점수 두 배.
+Start|시작
+Best|최고
+Get gift|선물 받기
+Come back tomorrow|내일 또 오세요
+Day {0}|{0}일차
+Claim|받기
+Done|달성
+Missed|미달성
+Play {0} matches|{0}경기 플레이
+Win {0} matches|{0}경기 승리
+Score {0} in practice|연습에서 {0}점 얻기
+Earn {0} new stars|새 별 {0}개 얻기
+Outfits|의상
+Paddles|패들
+Hats|모자
+Wearing|착용 중
+Owned|보유
+Take off|벗기
+Use|사용
+Buy|구매
+coins|코인
+Need {0} more coins|{0}코인 부족
+Score|점수
+Seconds|초
+New record!|신기록!
+Time!|시간 종료!
+Next stage|다음 스테이지
+Missed it|빗나감
+Aim at the ring|원을 노리세요
+Smash into the ring|원 안으로 스매시
+Ocean|바다
+Lotus|연꽃
+Forest|숲
+Red star|붉은 별
+Neon|네온
+Lavender|라벤더
+Midnight|한밤
+Royal gold|로열 골드
+Sunny|햇살
+Cherry|체리
+Mint|민트
+Sky|하늘
+Volcano|화산
+Violet|바이올렛
+Carbon|카본
+Gold|골드
+White band|흰 밴드
+Red band|빨간 밴드
+Gold band|금색 밴드
+Black cap|검은 모자
+Red cap|빨간 모자
+Blue cap|파란 모자
+Pink cap|분홍 모자
+Conical hat|삿갓
+Run|이동
+Lob|로브
+Soft|소프트
+Drive|드라이브
+shots|타
+Hold: power. Slide: aim|누르기: 힘. 밀기: 방향
+Aim|방향
+Hold: power. Left stick: aim|누르기: 힘. 왼쪽 스틱: 방향
+Play|플레이
+Paused|일시 정지
+Resume|계속하기
+Quit match|경기 나가기
+Play again|다시 하기
+Menu|메뉴
+Easy|쉬움
+Normal|보통
+Pro|프로
+Difficulty|난이도
+Points to win|승리 점수
+Auto-run|자동 이동
+Sound|소리
+On|켜짐
+Off|꺼짐
+Language|언어
+You win!|승리!
+You lose|패배
+Longest rally|최장 랠리
+Watch AI|AI 관전
+Masters exhibition|고수들의 시범 경기
+Choose team 1|팀 1 선택
+Choose team 2|팀 2 선택
+Team 1|팀 1
+Team 2|팀 2
+Smashes|스매시
+Winners|위너
+Point!|득점!
+Point to them|상대 득점
+Second server|두 번째 서버
+Side out|서브권 이동
+Your serve|내 서브
+SMASH|스매시
+Cup|컵
+PICKBALL CENTERPOINT CUP|PICKBALL CENTERPOINT 컵
+Quarter-final|8강
+Semi-final|준결승
+Final|결승
+Time of day|시간대
+Court|코트
+Beach|해변
+Arena|아레나
+Village|마을
+Indoor|실내
+Morning|낮
+Sunset|노을
+Night|밤
+Play match|경기 시작
+New cup|새 컵
+Next round|다음 라운드
+Bracket|대진표
+Won|승리
+Next match|다음 경기
+points|점
+CHAMPIONS!|우승!
+Your smashes|내 스매시
+Your winners|내 위너
+Fastest shot|가장 빠른 샷
+Wins|승리
+Streak|연승
+Cups|컵
+MATCH POINT|매치 포인트
+One point to win|한 점이면 승리
+Save this one|이번 공을 지키세요
+Choose players|선수 선택
+Change players|선수 변경
+Choose your player|내 선수 선택
+Choose your partner|파트너 선택
+Choose opponent 1|상대 1 선택
+Choose opponent 2|상대 2 선택
+Ready to play|준비 완료
+You|나
+Partner|파트너
+Opponent 1|상대 1
+Opponent 2|상대 2
+Speed|속도
+Power|힘
+Control|컨트롤
+Back|뒤로
+Random|무작위
+Start match|경기 시작
+{0} saves it!|{0} 선수의 슈퍼 세이브!
+Hold, then release|눌렀다가 떼세요
+OUT|아웃
+IN|인
+IN OR OUT?|인? 아웃?
+NET|네트
+WINNER|위너
+KITCHEN|키친
+TWO-BOUNCE RULE|투 바운스 규칙
+SERVE OUT|서브 아웃
+SERVE SHORT|짧은 서브
+IN!|인!
+OUT!|아웃!
+That was IN!|방금 인이야!
+It hit the line!|라인에 맞았어!
+Told you!|내가 뭐랬어!
+Oh come on…|에이, 설마…
+In, I swear!|진짜 인이라니까!
+Look at the mark!|자국을 봐!
+See?|봤지?
+Fine, fine…|그래, 알았어…
+Clearly in!|확실히 인!
+It caught the line!|라인에 걸쳤어!
+Yes!|좋아!
+So close!|아깝다!
+In by a mile!|여유 있게 인!
+Hey, ref!|심판님!
+Ha ha!|하하!
+Next time!|다음엔 이긴다!
+That was OUT!|방금 아웃이야!
+Out by a foot!|한 뼘이나 나갔어!
+Way out!|완전 아웃!
+Get some glasses!|안경 좀 써!
+Exactly!|바로 그거야!
+OK, it was in…|그래, 인이네…
+No way, out!|무슨 소리, 아웃!
+I was right here!|바로 앞에서 봤어!
+Eagle eyes!|내 눈은 정확해!
+I give up…|포기할게…
+Out!|아웃이라니까!
+Check the replay!|다시 보기 확인해!
+Spot on!|정확해!
+So unfair!|억울해!

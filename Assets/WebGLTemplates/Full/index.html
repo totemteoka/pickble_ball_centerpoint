@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -27,14 +27,21 @@ html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:n
 <script>
 // Nút toàn màn hình: trình duyệt nào cho thì phóng to và khoá ngang; iPhone không cho thì chỉ cách thêm vào Màn hình chính.
 (function(){
-  var d=document,r=d.documentElement,x=d.getElementById('x'),h=d.getElementById('h'),c=d.getElementById('c'),vi=true,play=0;
+  var d=document,r=d.documentElement,x=d.getElementById('x'),h=d.getElementById('h'),c=d.getElementById('c'),lang='en',play=0;
   var T={vi:['Toàn màn hình','Chơi toàn màn hình trên iPhone','Bấm nút Chia sẻ của Safari','Chọn “Thêm vào MH chính”','Mở game từ biểu tượng vừa thêm','Đã hiểu'],
-         en:['Full screen','Play full screen on iPhone','Tap Safari’s Share button','Choose “Add to Home Screen”','Open the game from the new icon','Got it']};
+         en:['Full screen','Play full screen on iPhone','Tap Safari’s Share button','Choose “Add to Home Screen”','Open the game from the new icon','Got it'],
+         es:['Pantalla completa','Pantalla completa en iPhone','Toca el botón Compartir de Safari','Elige “Añadir a pantalla de inicio”','Abre el juego desde el nuevo icono','Entendido'],
+         pt:['Tela cheia','Tela cheia no iPhone','Toque no botão Compartilhar do Safari','Escolha “Adicionar à Tela de Início”','Abra o jogo pelo novo ícone','Entendi'],
+         fr:['Plein écran','Plein écran sur iPhone','Touchez le bouton Partager de Safari','Choisissez « Sur l’écran d’accueil »','Ouvrez le jeu depuis la nouvelle icône','Compris'],
+         de:['Vollbild','Vollbild auf dem iPhone','Tippe in Safari auf Teilen','Wähle „Zum Home-Bildschirm“','Öffne das Spiel über das neue Symbol','Verstanden'],
+         id:['Layar penuh','Layar penuh di iPhone','Ketuk tombol Bagikan di Safari','Pilih “Tambah ke Layar Utama”','Buka game dari ikon baru','Mengerti'],
+         ja:['全画面','iPhoneで全画面にする','Safariの共有ボタンをタップ','「ホーム画面に追加」を選ぶ','追加されたアイコンからゲームを開く','OK'],
+         ko:['전체 화면','iPhone에서 전체 화면으로 하기','Safari의 공유 버튼을 누르세요','‘홈 화면에 추가’를 선택하세요','새 아이콘으로 게임을 여세요','확인']};
   var app=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches&&!d.fullscreenElement;
   var can=r.requestFullscreen||r.webkitRequestFullscreen,iphone=/iPhone|iPod/.test(navigator.userAgent);
   function on(){return d.fullscreenElement||d.webkitFullscreenElement}
   function draw(){
-    var t=T[vi?'vi':'en'],l=h.querySelectorAll('li');
+    var t=T[lang]||T.en,l=h.querySelectorAll('li');
     d.body.className=play||on()?'p':'';x.style.setProperty('--r',play?Math.max(12,Math.round(play*innerWidth))+'px':'12px');
     x.querySelector('span').textContent=t[0];x.setAttribute('aria-label',t[0]);
     d.getElementById('i').setAttribute('d',on()?'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5':'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
@@ -43,7 +50,7 @@ html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:n
     window.pageInset=[f(e.paddingLeft)/innerWidth,f(e.paddingBottom)/innerHeight,f(e.paddingRight)/innerWidth,f(e.paddingTop)/innerHeight];
   }
   window.pageInset=[0,0,0,0];
-  window.pageState=function(v,p){vi=v;play=p;x.hidden=!!app||!(can||iphone);draw()};
+  window.pageState=function(v,p){lang=v;r.lang=v;play=p;x.hidden=!!app||!(can||iphone);draw()};
   x.onclick=function(){
     if(!can||iphone&&!(d.fullscreenEnabled||d.webkitFullscreenEnabled)){h.hidden=false;return}
     if(on()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}

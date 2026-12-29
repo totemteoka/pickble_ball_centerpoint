@@ -32,16 +32,18 @@ namespace Pickle.UI
         readonly Text[] statV = new Text[4], statL = new Text[4]; static readonly string[] Mine = { "Your smashes", "Your winners" }, All = { "Smashes", "Winners" }; GameObject bAgain, bNext, bNewCup, bChange, bBracket; Text record;
         void BuildResult()
         {
-            var c = Card("Result", out result, 590); resTitle = Tx(c, "", 42, Gold, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(380, 56), w: true); resScore = Tx(c, "", 76, Color.white, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(380, 90));
+            var c = Card("Result", out result, 640); resTitle = Tx(c, "", 42, Gold, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(380, 56), w: true); resScore = Tx(c, "", 76, Color.white, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(380, 90));
             string[] s = { "Your smashes", "Your winners", "Fastest shot", "Longest rally" };
-            for (int i = 0; i < 4; i++) { float y = -186 - i * 31; statL[i] = Tx(c, s[i], 21, new Color(1, 1, 1, 0.8f), new Vector2(0, 1), new Vector2(46, y), new Vector2(220, 28), TextAnchor.MiddleLeft, shadow: false); statV[i] = Tx(c, "", 23, Color.white, new Vector2(1, 1), new Vector2(-46, y), new Vector2(150, 28), TextAnchor.MiddleRight, shadow: false); }
-            var big1 = new Vector2(0, -62); var sz = new Vector2(310, 64); var two = new Vector2(0, -139); var s2 = new Vector2(310, 56);
+            for (int i = 0; i < 4; i++) { float y = -186 - i * 31; statL[i] = Tx(c, s[i], 21, new Color(1, 1, 1, 0.8f), new Vector2(0, 1), new Vector2(34, y), new Vector2(260, 28), TextAnchor.MiddleLeft, shadow: false); statV[i] = Tx(c, "", 23, Color.white, new Vector2(1, 1), new Vector2(-34, y), new Vector2(118, 28), TextAnchor.MiddleRight, shadow: false); }
+            var big1 = new Vector2(0, -78); var sz = new Vector2(310, 64); var two = new Vector2(0, -156); var s2 = new Vector2(310, 56);
             bAgain = Pill(c, "Play again", "play", big1, sz, true).gameObject; bNext = Pill(c, "Next round", "cupopen", big1, sz, true).gameObject; bNewCup = Pill(c, "New cup", "cupnew", big1, sz, true).gameObject;
-            bChange = Pill(c, "Change players", "pick", two, s2, false).gameObject; bBracket = Pill(c, "Bracket", "cupopen", two, s2, false).gameObject; Pill(c, "Menu", "menu", new Vector2(0, -208), s2, false);
+            bChange = Pill(c, "Change players", "pick", two, s2, false).gameObject; bBracket = Pill(c, "Bracket", "cupopen", two, s2, false).gameObject; Pill(c, "Menu", "menu", new Vector2(0, -226), s2, false);
+            prize = Tx(c, "", 25, Gold, new Vector2(0.5f, 1), new Vector2(0, -318), new Vector2(380, 34)); bStage = Pill(c, "Next stage", "careernext", big1, sz, true).gameObject; bMap = Pill(c, "Journey", "career", two, s2, false).gameObject;
         }
         /// mode: 0 trận thường, 1 thua ở giải, 2 qua vòng, 3 vô địch, 4 xem máy đấu (champs = đội thắng).
         public void Result(bool win, int a, int b, int mode, int smashes, int winners, float kmh, int rally, string champs = null)
         {
+            prize.text = ""; bStage.SetActive(false); bMap.SetActive(false); foreach (var v in statV) v.color = Color.white; statL[2].text = Lang.T("Fastest shot"); statL[3].text = Lang.T("Longest rally");
             for (int i = 0; i < 2; i++) statL[i].text = Lang.T((mode == 4 ? All : Mine)[i]); resTitle.fontSize = mode == 4 ? 30 : 42;
             resTitle.text = mode == 4 ? champs : Lang.T(mode == 3 ? "CHAMPIONS!" : win ? "You win!" : "You lose"); resScore.text = a + " – " + b;
             statV[0].text = smashes.ToString(); statV[1].text = winners.ToString(); statV[2].text = Mathf.RoundToInt(kmh) + " km/h"; statV[3].text = rally + " " + Lang.T("shots");

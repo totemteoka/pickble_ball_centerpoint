@@ -50,7 +50,7 @@ namespace Pickle
         public bool eager = true;       // quả này có lao vào đập không
     }
 
-    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save }
+    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save, Drill }
     public struct SimEvent
     {
         public EvKind kind;
@@ -63,7 +63,7 @@ namespace Pickle
     }
 
     /// Toàn bộ trận đấu, không phụ thuộc hình ảnh: chạy được trong test và trên server.
-    public class MatchSim
+    public partial class MatchSim
     {
         public const float Dt = BallPath.Dt;
         const float SwingLead = 0.26f, Reach = 1.2f, SmashY = 1.42f, MaxY = 2.55f;
@@ -160,7 +160,7 @@ namespace Pickle
             switch (phase)
             {
                 case Phase.ServePrep: StepServe(); break;
-                case Phase.Rally: StepRally(); break;
+                case Phase.Rally: if (drill) StepDrill(); else StepRally(); break;
                 case Phase.PointOver:
                     if (!ballInHand) AdvanceBall(false);
                     if (phaseTime > pointPause)
@@ -390,6 +390,7 @@ namespace Pickle
         public float pointPause = 2.2f;
         void End(int winner, Fault f, int by = -1)
         {
+            if (drill) { Miss(); return; }
             pointPause = f == Fault.DoubleBounce ? 2.2f : 1.5f;
             int servedBy = rules.servingTeam;
             longestRally = Mathf.Max(longestRally, rules.hitCount);

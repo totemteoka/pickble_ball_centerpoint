@@ -1,0 +1,206 @@
+Journey|ジャーニー
+Quick match|クイックマッチ
+Practice|練習
+Daily tasks|デイリーミッション
+Shop|ショップ
+Settings|設定
+Stage|ステージ
+stars|スター
+Big match|ビッグマッチ
+Change team|チーム変更
+Win the match|試合に勝つ
+Win by {0} or more|{0}点差以上で勝つ
+Concede at most {0}|失点を{0}点以下に抑える
+Hit {0} smashes|スマッシュを{0}本決める
+Hit {0} winners|ウィナーを{0}本決める
+A rally of {0} shots|{0}打のラリーをする
+Aim training|コントロール練習
+Smash training|スマッシュ練習
+Hit the ball into the ring. The closer, the more points.|ボールを輪に入れよう。中心に近いほど高得点。
+Smash the high balls into the ring. Smashes count double.|高いボールを輪にスマッシュ。スマッシュは2倍。
+Start|スタート
+Best|ベスト
+Get gift|ギフトを受け取る
+Come back tomorrow|また明日
+Day {0}|{0}日目
+Claim|受け取る
+Done|達成
+Missed|未達成
+Play {0} matches|{0}試合プレイする
+Win {0} matches|{0}試合勝つ
+Score {0} in practice|練習で{0}点取る
+Earn {0} new stars|新しいスターを{0}個獲得
+Outfits|ウェア
+Paddles|パドル
+Hats|帽子
+Wearing|使用中
+Owned|購入済み
+Take off|外す
+Use|使う
+Buy|購入
+coins|コイン
+Need {0} more coins|あと{0}コイン必要
+Score|スコア
+Seconds|秒
+New record!|新記録！
+Time!|終了！
+Next stage|次のステージ
+Missed it|ミス
+Aim at the ring|輪をねらえ
+Smash into the ring|輪にスマッシュ
+Ocean|オーシャン
+Lotus|ロータス
+Forest|フォレスト
+Red star|レッドスター
+Neon|ネオン
+Lavender|ラベンダー
+Midnight|ミッドナイト
+Royal gold|ロイヤルゴールド
+Sunny|サニー
+Cherry|チェリー
+Mint|ミント
+Sky|スカイ
+Volcano|ボルケーノ
+Violet|バイオレット
+Carbon|カーボン
+Gold|ゴールド
+White band|白バンド
+Red band|赤バンド
+Gold band|金バンド
+Black cap|黒キャップ
+Red cap|赤キャップ
+Blue cap|青キャップ
+Pink cap|ピンクキャップ
+Conical hat|ノンラー
+Run|走る
+Lob|ロブ
+Soft|ソフト
+Drive|ドライブ
+shots|打
+Hold: power. Slide: aim|長押し：強さ　スライド：方向
+Aim|方向
+Hold: power. Left stick: aim|長押し：強さ　左スティック：方向
+Play|プレイ
+Paused|一時停止
+Resume|再開
+Quit match|試合をやめる
+Play again|もう一度
+Menu|メニュー
+Easy|やさしい
+Normal|ふつう
+Pro|プロ
+Difficulty|難易度
+Points to win|勝利点
+Auto-run|自動移動
+Sound|サウンド
+On|オン
+Off|オフ
+Language|言語
+You win!|勝利！
+You lose|敗北
+Longest rally|最長ラリー
+Watch AI|AI観戦
+Masters exhibition|達人エキシビション
+Choose team 1|チーム1を選ぶ
+Choose team 2|チーム2を選ぶ
+Team 1|チーム1
+Team 2|チーム2
+Smashes|スマッシュ
+Winners|ウィナー
+Point!|ポイント！
+Point to them|相手のポイント
+Second server|セカンドサーバー
+Side out|サイドアウト
+Your serve|あなたのサーブ
+SMASH|スマッシュ
+Cup|カップ
+PICKBALL CENTERPOINT CUP|PICKBALL CENTERPOINT カップ
+Quarter-final|準々決勝
+Semi-final|準決勝
+Final|決勝
+Time of day|時間帯
+Court|コート
+Beach|ビーチ
+Arena|アリーナ
+Village|村
+Indoor|屋内
+Morning|昼
+Sunset|夕焼け
+Night|夜
+Play match|試合開始
+New cup|新しいカップ
+Next round|次のラウンド
+Bracket|トーナメント表
+Won|勝利
+Next match|次の試合
+points|点
+CHAMPIONS!|優勝！
+Your smashes|あなたのスマッシュ
+Your winners|あなたのウィナー
+Fastest shot|最速ショット
+Wins|勝利
+Streak|連勝
+Cups|カップ
+MATCH POINT|マッチポイント
+One point to win|あと1点で勝利
+Save this one|この1本を守れ
+Choose players|選手を選ぶ
+Change players|選手を変える
+Choose your player|自分の選手を選ぶ
+Choose your partner|パートナーを選ぶ
+Choose opponent 1|相手1を選ぶ
+Choose opponent 2|相手2を選ぶ
+Ready to play|準備完了
+You|あなた
+Partner|パートナー
+Opponent 1|相手1
+Opponent 2|相手2
+Speed|スピード
+Power|パワー
+Control|コントロール
+Back|戻る
+Random|ランダム
+Start match|試合開始
+{0} saves it!|{0}のナイスセーブ！
+Hold, then release|長押しして離す
+OUT|アウト
+IN|イン
+IN OR OUT?|イン？アウト？
+NET|ネット
+WINNER|ウィナー
+KITCHEN|キッチン
+TWO-BOUNCE RULE|ツーバウンドルール
+SERVE OUT|サーブアウト
+SERVE SHORT|サーブが短い
+IN!|イン！
+OUT!|アウト！
+That was IN!|今のはイン！
+It hit the line!|ラインに当たった！
+Told you!|言ったでしょ！
+Oh come on…|そんなあ…
+In, I swear!|絶対イン！
+Look at the mark!|跡を見て！
+See?|ほらね？
+Fine, fine…|はいはい…
+Clearly in!|どう見てもイン！
+It caught the line!|ラインにかかった！
+Yes!|よし！
+So close!|惜しい！
+In by a mile!|余裕でイン！
+Hey, ref!|審判！
+Ha ha!|ハハハ！
+Next time!|次こそ！
+That was OUT!|今のはアウト！
+Out by a foot!|大きくアウト！
+Way out!|完全にアウト！
+Get some glasses!|メガネかけて！
+Exactly!|その通り！
+OK, it was in…|まあ、インか…
+No way, out!|いや、アウト！
+I was right here!|ここで見てた！
+Eagle eyes!|目はいいんだ！
+I give up…|降参…
+Out!|アウトだよ！
+Check the replay!|リプレイ見て！
+Spot on!|完璧！
+So unfair!|ひどいよ！

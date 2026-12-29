@@ -78,6 +78,62 @@ namespace Pickle.Tests
         }
     }
 
+    public class ProgressTests
+    {
+        [Test] public void CareerStagesAreValidForEveryTeam()
+        {
+            for (int you = 0; you < 8; you++) for (int mate = 0; mate < 8; mate++) if (you != mate) for (int i = 0; i < Career.Count; i++)
+            {
+                var c = Career.Get(i, you, mate); Assert.AreEqual(4, c.cast.Distinct().Count()); Assert.AreEqual(Goal.Win, c.goals[0]); Assert.AreEqual(3, c.goals.Distinct().Count()); Assert.Greater(c.need[1] * c.need[2], 0);
+                CollectionAssert.AreEqual(c.cast, Career.Get(i, you, mate).cast);
+            }
+        }
+        [Test] public void StarsPayOnceAndUnlockTheNextStage()
+        {
+            var p = new Progress(); p.Today(100); Assert.AreEqual(0, p.Unlocked); Assert.AreEqual(0, p.Finish(0, 0)); Assert.AreEqual(0, p.Unlocked);
+            Assert.AreEqual(50, p.Finish(0, 3)); Assert.AreEqual(1, p.Unlocked); Assert.AreEqual(25, p.Finish(0, 5)); Assert.AreEqual(0, p.Finish(0, 7)); Assert.AreEqual(3, p.StarSum); Assert.AreEqual(75, p.coins);
+            var c = Career.Get(0, 0, 1); Assert.AreEqual(0, c.Judge(false, 3, 5, 9, 9, 40)); Assert.AreEqual(7, c.Judge(true, 5, 0, 9, 9, 40)); Assert.AreEqual(1, c.Judge(true, 5, 3, 0, 0, 1));
+        }
+        [Test] public void ShopNeedsCoinsAndRemembersWhatYouWear()
+        {
+            var p = new Progress { coins = 200 }; var it = Progress.Shop[0]; Assert.IsFalse(p.Use(it)); Assert.IsTrue(p.Buy(it)); Assert.IsFalse(p.Buy(it)); Assert.AreEqual(80, p.coins); Assert.IsFalse(p.Buy(Progress.Shop[7]));
+            Assert.IsTrue(p.Use(it)); p.Today(9); p.best[1] = 42; var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(0, q.wear[0]); q.Use(it); Assert.AreEqual(-1, q.wear[0]);
+            foreach (var bad in new[] { null, "", "1|2", "x|y", p.Pack().Replace(",", ",z") }) Assert.AreEqual(0, Progress.Unpack(bad).coins);
+            Assert.AreEqual(Progress.Shop.Length, Progress.Shop.Select(i => i.Key).Distinct().Count());
+        }
+        [Test] public void EveryLanguageHasEveryLine()
+        {
+            Dictionary<string, string> Read(string c) => Resources.Load<TextAsset>("Lang/" + c).text.Trim().Split('\n').ToDictionary(l => l.Split('|')[0], l => l.Split('|')[1]);
+            var all = Read("vi"); Assert.Greater(all.Count, 200);
+            foreach (var c in new[] { "es", "pt", "fr", "de", "id", "ja", "ko" }) { var d = Read(c); CollectionAssert.AreEquivalent(all.Keys, d.Keys, c); foreach (var k in d) { Assert.IsNotEmpty(k.Value, c + ": " + k.Key); Assert.AreEqual(k.Key.Contains("{0}"), k.Value.Contains("{0}"), c + ": " + k.Key); } }
+            foreach (var it in Progress.Shop) Assert.IsTrue(all.ContainsKey(it.name), it.name);
+        }
+        [Test] public void DailyTasksAndGiftsPayOncePerDay()
+        {
+            for (int d = 1; d < 60; d++)
+            {
+                var p = new Progress(); p.Today(d); Assert.AreEqual(3, Enumerable.Range(0, 3).Select(i => p.TaskAt(i).kind).Distinct().Count());
+                for (int i = 0; i < 3; i++) { Assert.AreEqual(0, p.Claim(i)); p.Track(p.TaskAt(i).kind, 99); Assert.Greater(p.Claim(i), 0); Assert.AreEqual(0, p.Claim(i)); }
+            }
+            var g = new Progress(); for (int d = 10; d < 17; d++) { Assert.AreEqual(Progress.Gift[d - 10], g.TakeGift(d)); Assert.AreEqual(0, g.TakeGift(d)); }
+            Assert.AreEqual(20, g.TakeGift(17)); Assert.AreEqual(25, g.TakeGift(18)); Assert.AreEqual(20, g.TakeGift(25));
+        }
+        /// Người chơi bấm đánh đều tay thì bài tập phải chạy hết giờ và ghi được điểm; đứng im thì không điểm nào.
+        [Test] public void DrillRunsForAMinuteAndRewardsAiming([Values(false, true)] bool smash)
+        {
+            int Run(bool play, int seed)
+            {
+                var sim = new MatchSim(11, Level.Normal, true, seed); sim.BeginDrill(smash); int i = 0;
+                for (; i < 120 * 90 && sim.phase != Phase.MatchOver; i++)
+                {
+                    var inp = HumanInput.None; if (play && sim.rules.lastTeam == 1) { inp.held = !smash && sim.drillTarget.z < 3 ? 1 : 0; inp.power = 0.4f; inp.aim = new Vector2(sim.drillTarget.x / GameConfig.AimWide, 0); } sim.Step(inp);
+                }
+                Assert.AreEqual(Phase.MatchOver, sim.phase); Assert.Greater(i, 120 * 60); return sim.drillScore;
+            }
+            Assert.AreEqual(0, Run(false, 1)); int sum = 0; for (int s = 1; s < 6; s++) { int n = Run(true, s); Assert.Greater(n, 10); sum += n; } Debug.Log($"[STATS] drill smash={smash} avg {sum / 5f}");
+        }
+    }
+
     public class SimTests
     {
         [Test] public void SolvedShotLandsOnTarget()

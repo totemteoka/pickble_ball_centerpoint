@@ -25,7 +25,7 @@ namespace Pickle
         /// Chờ cảnh cãi nhau (một bóng ngoài, một bóng trong) rồi chụp đúng góc máy và giao diện thật.
         IEnumerator Quarrel(Action<string> snap)
         {
-            UI.Lang.vi = true; hud.RefreshOptions(); Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0;
+            UI.Lang.Set("vi"); hud.RefreshOptions(); Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0;
             for (int row = 0, seed = 1; row < 2 && seed < 40; seed++)
             {
                 UnityEngine.Random.InitState(seed); watch = true; court = seed % 3; tod = 1; Time.captureDeltaTime = 1 / 30f; NewMatch(false, seed); Go("play"); hud.canvas.enabled = false; float t = 0;
@@ -39,7 +39,7 @@ namespace Pickle
         IEnumerator Looks(Action<string> snap)
         {
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true; foreach (var x in rigs) x.gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
-            foreach (int who in new[] { 1, 5, 0, 2, 6 })
+            foreach (int who in new[] { 1, 5, 3, 7, 0, 2, 6, 4 })
             {
                 var r = HumanRig.Create("look" + who, Wardrobe.Own(who, out int pf, out int pe), transform, pf, pe); r.pos = new Vector2(0, -5); r.yaw = 0; r.mood = Mood.Ready; r.lookAt = new Vector3(0, 1.5f, 6); r.Teleport(); int n = 0;
                 void Shot(float yaw, float y, float dist, float fov) { var at = new Vector3(0, y, -5); cam.fieldOfView = fov; cam.transform.position = at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.1f, -dist); cam.transform.LookAt(at); snap($"{who}look_{n++:00}"); }

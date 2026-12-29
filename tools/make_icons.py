@@ -1,0 +1,28 @@
+"""Vẽ biểu tượng trắng cho menu: python tools/make_icons.py"""
+import math, os, re, uuid
+from PIL import Image, ImageDraw
+N = 512; OUT = os.path.join(os.path.dirname(__file__), '..', 'Assets', 'Resources', 'UI'); W = (255, 255, 255, 255); O = (0, 0, 0, 0)
+def save(n, f):
+    im = Image.new('RGBA', (N, N), (255, 255, 255, 0)); f(ImageDraw.Draw(im)); a = im.split()[3].resize((128, 128), Image.LANCZOS)
+    Image.merge('RGBA', [Image.new('L', (128, 128), 255)] * 3 + [a]).save(f'{OUT}/{n}.png')
+    m = f'{OUT}/{n}.png.meta'
+    if not os.path.exists(m): open(m, 'w', newline='\n').write(re.sub(r'guid: \w+', 'guid: ' + uuid.uuid4().hex, open(f'{OUT}/disc.png.meta').read(), count=1))
+def poly(cx, cy, r, n, r2=None, rot=-90):
+    k = n * 2 if r2 else n; return [(cx + (r2 if r2 and i % 2 else r) * math.cos(math.radians(rot + 360 * i / k)), cy + (r2 if r2 and i % 2 else r) * math.sin(math.radians(rot + 360 * i / k))) for i in range(k)]
+def star(d): d.polygon(poly(256, 276, 236, 5, 104), fill=W); d.line(poly(256, 276, 220, 5, 100) + poly(256, 276, 220, 5, 100)[:2], fill=W, width=34, joint='curve')
+def coin(d): d.ellipse((24, 24, 488, 488), fill=W); d.ellipse((72, 72, 440, 440), fill=O); d.ellipse((100, 100, 412, 412), fill=W); d.polygon(poly(256, 268, 112, 5, 50), fill=O)
+def lock(d): d.arc((146, 50, 366, 300), 180, 360, fill=W, width=48); d.rectangle((146, 170, 194, 250), fill=W); d.rectangle((318, 170, 366, 250), fill=W); d.rounded_rectangle((90, 226, 422, 470), 44, fill=W); d.ellipse((222, 300, 290, 368), fill=O); d.rectangle((242, 340, 270, 418), fill=O)
+def gear(d):
+    for i in range(8): a = math.radians(i * 45); d.line((256, 256, 256 + 226 * math.cos(a), 256 + 226 * math.sin(a)), fill=W, width=88)
+    d.ellipse((92, 92, 420, 420), fill=W); d.ellipse((178, 178, 334, 334), fill=O)
+def gift(d): d.rounded_rectangle((60, 240, 452, 474), 26, fill=W); d.rounded_rectangle((36, 150, 476, 236), 22, fill=W); d.rectangle((234, 150, 278, 474), fill=O); d.ellipse((130, 40, 256, 156), outline=W, width=36); d.ellipse((256, 40, 382, 156), outline=W, width=36)
+def bag(d): d.rounded_rectangle((70, 160, 442, 476), 50, fill=W); d.arc((160, 40, 352, 280), 180, 360, fill=W, width=40); d.arc((160, 170, 352, 350), 0, 180, fill=O, width=32)
+def target(d):
+    for r, c in ((236, W), (182, O), (136, W), (84, O), (44, W)): d.ellipse((256 - r, 256 - r, 256 + r, 256 + r), fill=c)
+def cup(d): d.rounded_rectangle((146, 50, 366, 120), 16, fill=W); d.pieslice((146, -60, 366, 330), 0, 180, fill=W); d.arc((60, 70, 220, 250), 60, 300, fill=W, width=34); d.arc((292, 70, 452, 250), 240, 120, fill=W, width=34); d.rectangle((232, 310, 280, 410), fill=W); d.rounded_rectangle((150, 400, 362, 466), 18, fill=W)
+def mapp(d): d.ellipse((130, 40, 382, 292), fill=W); d.polygon([(146, 230), (366, 230), (256, 440)], fill=W); d.ellipse((200, 110, 312, 222), fill=O); d.arc((70, 350, 442, 490), 330, 210, fill=W, width=30)
+def people(d):
+    for x, y, r in ((160, 170, 74), (352, 170, 74)): d.ellipse((x - r, y - r, x + r, y + r), fill=W); d.pieslice((x - 126, 270, x + 126, 610), 180, 360, fill=W)
+    d.rectangle((0, 440, 512, 512), fill=O)
+def check(d): d.line([(80, 270), (206, 396), (436, 130)], fill=W, width=72, joint='curve')
+for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag, target=target, trophy=cup, map=mapp, people=people, check=check).items(): save(n, f)

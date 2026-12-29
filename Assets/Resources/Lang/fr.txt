@@ -1,0 +1,206 @@
+Journey|Aventure
+Quick match|Match rapide
+Practice|Entraînement
+Daily tasks|Défis du jour
+Shop|Boutique
+Settings|Réglages
+Stage|Étape
+stars|étoiles
+Big match|Grand match
+Change team|Changer d'équipe
+Win the match|Gagner le match
+Win by {0} or more|Gagner de {0} points ou plus
+Concede at most {0}|Concéder {0} points maximum
+Hit {0} smashes|Réussir {0} smashs
+Hit {0} winners|Réussir {0} coups gagnants
+A rally of {0} shots|Un échange de {0} coups
+Aim training|Précision
+Smash training|Smashs
+Hit the ball into the ring. The closer, the more points.|Envoyez la balle dans le cercle. Plus c'est près, plus ça rapporte.
+Smash the high balls into the ring. Smashes count double.|Smashez les balles hautes dans le cercle. Les smashs comptent double.
+Start|Commencer
+Best|Record
+Get gift|Prendre le cadeau
+Come back tomorrow|Revenez demain
+Day {0}|Jour {0}
+Claim|Récupérer
+Done|Réussi
+Missed|Raté
+Play {0} matches|Jouer {0} matchs
+Win {0} matches|Gagner {0} matchs
+Score {0} in practice|Marquer {0} à l'entraînement
+Earn {0} new stars|Gagner {0} nouvelles étoiles
+Outfits|Tenues
+Paddles|Raquettes
+Hats|Casquettes
+Wearing|Porté
+Owned|Acquis
+Take off|Retirer
+Use|Utiliser
+Buy|Acheter
+coins|pièces
+Need {0} more coins|Il manque {0} pièces
+Score|Score
+Seconds|Secondes
+New record!|Nouveau record !
+Time!|Terminé !
+Next stage|Étape suivante
+Missed it|Raté
+Aim at the ring|Visez le cercle
+Smash into the ring|Smashez dans le cercle
+Ocean|Océan
+Lotus|Lotus
+Forest|Forêt
+Red star|Étoile rouge
+Neon|Néon
+Lavender|Lavande
+Midnight|Minuit
+Royal gold|Or royal
+Sunny|Soleil
+Cherry|Cerise
+Mint|Menthe
+Sky|Ciel
+Volcano|Volcan
+Violet|Violet
+Carbon|Carbone
+Gold|Or
+White band|Bandeau blanc
+Red band|Bandeau rouge
+Gold band|Bandeau doré
+Black cap|Casquette noire
+Red cap|Casquette rouge
+Blue cap|Casquette bleue
+Pink cap|Casquette rose
+Conical hat|Chapeau conique
+Run|Courir
+Lob|Lob
+Soft|Doux
+Drive|Fort
+shots|coups
+Hold: power. Slide: aim|Maintenir : force. Glisser : viser
+Aim|Viser
+Hold: power. Left stick: aim|Maintenir : force. Stick gauche : viser
+Play|Jouer
+Paused|Pause
+Resume|Reprendre
+Quit match|Quitter le match
+Play again|Rejouer
+Menu|Menu
+Easy|Facile
+Normal|Normal
+Pro|Pro
+Difficulty|Difficulté
+Points to win|Points pour gagner
+Auto-run|Course auto
+Sound|Son
+On|Oui
+Off|Non
+Language|Langue
+You win!|Victoire !
+You lose|Défaite
+Longest rally|Plus long échange
+Watch AI|Voir l'IA
+Masters exhibition|Exhibition des maîtres
+Choose team 1|Choisir l'équipe 1
+Choose team 2|Choisir l'équipe 2
+Team 1|Équipe 1
+Team 2|Équipe 2
+Smashes|Smashs
+Winners|Coups gagnants
+Point!|Point !
+Point to them|Point pour eux
+Second server|Second serveur
+Side out|Changement de service
+Your serve|À vous de servir
+SMASH|SMASH
+Cup|Coupe
+PICKBALL CENTERPOINT CUP|COUPE PICKBALL CENTERPOINT
+Quarter-final|Quart de finale
+Semi-final|Demi-finale
+Final|Finale
+Time of day|Moment
+Court|Terrain
+Beach|Plage
+Arena|Aréna
+Village|Village
+Indoor|Intérieur
+Morning|Matin
+Sunset|Coucher du soleil
+Night|Nuit
+Play match|Jouer
+New cup|Nouvelle coupe
+Next round|Tour suivant
+Bracket|Tableau
+Won|Gagné
+Next match|Prochain match
+points|points
+CHAMPIONS!|CHAMPIONS !
+Your smashes|Vos smashs
+Your winners|Vos coups gagnants
+Fastest shot|Coup le plus rapide
+Wins|Victoires
+Streak|Série
+Cups|Coupes
+MATCH POINT|BALLE DE MATCH
+One point to win|À un point de gagner
+Save this one|Sauvez ce point
+Choose players|Choisir les joueurs
+Change players|Changer de joueurs
+Choose your player|Choisissez votre joueur
+Choose your partner|Choisissez votre partenaire
+Choose opponent 1|Choisissez l'adversaire 1
+Choose opponent 2|Choisissez l'adversaire 2
+Ready to play|Tout est prêt
+You|Vous
+Partner|Partenaire
+Opponent 1|Adversaire 1
+Opponent 2|Adversaire 2
+Speed|Vitesse
+Power|Force
+Control|Contrôle
+Back|Retour
+Random|Au hasard
+Start match|Commencer
+{0} saves it!|{0} sauve la balle !
+Hold, then release|Maintenez, puis relâchez
+OUT|DEHORS
+IN|DEDANS
+IN OR OUT?|DEDANS OU DEHORS ?
+NET|FILET
+WINNER|GAGNANT
+KITCHEN|CUISINE
+TWO-BOUNCE RULE|RÈGLE DES DEUX REBONDS
+SERVE OUT|SERVICE DEHORS
+SERVE SHORT|SERVICE COURT
+IN!|DEDANS !
+OUT!|DEHORS !
+That was IN!|Elle est DEDANS !
+It hit the line!|Elle touche la ligne !
+Told you!|Je l'avais dit !
+Oh come on…|Oh, allez…
+In, I swear!|Dedans, je le jure !
+Look at the mark!|Regarde la marque !
+See?|Tu vois ?
+Fine, fine…|Bon, d'accord…
+Clearly in!|Clairement dedans !
+It caught the line!|Elle frôle la ligne !
+Yes!|Oui !
+So close!|Si près !
+In by a mile!|Largement dedans !
+Hey, ref!|Hé, l'arbitre !
+Ha ha!|Ha ha !
+Next time!|La prochaine fois !
+That was OUT!|Elle est DEHORS !
+Out by a foot!|Dehors de loin !
+Way out!|Largement dehors !
+Get some glasses!|Mets des lunettes !
+Exactly!|Exactement !
+OK, it was in…|OK, dedans…
+No way, out!|Mais non, dehors !
+I was right here!|J'étais juste là !
+Eagle eyes!|Œil de lynx !
+I give up…|J'abandonne…
+Out!|Dehors !
+Check the replay!|Regarde le ralenti !
+Spot on!|Bien vu !
+So unfair!|C'est injuste !

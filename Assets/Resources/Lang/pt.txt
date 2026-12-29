@@ -1,0 +1,206 @@
+Journey|Jornada
+Quick match|Partida rápida
+Practice|Treino
+Daily tasks|Tarefas do dia
+Shop|Loja
+Settings|Ajustes
+Stage|Fase
+stars|estrelas
+Big match|Grande jogo
+Change team|Trocar dupla
+Win the match|Vença a partida
+Win by {0} or more|Vença por {0} ou mais
+Concede at most {0}|Ceda no máximo {0}
+Hit {0} smashes|Acerte {0} smashes
+Hit {0} winners|Faça {0} winners
+A rally of {0} shots|Um rali de {0} golpes
+Aim training|Treino de mira
+Smash training|Treino de smash
+Hit the ball into the ring. The closer, the more points.|Acerte a bola no alvo. Quanto mais perto, mais pontos.
+Smash the high balls into the ring. Smashes count double.|Dê smash nas bolas altas no alvo. Smash vale o dobro.
+Start|Começar
+Best|Recorde
+Get gift|Pegar presente
+Come back tomorrow|Volte amanhã
+Day {0}|Dia {0}
+Claim|Receber
+Done|Feito
+Missed|Não deu
+Play {0} matches|Jogue {0} partidas
+Win {0} matches|Vença {0} partidas
+Score {0} in practice|Faça {0} no treino
+Earn {0} new stars|Ganhe {0} estrelas novas
+Outfits|Roupas
+Paddles|Raquetes
+Hats|Bonés
+Wearing|Em uso
+Owned|Comprado
+Take off|Tirar
+Use|Usar
+Buy|Comprar
+coins|moedas
+Need {0} more coins|Faltam {0} moedas
+Score|Pontos
+Seconds|Segundos
+New record!|Novo recorde!
+Time!|Tempo!
+Next stage|Próxima fase
+Missed it|Errou
+Aim at the ring|Mire no alvo
+Smash into the ring|Smash no alvo
+Ocean|Oceano
+Lotus|Lótus
+Forest|Floresta
+Red star|Estrela vermelha
+Neon|Neon
+Lavender|Lavanda
+Midnight|Meia-noite
+Royal gold|Ouro real
+Sunny|Ensolarado
+Cherry|Cereja
+Mint|Menta
+Sky|Céu
+Volcano|Vulcão
+Violet|Violeta
+Carbon|Carbono
+Gold|Ouro
+White band|Faixa branca
+Red band|Faixa vermelha
+Gold band|Faixa dourada
+Black cap|Boné preto
+Red cap|Boné vermelho
+Blue cap|Boné azul
+Pink cap|Boné rosa
+Conical hat|Chapéu cônico
+Run|Correr
+Lob|Lob
+Soft|Leve
+Drive|Forte
+shots|golpes
+Hold: power. Slide: aim|Segure: força. Deslize: mira
+Aim|Mira
+Hold: power. Left stick: aim|Segure: força. Direcional: mira
+Play|Jogar
+Paused|Pausado
+Resume|Continuar
+Quit match|Sair da partida
+Play again|Jogar de novo
+Menu|Menu
+Easy|Fácil
+Normal|Normal
+Pro|Pro
+Difficulty|Dificuldade
+Points to win|Pontos para vencer
+Auto-run|Corrida automática
+Sound|Som
+On|Sim
+Off|Não
+Language|Idioma
+You win!|Você venceu!
+You lose|Você perdeu
+Longest rally|Rali mais longo
+Watch AI|Ver a IA
+Masters exhibition|Exibição dos mestres
+Choose team 1|Escolha a dupla 1
+Choose team 2|Escolha a dupla 2
+Team 1|Dupla 1
+Team 2|Dupla 2
+Smashes|Smashes
+Winners|Winners
+Point!|Ponto!
+Point to them|Ponto deles
+Second server|Segundo sacador
+Side out|Troca de saque
+Your serve|Seu saque
+SMASH|SMASH
+Cup|Copa
+PICKBALL CENTERPOINT CUP|COPA PICKBALL CENTERPOINT
+Quarter-final|Quartas de final
+Semi-final|Semifinal
+Final|Final
+Time of day|Hora do dia
+Court|Quadra
+Beach|Praia
+Arena|Arena
+Village|Vila
+Indoor|Coberta
+Morning|Manhã
+Sunset|Pôr do sol
+Night|Noite
+Play match|Jogar
+New cup|Nova copa
+Next round|Próxima rodada
+Bracket|Chave
+Won|Venceu
+Next match|Próximo jogo
+points|pontos
+CHAMPIONS!|CAMPEÕES!
+Your smashes|Seus smashes
+Your winners|Seus winners
+Fastest shot|Golpe mais rápido
+Wins|Vitórias
+Streak|Sequência
+Cups|Copas
+MATCH POINT|MATCH POINT
+One point to win|Falta um ponto
+Save this one|Salve este ponto
+Choose players|Escolher jogadores
+Change players|Trocar jogadores
+Choose your player|Escolha seu jogador
+Choose your partner|Escolha seu parceiro
+Choose opponent 1|Escolha o rival 1
+Choose opponent 2|Escolha o rival 2
+Ready to play|Tudo pronto
+You|Você
+Partner|Parceiro
+Opponent 1|Rival 1
+Opponent 2|Rival 2
+Speed|Velocidade
+Power|Força
+Control|Controle
+Back|Voltar
+Random|Aleatório
+Start match|Começar
+{0} saves it!|{0} salvou!
+Hold, then release|Segure e solte
+OUT|FORA
+IN|DENTRO
+IN OR OUT?|DENTRO OU FORA?
+NET|REDE
+WINNER|WINNER
+KITCHEN|COZINHA
+TWO-BOUNCE RULE|REGRA DOS DOIS QUIQUES
+SERVE OUT|SAQUE FORA
+SERVE SHORT|SAQUE CURTO
+IN!|DENTRO!
+OUT!|FORA!
+That was IN!|Foi DENTRO!
+It hit the line!|Pegou na linha!
+Told you!|Eu avisei!
+Oh come on…|Ah, qual é…
+In, I swear!|Dentro, eu juro!
+Look at the mark!|Olha a marca!
+See?|Viu?
+Fine, fine…|Tá bom, tá bom…
+Clearly in!|Claramente dentro!
+It caught the line!|Raspou na linha!
+Yes!|Isso!
+So close!|Foi quase!
+In by a mile!|Dentro com folga!
+Hey, ref!|Ei, juiz!
+Ha ha!|Ha ha!
+Next time!|Na próxima!
+That was OUT!|Foi FORA!
+Out by a foot!|Fora por um palmo!
+Way out!|Muito fora!
+Get some glasses!|Põe uns óculos!
+Exactly!|Exato!
+OK, it was in…|Tá, foi dentro…
+No way, out!|Nada disso, fora!
+I was right here!|Eu estava bem aqui!
+Eagle eyes!|Olho de águia!
+I give up…|Desisto…
+Out!|Fora!
+Check the replay!|Vê o replay!
+Spot on!|Na mosca!
+So unfair!|Que injustiça!

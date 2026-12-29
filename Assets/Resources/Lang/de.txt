@@ -1,0 +1,206 @@
+Journey|Karriere
+Quick match|Schnelles Spiel
+Practice|Training
+Daily tasks|Tagesaufgaben
+Shop|Shop
+Settings|Einstellungen
+Stage|Etappe
+stars|Sterne
+Big match|Großes Spiel
+Change team|Team wechseln
+Win the match|Gewinne das Spiel
+Win by {0} or more|Gewinne mit {0} oder mehr
+Concede at most {0}|Gib höchstens {0} Punkte ab
+Hit {0} smashes|Schlage {0} Schmetterbälle
+Hit {0} winners|Schlage {0} Winner
+A rally of {0} shots|Ein Ballwechsel mit {0} Schlägen
+Aim training|Zieltraining
+Smash training|Schmettertraining
+Hit the ball into the ring. The closer, the more points.|Triff den Ring. Je näher, desto mehr Punkte.
+Smash the high balls into the ring. Smashes count double.|Schmettere hohe Bälle in den Ring. Schmettern zählt doppelt.
+Start|Start
+Best|Rekord
+Get gift|Geschenk holen
+Come back tomorrow|Komm morgen wieder
+Day {0}|Tag {0}
+Claim|Abholen
+Done|Geschafft
+Missed|Verfehlt
+Play {0} matches|Spiele {0} Spiele
+Win {0} matches|Gewinne {0} Spiele
+Score {0} in practice|Hole {0} Punkte im Training
+Earn {0} new stars|Verdiene {0} neue Sterne
+Outfits|Outfits
+Paddles|Schläger
+Hats|Mützen
+Wearing|Angelegt
+Owned|Gekauft
+Take off|Ablegen
+Use|Benutzen
+Buy|Kaufen
+coins|Münzen
+Need {0} more coins|Es fehlen {0} Münzen
+Score|Punkte
+Seconds|Sekunden
+New record!|Neuer Rekord!
+Time!|Zeit um!
+Next stage|Nächste Etappe
+Missed it|Daneben
+Aim at the ring|Ziele auf den Ring
+Smash into the ring|Schmettere in den Ring
+Ocean|Ozean
+Lotus|Lotus
+Forest|Wald
+Red star|Roter Stern
+Neon|Neon
+Lavender|Lavendel
+Midnight|Mitternacht
+Royal gold|Königsgold
+Sunny|Sonnig
+Cherry|Kirsche
+Mint|Minze
+Sky|Himmel
+Volcano|Vulkan
+Violet|Violett
+Carbon|Carbon
+Gold|Gold
+White band|Weißes Band
+Red band|Rotes Band
+Gold band|Goldenes Band
+Black cap|Schwarze Kappe
+Red cap|Rote Kappe
+Blue cap|Blaue Kappe
+Pink cap|Rosa Kappe
+Conical hat|Kegelhut
+Run|Laufen
+Lob|Lob
+Soft|Sanft
+Drive|Hart
+shots|Schläge
+Hold: power. Slide: aim|Halten: Kraft. Wischen: Zielen
+Aim|Zielen
+Hold: power. Left stick: aim|Halten: Kraft. Linker Stick: Zielen
+Play|Spielen
+Paused|Pause
+Resume|Weiter
+Quit match|Spiel verlassen
+Play again|Noch einmal
+Menu|Menü
+Easy|Leicht
+Normal|Normal
+Pro|Profi
+Difficulty|Schwierigkeit
+Points to win|Punkte zum Sieg
+Auto-run|Automatisch laufen
+Sound|Ton
+On|An
+Off|Aus
+Language|Sprache
+You win!|Gewonnen!
+You lose|Verloren
+Longest rally|Längster Ballwechsel
+Watch AI|KI zusehen
+Masters exhibition|Schaukampf der Meister
+Choose team 1|Wähle Team 1
+Choose team 2|Wähle Team 2
+Team 1|Team 1
+Team 2|Team 2
+Smashes|Schmetterbälle
+Winners|Winner
+Point!|Punkt!
+Point to them|Punkt für die Gegner
+Second server|Zweiter Aufschläger
+Side out|Aufschlagwechsel
+Your serve|Dein Aufschlag
+SMASH|SCHMETTERN
+Cup|Pokal
+PICKBALL CENTERPOINT CUP|PICKBALL CENTERPOINT POKAL
+Quarter-final|Viertelfinale
+Semi-final|Halbfinale
+Final|Finale
+Time of day|Tageszeit
+Court|Platz
+Beach|Strand
+Arena|Arena
+Village|Dorf
+Indoor|Halle
+Morning|Morgen
+Sunset|Abendrot
+Night|Nacht
+Play match|Spielen
+New cup|Neuer Pokal
+Next round|Nächste Runde
+Bracket|Turnierbaum
+Won|Gewonnen
+Next match|Nächstes Spiel
+points|Punkte
+CHAMPIONS!|MEISTER!
+Your smashes|Deine Schmetterbälle
+Your winners|Deine Winner
+Fastest shot|Schnellster Schlag
+Wins|Siege
+Streak|Serie
+Cups|Pokale
+MATCH POINT|MATCHBALL
+One point to win|Ein Punkt zum Sieg
+Save this one|Rette diesen Punkt
+Choose players|Spieler wählen
+Change players|Spieler wechseln
+Choose your player|Wähle deinen Spieler
+Choose your partner|Wähle deinen Partner
+Choose opponent 1|Wähle Gegner 1
+Choose opponent 2|Wähle Gegner 2
+Ready to play|Alles bereit
+You|Du
+Partner|Partner
+Opponent 1|Gegner 1
+Opponent 2|Gegner 2
+Speed|Tempo
+Power|Kraft
+Control|Kontrolle
+Back|Zurück
+Random|Zufall
+Start match|Start
+{0} saves it!|{0} rettet den Ball!
+Hold, then release|Halten, dann loslassen
+OUT|AUS
+IN|DRIN
+IN OR OUT?|DRIN ODER AUS?
+NET|NETZ
+WINNER|WINNER
+KITCHEN|KÜCHE
+TWO-BOUNCE RULE|ZWEI-BOUNCE-REGEL
+SERVE OUT|AUFSCHLAG AUS
+SERVE SHORT|AUFSCHLAG ZU KURZ
+IN!|DRIN!
+OUT!|AUS!
+That was IN!|Der war DRIN!
+It hit the line!|Auf der Linie!
+Told you!|Sag ich doch!
+Oh come on…|Ach komm…
+In, I swear!|Drin, ich schwöre!
+Look at the mark!|Schau den Abdruck!
+See?|Siehst du?
+Fine, fine…|Na gut…
+Clearly in!|Klar drin!
+It caught the line!|Linie berührt!
+Yes!|Ja!
+So close!|So knapp!
+In by a mile!|Locker drin!
+Hey, ref!|He, Schiri!
+Ha ha!|Ha ha!
+Next time!|Nächstes Mal!
+That was OUT!|Der war AUS!
+Out by a foot!|Weit daneben!
+Way out!|Klar aus!
+Get some glasses!|Kauf dir eine Brille!
+Exactly!|Genau!
+OK, it was in…|Okay, er war drin…
+No way, out!|Niemals, aus!
+I was right here!|Ich stand genau hier!
+Eagle eyes!|Adlerauge!
+I give up…|Ich gebe auf…
+Out!|Aus!
+Check the replay!|Schau die Wiederholung!
+Spot on!|Volltreffer!
+So unfair!|So unfair!

@@ -1,0 +1,59 @@
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using Pickle.UI;
+using Pickle.View;
+
+namespace Pickle
+{
+    /// Hành trình, tập luyện, nhiệm vụ ngày và cửa hàng.
+    public partial class Game
+    {
+        Progress prog; int stage = -1, drill = -1, youAre, mateOf; string teamFor = "cup"; Transform goal; Material goalM; RenderTexture fitting;
+        static int Today => (int)(System.DateTime.Now.Date - new System.DateTime(2020, 1, 1)).TotalDays;
+        void Keep() { PlayerPrefs.SetString("progress", prog.Pack()); PlayerPrefs.Save(); }
+        /// Huấn luyện viên là người không ở trong đội của bạn.
+        int Coach(int skip = 0) { for (int i = 0; ; i++) if (i != youAre && i != mateOf && skip-- == 0) return i; }
+
+        /// Các nút của phần mở rộng; trả về true nếu đã xử lý.
+        bool Extra(string a)
+        {
+            if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); Records(); hud.RefreshOptions(); return true; }
+            switch (a)
+            {
+                case "career": case "careernext":
+                    bool next = a == "careernext"; int at = stage >= 0 ? stage + (next ? 1 : 0) : prog.Unlocked; if (screen != "career") Lobby(); hud.stageAt = Mathf.Min(at, Career.Count - 1); hud.ShowCareer(prog, youAre, mateOf); Go("career"); return true;
+                case "careerplay": watch = inCup = false; drill = -1; stage = hud.stageAt; cast = Career.Get(stage, youAre, mateOf).cast; NewMatch(false); Go("play"); return true;
+                case "careerteam": teamFor = "career"; stage = -1; Faces(); hud.BeginPick(2); Go("pick"); return true;
+                case "practice": hud.ShowPractice(prog); Go("practice"); return true;
+                case "drill0": case "drill1": watch = inCup = false; stage = -1; drill = a[5] - '0'; NewMatch(false); Go("play"); return true;
+                case "tasks": prog.Today(Today); hud.ShowTasks(prog, Today); Go("tasks"); return true;
+                case "gift": if (prog.TakeGift(Today) > 0) Paid(); return true;
+                case "claim0": case "claim1": case "claim2": if (prog.Claim(a[5] - '0') > 0) Paid(); return true;
+                case "shop": hud.ShowShop(prog); Go("shop"); return true;
+                case "buy": if (prog.Buy(hud.Chosen)) { prog.wear[(int)hud.Chosen.kind] = -1; sfx.Chime(); } if (prog.Use(hud.Chosen)) Keep(); hud.ShowShop(prog); return true;
+                case "settings": Go("settings"); return true;
+            }
+            return false;
+        }
+        void Paid() { sfx.Chime(); Keep(); hud.ShowTasks(prog, Today); }
+        /// Về sảnh: trận máy tự đấu phía sau, giữ lại chặng đang chơi để bảng hành trình mở đúng chỗ.
+        void Lobby() { int s = stage; stage = drill = -1; watch = inCup = false; NewMatch(true); stage = s; }
+
+        void FinishDrill()
+        {
+            int n = sim.drillScore, pay = Mathf.Min(40, n / 3); bool fresh = n > prog.best[drill]; if (fresh) { prog.best[drill] = n; Confetti.Burst(transform, 7); } prog.coins += pay; prog.Track(Task.Drill, n); Keep();
+            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.DrillResult(n, prog.best[drill], fresh); hud.Prize("+" + pay + " " + Lang.T("coins")); StartCoroutine(ResultSoon());
+        }
+
+        /// Chụp nhân vật của bạn mặc thử món đang chọn.
+        Texture TryOn(Item it)
+        {
+            var w = (int[])prog.wear.Clone(); w[(int)it.kind] = it.id; var look = Wardrobe.Own(youAre, out int face, out int edge); look = Wardrobe.Wearing(youAre, look, w, ref face, ref edge); var o = new Vector3(0, -220, 0);
+            var c = new GameObject("FitCam").AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.10f, 0.33f, 0.50f); c.fieldOfView = it.kind == Wear.Hat ? 17 : 30; c.nearClipPlane = 0.2f; c.farClipPlane = 9; var d = c.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
+            var r = HumanRig.Create("fit", look, null, face, edge); r.pos = new Vector2(0, 0); r.yaw = 160; r.mood = Mood.Ready; r.lookAt = new Vector3(0.4f, 1.5f, -6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f);
+            r.transform.position += o; float y = (it.kind == Wear.Hat ? 1.55f : 0.93f) * look.height; c.transform.SetPositionAndRotation(o + new Vector3(0, y + 0.1f, -4.1f), Quaternion.Euler(1.5f, 0, 0));
+            if (!fitting || !fitting.IsCreated()) fitting = new RenderTexture(512, 744, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; c.targetTexture = fitting; c.Render(); c.targetTexture = null;
+            foreach (var m in r.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in r.GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); DestroyImmediate(r.gameObject); DestroyImmediate(c.gameObject); return fitting;
+        }
+    }
+}

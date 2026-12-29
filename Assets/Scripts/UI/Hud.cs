@@ -38,7 +38,7 @@ namespace Pickle.UI
         {
             var r = R("t", p, anchor, pos, box); var t = r.gameObject.AddComponent<Text>(); t.font = w ? wide : cond; t.fontSize = size; t.color = c; t.alignment = al; t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
             if (shadow) { var sh = r.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.55f); sh.effectDistance = new Vector2(1.2f, -1.6f); }
-            if (s != "") relabel.Add(() => t.text = Lang.T(s)); t.text = Lang.T(s); return t;
+            r.gameObject.AddComponent<FitText>(); if (s != "") relabel.Add(() => t.text = Lang.T(s)); t.text = Lang.T(s); return t;
         }
 
         void Build()
@@ -47,12 +47,12 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildMenu(); BuildPick(); BuildCup(); BuildPause(); BuildResult();
+            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildCareer(); BuildPractice(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
         /// Báo cho trang web biết nút tạm dừng chiếm tới đâu để đặt nút toàn màn hình bên cạnh.
-        void TellPage() => Page.State(Lang.vi, play.activeSelf ? 110f * play.transform.lossyScale.x / Mathf.Max(1, Screen.width) : 0);
+        void TellPage() => Page.State(Lang.code, play.activeSelf ? 110f * play.transform.lossyScale.x / Mathf.Max(1, Screen.width) : 0);
 
         void BuildPlay()
         {
@@ -67,7 +67,7 @@ namespace Pickle.UI
                 var d = R("num", b, new Vector2(1, 0.5f), new Vector2(-28, y), new Vector2(40, 30), C); flip[t] = d; Img(d, "round", Dark); scoreT[t] = Tx(d, "0", 27, Color.white, C, new Vector2(0, 0), new Vector2(40, 30)); Img(R("cut", d, C, Vector2.zero, new Vector2(40, 1)), null, new Color(1, 1, 1, 0.14f));
             }
             shotBox = R("Shots", p, TL, new Vector2(58, -146), new Vector2(56, 54), C); Img(shotBox, "round", Dark); Img(R("cut", shotBox, C, Vector2.zero, new Vector2(56, 1)), null, new Color(1, 1, 1, 0.16f));
-            shots = Tx(shotBox, "0", 43, Gold, C, new Vector2(0, 0), new Vector2(60, 50)); Tx(p, "shots", 22, Color.white, TL, new Vector2(97, -132), new Vector2(80, 28), TextAnchor.MiddleLeft);
+            shots = Tx(shotBox, "0", 43, Gold, C, new Vector2(0, 0), new Vector2(60, 50)); shotL = Tx(p, "shots", 22, Color.white, TL, new Vector2(97, -132), new Vector2(80, 28), TextAnchor.MiddleLeft);
             // tạm dừng
             var pz = R("Pause", p, TR, new Vector2(-44, -26), new Vector2(52, 52)); Img(pz, "disc", new Color(0.16f, 0.20f, 0.24f, 0.72f), true); Img(R("i", pz, C, Vector2.zero, new Vector2(40, 40)), "pause", Color.white); Btn(pz, "pause");
             // cần chạy
@@ -96,34 +96,15 @@ namespace Pickle.UI
         { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, size); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); Tx(r, label, main ? 30 : 23, main ? new Color32(30, 34, 40, 255) : (Color)Color.white, C, Vector2.zero, size, shadow: !main); Btn(r, act); return r; }
 
         readonly Dictionary<string, Text> optT = new Dictionary<string, Text>(); public Func<string, string> optionValue;
-        void Option(Transform p, string label, string act, float y)
+        void Option(Transform p, string label, string act, float x, float y)
         {
-            var C = Vector2.one * 0.5f; var r = R(label, p, C, new Vector2(0, y), new Vector2(360, 41)); Img(r, "round", new Color(0.03f, 0.10f, 0.16f, 0.86f), true); Btn(r, act);
+            var C = Vector2.one * 0.5f; var r = R(label, p, C, new Vector2(x, y), new Vector2(364, 50)); Img(r, "round", new Color(0.03f, 0.10f, 0.16f, 0.86f), true); Btn(r, act);
             Tx(r, label, 21, new Color(1, 1, 1, 0.85f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(180, 30), TextAnchor.MiddleLeft, shadow: false); optT[act] = Tx(r, "", 22, Gold, new Vector2(1, 0.5f), new Vector2(-18, 0), new Vector2(170, 30), TextAnchor.MiddleRight, shadow: false);
         }
 
-        void BuildMenu()
-        {
-            var root = Fill("Menu", transform); menu = root.gameObject; Img(root, null, new Color(0.02f, 0.08f, 0.14f, 0.36f), true); var r = Fill("in", root); var C = Vector2.one * 0.5f; var top = new Vector2(0.5f, 0.5f);
-            Img(R("logo", r, top, new Vector2(0, 262), new Vector2(620, 172)), "logo_wide", Color.white);
-            Pill(r, GameConfig.ChoosePlayers ? "Choose players" : "Play", "play", new Vector2(0, 126), new Vector2(360, 70), true); Pill(r, "Cup", "cup", new Vector2(-92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(28, 122, 128, 245); Pill(r, "Watch AI", "watch", new Vector2(92, 51), new Vector2(176, 60), false).GetComponent<Image>().color = new Color32(112, 62, 140, 245);
-            record = Tx(r, "", 21, Color.white, top, new Vector2(0, -330), new Vector2(700, 30));
-            string[] op = { "Difficulty", "level", "Points to win", "points", "Court", "court", "Time of day", "time", "Auto-run", "auto", "Sound", "sound", "Language", "lang" };
-            for (int i = 0; i < 7; i++) Option(r, op[i * 2], op[i * 2 + 1], -5 - i * 45);
-            // nằm ngang trên điện thoại: logo và nút chính bên trái, tuỳ chọn bên phải
-            var kids = new List<RectTransform>(); var at = new List<Vector2>(); foreach (RectTransform k in r) { kids.Add(k); at.Add(k.anchoredPosition); }
-            Fit(r, 900, 400).layout = wide =>
-            {
-                for (int i = 0; i < kids.Count; i++)
-                {
-                    var p = at[i]; if (wide) p = i == 0 ? new Vector2(-230, 100) : i == 1 ? new Vector2(-230, 2) : i < 4 ? new Vector2(-230 + p.x, -70) : i == 4 ? new Vector2(-230, -130) : new Vector2(180, 137 - (i - 5) * 45);
-                    kids[i].anchoredPosition = p; if (i == 0) kids[i].localScale = Vector3.one * (wide ? 0.6f : 1);
-                }
-            };
-        }
         RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); Fit(c, 460, h + 40, false); return c; }
         void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
-        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); if (s == "menu") RefreshOptions(); TellPage(); }
+        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); foreach (var g in pages) g.Value.SetActive(g.Key == s); if (s == "menu" || s == "settings" || s == "language") RefreshOptions(); TellPage(); }
         public void RefreshOptions() { TellPage(); foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
         RectTransform tagBox; CanvasGroup tagG; readonly RectTransform[] tags = new RectTransform[4]; readonly Text[] tagT = new Text[4]; bool tagOn;
         /// Tên trên đầu bốn người lúc mới vào trận.
@@ -161,7 +142,7 @@ namespace Pickle.UI
         }
         readonly float[] pop = new float[5];
 
-        public void Names(string a, string b) { nameA = a; nameB = b; ApplyNames(); }
+        public void Names(string a, string b) {  nameA = a; nameB = b; ApplyNames(); }
         /// Bảng điểm tự rộng theo tên dài nhất, chừa sẵn chỗ cho hai quả bóng giao.
         void ApplyNames()
         {
@@ -181,11 +162,12 @@ namespace Pickle.UI
         {
             for (int t = 0; t < 2; t++) { var s = (t == 0 ? a : b).ToString(); if (scoreT[t].text != s) { scoreT[t].text = s; flipT[t] = 0; } for (int i = 0; i < 2; i++) balls[t][i].enabled = serving == t && i < num; }
         }
+        Text shotL;
         public void Shots(int n) { if (n == lastShots) return; lastShots = n; shots.text = n.ToString(); if (n > 0) shotPop = 1; }
         public void Message(string b, string s, Color c, float time = 1.7f, bool low = false) { ((RectTransform)msg.transform).anchoredPosition = new Vector2(0, low ? -138 : 26); big.text = Lang.T(b); small.text = Lang.T(s); big.color = c; msgT = time; }
         public void HideMessage() => msgT = 0;
         /// Mode xem: giấu cần chạy và nút đánh, chỉ còn bảng điểm.
-        public void Watching(bool on) { stick.gameObject.SetActive(!on); hint.gameObject.SetActive(!on); foreach (var b in btn) b.gameObject.SetActive(!on); watchTag.gameObject.SetActive(on); }
+        public void Watching(bool on) { shotL.text = Lang.T("shots"); stick.gameObject.SetActive(!on); hint.gameObject.SetActive(!on); foreach (var b in btn) b.gameObject.SetActive(!on); watchTag.gameObject.SetActive(on); }
         Text watchTag, stickT; bool aims; Image stickRing;
         /// Tự chạy: cần trái chỉ hướng đánh. Tự điều khiển: cần trái để chạy.
         public void StickAims(bool on) { aims = on; stickT.text = Lang.T(on ? "Aim" : "Run"); hint.text = Lang.T(on ? "Hold: power. Left stick: aim" : "Hold: power. Slide: aim"); stickRing.color = on ? Gold : new Color(1, 1, 1, 0.8f); }

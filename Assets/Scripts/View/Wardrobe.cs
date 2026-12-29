@@ -21,6 +21,22 @@ namespace Pickle.View
             new Kit(0x6FAE4A, 0x4E8530, 0xF1EEE2, 0x6FAE4A, 0xF1EEE2, 0xF1EEE2, 0x4E8530), // lá non
             new Kit(0xE5604E, 0xB8432F, 0x29507A, 0xE5604E, 0x29507A, 0x29507A, 0xF2EEE4), // san hô xanh
         };
+        // đồ bán trong cửa hàng, theo id của Progress.Shop
+        static readonly Kit[] Sold =
+        {
+            new Kit(0x1478A8, 0x0C4E74, 0xF2F4F2, 0x35B6D8, 0xF2F4F2, 0x1478A8, 0xF2F4F2), new Kit(0xF4B8CC, 0xD8608C, 0x5A8A5E, 0xD8608C, 0xFBF2F4, 0xD8608C, 0xFBF2F4), new Kit(0x2E6B46, 0xC8D8A0, 0xD8CBA8, 0x2E6B46, 0xD8CBA8, 0x2E6B46, 0xC8D8A0), new Kit(0xD0202A, 0xF6CF3A, 0xD0202A, 0xF6CF3A, 0xF6CF3A, 0xD0202A, 0xF6CF3A),
+            new Kit(0xC6F036, 0x20242C, 0x20242C, 0xC6F036, 0x20242C, 0x20242C, 0xC6F036), new Kit(0xB9A4E8, 0x6E54B0, 0xF4F0FA, 0xB9A4E8, 0xF4F0FA, 0x6E54B0, 0xF4F0FA), new Kit(0x1C2550, 0x5C78E0, 0x141830, 0x5C78E0, 0x5C78E0, 0x141830, 0x5C78E0), new Kit(0xF2EBDC, 0xD9A52A, 0x2A2420, 0xD9A52A, 0xD9A52A, 0xD9A52A, 0x2A2420),
+        };
+        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1 };
+        static readonly (int, int)[] SoldPaddle = { (0xF6C22E, 0xFFFFFF), (0xD8264A, 0xFFD8E0), (0x5CD0A8, 0xF4FFFA), (0x3C9CE8, 0xFFFFFF), (0xE8501C, 0x241410), (0x7A3CC8, 0xE8D8FF), (0x1C1E22, 0x9AA2AC), (0xE0B030, 0x3A2A0C) };
+        static readonly (Hat, int)[] SoldHat = { (Hat.Band, 0xF6F6F2), (Hat.Band, 0xD0282C), (Hat.Band, 0xE0B040), (Hat.Cap, 0x1E2026), (Hat.Cap, 0xC8282C), (Hat.Cap, 0x2A5CB0), (Hat.Cap, 0xE884A8), (Hat.Conical, 0xE6D3A4) };
+        public static (int, int) Colors(Item it) => it.kind == Wear.Outfit ? (Sold[it.id].shirt, Sold[it.id].shirt2) : it.kind == Wear.Paddle ? SoldPaddle[it.id] : (SoldHat[it.id].Item2, SoldHat[it.id].Item2);
+        /// Mặc đồ đã mua lên người chơi; ô nào -1 thì giữ đồ cũ.
+        public static Look Wearing(int who, Look l, int[] wear, ref int face, ref int edge)
+        {
+            var was = (l.hat, l.hatCol); if (wear[0] >= 0) { l = Dress(who, Sold[wear[0]], out face, out edge); l.style = l.skirt && SoldStyle[wear[0]] == 1 ? 3 : SoldStyle[wear[0]]; l.hat = was.hat; }
+            if (wear[1] >= 0) (face, edge) = SoldPaddle[wear[1]]; if (wear[2] >= 0) (l.hat, l.hatCol) = SoldHat[wear[2]]; return l;
+        }
         // bộ riêng của từng người, theo thứ tự GameConfig.Roster
         static readonly int[] Signature = { 9, 1, 0, 3, 4, 5, 6, 7 };
 
@@ -30,11 +46,11 @@ namespace Pickle.View
             {
                 case 0: return new Look { skin = 0xCF9670, hair = 0x14100E, hat = Hat.Band, height = 1.03f, bulk = 1.05f };
                 case 1: return new Look { skin = 0xE0AC88, hair = 0x20140F, skirt = true, hat = Hat.Band, hairStyle = Hair.Pony, height = 0.955f };
-                case 2: return new Look { skin = 0xB97C56, hair = 0x17110F, height = 1.0f, bulk = 1.13f };
+                case 2: return new Look { skin = 0xB97C56, hair = 0x17110F, height = 1.0f, bulk = 1.10f, cut = 2 };
                 case 3: return new Look { skin = 0xE6B897, hair = 0x4A2C1C, skirt = true, hairStyle = Hair.Bun, height = 0.95f };
                 case 4: return new Look { skin = 0xC48A62, hair = 0x1A1512, hat = Hat.Cap, height = 0.99f, bulk = 0.97f };
                 case 5: return new Look { skin = 0xD8A17C, hair = 0x120E0D, skirt = true, hat = Hat.Cap, hairStyle = Hair.Pony, height = 0.965f };
-                case 6: return new Look { skin = 0xD3A07C, hair = 0x3A2A20, height = 1.05f, bulk = 1.06f };
+                case 6: return new Look { skin = 0xD3A07C, hair = 0x3A2A20, height = 1.05f, bulk = 1.04f, cut = 1 };
                 default: return new Look { skin = 0xCB946E, hair = 0x6A3B22, skirt = true, hairStyle = Hair.Pony, height = 0.94f };
             }
         }
@@ -42,7 +58,7 @@ namespace Pickle.View
         static Look Dress(int who, Kit k, out int face, out int edge)
         {
             var l = Body(who); l.shirt = k.shirt; l.shirt2 = k.shirt2; l.pants = k.pants; l.shoe = 0xF2F2EE; l.shoe2 = k.shoe2; l.hatCol = k.hat;
-            face = k.face; edge = k.edge; return l;
+            l.style = l.skirt ? new[] { 0, 3, 2 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 3] : new[] { 1, 2, 3, 0 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 4]; face = k.face; edge = k.edge; return l;
         }
         public static Look Own(int who, out int face, out int edge) => Dress(who, Kits[Signature[who]], out face, out edge);
 

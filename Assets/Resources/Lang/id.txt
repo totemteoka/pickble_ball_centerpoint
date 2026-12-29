@@ -1,0 +1,206 @@
+Journey|Petualangan
+Quick match|Main cepat
+Practice|Latihan
+Daily tasks|Tugas harian
+Shop|Toko
+Settings|Pengaturan
+Stage|Babak
+stars|bintang
+Big match|Laga besar
+Change team|Ganti tim
+Win the match|Menangkan laga
+Win by {0} or more|Menang selisih {0} atau lebih
+Concede at most {0}|Kebobolan maksimal {0}
+Hit {0} smashes|Lakukan {0} smash
+Hit {0} winners|Cetak {0} winner
+A rally of {0} shots|Reli {0} pukulan
+Aim training|Latihan bidik
+Smash training|Latihan smash
+Hit the ball into the ring. The closer, the more points.|Pukul bola ke lingkaran. Makin dekat, makin banyak poin.
+Smash the high balls into the ring. Smashes count double.|Smash bola tinggi ke lingkaran. Smash dihitung dua kali.
+Start|Mulai
+Best|Rekor
+Get gift|Ambil hadiah
+Come back tomorrow|Kembali besok
+Day {0}|Hari {0}
+Claim|Ambil
+Done|Tercapai
+Missed|Gagal
+Play {0} matches|Main {0} laga
+Win {0} matches|Menang {0} laga
+Score {0} in practice|Raih {0} poin saat latihan
+Earn {0} new stars|Dapatkan {0} bintang baru
+Outfits|Pakaian
+Paddles|Raket
+Hats|Topi
+Wearing|Dipakai
+Owned|Dimiliki
+Take off|Lepas
+Use|Pakai
+Buy|Beli
+coins|koin
+Need {0} more coins|Kurang {0} koin
+Score|Skor
+Seconds|Detik
+New record!|Rekor baru!
+Time!|Waktu habis!
+Next stage|Babak berikutnya
+Missed it|Meleset
+Aim at the ring|Bidik lingkaran
+Smash into the ring|Smash ke lingkaran
+Ocean|Samudra
+Lotus|Teratai
+Forest|Hutan
+Red star|Bintang merah
+Neon|Neon
+Lavender|Lavender
+Midnight|Tengah malam
+Royal gold|Emas kerajaan
+Sunny|Cerah
+Cherry|Ceri
+Mint|Mint
+Sky|Langit
+Volcano|Gunung api
+Violet|Ungu
+Carbon|Karbon
+Gold|Emas
+White band|Bando putih
+Red band|Bando merah
+Gold band|Bando emas
+Black cap|Topi hitam
+Red cap|Topi merah
+Blue cap|Topi biru
+Pink cap|Topi pink
+Conical hat|Caping
+Run|Lari
+Lob|Lob
+Soft|Pelan
+Drive|Keras
+shots|pukulan
+Hold: power. Slide: aim|Tahan: tenaga. Geser: bidik
+Aim|Bidik
+Hold: power. Left stick: aim|Tahan: tenaga. Stik kiri: bidik
+Play|Main
+Paused|Jeda
+Resume|Lanjutkan
+Quit match|Keluar laga
+Play again|Main lagi
+Menu|Menu
+Easy|Mudah
+Normal|Normal
+Pro|Pro
+Difficulty|Kesulitan
+Points to win|Poin untuk menang
+Auto-run|Lari otomatis
+Sound|Suara
+On|Nyala
+Off|Mati
+Language|Bahasa
+You win!|Kamu menang!
+You lose|Kamu kalah
+Longest rally|Reli terpanjang
+Watch AI|Tonton AI
+Masters exhibition|Laga ekshibisi master
+Choose team 1|Pilih tim 1
+Choose team 2|Pilih tim 2
+Team 1|Tim 1
+Team 2|Tim 2
+Smashes|Smash
+Winners|Winner
+Point!|Poin!
+Point to them|Poin untuk lawan
+Second server|Server kedua
+Side out|Pindah servis
+Your serve|Servismu
+SMASH|SMASH
+Cup|Piala
+PICKBALL CENTERPOINT CUP|PIALA PICKBALL CENTERPOINT
+Quarter-final|Perempat final
+Semi-final|Semifinal
+Final|Final
+Time of day|Waktu
+Court|Lapangan
+Beach|Pantai
+Arena|Arena
+Village|Desa
+Indoor|Dalam ruangan
+Morning|Pagi
+Sunset|Senja
+Night|Malam
+Play match|Main
+New cup|Piala baru
+Next round|Ronde berikutnya
+Bracket|Bagan
+Won|Menang
+Next match|Laga berikutnya
+points|poin
+CHAMPIONS!|JUARA!
+Your smashes|Smash kamu
+Your winners|Winner kamu
+Fastest shot|Pukulan tercepat
+Wins|Menang
+Streak|Beruntun
+Cups|Piala
+MATCH POINT|POIN PENENTU
+One point to win|Satu poin lagi menang
+Save this one|Selamatkan poin ini
+Choose players|Pilih pemain
+Change players|Ganti pemain
+Choose your player|Pilih pemainmu
+Choose your partner|Pilih rekanmu
+Choose opponent 1|Pilih lawan 1
+Choose opponent 2|Pilih lawan 2
+Ready to play|Siap main
+You|Kamu
+Partner|Rekan
+Opponent 1|Lawan 1
+Opponent 2|Lawan 2
+Speed|Kecepatan
+Power|Tenaga
+Control|Kontrol
+Back|Kembali
+Random|Acak
+Start match|Mulai laga
+{0} saves it!|{0} menyelamatkan bola!
+Hold, then release|Tahan, lalu lepas
+OUT|KELUAR
+IN|MASUK
+IN OR OUT?|MASUK ATAU KELUAR?
+NET|NET
+WINNER|WINNER
+KITCHEN|DAPUR
+TWO-BOUNCE RULE|ATURAN DUA PANTULAN
+SERVE OUT|SERVIS KELUAR
+SERVE SHORT|SERVIS PENDEK
+IN!|MASUK!
+OUT!|KELUAR!
+That was IN!|Itu MASUK!
+It hit the line!|Kena garis!
+Told you!|Kubilang juga apa!
+Oh come on…|Ah, masa…
+In, I swear!|Masuk, sumpah!
+Look at the mark!|Lihat bekasnya!
+See?|Tuh kan?
+Fine, fine…|Ya sudah…
+Clearly in!|Jelas masuk!
+It caught the line!|Menyentuh garis!
+Yes!|Ya!
+So close!|Nyaris!
+In by a mile!|Masuk jauh!
+Hey, ref!|Hei, wasit!
+Ha ha!|Ha ha!
+Next time!|Lain kali!
+That was OUT!|Itu KELUAR!
+Out by a foot!|Keluar sejengkal!
+Way out!|Jauh keluar!
+Get some glasses!|Pakai kacamata dong!
+Exactly!|Tepat!
+OK, it was in…|Oke, itu masuk…
+No way, out!|Tidak, keluar!
+I was right here!|Aku berdiri di sini!
+Eagle eyes!|Mata elang!
+I give up…|Aku menyerah…
+Out!|Keluar!
+Check the replay!|Cek tayangan ulang!
+Spot on!|Pas sekali!
+So unfair!|Tidak adil!
