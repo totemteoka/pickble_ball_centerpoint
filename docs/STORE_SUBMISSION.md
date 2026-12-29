@@ -117,6 +117,9 @@ Trong `store_screenshots/`, chụp từ chính game, giao diện tiếng Anh.
 |---|---|---|
 | `iphone_6.9_landscape` | 2868 x 1320 | App Store, iPhone 6.9" |
 | `iphone_6.9_portrait` | 1320 x 2868 | App Store, iPhone 6.9", ảnh dọc thêm |
+| `iphone_6.3_landscape` | 2622 x 1206 | App Store, iPhone 6.1"/6.3" (ô medium display) |
+| `iphone_6.3_portrait` | 1206 x 2622 | như trên, ảnh dọc |
+| `iphone_duo` | 2853 x 2007 | App Store, iPhone Duo |
 | `ipad_13` | 2752 x 2064 | App Store, iPad 13" |
 | `google_play` | 1920 x 1080 | Google Play, điện thoại và máy tính bảng |
 | `icon_1024.png` | 1024 x 1024, không trong suốt | App Store (đã nằm sẵn trong app) |
