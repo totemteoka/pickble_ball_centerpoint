@@ -111,6 +111,7 @@ namespace Pickle.EditorTools
             AssetDatabase.SaveAssets();
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, locationPathName = path }); Debug.Log($"[BUILD] {t} {r.summary.result} {r.summary.totalSize / 1048576}MB lỗi={r.summary.totalErrors} {r.summary.totalTime.TotalSeconds:0}s");
             if (other) { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id); PlayerSettings.Android.bundleVersionCode = BuildNo; AssetDatabase.SaveAssets(); }
+            if (t == BuildTarget.Android) { PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = ""; AssetDatabase.SaveAssets(); }   // không để lại đường dẫn khoá trong cấu hình
             if (r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
             if (t == BuildTarget.iOS) { var pl = path + "/Info.plist"; var x = File.ReadAllText(pl); if (!x.Contains("ITSAppUsesNonExemptEncryption")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>ITSAppUsesNonExemptEncryption</key>\n    <false/>")); }
         }
