@@ -30,16 +30,23 @@ namespace Pickle.View
             new Kit(0xF7C1D6, 0x6DB56A, 0xF8F4EE, 0x6DB56A, 0x6DB56A, 0xF7C1D6, 0x6DB56A), new Kit(0x18B5C8, 0xFFE04A, 0x0D4F78, 0xFFE04A, 0xFFE04A, 0x18B5C8, 0xFFE04A), new Kit(0xB4481E, 0xF2B233, 0x3A241A, 0xF2B233, 0xF2B233, 0xB4481E, 0xF2B233), new Kit(0xDDF1FA, 0x3E74C4, 0x1E3560, 0x8CC8F0, 0x3E74C4, 0xDDF1FA, 0x3E74C4),
             // quà sự kiện: năm mới, Tết, hè, Giáng sinh
             new Kit(0x161A3A, 0xE8C050, 0x101226, 0xE8C050, 0xE8C050, 0x161A3A, 0xE8C050), new Kit(0xC8141E, 0xF6C840, 0xF3E6C8, 0xF6C840, 0xF6C840, 0xC8141E, 0xF6C840), new Kit(0xFF8A3C, 0x20C4C0, 0x187A9A, 0x20C4C0, 0x20C4C0, 0xFF8A3C, 0x20C4C0), new Kit(0xC4161E, 0xF8F6F0, 0xC4161E, 0xF8F6F0, 0xC4161E, 0x1E7A3C, 0xF8F6F0),
+            // áo in hoạ tiết, theo thứ tự ShirtArt
+            new Kit(0x0F4C5C, 0x2E9E6B, 0xF3EBD8, 0xFF6F91, 0xF3EBD8, 0x0F4C5C, 0xFF6F91), new Kit(0x6F7F4A, 0x3E4A2A, 0x2E3324, 0x9AA66A, 0x3E4A2A, 0x3E4A2A, 0xD8CFA0), new Kit(0x2A6F7F, 0xC8442E, 0x2A3E4A, 0xF29A3A, 0xFBF1DC, 0x2A6F7F, 0xF6D27A), new Kit(0x1C1E24, 0xF6F6F2, 0x1C1E24, 0xE03A3A, 0xE03A3A, 0x1C1E24, 0xF6F6F2),
+            new Kit(0x20307A, 0xF8D33A, 0x141C44, 0xF8D33A, 0xF8D33A, 0x20307A, 0xF8D33A), new Kit(0x141040, 0x2E9ED8, 0x141030, 0xB06AF0, 0xB06AF0, 0x141040, 0xB06AF0), new Kit(0xF9DCE6, 0xE8769C, 0xFFFFFF, 0xE8769C, 0xFFFFFF, 0xE8769C, 0xFFFFFF), new Kit(0x4A1E6A, 0xF8B43C, 0x2A1240, 0xF2643C, 0xF8B43C, 0x4A1E6A, 0xF8B43C),
         };
-        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1, 3, 2, 3, 2, 3, 2, 2, 3 };
-        static readonly (int, int)[] SoldPaddle = { (0xF6C22E, 0xFFFFFF), (0xD8264A, 0xFFD8E0), (0x5CD0A8, 0xF4FFFA), (0x3C9CE8, 0xFFFFFF), (0xE8501C, 0x241410), (0x7A3CC8, 0xE8D8FF), (0x1C1E22, 0x9AA2AC), (0xE0B030, 0x3A2A0C) };
-        static readonly (Hat, int)[] SoldHat = { (Hat.Band, 0xF6F6F2), (Hat.Band, 0xD0282C), (Hat.Band, 0xE0B040), (Hat.Cap, 0x1E2026), (Hat.Cap, 0xC8282C), (Hat.Cap, 0x2A5CB0), (Hat.Cap, 0xE884A8), (Hat.Conical, 0xE6D3A4) };
-        public static (int, int) Colors(Item it) => it.kind == Wear.Outfit ? (Sold[it.id].shirt, Sold[it.id].shirt2) : it.kind == Wear.Paddle ? SoldPaddle[it.id] : (SoldHat[it.id].Item2, SoldHat[it.id].Item2);
+        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1, 3, 2, 3, 2, 3, 2, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0 };
+        static readonly (int, int)[] SoldPaddle = { (0xF6C22E, 0xFFFFFF), (0xD8264A, 0xFFD8E0), (0x5CD0A8, 0xF4FFFA), (0x3C9CE8, 0xFFFFFF), (0xE8501C, 0x241410), (0x7A3CC8, 0xE8D8FF), (0x1C1E22, 0x9AA2AC), (0xE0B030, 0x3A2A0C), (0xF0506A, 0x1F6A34), (0x5E9E3A, 0xE8F2B0), (0xF2A81E, 0x3A240A), (0x10163E, 0xFFE9A8), (0xF2F6FA, 0x3C8CF0), (0x1E4E86, 0x3C86B8), (0xF08A24, 0x16171B), (0xE83A7E, 0xF6E6EE) };
+        // giày: kiểu, thân, viền, tất
+        static readonly (int m, int up, int trim, int sock)[] SoldShoe = { (0, 0xFAFAF7, 0x2F7ED8, 0xFFFFFF), (1, 0xF2EDE2, 0xE8743A, 0xFFFFFF), (2, 0xC8282C, 0xF6F6F2, 0xF6F6F2), (3, 0x7A6AE0, 0xC8C0FF, 0x7A6AE0), (4, 0x1E2028, 0xB8FF2E, 0x1E2028), (5, 0xF4EAD2, 0x2E6B46, 0xF4EAD2), (6, 0xFAFAF7, 0x17181C, 0xFFFFFF), (7, 0xE8B93A, 0xFFF2B8, 0x2A2118) };
+        static readonly (int, int)[] SoldExtra = { (0x15161A, 0x3C5878), (0x2A2420, 0xD8E8F0), (0xF08A24, 0xF8C050), (0x24262C, 0xFFFFFF), (0x24262C, 0x3C8CF0), (0xF0BE3C, 0xFFF0B0), (0x26282E, 0xE8505A), (0xFFFFFF, 0xBFE0F8) }, MoveCol = { (0xE8505A, 0xFFFFFF), (0x3C8CF0, 0xF6CF3A), (0x8FD0F4, 0xFFFFFF), (0xF06A90, 0xFFD8E4), (0x6E54B0, 0xE8D8FF), (0xF29A3A, 0xE05AC0), (0xD8432E, 0xF6CF3A), (0x24262C, 0xF29A3A) };
+        static readonly (Hat, int)[] SoldHat = { (Hat.Band, 0xF6F6F2), (Hat.Band, 0xD0282C), (Hat.Band, 0xE0B040), (Hat.Cap, 0x1E2026), (Hat.Cap, 0xC8282C), (Hat.Cap, 0x2A5CB0), (Hat.Cap, 0xE884A8), (Hat.Conical, 0xE6D3A4),
+            (Hat.Visor, 0xF6F6F2), (Hat.Back, 0x2E6B46), (Hat.Bucket, 0xE8D9B0), (Hat.Cat, 0x2A2A30), (Hat.Bunny, 0xFFFFFF), (Hat.Flower, 0xF78FB0), (Hat.Pickle, 0x6FA83A), (Hat.Crown, 0xF0BE3C) };
+        public static (int, int) Colors(Item it) => it.kind == Wear.Outfit ? (Sold[it.id].shirt, Sold[it.id].shirt2) : it.kind == Wear.Paddle ? SoldPaddle[it.id] : it.kind == Wear.Shoes ? (SoldShoe[it.id].up, SoldShoe[it.id].trim) : it.kind == Wear.Extra ? SoldExtra[it.id] : it.kind == Wear.Move ? MoveCol[it.id] : (SoldHat[it.id].Item2, SoldHat[it.id].Item2);
         /// Mặc đồ đã mua lên người chơi; ô nào -1 thì giữ đồ cũ.
         public static Look Wearing(int who, Look l, int[] wear, ref int face, ref int edge)
         {
-            var was = (l.hat, l.hatCol); if (wear[0] >= 0) { l = Dress(who, Sold[wear[0]], out face, out edge); l.style = l.skirt && SoldStyle[wear[0]] == 1 ? 3 : SoldStyle[wear[0]]; (l.hat, l.hatCol) = was; if (wear[0] == 15) { l.hat = Hat.Santa; l.hatCol = 0xC4161E; l.longSleeve = true; l.longPants = !l.skirt; } }
-            if (wear[1] >= 0) (face, edge) = SoldPaddle[wear[1]]; if (wear[2] >= 0) (l.hat, l.hatCol) = SoldHat[wear[2]]; return l;
+            var was = (l.hat, l.hatCol); if (wear[0] >= 0) { l = Dress(who, Sold[wear[0]], out face, out edge); l.style = l.skirt && SoldStyle[wear[0]] == 1 ? 3 : SoldStyle[wear[0]]; (l.hat, l.hatCol) = was; if (wear[0] == 15) { l.hat = Hat.Santa; l.hatCol = 0xC4161E; l.longSleeve = true; l.longPants = !l.skirt; } if (wear[0] >= 16) l.print = wear[0] - 16; }
+            if (wear[1] >= 0) { (face, edge) = SoldPaddle[wear[1]]; l.art = wear[1]; } if (wear[3] >= 0) { var s = SoldShoe[wear[3]]; l.shoeModel = s.m; l.shoe = s.up; l.shoe2 = s.trim; l.sock = s.sock; } if (wear[4] >= 0) l.extra = wear[4]; if (wear[2] >= 0) (l.hat, l.hatCol) = SoldHat[wear[2]]; return l;
         }
         /// Trời tuyết: áo dài tay và mũ len, dịp Giáng sinh thì mũ ông già Noel.
         public static Look Warm(Look l, Fest f) { l.longSleeve = true; l.longPants = !l.skirt; l.hat = f == Fest.Christmas ? Hat.Santa : Hat.Beanie; l.hatCol = f == Fest.Christmas ? 0xC4161E : l.shirt2; return l; }
@@ -75,7 +82,8 @@ namespace Pickle.View
         static Look Dress(int who, Kit k, out int face, out int edge)
         {
             var l = Body(who); l.shirt = k.shirt; l.shirt2 = k.shirt2; l.pants = k.pants; l.shoe = 0xF2F2EE; l.shoe2 = k.shoe2; l.hatCol = k.hat;
-            l.style = l.skirt ? new[] { 0, 3, 2 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 3] : new[] { 1, 2, 3, 0 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 4]; face = k.face; edge = k.edge; return l;
+            l.style = l.skirt ? new[] { 0, 3, 2 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 3] : new[] { 1, 2, 3, 0 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 4]; face = k.face; edge = k.edge;
+            int n = System.Math.Max(0, System.Array.IndexOf(Kits, k)); l.art = 100 + n % 4; l.shoeModel = new[] { 0, 5, 1, 0, 2, 6 }[n % 6]; if (l.shoeModel == 6) l.shoe2 = 0x1C1E24; if (who == 2) l.extra = (int)Extra.Sleeve; else if (who == 6) l.extra = (int)Extra.Glasses; else if (who == 7) l.extra = (int)Extra.Knee; return l;
         }
         public static Look Own(int who, out int face, out int edge) => Dress(who, Kits[KitOf(who)], out face, out edge);
 

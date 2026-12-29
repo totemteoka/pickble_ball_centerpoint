@@ -48,7 +48,8 @@ namespace Pickle
     public static class Paddles
     {
         public static readonly string[] Names = { "Power", "Spin", "Control" }; public const int Max = 5;
-        static readonly int[][] Stat = { new[] { 1, 0, 1 }, new[] { 2, 0, 0 }, new[] { 0, 1, 2 }, new[] { 1, 2, 0 }, new[] { 4, 1, 0 }, new[] { 0, 4, 2 }, new[] { 3, 2, 2 }, new[] { 3, 3, 3 } };
+        static readonly int[][] Stat = { new[] { 1, 0, 1 }, new[] { 2, 0, 0 }, new[] { 0, 1, 2 }, new[] { 1, 2, 0 }, new[] { 4, 1, 0 }, new[] { 0, 4, 2 }, new[] { 3, 2, 2 }, new[] { 3, 3, 3 },
+            new[] { 2, 1, 1 }, new[] { 1, 1, 3 }, new[] { 1, 3, 1 }, new[] { 2, 3, 1 }, new[] { 2, 2, 3 }, new[] { 2, 4, 1 }, new[] { 5, 1, 1 }, new[] { 1, 3, 4 } };
         static readonly int[] Plain = new int[3]; public static int[] Of(int id) => id >= 0 && id < Stat.Length ? Stat[id] : Plain;
         /// Xoáy làm người đỡ quả tiếp theo dễ hỏng tay hơn.
         public static void Apply(int id, Skill s) { var p = Of(id); s.pace *= 1 + 0.008f * p[0]; s.spin += 0.025f * p[1]; s.sloppy *= 1 - 0.018f * p[2]; }

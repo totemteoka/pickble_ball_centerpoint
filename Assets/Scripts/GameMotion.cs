@@ -47,6 +47,18 @@ namespace Pickle
             }
         }
 
+        /// Chụp từng món trong cửa hàng trên một nam và một nữ, đúng khung ảnh người chơi thấy.
+        IEnumerator Gears()
+        {
+            System.IO.Directory.CreateDirectory("Logs/gear"); screen = "shop"; string want = Environment.GetEnvironmentVariable("GEAR") ?? ""; int keep = youAre; var tex = new Texture2D(512, 744, TextureFormat.RGB24, false);
+            foreach (int who in new[] { 4, 1 }) foreach (var it in Progress.Shop)
+            {
+                if (want != "" && !want.Contains(it.kind.ToString())) continue; youAre = who; for (int k = 0; k < prog.wear.Length; k++) prog.wear[k] = -1;
+                TryOn(it); for (int f = 0; f < (it.kind == Wear.Move ? 70 : 8); f++) { FitPose(1 / 60f); fitRig.Tick(1 / 60f); } yield return null; fitCam.Render(); RenderTexture.active = fitting; tex.ReadPixels(new Rect(0, 0, 512, 744), 0, 0); RenderTexture.active = null; System.IO.File.WriteAllBytes($"Logs/gear/{(who == 1 ? "F" : "M")}_{(int)it.kind}_{it.id:00}.png", tex.EncodeToPNG());
+            }
+            youAre = keep; yield return null;
+        }
+
         /// Kết thúc trận ngay để xem đội thua đi ra.
         IEnumerator Leave(Action<string> snap)
         {
@@ -106,6 +118,7 @@ namespace Pickle
         IEnumerator Motion(Action<string> snap)
         {
             if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "gear") { yield return Gears(); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "look") { yield return Looks(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "leave") { yield return Leave(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "wide") { yield return Wide(snap, 60); yield break; }

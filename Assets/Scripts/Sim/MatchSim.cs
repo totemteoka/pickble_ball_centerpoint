@@ -39,6 +39,7 @@ namespace Pickle
         public Vector3 contactPos;
         public bool backhand;
         public float recover;
+        public bool dive;               // bóng xa hoặc thấp quá tầm: bay người cứu
         public bool volley;             // đang vung cú vô-lê: chân không được vào bếp
         public float outFor = 9;        // hai chân đã ở ngoài bếp được bao lâu
         public float momentum;          // còn đà sau cú vô-lê: bước vào bếp là lỗi
@@ -463,7 +464,7 @@ namespace Pickle
         {
             var s = path[idx + ahead];
             a.swinging = true; a.swingTime = 0; a.contactIn = ahead * Dt; a.contactPos = s.pos;
-            a.volley = s.bounces == 0;
+            a.volley = s.bounces == 0; { var feet = a.pos + Vector2.ClampMagnitude(a.vel, 4f) * a.contactIn; float far = (new Vector2(s.pos.x, s.pos.z) - feet).magnitude; a.dive = !drill && s.pos.y < 1.15f && a.contactIn > 0.16f && far > 1.12f && Mathf.Abs(s.pos.z) > Court.Kitchen; }
             a.shot = shot == Shot.Drive && CanSmash(a, s) ? Shot.Smash : shot;
             a.backhand = (s.pos.x - a.pos.x) * Court.RightX(a.team) < -0.08f && s.pos.y < 1.6f;
         }

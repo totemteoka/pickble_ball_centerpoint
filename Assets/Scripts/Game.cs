@@ -229,7 +229,7 @@ namespace Pickle
         {
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
-            if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
+            FitTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
             if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; sim.autoRun = autoRun || two; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp, inp2); if (s != sim) break; Record(); inp.released = inp2.released = -1; }
             Present(); ShowWind(); Tips(inp);
@@ -298,6 +298,9 @@ namespace Pickle
             float want = walkV[i].magnitude > 0.25f ? Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg : r.yaw; r.yaw = Mathf.SmoothDampAngle(r.yaw, want, ref yawV[i], 0.28f, 240, Mathf.Max(dt, 0.0001f)); return true;
         }
 
+        readonly bool[] star = new bool[4];
+        /// Điệu ăn mừng: bạn theo món đã chọn, người khác mỗi người một điệu quen.
+        int MoveOf(int i) => i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
         readonly float[] fiveT = new float[2];
         /// Thắng trận: hai đồng đội chạy lại đập tay rồi quay ra khán giả ăn mừng.
         bool Meet(int i, Agent a, HumanRig r, float dt)
@@ -332,11 +335,12 @@ namespace Pickle
                 bool won = sim.phase == Phase.MatchOver ? sim.drill || sim.rules.Winner == a.team : lastWinner == a.team;
                 r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f || heldResult != null ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
                 if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) { r.gesture = won ? (fiveT[a.team] > 0.62f ? 0 : 4) : gone ? 0 : i % 2; if (!won && sim.phaseTime >= 0.35f) r.mood = Mood.Sad; } else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
+                if (r.mood == Mood.Ready) star[i] = false; else if (won && !sim.disputing) { bool end = sim.phase == Phase.MatchOver && !sim.drill; if (end ? fiveT[a.team] > 0.62f : lastHitter == i && lastFault == "WINNER" && sim.phase == Phase.PointOver) star[i] = true; if (star[i]) { r.mood = Mood.Happy; r.gesture = HumanRig.Cheers + MoveOf(i); } }
                 if (sim.disputing && sim.phase == Phase.PointOver && sim.phaseTime > 0.35f && sim.phaseTime < MatchSim.Verdict + 0.4f)
                 {   // nhìn đối phương khi cãi, người ở chỗ bóng rơi thì cúi chỉ xuống sân
                     bool rep = sim.speaker[a.team] == i, at = !rep && a.team != sim.disputeHitter; r.mood = Mood.Argue; r.spot = sim.disputeSpot; r.pointing = at; var foeAt = rigs[sim.speaker[1 - a.team]].pos; r.lookAt = at && Mathf.Repeat(sim.phaseTime, 1.6f) < 1f ? sim.disputeSpot : new Vector3(foeAt.x, 1.5f, foeAt.y);
                 }
-                if (a.swinging && !wasSwing[i]) { r.Volley = a.volley; r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
+                if (a.swinging && !wasSwing[i]) { r.Volley = a.volley; r.Diving = a.dive; r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
                 else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn + MatchSim.Dt - acc); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }
             if (heldResult == null) { shownScore[0] = sim.rules.score[0]; shownScore[1] = sim.rules.score[1]; shownServe = sim.rules.servingTeam; shownNo = sim.rules.serverNumber; } if (sim.coach) hud.CoachBoard(sim.coachGood, sim.coachTries, sim.coachTest ? Lesson.TestBalls - sim.coachTries : Mathf.Max(0, Lesson.Need - sim.coachGood)); else if (sim.drill) hud.DrillBoard(sim.drillScore, Mathf.CeilToInt(sim.drillLeft), sim.drillCombo); else { hud.Score(shownScore[0], shownScore[1], shownServe, shownNo); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount); }

@@ -58,15 +58,29 @@ namespace Pickle
             hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.DrillResult(n, prog.best[drill], fresh); hud.Prize("+" + pay + " " + Lang.T("coins")); StartCoroutine(ResultSoon());
         }
 
-        /// Chụp nhân vật của bạn mặc thử món đang chọn.
+        HumanRig fitRig; Camera fitCam; Wear fitKind; float fitT; const int FitLayer = 31;
+        /// Nhân vật của bạn mặc thử món đang chọn, đứng xoay nhẹ và làm mẫu điệu ăn mừng.
         Texture TryOn(Item it)
         {
-            var w = (int[])prog.wear.Clone(); w[(int)it.kind] = it.id; var look = Wardrobe.Own(youAre, out int face, out int edge); look = Wardrobe.Wearing(youAre, look, w, ref face, ref edge); var o = new Vector3(0, -220, 0);
-            var c = new GameObject("FitCam").AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.10f, 0.33f, 0.50f); c.fieldOfView = it.kind == Wear.Hat ? 17 : 30; c.nearClipPlane = 0.2f; c.farClipPlane = 9; var d = c.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
-            var r = HumanRig.Create("fit", look, null, face, edge); r.pos = new Vector2(0, 0); r.yaw = 160; r.mood = Mood.Ready; r.lookAt = new Vector3(0.4f, 1.5f, -6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f);
-            r.transform.position += o; float y = (it.kind == Wear.Hat ? 1.55f : 0.93f) * look.height; c.transform.SetPositionAndRotation(o + new Vector3(0, y + 0.1f, -4.1f), Quaternion.Euler(1.5f, 0, 0));
-            if (!fitting || !fitting.IsCreated()) fitting = new RenderTexture(512, 744, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; c.targetTexture = fitting; c.Render(); c.targetTexture = null;
-            foreach (var m in r.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in r.GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); DestroyImmediate(r.gameObject); DestroyImmediate(c.gameObject); return fitting;
+            var w = (int[])prog.wear.Clone(); w[(int)it.kind] = it.id; EndFit(); var look = Wardrobe.Own(youAre, out int face, out int edge); look = Wardrobe.Wearing(youAre, look, w, ref face, ref edge);
+            fitKind = it.kind; fitT = 0; fitCam = new GameObject("FitCam").AddComponent<Camera>(); fitCam.enabled = false; fitCam.clearFlags = CameraClearFlags.SolidColor; fitCam.backgroundColor = new Color(0.10f, 0.33f, 0.50f); fitCam.nearClipPlane = 0.2f; fitCam.farClipPlane = 9; fitCam.cullingMask = 1 << FitLayer; var d = fitCam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
+            var r = fitRig = HumanRig.Create("fit", look, null, face, edge); r.pos = FitAt; r.yaw = 160; r.mood = Mood.Ready; r.gesture = HumanRig.Cheers + it.id; r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f, FitAt.y - 6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f); foreach (var t in r.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = FitLayer;
+            if (!fitting || !fitting.IsCreated()) fitting = new RenderTexture(512, 744, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; fitCam.targetTexture = fitting; FitPose(0, true); fitCam.Render(); return fitting;
         }
+        static readonly Vector2 FitAt = new Vector2(0, -420);
+        void EndFit()
+        {
+            if (fitCam) { fitCam.targetTexture = null; Destroy(fitCam.gameObject); fitCam = null; } if (!fitRig) return;
+            foreach (var m in fitRig.GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in fitRig.GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); fitRig.gameObject.SetActive(false); Destroy(fitRig.gameObject); fitRig = null;
+        }
+        void FitPose(float dt, bool snap = false)
+        {
+            var r = fitRig; fitT += dt; float H = r.transform.localScale.x, sway = Mathf.Sin(fitT * 0.8f); bool feet = fitKind == Wear.Shoes, bat = fitKind == Wear.Paddle, head = fitKind == Wear.Hat, move = fitKind == Wear.Move;
+            r.mood = move && fitT > 0.4f && fitT % 4.4f > 0.4f ? Mood.Happy : Mood.Ready; r.yaw = move ? 170 : 162 + sway * (feet ? 34 : 24); r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f * H, FitAt.y - 6);
+            var at = new Vector3(FitAt.x, (feet ? 0.16f : head ? 1.60f : bat ? 1.06f : 0.86f) * H, FitAt.y); if (bat && r.paddle) at = Vector3.Lerp(at, r.paddle.TransformPoint(new Vector3(0, -0.18f, 0)), 0.8f);
+            fitCam.fieldOfView = feet ? 16 : head ? 13 : bat ? 14 : move ? 36 : 30; float tilt = feet ? 20 : 2; var q = Quaternion.Euler(tilt, 0, 0); fitCam.transform.SetPositionAndRotation(at + Vector3.up * (feet || head || bat ? 0 : 0.06f) - q * Vector3.forward * 4.1f, q);
+        }
+        /// Mỗi khung hình vẽ lại người mẫu khi trang cửa hàng đang mở.
+        void FitTick() { if (!fitRig) return; if (screen != "shop" && screen != "fest") { EndFit(); return; } FitPose(Time.unscaledDeltaTime); fitCam.enabled = true; }
     }
 }

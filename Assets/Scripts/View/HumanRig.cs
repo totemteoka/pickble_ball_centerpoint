@@ -48,7 +48,7 @@ namespace Pickle.View
             r.smr = HB.Build(look, g.transform, out r.b);
             r.fem = look.skirt ? 1 : 0;
             r.seed = name.GetHashCode() % 97 * 0.37f;
-            if (paddleFace >= 0) r.paddle = HB.Paddle(r.b[HB.HaR], paddleFace, paddleEdge).transform;
+            if (paddleFace >= 0) r.paddle = HB.Paddle(r.b[HB.HaR], paddleFace, paddleEdge, look.art).transform;
             return r;
         }
 
