@@ -33,6 +33,8 @@ namespace Pickle
         public int Receiver => singles ? 0 : ServeFromRight ? rightPlayer[ReceivingTeam] : 1 - rightPlayer[ReceivingTeam];
         public bool VolleyAllowed => hitCount >= 3;
 
+        /// Trận nửa sân 7–11: đánh thẳng trên nửa sân bên phải, pha nào cũng có điểm.
+        public bool seven; public bool In(Vector3 p) => Court.InBounds(p) && (!seven || p.x >= -Court.BallR);
         public void BeginRally() { hitCount = 0; lastTeam = -1; bounces = 0; }
 
         /// Trả về lỗi của chính người đánh (nếu có).
@@ -63,12 +65,13 @@ namespace Pickle
                 }
                 return -1;
             }
-            if (!Court.InBounds(p)) { fault = Fault.Out; return lastTeam; }
+            if (!In(p)) { fault = Fault.Out; return lastTeam; }
             return -1;
         }
 
         public RallyResult EndRally(int winner)
         {
+            if (seven) { score[winner]++; return RallyResult.Point; }
             if (winner == servingTeam)
             {
                 score[winner]++; if (singles) return RallyResult.Point;
@@ -92,6 +95,7 @@ namespace Pickle
         {
             get
             {
+                if (seven) return score[0] >= 7 ? 0 : score[1] >= 11 ? 1 : -1;
                 for (int t = 0; t < 2; t++)
                     if (score[t] >= target && score[t] - score[1 - t] >= 2) return t;
                 return -1;

@@ -72,7 +72,7 @@ namespace Pickle
         void Finish(bool win)
         {
             int a = sim.rules.score[0], b = sim.rules.score[1], mode = 0;
-            if (drill >= 0) { FinishDrill(); return; }
+            if (sim.coach) { FinishCoach(); return; } if (sim.pro != null) { FinishPro(win); return; } if (drill >= 0) { FinishDrill(); return; }
             if (watch) { Confetti.Burst(transform, 7); hud.Result(win, a, b, 4, smashes, winners, fastest * 3.6f, sim.longestRally, Team(win ? 0 : 1)); StartCoroutine(ResultSoon()); return; }
             PlayerPrefs.SetInt("games", PlayerPrefs.GetInt("games", 0) + 1); PlayerPrefs.SetInt("wins", PlayerPrefs.GetInt("wins", 0) + (win ? 1 : 0)); PlayerPrefs.SetInt("streak", win ? PlayerPrefs.GetInt("streak", 0) + 1 : 0);
             if (inCup) { mode = 1; if (win) { mode = 2; if (cup.Win(a, b)) { mode = 3; cup = null; PlayerPrefs.SetInt("cups", PlayerPrefs.GetInt("cups", 0) + 1); } PlayerPrefs.SetString("cup", cup == null ? "" : cup.Pack()); } }
@@ -86,9 +86,9 @@ namespace Pickle
 
         void NewMatch(bool isDemo, int seed = 0)
         {
-            demo = isDemo; if (drill >= 0 && !isDemo) cast = new[] { youAre, mateOf, Coach(), Coach(1) }; MakePlayers(); int rd = cup != null ? cup.Now : 2; var st = stage >= 0 && !isDemo ? Career.Get(stage, youAre, mateOf) : null; if (st != null) Place(st.venue, st.time); else if (inCup) Place(GameConfig.CupVenues[rd], rd); else Place(court, tod); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; sim = new MatchSim(st != null ? st.target : cm ? cup.Target : points, isDemo ? Level.Normal : drill >= 0 ? Level.Normal : st != null ? st.level : watch ? Level.Pro : cm ? cup.LevelFor(level) : level, !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, System.Array.ConvertAll(cast, c => watch && !isDemo ? Skill.Master(GameConfig.Roster[c]) : Skill.Of(GameConfig.Roster[c], one && !isDemo)), watch && !isDemo, one && !isDemo) { onEvent = OnEvent, autoRun = autoRun, drama = !isDemo }; heldResult = null; if (drill >= 0 && !isDemo) { sim.BeginDrill(drill == 1); } if (sim.drill || sim.singles) { rigs[1].gameObject.SetActive(false); rigs[3].gameObject.SetActive(false); }
+            demo = isDemo; if (drill >= 0 && !isDemo) cast = new[] { youAre, mateOf, Coach(), Coach(1) }; MakePlayers(); int rd = cup != null ? cup.Now : 2; var st = stage >= 0 && !isDemo ? Career.Get(stage, youAre, mateOf) : null; if (st != null) Place(st.venue, st.time); else if (inCup) Place(GameConfig.CupVenues[rd], rd); else Place(court, tod); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; var sk = System.Array.ConvertAll(cast, c => watch && !isDemo ? Skill.Master(GameConfig.Roster[c]) : Skill.Of(GameConfig.Roster[c], one && !isDemo)); if (!isDemo && !watch) for (int i = 0; i < sk.Length; i++) if (i == 0 || sk[i].alt) Training.Apply(prog, sk[i]); sim = new MatchSim(st != null ? st.target : cm ? cup.Target : points, isDemo ? Level.Normal : drill >= 0 ? Level.Normal : st != null ? st.level : watch ? Level.Pro : cm ? cup.LevelFor(level) : level, !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, sk, watch && !isDemo, one && !isDemo) { onEvent = OnEvent, autoRun = autoRun, drama = !isDemo }; heldResult = null; if (drill == CoachDrill && !isDemo) sim.BeginCoach(lessonAt); else if (drill == ProRun && !isDemo) sim.BeginPro(proAt); else if (drill >= 0 && !isDemo) sim.BeginDrill(drill == 1); if (sim.drill && !sim.coach && sim.pro == null || sim.singles) { rigs[1].gameObject.SetActive(false); rigs[3].gameObject.SetActive(false); } else if (sim.drill && sim.pro != null) { rigs[3].gameObject.SetActive(false); if (sim.Wall) rigs[2].gameObject.SetActive(false); }
             acc = 0; hold = 0; heldBtn = -1; Remember(); for (int i = 0; i < 4; i++) { rigs[i].pos = sim.agents[i].pos; rigs[i].vel = Vector2.zero; rigs[i].Teleport(); wasSwing[i] = turned[i] = false; away[i] = 0; rigs[i].CancelSwing(); }
-            hud.Watching(watch && !isDemo); hud.HideMessage(); trail.Clear(); lastWinner = -1; smashBall = false; world.SetScore(0, 0); if (drill >= 0 && !isDemo) { opening = false; hud.Message(drill == 1 ? "Smash into the ring" : "Aim at the ring", "", Color.white, 2.2f); }
+            hud.Watching(watch && !isDemo); hud.HideMessage(); trail.Clear(); lastWinner = -1; smashBall = false; world.SetScore(0, 0); if (drill >= 0 && !isDemo) { opening = false; if (!sim.coach && sim.pro == null) hud.Message(drill == 1 ? "Smash into the ring" : "Aim at the ring", "", Color.white, 2.2f); }
         }
 
         void MakeCamera()
@@ -148,7 +148,7 @@ namespace Pickle
             {
                 case EvKind.Hit:
                     lastHitter = e.agent; if (e.agent == 0 || watch) { fastest = Mathf.Max(fastest, sim.ballVel.magnitude); if (e.shot == Shot.Smash) smashes++; }
-                    rigs[e.agent].Struck(e.pos); wasSwing[e.agent] = false; sfx.Hit(e.shot, e.strength); spin = Random.onUnitSphere * (300 + e.strength * 700); bool sm = e.shot == Shot.Smash; if (sm) { shake = e.agent == 0 ? 1.5f : 1f; Burst(e.pos, true); smashBall = true; if (!demo) { hud.Smash(e.team == 0, sim.ballVel.magnitude * 3.6f); slowUntil = Time.unscaledTime + 0.13f; } } else smashBall = false; trail.startWidth = sm ? 0.22f : 0.10f; trail.time = sm ? 0.42f : 0.16f; trail.startColor = sm ? new Color(1f, 0.55f, 0.15f, 1) : Color.white; trail.endColor = sm ? new Color(1f, 0.25f, 0.05f, 0) : new Color(1, 1, 1, 0); if (e.agent == 0 && !watch && !demo && !shooting && e.shot == Shot.Smash) Haptic(); break;
+                    rigs[e.agent].Struck(e.pos); wasSwing[e.agent] = false; sfx.Hit(e.shot, e.strength); spin = Random.onUnitSphere * (300 + e.strength * 700); bool sm = e.shot == Shot.Smash; if (sm) { shake = e.agent == 0 ? 1.5f : 1f; Burst(e.pos, true); smashBall = true; if (!demo && !sim.Wall) { hud.Smash(e.team == 0, sim.ballVel.magnitude * 3.6f); slowUntil = Time.unscaledTime + 0.13f; } } else smashBall = false; trail.startWidth = sm ? 0.22f : 0.10f; trail.time = sm ? 0.42f : 0.16f; trail.startColor = sm ? new Color(1f, 0.55f, 0.15f, 1) : Color.white; trail.endColor = sm ? new Color(1f, 0.25f, 0.05f, 0) : new Color(1, 1, 1, 0); if (e.agent == 0 && !watch && !demo && !shooting && e.shot == Shot.Smash) Haptic(); break;
                 case EvKind.Save: if (GameConfig.ShowSaves && !demo) hud.Toast(string.Format(Lang.T("{0} saves it!"), Lang.T(GameConfig.Roster[cast[e.agent]].name))); break;
                 case EvKind.Bounce: sfx.Bounce(e.strength); ringPulse = 0; if (smashBall) { smashBall = false; Burst(e.pos, false); shake = Mathf.Max(shake, 0.7f); } break;
                 case EvKind.Net: sfx.Net(); world.ShakeNet(); break;
@@ -161,6 +161,7 @@ namespace Pickle
                     Announce(e); break;
                 case EvKind.Drill:
                     if (e.strength > 0) { hud.Toast("+" + Mathf.RoundToInt(e.strength)); sfx.Chime(); Burst(e.pos, false); world.Cheer(0.5f); } else hud.Toast(Lang.T("Missed it")); break;
+                case EvKind.Coach: if (sim.pro != null) ProMark(e); else Mark(e); break;
                 case EvKind.MatchOver:
                     sfx.Whistle(); sfx.Ovation(); world.Cheer(1.5f); if (demo) NewMatchSoon(); else Finish(e.team == 0);
                     break;
@@ -182,7 +183,7 @@ namespace Pickle
             bool on = sim.disputing && sim.phase == Phase.PointOver && !demo; float t = sim.phaseTime;
             if (heldResult is SimEvent e && (!on || t >= MatchSim.Verdict)) { heldResult = null; lastFault = sim.disputeIn ? "IN" : "OUT"; sfx.Whistle(); Announce(e); }
             Vector3 Over(int i) => cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.36f);
-            for (int i = 0; i < 4; i++) { rigs[i].talking = false; if (!on) hud.Say(i, null, default); }
+            for (int i = 0; i < 4; i++) { rigs[i].talking = false; if (!on && !(i == 1 && (sim.coach || sim.drill && sim.pro != null))) hud.Say(i, null, default); }
             if (!on) { hud.Say(4, null, default); return; }
             for (int team = 0; team < 2; team++)
             {
@@ -231,7 +232,7 @@ namespace Pickle
             var inp = scripted ?? ReadInput(); sim.autoRun = autoRun; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp); if (s != sim) break; inp.released = -1; }
             Present(); Tips(inp);
-            if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : tipSlow > 0 ? 0.25f : 1;   // khựng một nhịp lúc đập
+            if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : tipSlow > 0 ? 0.25f : CoachPace;   // khựng một nhịp lúc đập
         }
         // Hình vẽ nằm giữa hai nhịp tính gần nhất, nên mượt ở mọi tốc độ màn hình.
         readonly Vector2[] posWas = new Vector2[4], velWas = new Vector2[4]; Vector3 ballWas, ballNow;
@@ -337,21 +338,21 @@ namespace Pickle
                 if (a.swinging && !wasSwing[i]) { r.BeginSwing(a.shot, a.backhand, a.contactPos, a.contactIn); wasSwing[i] = true; }
                 else if (a.swinging) r.UpdateContact(a.contactPos, a.contactIn + MatchSim.Dt - acc); else if (wasSwing[i]) { r.Struck(a.contactPos); wasSwing[i] = false; }
             }
-            if (heldResult == null) { shownScore[0] = sim.rules.score[0]; shownScore[1] = sim.rules.score[1]; shownServe = sim.rules.servingTeam; shownNo = sim.rules.serverNumber; } if (sim.drill) hud.DrillBoard(sim.drillScore, Mathf.CeilToInt(sim.drillLeft), sim.drillCombo); else { hud.Score(shownScore[0], shownScore[1], shownServe, shownNo); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount); }
-            goal.gameObject.SetActive(sim.drill && sim.phase == Phase.Rally); if (sim.drill) { goal.position = Vector3.Lerp(goal.position, new Vector3(sim.drillTarget.x, 0.013f, sim.drillTarget.z), 1 - Mathf.Exp(-12 * dt)); goalM.SetFloat("_Pulse", ringPulse); }
+            if (heldResult == null) { shownScore[0] = sim.rules.score[0]; shownScore[1] = sim.rules.score[1]; shownServe = sim.rules.servingTeam; shownNo = sim.rules.serverNumber; } if (sim.coach) hud.CoachBoard(sim.coachGood, sim.coachTries, sim.coachTest ? Lesson.TestBalls - sim.coachTries : Mathf.Max(0, Lesson.Need - sim.coachGood)); else if (sim.drill) hud.DrillBoard(sim.drillScore, Mathf.CeilToInt(sim.drillLeft), sim.drillCombo); else { hud.Score(shownScore[0], shownScore[1], shownServe, shownNo); hud.Shots(sim.phase == Phase.ServePrep ? 0 : sim.rules.hitCount); }
+            goal.gameObject.SetActive(sim.drill && sim.phase == Phase.Rally && !(sim.coach && (sim.coachTest || sim.lesson.leave))); if (sim.drill) { goal.localScale = Vector3.one * (sim.coach ? Mathf.Min(1.2f, sim.lesson.tol / 1.35f) : 1); goal.position = Vector3.Lerp(goal.position, new Vector3(sim.drillTarget.x, 0.013f, sim.drillTarget.z), 1 - Mathf.Exp(-12 * dt)); goalM.SetFloat("_Pulse", ringPulse); }
             // vòng điểm rơi
             bool mine = sim.hasLanding && sim.landing.z < 0 && sim.rules.lastTeam == 1 && sim.phase == Phase.Rally && !demo && !watch; ring.gameObject.SetActive(mine); ringPulse = (ringPulse + dt * 1.6f) % 1;
             if (mine) { ring.position = new Vector3(sim.landing.x, 0.012f, sim.landing.z); ringM.SetFloat("_Pulse", ringPulse); ringM.SetColor("_Color", sim.landingIn ? new Color(1f, 0.86f, 0.30f, 0.95f) : new Color(1f, 0.35f, 0.25f, 0.85f)); }
             bool aim = sim.aimShown && !watch && !demo && (sim.phase == Phase.Rally || sim.HumanServing); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
             youRing.gameObject.SetActive(!demo && !watch); youRing.position = new Vector3(rigs[0].pos.x, 0.010f, rigs[0].pos.y);
-            if (!demo && sim.phase == Phase.ServePrep && sim.phaseTime > 0.05f && sim.phaseTime < 1.05f) { int sv = sim.rules.servingTeam, x = sim.rules.score[sv] + 1; if (x >= sim.rules.target && x - sim.rules.score[1 - sv] >= 2) hud.Message("MATCH POINT", watch ? Team(sv) : sv == 0 ? "One point to win" : "Save this one", sv == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), 0.2f); }
-            if (sim.HumanServing && sim.phaseTime > 1.1f && !sim.agents[0].swinging) hud.Message("Your serve", "Hold, then release", Color.white, 0.15f);
+            if (!demo && sim.pro == null && sim.phase == Phase.ServePrep && sim.phaseTime > 0.05f && sim.phaseTime < 1.05f) { int sv = sim.rules.servingTeam, x = sim.rules.score[sv] + 1; if (x >= sim.rules.target && x - sim.rules.score[1 - sv] >= 2) hud.Message("MATCH POINT", watch ? Team(sv) : sv == 0 ? "One point to win" : "Save this one", sv == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), 0.2f); }
+            if (sim.HumanServing && sim.pro == null && sim.phaseTime > 1.1f && !sim.agents[0].swinging) hud.Message("Your serve", "Hold, then release", Color.white, 0.15f);
             hud.SmashReady(!demo && sim.SmashChance);
             if (burst.gameObject.activeSelf) { burstT += Time.unscaledDeltaTime; float k = burstT / 0.38f; if (k >= 1) burst.gameObject.SetActive(false); else { burst.localScale = Vector3.one * Mathf.Lerp(0.3f, burstAir ? 2.4f : 3.2f, 1 - (1 - k) * (1 - k)); burst.rotation = burstAir ? cam.transform.rotation * Quaternion.Euler(-90, 0, 0) : Quaternion.identity; burstM.SetColor("_Color", new Color(1f, 0.62f, 0.20f, 1 - k)); } }
             Cam(dt);
-            Dispute();
+            Dispute(); CoachPresent(dt); ProPresent(dt);
             if (sim.phase != Phase.ServePrep || sim.Server.swinging) opening = false;
-            if (hud.TagsVisible(opening && !demo && screen == "play")) for (int i = 0; i < 4; i++) hud.TagAt(i, cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.34f));
+            if (hud.TagsVisible((opening || (sim.coach || sim.drill && sim.pro != null) && bubble <= 0 && !sim.coachDemo) && !demo && screen == "play")) for (int i = 0; i < 4; i++) hud.TagAt(i, cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.34f));
         }
         int lastWinner = -1; readonly float[] yawV = new float[4];
 
@@ -363,7 +364,7 @@ namespace Pickle
             float edge = camBase.z + camBase.y / Mathf.Tan((camPitch + fitFov * 0.5f) * Mathf.Deg2Rad), need = demo ? 0 : Mathf.Clamp(edge - (Mathf.Min(sim.agents[0].pos.y, sim.agents[1].pos.y) - 0.75f), 0, 3.5f);
             camBack = Mathf.Lerp(camBack, need, 1 - Mathf.Exp(-5f * dt));
             var p = camBase + new Vector3(camX, 0, -camBack); float py = camPitch, yw = -camX * 1.6f;
-            if (screen != "play" && screen != "pause" && screen != "result") { float t = Time.unscaledTime * 0.09f; p = new Vector3(Mathf.Sin(t) * 7.5f - 1f, 3.1f + Mathf.Sin(t * 1.7f) * 0.4f, -11.0f); var l = Quaternion.LookRotation(new Vector3(0, 1.7f, 4) - p).eulerAngles; py = l.x; yw = l.y; }
+            if (screen != "play" && screen != "pause" && screen != "result" && screen != "lesson") { float t = Time.unscaledTime * 0.09f; p = new Vector3(Mathf.Sin(t) * 7.5f - 1f, 3.1f + Mathf.Sin(t * 1.7f) * 0.4f, -11.0f); var l = Quaternion.LookRotation(new Vector3(0, 1.7f, 4) - p).eulerAngles; py = l.x; yw = l.y; }
             // cãi nhau: máy quay tiến lại gần lưới, chốt xong thì lùi về chỗ cũ
             bool near = !demo && screen != "menu" && sim.disputing && sim.phaseTime > 0.4f && sim.phaseTime < 5.3f; closeUp = Mathf.MoveTowards(closeUp, near ? 1 : 0, dt / 0.8f);
             if (closeUp > 0)

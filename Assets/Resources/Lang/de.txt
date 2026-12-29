@@ -245,3 +245,191 @@ Owen|Moritz
 Grace|Greta
 Lucas|Niklas
 Hannah|Hanna
+Coach|Trainer
+Pro drills|Profi-Übungen
+Learn what to play in every situation.|Lerne den richtigen Schlag für jede Lage.
+Practice wall and the drills the pros use.|Übungswand und Übungen der Profis.
+Learn|Lernen
+Train|Trainieren
+Watch|Ansehen
+Try it|Probieren
+Watch first|Schau zuerst zu
+Your turn|Du bist dran
+Coach's test|Test des Trainers
+10 mixed balls, no hints|10 gemischte Bälle, keine Tipps
+Read the ball|Lies den Ball
+What would you play?|Was würdest du spielen?
+Look at where the ball goes and where they stand, then pick the shot and the side.|Sieh, wohin der Ball fliegt und wo sie stehen, dann wähle Schlag und Seite.
+Correct|Richtig
+Balls|Bälle
+to go|übrig
+Test result|Testergebnis
+Lesson complete!|Lektion geschafft!
+Next lesson|Nächste Lektion
+All lessons|Alle Lektionen
+All drills|Alle Übungen
+Try again|Nochmal
+No swing|Nicht schlagen
+Open face, tilted up|Schläger offen, nach oben
+Flat face, straight ahead|Schläger gerade, nach vorn
+Face down|Schläger nach unten
+Paddle still|Schläger ruhig
+Deep return|Tiefer Return
+The serve lands deep, close to your baseline.|Der Aufschlag landet tief, nah an deiner Grundlinie.
+Hold Drive a little and send it deep down the middle.|Halte Hart kurz und spiel tief durch die Mitte.
+A deep ball keeps them far from the net.|Ein tiefer Ball hält sie vom Netz fern.
+Third shot drop|Drop beim dritten Schlag
+You are at the back. Both rivals wait at the net.|Du bist hinten. Beide Gegner warten am Netz.
+Use Soft so the ball drops into their kitchen.|Nimm Sanft, damit der Ball in ihre Küche fällt.
+They cannot smash a low ball, and you gain time to reach the net.|Einen tiefen Ball können sie nicht schmettern, und du kommst ans Netz.
+Dink|Dink
+Everyone is at the net and the ball bounces low.|Alle stehen am Netz und der Ball springt flach ab.
+Use Soft and push the stick diagonally across.|Nimm Sanft und drück den Stick diagonal.
+The diagonal is longer and the net is lower in the middle, so it is the safest path.|Diagonal ist länger und das Netz in der Mitte niedriger: der sicherste Weg.
+High ball|Hoher Ball
+The ball floats high above you.|Der Ball schwebt hoch über dir.
+Press Drive as soon as the button glows.|Drück Hart, sobald der Knopf leuchtet.
+A high ball is your best chance to finish the point.|Ein hoher Ball ist die beste Chance auf den Punkt.
+Punch volley|Punch-Volley
+You are at the net and a fast ball comes at chest height.|Du stehst am Netz, ein schneller Ball kommt auf Brusthöhe.
+Press Drive early, a short punch between the two rivals.|Drück Hart früh: kurzer Schlag zwischen beide Gegner.
+They hesitate over who should take a ball in the middle.|In der Mitte zögern sie, wer den Ball nimmt.
+Lob over them|Lob über sie
+Both rivals lean in, right at the net.|Beide Gegner kleben direkt am Netz.
+Use Lob and send it deep over their heads.|Nimm Lob und spiel tief über ihre Köpfe.
+They must turn and run back while you take the net.|Sie müssen zurücklaufen, während du ans Netz gehst.
+Find the gap|Finde die Lücke
+One rival was pulled wide and left a gap.|Ein Gegner steht weit außen und lässt eine Lücke.
+Use Drive and push the stick toward the gap.|Nimm Hart und drück den Stick zur Lücke.
+Make them run instead of hitting straight at them.|Lass sie laufen, statt sie direkt anzuspielen.
+Ball at your feet|Ball vor die Füße
+A hard ball dips down to your feet.|Ein harter Ball fällt dir vor die Füße.
+Do not hit hard. Use Soft and lift it gently over the net.|Nicht hart schlagen. Nimm Sanft und heb ihn übers Netz.
+Hitting a low ball hard puts it in the net or sets up their smash.|Harte Schläge bei tiefem Ball gehen ins Netz oder laden zum Smash ein.
+Let it fly|Lass ihn fliegen
+A hard ball flies past you, high and long.|Ein harter Ball fliegt hoch und lang an dir vorbei.
+Do not press anything. Let it land outside.|Drück nichts. Lass ihn ins Aus fallen.
+Hit from close range, a ball above your shoulder usually flies out.|Aus kurzer Distanz geht ein Ball über Schulterhöhe meist ins Aus.
+Perfect!|Perfekt!
+Good eye!|Gutes Auge!
+Too late|Zu spät
+Another shot|Anderer Schlag
+Into the net|Ins Netz
+Too long|Zu lang
+Right shot, wrong spot|Richtiger Schlag, falscher Ort
+Leave it!|Lass ihn!
+Mind the kitchen|Achte auf die Küche
+Press a little earlier, while the ball is still coming.|Drück etwas früher, solange der Ball noch kommt.
+Use {0} here.|Nimm hier {0}.
+Open the paddle face a bit more and lift.|Öffne den Schläger etwas mehr und heb an.
+Let go of the button sooner.|Lass den Knopf früher los.
+Push the stick toward the ring.|Drück den Stick zum Ring.
+That ball was going out. Do not swing.|Der Ball ging ins Aus. Nicht schlagen.
+In the air, hit from behind the kitchen line.|In der Luft nur hinter der Küchenlinie schlagen.
+Aim above the line.|Ziele über die Linie.
+Wall dinks|Wand: sanft
+Stand close and tap the ball softly against the wall, above the line.|Stell dich nah hin und spiel sanft über die Linie an die Wand.
+Hold the paddle loosely. Hit the ring for a double point.|Locker greifen. Der Ring zählt doppelt.
+Wall volleys|Wand: Volleys
+Keep the ball in the air. Do not let it bounce.|Halt den Ball in der Luft, ohne Aufspringen.
+Short punches, paddle up in front of your chest.|Kurze Schläge, Schläger vor der Brust.
+Wall drives|Wand: Drives
+Step back and drive the ball low, just above the line.|Geh zurück und schlag flach knapp über die Linie.
+Let it bounce once, then hit through the ball.|Einmal springen lassen, dann durchschlagen.
+Cross-court dinks|Diagonale Dinks
+Dink diagonally with your partner and keep the rally alive.|Spiel diagonale Dinks und halt den Ball im Spiel.
+Low and patient. Sides change at half time.|Flach und geduldig. Zur Halbzeit Seitenwechsel.
+Dinks all around|Dinks überallhin
+Dink left, middle and right in turn.|Dinks abwechselnd links, Mitte, rechts.
+Follow the ring with the stick.|Folge dem Ring mit dem Stick.
+Third shot drops|Drops von hinten
+From the baseline, drop every ball into the kitchen.|Leg von der Grundlinie jeden Ball in die Küche.
+Open the paddle face and lift with a slow swing.|Schläger öffnen und mit ruhigem Schwung heben.
+Drive, then drop|Drive, dann Drop
+Drive the first ball. Your partner blocks it, then you drop the next one.|Ersten Ball hart. Dein Partner blockt, den nächsten legst du ab.
+Hard first, soft second.|Erst hart, dann sanft.
+Baseline to net|Von hinten ans Netz
+Move one step closer after every soft ball, then work your way back.|Nach jedem sanften Ball einen Schritt vor, dann wieder zurück.
+Stop your feet before you hit.|Bleib stehen, bevor du schlägst.
+Fast hands|Schnelle Hände
+Both at the net, volley back and forth. It gets faster and faster.|Beide am Netz im Volley-Duell. Es wird immer schneller.
+Press early and keep the paddle in front of you.|Früh drücken, Schläger vor dem Körper.
+Soft resets|Sanfte Resets
+Your partner hits hard at you. Calm every ball down into the kitchen.|Dein Partner schlägt hart. Beruhige jeden Ball in die Küche.
+Do not swing back hard. Use Soft and absorb the pace.|Nicht hart zurück. Nimm Sanft und nimm das Tempo raus.
+Attack the high dink|Hohen Dink angreifen
+Dink patiently. When one floats up high, attack it.|Geduldig dinken. Steigt einer hoch, greif an.
+Low ball: Soft. High ball: Drive.|Tief: Sanft. Hoch: Hart.
+Deep serves|Tiefe Aufschläge
+Serve deep into the ring, right box and left box in turn.|Schlag tief in den Ring auf, rechts und links im Wechsel.
+Hold longer for a deeper serve.|Länger halten für mehr Länge.
+Deep returns|Tiefe Returns
+Return every serve deep, to one corner and then the other.|Jeden Aufschlag tief zurück, mal in die eine, mal in die andere Ecke.
+Deep returns keep the serving team back.|Tiefe Returns halten das Aufschlagteam hinten.
+The 7–11 game|Das 7–11-Spiel
+Half court, one against one. You start at the back and need 7 points. Your rival starts at the net and needs 11.|Halbes Feld, eins gegen eins. Du startest hinten und brauchst 7 Punkte. Dein Gegner startet am Netz und braucht 11.
+Drop the ball softly, then move up to the net.|Leg den Ball sanft ab und geh ans Netz.
+Win by more for more stars.|Höherer Sieg, mehr Sterne.
+60 seconds. Points needed for 1, 2 and 3 stars.|60 Sekunden. Punkte für 1, 2 und 3 Sterne.
+My club|Mein Klub
+Upgrades|Upgrades
+Courts|Plätze
+Room for more players|Platz für mehr Spieler
+Lights|Flutlicht
+Open longer in the evening|Abends länger offen
+Café|Café
+Guests spend more|Gäste geben mehr aus
+Gear shop|Ausrüstung
+Sells balls and paddles|Verkauft Bälle und Schläger
+Coaching|Kurse
+Paid lessons every day|Täglich bezahlte Stunden
+Stands|Tribüne
+Bigger crowds at tournaments|Mehr Publikum bei Turnieren
+Ticket price|Eintritt
+Low|Niedrig
+Fair|Fair
+High|Hoch
+Guest rating|Bewertung
+Days left today|Tage heute übrig
+Open day {0}|Tag {0} öffnen
+Open day {0}: tournament day|Tag {0} öffnen: Turniertag
+Open now|Geöffnet
+Full|Max
+Guests|Gäste
+Income|Einnahmen
+Costs|Kosten
+Continue|Weiter
+It starts to rain.|Es fängt an zu regnen.
+Dry the courts|Plätze trocknen
+Close for an hour|Eine Stunde schließen
+Two groups booked the same court.|Zwei Gruppen haben denselben Platz gebucht.
+Offer free drinks|Getränke spendieren
+First come, first served|Wer zuerst kommt
+The net on one court is torn.|Ein Netz ist gerissen.
+Replace it|Ersetzen
+Tape it up|Mit Klebeband flicken
+A school asks for a free lesson.|Eine Schule bittet um eine Gratisstunde.
+Say yes|Zusagen
+Charge half price|Halben Preis nehmen
+A guest says the music is too loud.|Einem Gast ist die Musik zu laut.
+Turn it down|Leiser stellen
+Keep it on|So lassen
+A famous player drops by.|Ein bekannter Spieler schaut vorbei.
+Ask for a show match|Um Schaukampf bitten
+Give them a quiet court|Ruhigen Platz geben
+Players ask for new balls.|Die Spieler wollen neue Bälle.
+Open a new box|Neue Packung öffnen
+Keep the old ones|Alte behalten
+A sponsor wants a banner on the fence.|Ein Sponsor will ein Banner am Zaun.
+Accept|Annehmen
+Keep the fence clean|Zaun frei lassen
+Host a tournament today?|Heute ein Turnier ausrichten?
+Host it|Ausrichten
+Normal day|Normaler Tag
+Footwork|Beinarbeit
+Run faster|Schneller laufen
+Hit harder|Härter schlagen
+Touch|Ballgefühl
+Aim more precisely|Genauer zielen
+Reach|Reichweite
+Get to wider balls|Erreiche weite Bälle

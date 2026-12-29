@@ -245,3 +245,191 @@ Owen|Thuận
 Grace|Thuỳ
 Lucas|Đăng
 Hannah|Hương
+Coach|Thầy dạy
+Pro drills|Bài tập pro
+Learn what to play in every situation.|Học cách xử lý từng tình huống bóng.
+Practice wall and the drills the pros use.|Tường tập và các bài dân chuyên hay tập.
+Learn|Học
+Train|Tập
+Watch|Xem mẫu
+Try it|Đánh thử
+Watch first|Xem thầy đánh
+Your turn|Tới lượt bạn
+Coach's test|Bài kiểm tra của thầy
+10 mixed balls, no hints|10 quả trộn lẫn, không nhắc
+Read the ball|Đọc bóng
+What would you play?|Bạn sẽ đánh cú gì?
+Look at where the ball goes and where they stand, then pick the shot and the side.|Nhìn bóng bay đâu, đối thủ đứng đâu, rồi chọn cú đánh và hướng.
+Correct|Đúng
+Balls|Số quả
+to go|còn lại
+Test result|Kết quả kiểm tra
+Lesson complete!|Xong bài học!
+Next lesson|Bài tiếp theo
+All lessons|Tất cả bài học
+All drills|Tất cả bài tập
+Try again|Tập lại
+No swing|Không đánh
+Open face, tilted up|Mặt vợt ngửa, hất lên
+Flat face, straight ahead|Mặt vợt thẳng, đẩy tới
+Face down|Mặt vợt úp xuống
+Paddle still|Giữ yên vợt
+Deep return|Trả giao sâu
+The serve lands deep, close to your baseline.|Bóng giao rơi sâu, sát vạch cuối sân bạn.
+Hold Drive a little and send it deep down the middle.|Giữ nút Mạnh một chút, đẩy bóng sâu vào giữa sân.
+A deep ball keeps them far from the net.|Bóng sâu giữ đối thủ ở xa lưới.
+Third shot drop|Thả bóng cú thứ ba
+You are at the back. Both rivals wait at the net.|Bạn ở cuối sân, hai đối thủ đã chờ sẵn trên lưới.
+Use Soft so the ball drops into their kitchen.|Dùng nút Nhẹ, thả bóng rơi vào khu bếp của họ.
+They cannot smash a low ball, and you gain time to reach the net.|Bóng thấp họ không đập được, còn bạn có thời gian lên lưới.
+Dink|Bỏ nhỏ chéo sân
+Everyone is at the net and the ball bounces low.|Cả bốn người ở trên lưới, bóng nảy thấp.
+Use Soft and push the stick diagonally across.|Dùng nút Nhẹ, đẩy cần sang hướng chéo sân.
+The diagonal is longer and the net is lower in the middle, so it is the safest path.|Đường chéo dài hơn, lưới ở giữa thấp hơn nên an toàn nhất.
+High ball|Bóng bổng
+The ball floats high above you.|Bóng bay bổng trên đầu bạn.
+Press Drive as soon as the button glows.|Nút Mạnh sáng lên là bấm ngay.
+A high ball is your best chance to finish the point.|Bóng bổng là cơ hội tốt nhất để dứt điểm.
+Punch volley|Vô-lê đẩy nhanh
+You are at the net and a fast ball comes at chest height.|Bạn ở trên lưới, bóng nhanh bay tới ngang ngực.
+Press Drive early, a short punch between the two rivals.|Bấm Mạnh sớm, đẩy ngắn gọn vào giữa hai người.
+They hesitate over who should take a ball in the middle.|Bóng vào giữa làm họ lưỡng lự không biết ai đỡ.
+Lob over them|Lốp qua đầu
+Both rivals lean in, right at the net.|Hai đối thủ cùng chồm sát lưới.
+Use Lob and send it deep over their heads.|Dùng nút Bổng, đưa bóng sâu qua đầu họ.
+They must turn and run back while you take the net.|Họ phải quay đầu chạy về, còn bạn chiếm lưới.
+Find the gap|Đánh vào chỗ trống
+One rival was pulled wide and left a gap.|Một đối thủ bị kéo dạt ra biên, để hở một bên.
+Use Drive and push the stick toward the gap.|Dùng nút Mạnh, đẩy cần về phía chỗ trống.
+Make them run instead of hitting straight at them.|Bắt họ phải chạy, đừng đánh thẳng vào người.
+Ball at your feet|Bóng cắm vào chân
+A hard ball dips down to your feet.|Bóng mạnh cắm xuống ngay chân bạn.
+Do not hit hard. Use Soft and lift it gently over the net.|Đừng đánh mạnh. Dùng nút Nhẹ, nâng bóng qua lưới.
+Hitting a low ball hard puts it in the net or sets up their smash.|Bóng thấp mà đánh mạnh thì rúc lưới, hoặc dâng bóng cho họ đập.
+Let it fly|Bỏ bóng ngoài
+A hard ball flies past you, high and long.|Bóng mạnh bay cao và dài qua người bạn.
+Do not press anything. Let it land outside.|Đừng bấm gì cả, để bóng rơi ra ngoài.
+Hit from close range, a ball above your shoulder usually flies out.|Bóng đánh mạnh từ gần mà cao quá vai thì thường ra ngoài.
+Perfect!|Chuẩn luôn!
+Good eye!|Tinh mắt đấy!
+Too late|Trễ mất rồi
+Another shot|Chọn sai cú
+Into the net|Rúc lưới
+Too long|Dài quá
+Right shot, wrong spot|Đúng cú, sai chỗ
+Leave it!|Bỏ đi chứ!
+Mind the kitchen|Coi chừng khu bếp
+Press a little earlier, while the ball is still coming.|Bấm sớm hơn chút, khi bóng còn đang bay tới.
+Use {0} here.|Chỗ này dùng nút {0}.
+Open the paddle face a bit more and lift.|Ngửa mặt vợt thêm chút và nâng bóng lên.
+Let go of the button sooner.|Thả nút sớm hơn.
+Push the stick toward the ring.|Đẩy cần về phía vòng tròn.
+That ball was going out. Do not swing.|Quả đó ra ngoài mà, đừng vung vợt.
+In the air, hit from behind the kitchen line.|Bóng chưa nảy thì phải đứng sau vạch bếp mà đánh.
+Aim above the line.|Nhắm lên trên vạch.
+Wall dinks|Tường: đánh nhẹ
+Stand close and tap the ball softly against the wall, above the line.|Đứng gần, gõ nhẹ bóng vào tường, phía trên vạch.
+Hold the paddle loosely. Hit the ring for a double point.|Cầm vợt lỏng tay. Trúng vòng tròn được gấp đôi điểm.
+Wall volleys|Tường: vô-lê
+Keep the ball in the air. Do not let it bounce.|Giữ bóng trên không, đừng để nảy.
+Short punches, paddle up in front of your chest.|Đẩy ngắn, vợt luôn đưa lên trước ngực.
+Wall drives|Tường: đánh mạnh
+Step back and drive the ball low, just above the line.|Lùi lại, đánh mạnh và thấp, ngay trên vạch.
+Let it bounce once, then hit through the ball.|Để bóng nảy một lần rồi đánh xuyên qua bóng.
+Cross-court dinks|Bỏ nhỏ chéo sân liên tục
+Dink diagonally with your partner and keep the rally alive.|Bỏ nhỏ chéo sân với bạn tập, giữ bóng qua lại thật lâu.
+Low and patient. Sides change at half time.|Thấp và kiên nhẫn. Nửa thời gian thì đổi bên.
+Dinks all around|Bỏ nhỏ ba hướng
+Dink left, middle and right in turn.|Bỏ nhỏ lần lượt sang trái, giữa rồi phải.
+Follow the ring with the stick.|Đẩy cần theo vòng tròn.
+Third shot drops|Thả bóng từ cuối sân
+From the baseline, drop every ball into the kitchen.|Từ cuối sân, thả mọi quả vào khu bếp.
+Open the paddle face and lift with a slow swing.|Ngửa mặt vợt, vung chậm và nâng bóng.
+Drive, then drop|Mạnh rồi thả
+Drive the first ball. Your partner blocks it, then you drop the next one.|Quả đầu đánh mạnh, bạn tập chặn lại, quả sau thả nhẹ vào bếp.
+Hard first, soft second.|Quả đầu mạnh, quả sau nhẹ.
+Baseline to net|Tiến dần lên lưới
+Move one step closer after every soft ball, then work your way back.|Mỗi quả thả nhẹ thì tiến lên một nấc, tới lưới rồi lùi dần về.
+Stop your feet before you hit.|Dừng chân rồi mới đánh.
+Fast hands|Tay nhanh trên lưới
+Both at the net, volley back and forth. It gets faster and faster.|Hai bên đứng lưới vô-lê qua lại, càng lúc càng nhanh.
+Press early and keep the paddle in front of you.|Bấm sớm, vợt luôn ở trước người.
+Soft resets|Hãm bóng mạnh
+Your partner hits hard at you. Calm every ball down into the kitchen.|Bạn tập đánh mạnh vào bạn. Hãm từng quả rơi vào bếp.
+Do not swing back hard. Use Soft and absorb the pace.|Đừng đánh trả mạnh. Dùng nút Nhẹ để hút lực.
+Attack the high dink|Chờ bóng bổng rồi tấn công
+Dink patiently. When one floats up high, attack it.|Kiên nhẫn bỏ nhỏ, quả nào bổng lên thì tấn công.
+Low ball: Soft. High ball: Drive.|Bóng thấp: Nhẹ. Bóng cao: Mạnh.
+Deep serves|Giao bóng sâu
+Serve deep into the ring, right box and left box in turn.|Giao sâu vào vòng tròn, lần lượt ô phải rồi ô trái.
+Hold longer for a deeper serve.|Giữ nút lâu hơn thì bóng đi sâu hơn.
+Deep returns|Trả giao hai góc
+Return every serve deep, to one corner and then the other.|Trả mọi quả giao thật sâu, lần lượt vào hai góc.
+Deep returns keep the serving team back.|Trả sâu giữ đội giao bóng ở lại cuối sân.
+The 7–11 game|Trận 7–11
+Half court, one against one. You start at the back and need 7 points. Your rival starts at the net and needs 11.|Đánh đơn nửa sân. Bạn ở cuối sân, cần 7 điểm. Đối thủ ở trên lưới, cần 11 điểm.
+Drop the ball softly, then move up to the net.|Thả bóng nhẹ rồi tiến lên lưới.
+Win by more for more stars.|Thắng càng đậm càng nhiều sao.
+60 seconds. Points needed for 1, 2 and 3 stars.|60 giây. Số điểm cần để được 1, 2 và 3 sao.
+My club|Quản lý sân
+Upgrades|Nâng cấp
+Courts|Số sân
+Room for more players|Đón được nhiều khách hơn
+Lights|Đèn sân
+Open longer in the evening|Tối mở cửa lâu hơn
+Café|Quán nước
+Guests spend more|Khách tiêu nhiều hơn
+Gear shop|Quầy bán vợt
+Sells balls and paddles|Bán bóng và vợt
+Coaching|Lớp dạy
+Paid lessons every day|Ngày nào cũng thu học phí
+Stands|Khán đài
+Bigger crowds at tournaments|Ngày giải đông khán giả hơn
+Ticket price|Giá vé
+Low|Thấp
+Fair|Vừa phải
+High|Cao
+Guest rating|Khách đánh giá
+Days left today|Hôm nay còn
+Open day {0}|Mở cửa ngày {0}
+Open day {0}: tournament day|Mở cửa ngày {0}: ngày có giải
+Open now|Đang mở cửa
+Full|Tối đa
+Guests|Khách
+Income|Thu
+Costs|Chi
+Continue|Tiếp tục
+It starts to rain.|Trời đổ mưa.
+Dry the courts|Lau khô sân
+Close for an hour|Đóng cửa một tiếng
+Two groups booked the same court.|Hai nhóm đặt trùng một sân.
+Offer free drinks|Mời nước miễn phí
+First come, first served|Ai tới trước chơi trước
+The net on one court is torn.|Lưới một sân bị rách.
+Replace it|Thay lưới mới
+Tape it up|Dán tạm băng keo
+A school asks for a free lesson.|Một trường học xin buổi dạy miễn phí.
+Say yes|Đồng ý
+Charge half price|Thu nửa giá
+A guest says the music is too loud.|Khách chê nhạc mở to quá.
+Turn it down|Vặn nhỏ lại
+Keep it on|Cứ để vậy
+A famous player drops by.|Một tay vợt nổi tiếng ghé chơi.
+Ask for a show match|Mời đánh biểu diễn
+Give them a quiet court|Dành cho họ sân yên tĩnh
+Players ask for new balls.|Khách xin đổi bóng mới.
+Open a new box|Mở hộp mới
+Keep the old ones|Dùng bóng cũ
+A sponsor wants a banner on the fence.|Nhà tài trợ muốn treo băng rôn ở hàng rào.
+Accept|Nhận lời
+Keep the fence clean|Để hàng rào trống
+Host a tournament today?|Hôm nay tổ chức giải nhé?
+Host it|Tổ chức luôn
+Normal day|Ngày thường
+Footwork|Di chuyển
+Run faster|Chạy nhanh hơn
+Hit harder|Đánh mạnh hơn
+Touch|Cảm giác bóng
+Aim more precisely|Nhắm chuẩn hơn
+Reach|Tầm với
+Get to wider balls|Với được bóng xa hơn

@@ -11,7 +11,7 @@ namespace Pickle
         void Learn(int t) { tips |= 1 << t; tip = -1; PlayerPrefs.SetInt("tips", tips); }
         void Tips(HumanInput inp)
         {
-            float dt = Time.unscaledDeltaTime; tipSlow = Mathf.MoveTowards(tipSlow, 0, dt); bool on = !demo && !watch && drill < 0 && !shooting && screen == "play" && tips != 63 && !sim.disputing; bool Known(int t) => (tips >> t & 1) != 0;
+            if ((sim.coach || sim.pro != null) && !demo) { tip = -1; tipSlow = 0; return; } float dt = Time.unscaledDeltaTime; tipSlow = Mathf.MoveTowards(tipSlow, 0, dt); bool on = !demo && !watch && drill < 0 && !shooting && screen == "play" && tips != 63 && !sim.disputing; bool Known(int t) => (tips >> t & 1) != 0;
             if (!on) { tip = -1; hud.Tip(-1); return; }
             bool coming = sim.phase == Phase.Rally && sim.responder == 0 && sim.rules.lastTeam == 1 && !sim.agents[0].swinging; int want = -1;
             if (sim.HumanServing && !Known(0)) want = 0; else if (coming && !Known(1)) want = 1; else if (coming && sim.SmashChance && !Known(3)) want = 3;

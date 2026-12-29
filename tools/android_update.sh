@@ -10,6 +10,8 @@ L="$("$JK/keytool" -list -keystore "$K" -storepass:env PICKLE_STOREPASS 2>/dev/n
 if [ "$(echo "$L" | wc -l)" = 1 ]; then PICKLE_KEYALIAS="$L"; else echo "Các khoá trong file:"; echo "$L"; read -rp "Gõ tên khoá cần dùng: " PICKLE_KEYALIAS; fi
 F="$("$JK/keytool" -list -v -keystore "$K" -alias "$PICKLE_KEYALIAS" -storepass:env PICKLE_STOREPASS 2>/dev/null | grep -E "SHA1:|SHA256:")"; [ -n "$F" ] || { echo "Không có khoá tên $PICKLE_KEYALIAS."; exit 1; }
 echo "Khoá: $PICKLE_KEYALIAS. So hai mã này với Play Console > App signing > Upload key certificate:"; echo "$F"
-read -rsp "Mật khẩu khoá (Enter nếu giống mật khẩu keystore): " PICKLE_KEYPASS; echo
-export PICKLE_KEYALIAS PICKLE_KEYPASS="${PICKLE_KEYPASS:-$PICKLE_STOREPASS}" PICKLE_KEYSTORE="$K" PICKLE_ID="$1" PICKLE_BUILDNO="$2" PICKLE_VERSION="$4"
+# thử mở khoá bằng luôn mật khẩu keystore (kho .jks mới luôn trùng nhau); không mở được mới hỏi riêng
+opens(){ "$JK/keytool" -certreq -keystore "$K" -alias "$PICKLE_KEYALIAS" -storepass:env PICKLE_STOREPASS -keypass:env PICKLE_KEYPASS >/dev/null 2>&1; }
+export PICKLE_KEYPASS="$PICKLE_STOREPASS"; until opens; do read -rsp "Khoá này có mật khẩu riêng, gõ mật khẩu khoá: " PICKLE_KEYPASS || exit 1; echo; done
+export PICKLE_KEYALIAS PICKLE_KEYSTORE="$K" PICKLE_ID="$1" PICKLE_BUILDNO="$2" PICKLE_VERSION="$4"
 bash tools/unity.sh aab && ls -la "Builds/Android/$1.aab"

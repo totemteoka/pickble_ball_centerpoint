@@ -48,7 +48,10 @@ LOTS TO DO
 • 1 vs 1: singles matches on Easy, Normal or Pro
 • Center Point Cup: a knockout tournament
 • Quick match: choose players, court, difficulty and points
-• Practice: aim and smash training
+• Coach: 9 lessons that show which shot to play, where to aim and how to hold the paddle
+• 14 pro-style drills, with a practice wall, third shot drops, fast hands and the 7–11 game
+• My club: rent out courts, host tournaments and grow from one court to six
+• Aim and smash training
 • Watch mode: sit back while four top players battle it out
 • Daily tasks and 12 medals to earn
 
@@ -57,6 +60,7 @@ MAKE IT YOURS
 • 4 courts: Center Point, beach, indoor arena and village
 • Morning, sunset and night matches
 • 24 outfits, paddles and hats, bought with coins you earn by playing
+• Train your player: footwork, power, touch and reach
 
 No ads, no in-app purchases and no account. Play offline, anywhere.
 ```

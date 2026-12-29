@@ -50,7 +50,7 @@ namespace Pickle
         public bool eager = true;       // quả này có lao vào đập không
     }
 
-    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save, Drill }
+    public enum EvKind { Hit, Bounce, Net, Fault, Result, ServeReady, MatchOver, Whiff, Save, Drill, Coach }
     public struct SimEvent
     {
         public EvKind kind;
@@ -137,6 +137,7 @@ namespace Pickle
 
         Vector2 SpotFor(Agent a)
         {
+            if (Seven) return a.slot == 1 ? new Vector2(40, a.pos.y) : new Vector2(Lane, a.team == 0 ? -6.6f : 2.75f);
             float s = Court.SideSign(a.team), rx = Court.RightX(a.team) * (OnRight(a) ? 1f : -1f);
             if (a.team == rules.servingTeam)
                 return new Vector2(rx * (singles ? 0.6f : a == Server ? 1.1f : 1.7f), s * (Court.HalfL + 0.42f));
@@ -161,10 +162,10 @@ namespace Pickle
         {
             phaseTime += Dt;
             HandleHumanButtons(input);
-            switch (phase)
+            if (pro == null || !ProClock()) switch (phase)
             {
                 case Phase.ServePrep: StepServe(); break;
-                case Phase.Rally: if (drill) StepDrill(); else StepRally(); break;
+                case Phase.Rally: if (coach) StepCoach(); else if (drill && pro != null) StepPro(); else if (drill) StepDrill(); else StepRally(); break;
                 case Phase.PointOver:
                     if (!ballInHand) AdvanceBall(false);
                     if (phaseTime > pointPause)
@@ -200,12 +201,12 @@ namespace Pickle
         {
             aiming = aimShown = false;
             if (!agents[0].human) return;
-            bool steer = input.steer.sqrMagnitude > 0.02f; if (steer) { input.aim = input.steer; if (armedFor > 0) armedAim = input.steer; if (agents[0].swinging) agents[0].aim = input.steer; }
+            if (input.held < 0) spent = false; if (spent) input.held = -1; bool steer = input.steer.sqrMagnitude > 0.02f; if (steer) { input.aim = input.steer; if (armedFor > 0) armedAim = input.steer; if (agents[0].swinging) agents[0].aim = input.steer; }
             if (input.held >= 0)
             {
                 armedBtn = input.held; armedPower = input.power; armedAim = input.aim; armedFor = 0.12f;
                 aiming = true;
-                aimTarget = phase == Phase.ServePrep ? ServeTarget(agents[0], armedPower, armedAim) : Target(agents[0], BtnShot(armedBtn), armedPower, armedAim, true);
+                aimTarget = phase == Phase.ServePrep ? ServeTarget(agents[0], armedPower, armedAim) : AimPoint(agents[0], BtnShot(armedBtn), armedPower, armedAim);
             }
             else if (input.released >= 0)
             {   // thả tay trước khi bóng tới: cú đánh vẫn chờ sẵn một nhịp
@@ -214,12 +215,12 @@ namespace Pickle
             else if (armedFor > 0) armedFor -= Dt;
             if (!aiming && (steer || armedFor > 0))
             {   // chỉ hướng hoặc đang chờ bóng: vẫn cho thấy điểm nhắm
-                var aim = steer ? input.steer : armedAim; aimTarget = phase == Phase.ServePrep ? ServeTarget(agents[0], armedPower, aim) : Target(agents[0], BtnShot(armedBtn), armedPower, aim, true);
+                var aim = steer ? input.steer : armedAim; aimTarget = phase == Phase.ServePrep ? ServeTarget(agents[0], armedPower, aim) : AimPoint(agents[0], BtnShot(armedBtn), armedPower, aim);
             }
             aimShown = aiming || steer || armedFor > 0;
         }
         /// Có điểm nhắm để vẽ vòng trên sân.
-        public bool aimShown;
+        public bool aimShown; bool spent;
         static Shot BtnShot(int b) => b == 1 ? Shot.Soft : b == 2 ? Shot.Lob : Shot.Drive;
 
         // ---------- Giao bóng ----------
@@ -394,7 +395,7 @@ namespace Pickle
         public float pointPause = 2.2f;
         void End(int winner, Fault f, int by = -1)
         {
-            if (drill) { Miss(); return; }
+            if (coach) { Rule(Mark.Kitchen); return; } if (drill && pro != null) { ProScore(Mark.Kitchen); Refeed(); return; } if (drill) { Miss(); return; }
             pointPause = f == Fault.DoubleBounce ? 2.2f : 1.5f;
             int servedBy = rules.servingTeam;
             longestRally = Mathf.Max(longestRally, rules.hitCount);
@@ -504,7 +505,7 @@ namespace Pickle
             if (plan.i < 0 || a.recover > 0.05f) return;
             if (plan.i * Dt > SwingLead) return;
             var b = path[idx + plan.i];
-            ChooseShot(a, b, out var shot, out a.power);
+            ChooseShot(a, b, out var shot, out a.power); if (Seven && (shot == Shot.Lob || shot == Shot.Soft && agents[0].pos.y < -4 && b.pos.y > 0.7f && R < 0.7f)) shot = Shot.Drive;
             a.hasAim = false;
             StartSwing(a, shot, plan.i);
         }
@@ -537,6 +538,8 @@ namespace Pickle
                 return;   // vung hụt thì không tính là vô-lê
             }
             if (rules.bounces == 0 && rules.hitCount > 1) a.momentum = 0.45f;
+            if (pro != null && drill && a.human) spent = true;   // bài tập: mỗi quả phải bấm lại, giữ nút mãi không tính
+            if (Wall) { HitWall(a); return; }
             var target = Target(a, a.shot, a.power, a.aim, a.hasAim);
             float stretch = Mathf.Clamp01((d - 0.75f) / 0.55f), low = Mathf.Clamp01((0.35f - ballPos.y) * 4f);
             float incoming = Mathf.Clamp01(ballVel.magnitude / 16f);
@@ -546,27 +549,21 @@ namespace Pickle
                 if (hard) Emit(new SimEvent { kind = EvKind.Save, agent = a.id, team = a.team, pos = ballPos });
                 float g = a.skill.edge; stretch *= 1 - 0.7f * g; low *= 1 - 0.7f * g; incoming *= 1 - 0.65f * g;
             }
-            float e = Sloppy(a) * (0.7f + stretch * 1.7f + low * 0.9f + incoming * 1.3f + a.power * 0.7f);
+            if (coachDemo) target = new Vector3(drillTarget.x, Court.BallR, drillTarget.z);
+            float e = (coachDemo ? 0 : coach ? 0.35f : drill && pro != null ? 0.45f : 1) * Sloppy(a) * (0.7f + stretch * 1.7f + low * 0.9f + incoming * 1.3f + a.power * 0.7f);
             if (showcase && lastShot == Shot.Smash) e *= 1.7f;
             float pull = a.team == 1 && agents[0].human && rules.lastTeam == 0 && rules.hitCount > 1 && byHuman ? Mathf.Clamp01((Mathf.Abs(a.pos.x - a.from.x) - 0.5f) / 1.3f) : 0;
             e *= 1 + (singles ? GameConfig.SoloPull[(int)level] : GameConfig.PullGain) * pull; byHuman = a.human;
             target += new Vector3(Gauss() * e * 1.5f * (a.human && a.hasAim ? GameConfig.AimSteady : 1), 0, Gauss() * e * 2.0f);
             if (lastShot == Shot.Smash) e *= 1.4f - 0.4f * a.skill.edge;   // đỡ cú đập rất khó
-            float speed, margin;
-            switch (a.shot)
-            {
-                case Shot.Smash: speed = Mathf.Lerp(21f, 29f, a.power); margin = 0.10f; break;
-                case Shot.Soft: speed = Mathf.Lerp(5.6f, 6.6f, a.power); margin = 0.16f; break;
-                case Shot.Lob: speed = Mathf.Lerp(5.2f, 6.2f, a.power); margin = 1.9f; break;
-                default: speed = Mathf.Lerp(11f, 17f, a.power); margin = 0.14f; break;
-            }
+            var (speed, margin) = Speeds(a.shot, a.power);
             bool net = showcase && GameConfig.NetPush > 0 && rules.hitCount > 2 && Mathf.Abs(ballPos.z) < 3.8f && (a.shot == Shot.Soft || a.shot == Shot.Drive);
             margin += Gauss() * e * (a.shot == Shot.Lob ? 0.1f : 0.42f) * (net ? GameConfig.NetShake : 1); if (net) margin -= 0.05f;
             // đối thủ đỡ bóng hay bị nẩy bổng, ngắn: cơ hội cho bạn đập
-            if (a.team == 1 && agents[0].human && rules.hitCount > 2 && a.shot != Shot.Lob && a.shot != Shot.Smash && R < (singles ? GameConfig.SoloPop[(int)level] : level == Level.Easy ? 0.62f : level == Level.Normal ? 0.36f : 0.24f) * (1f - 0.6f * a.skill.edge))
+            if (a.team == 1 && agents[0].human && rules.hitCount > 2 && a.shot != Shot.Lob && a.shot != Shot.Smash && R < (Seven ? 0.03f : singles ? GameConfig.SoloPop[(int)level] : level == Level.Easy ? 0.62f : level == Level.Normal ? 0.36f : 0.24f) * (1f - 0.6f * a.skill.edge))
             { target.z = Court.SideSign(0) * (3.6f + R * 1.5f); speed = 7f; margin = 1.0f + R * 0.7f; }
             // thỉnh thoảng thả bóng nhẹ bị bổng: cơ hội cho đối thủ đập
-            if (a.shot == Shot.Soft && !a.human && R < (net ? GameConfig.NetPop : showcase ? 0.17f : 0.16f * (1f - a.skill.edge))) { margin += 0.7f + R * 0.5f; net = false; }
+            if (a.shot == Shot.Soft && !a.human && R < (net ? GameConfig.NetPop : Seven ? 0.03f : showcase ? 0.17f : 0.16f * (1f - a.skill.edge))) { margin += 0.7f + R * 0.5f; net = false; }
             Launch(a, ballPos, target, speed * Pace(a), margin, a.shot, net ? GameConfig.NetPush : 0);
         }
 
@@ -585,10 +582,11 @@ namespace Pickle
             float x;
             if (aimed)
             {
-                x = aim.sqrMagnitude < 0.02f ? OpenWing(opp, depth) : aim.x * GameConfig.AimWide;
+                x = aim.sqrMagnitude < 0.02f ? (Seven ? Lane : coach || pro != null ? 0 : OpenWing(opp, depth)) : aim.x * GameConfig.AimWide;
                 depth = Mathf.Clamp(depth + aim.y * 1.0f, 0.75f, 6.45f);
             }
             else x = R < (singles ? GameConfig.SoloOpen[(int)level] : 0.55f) + 0.33f * a.skill.edge ? OpenSpot(a, opp, depth) : (R * 2f - 1f) * 2.3f;
+            if (Seven) x = aimed ? Mathf.Clamp(Lane + aim.x * 1.25f, 0.3f, 2.75f) : Lane + (R * 2 - 1) * 1.1f;
             return new Vector3(Mathf.Clamp(x, -2.8f, 2.8f), Court.BallR, s * depth);
         }
 
@@ -633,7 +631,7 @@ namespace Pickle
                 if (smp.mark == BallMark.Bounce) { landing = smp.pos; hasLanding = true; break; }
             bool serve = rules.hitCount == 1;
             landingIn = hasLanding && Mathf.Sign(landing.z) != Court.SideSign(a.team) &&
-                (serve ? Court.InServiceBox(landing, 1 - a.team, rules.ServeFromRight) : Court.InBounds(landing));
+                (serve ? Court.InServiceBox(landing, 1 - a.team, rules.ServeFromRight) : rules.In(landing));
 
             // ai đỡ quả này
             int o = (1 - a.team) * 2;
@@ -653,7 +651,7 @@ namespace Pickle
             if (shot == Shot.Smash) thinkIn += 0.05f;
             thinkIn *= r.skill.react;
             // bóng rõ ràng ra ngoài thì để yên
-            float over = hasLanding ? Mathf.Max(Mathf.Abs(landing.x) - Court.HalfW, Mathf.Abs(landing.z) - Court.HalfL) : 0;
+            float over = hasLanding ? Mathf.Max(Mathf.Abs(landing.x) - Court.HalfW, Mathf.Max(Mathf.Abs(landing.z) - Court.HalfL, Seven ? -landing.x : -9)) : 0;
             float judge = Mathf.Lerp(0.25f + Sloppy(r) * 0.8f, 0.08f, r.skill.edge);
             planLeave = !landingIn && (over > judge || (over > 0.05f && R < 0.5f));
 
@@ -674,7 +672,9 @@ namespace Pickle
                 if (a.id == responder && plannedFor == a.id && !planLeave) { a.home = planStand; continue; }
                 float s = Court.SideSign(a.team);
                 if (singles)
-                {   // một mình giữ cả sân: về giữa góc bóng có thể tới, ở lưới thì lệch theo bóng, cuối sân thì hơi lệch ngược lại
+                {
+                    if (Seven) { float lx = Mathf.Clamp(hasLanding ? landing.x : ballPos.x, 0, 3); a.home = new Vector2(Lane + (lx - Lane) * 0.3f, s * (a.atNet ? Court.Kitchen + 0.55f : Court.HalfL - 0.1f)); continue; }
+                    // một mình giữ cả sân: về giữa góc bóng có thể tới, ở lưới thì lệch theo bóng, cuối sân thì hơi lệch ngược lại
                     float bx = Mathf.Clamp(hasLanding ? landing.x : ballPos.x, -3f, 3f); a.home = new Vector2(bx * (a.atNet ? 0.36f : -0.06f), s * (a.atNet ? Court.Kitchen + 0.6f : Court.HalfL - 0.2f)); continue;
                 }
                 var mate = agents[a.id ^ 1];
@@ -695,7 +695,7 @@ namespace Pickle
             Vector2 want;
             float top = a.maxSpeed;
             if (a.human && stick.sqrMagnitude > 0.02f && phase == Phase.Rally) want = Vector2.ClampMagnitude(stick, 1f) * (top * 1.05f);
-            else if (a.human && !autoRun && phase == Phase.Rally) want = Vector2.zero;
+            else if (a.human && !autoRun && phase == Phase.Rally && !(coach && !live)) want = Vector2.zero;
             else
             {
                 var d = a.home - a.pos;

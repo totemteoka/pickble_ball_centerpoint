@@ -19,8 +19,8 @@ Hit {0} winners|ウィナーを{0}本決める
 A rally of {0} shots|{0}打のラリーをする
 Aim training|コントロール練習
 Smash training|スマッシュ練習
-Hit the ball into the ring. The closer, the more points.|ボールを輪に入れよう。中心に近いほど高得点。
-Smash the high balls into the ring. Smashes count double.|高いボールを輪にスマッシュ。スマッシュは2倍。
+Hit the ball into the ring. The closer, the more points.|ボールを輪に入れよう。 中心に近いほど高得点。
+Smash the high balls into the ring. Smashes count double.|高いボールを輪にスマッシュ。 スマッシュは2倍。
 Start|スタート
 Best|ベスト
 Get gift|ギフトを受け取る
@@ -231,12 +231,12 @@ Marathon|マラソン
 Star hunter|スターハンター
 Full sky|満天の星
 Fashion star|おしゃれスター
-Hold a button, then let go. The longer you hold, the deeper the ball.|ボタンを長押しして離す。長く押すほど深く飛びます。
-Press a button when the ball comes to you. You run on your own.|ボールが来たらボタンを押す。移動は自動です。
-Push the left stick to choose a side. Leave it and the ball goes to the open side.|左スティックで方向を選ぶ。触らなければ空いている側へ飛びます。
-When the button glows orange, press it to smash the high ball.|ボタンがオレンジに光ったら、押して高いボールをスマッシュ。
-In the zone next to the net, let the ball bounce before you hit it.|ネット際のエリアでは、ボールが一度弾んでから打ちましょう。
-Only the serving team scores. After the serve, the ball must bounce once on each side.|得点できるのはサーブ側だけ。サーブの後は、両側で一度ずつ弾ませます。
+Hold a button, then let go. The longer you hold, the deeper the ball.|ボタンを長押しして離す。 長く押すほど深く飛びます。
+Press a button when the ball comes to you. You run on your own.|ボールが来たらボタンを押す。 移動は自動です。
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|左スティックで方向を選ぶ。 触らなければ空いている側へ飛びます。
+When the button glows orange, press it to smash the high ball.|ボタンがオレンジに光ったら、 押して高いボールをスマッシュ。
+In the zone next to the net, let the ball bounce before you hit it.|ネット際のエリアでは、 ボールが一度弾んでから打ちましょう。
+Only the serving team scores. After the serve, the ball must bounce once on each side.|得点できるのはサーブ側だけ。 サーブの後は、 両側で一度ずつ弾ませます。
 Ethan|ケンタ
 Emma|ユイ
 Jake|リク
@@ -245,3 +245,191 @@ Owen|ソウタ
 Grace|ミオ
 Lucas|ダイチ
 Hannah|アカリ
+Coach|コーチ
+Pro drills|プロ練習
+Learn what to play in every situation.|場面ごとの打ち方を学ぼう。
+Practice wall and the drills the pros use.|壁打ちとプロの練習メニュー。
+Learn|学ぶ
+Train|練習
+Watch|見本
+Try it|やってみる
+Watch first|まず見本
+Your turn|あなたの番
+Coach's test|コーチのテスト
+10 mixed balls, no hints|10球ミックス、ヒントなし
+Read the ball|ボールを読む
+What would you play?|どう打ちますか？
+Look at where the ball goes and where they stand, then pick the shot and the side.|ボールの行方と相手の位置を見て、 ショットと方向を選ぼう。
+Correct|成功
+Balls|球数
+to go|残り
+Test result|テスト結果
+Lesson complete!|レッスン完了！
+Next lesson|次のレッスン
+All lessons|レッスン一覧
+All drills|練習一覧
+Try again|もう一度
+No swing|打たない
+Open face, tilted up|面を上に向ける
+Flat face, straight ahead|面をまっすぐ前へ
+Face down|面を下に向ける
+Paddle still|パドルは止める
+Deep return|深いリターン
+The serve lands deep, close to your baseline.|サーブが深く、 ベースライン近くに落ちる。
+Hold Drive a little and send it deep down the middle.|ドライブを少し長押しし、 中央深くへ。
+A deep ball keeps them far from the net.|深いボールで相手をネットから遠ざける。
+Third shot drop|サードショットドロップ
+You are at the back. Both rivals wait at the net.|自分は後方、 相手2人はネット前。
+Use Soft so the ball drops into their kitchen.|ソフトで相手のキッチンに落とす。
+They cannot smash a low ball, and you gain time to reach the net.|低い球は強打されず、 前に出る時間ができる。
+Dink|ディンク
+Everyone is at the net and the ball bounces low.|全員がネット前、 低く弾むボール。
+Use Soft and push the stick diagonally across.|ソフトでスティックを対角へ倒す。
+The diagonal is longer and the net is lower in the middle, so it is the safest path.|対角は距離が長く、 中央のネットは低いので最も安全。
+High ball|高いボール
+The ball floats high above you.|ボールが頭上に高く浮いている。
+Press Drive as soon as the button glows.|ボタンが光ったらすぐドライブ。
+A high ball is your best chance to finish the point.|高い球は決める絶好のチャンス。
+Punch volley|パンチボレー
+You are at the net and a fast ball comes at chest height.|ネット前で、 胸の高さに速い球が来る。
+Press Drive early, a short punch between the two rivals.|早めにドライブ、 2人の間へ短く。
+They hesitate over who should take a ball in the middle.|中央の球はどちらが取るか迷う。
+Lob over them|頭上へロブ
+Both rivals lean in, right at the net.|相手2人がネットに詰めている。
+Use Lob and send it deep over their heads.|ロブで頭上を越して深くへ。
+They must turn and run back while you take the net.|相手が下がる間にネットを取れる。
+Find the gap|空きを狙う
+One rival was pulled wide and left a gap.|1人が外に引き出され、 空きができた。
+Use Drive and push the stick toward the gap.|ドライブで空いた側へスティックを倒す。
+Make them run instead of hitting straight at them.|正面に打たず、 相手を走らせる。
+Ball at your feet|足元のボール
+A hard ball dips down to your feet.|強い球が足元に沈んでくる。
+Do not hit hard. Use Soft and lift it gently over the net.|強打せず、 ソフトでネット越しに持ち上げる。
+Hitting a low ball hard puts it in the net or sets up their smash.|低い球の強打はネットか、 相手のチャンスになる。
+Let it fly|見送る
+A hard ball flies past you, high and long.|強い球が高く長く通り過ぎる。
+Do not press anything. Let it land outside.|何も押さず、アウトにする。
+Hit from close range, a ball above your shoulder usually flies out.|近くから打たれた肩より高い球はたいていアウト。
+Perfect!|完璧！
+Good eye!|よく見た！
+Too late|遅い
+Another shot|別のショットで
+Into the net|ネット
+Too long|長すぎる
+Right shot, wrong spot|ショットは正解、場所が違う
+Leave it!|見送って！
+Mind the kitchen|キッチンに注意
+Press a little earlier, while the ball is still coming.|球が来ている間に、 少し早く押す。
+Use {0} here.|ここは{0}。
+Open the paddle face a bit more and lift.|面をもう少し開いて持ち上げる。
+Let go of the button sooner.|ボタンを早めに離す。
+Push the stick toward the ring.|スティックをリングの方へ。
+That ball was going out. Do not swing.|アウトの球。振らないで。
+In the air, hit from behind the kitchen line.|ノーバウンドはキッチンの外から。
+Aim above the line.|線の上を狙う。
+Wall dinks|壁：ソフト
+Stand close and tap the ball softly against the wall, above the line.|近くに立ち、 線の上へやさしく当てる。
+Hold the paddle loosely. Hit the ring for a double point.|軽く握る。リングは2点。
+Wall volleys|壁：ボレー
+Keep the ball in the air. Do not let it bounce.|ノーバウンドで続ける。
+Short punches, paddle up in front of your chest.|短く押す。パドルは胸の前。
+Wall drives|壁：ドライブ
+Step back and drive the ball low, just above the line.|下がって線のすぐ上へ低く打つ。
+Let it bounce once, then hit through the ball.|1バウンドさせて振り抜く。
+Cross-court dinks|クロスディンク
+Dink diagonally with your partner and keep the rally alive.|対角でディンクを続ける。
+Low and patient. Sides change at half time.|低く我慢強く。 半分で左右交代。
+Dinks all around|全方向ディンク
+Dink left, middle and right in turn.|左、中央、右へ順番に。
+Follow the ring with the stick.|スティックでリングを追う。
+Third shot drops|サードドロップ連続
+From the baseline, drop every ball into the kitchen.|後方から全球をキッチンへ落とす。
+Open the paddle face and lift with a slow swing.|面を開き、 ゆっくり持ち上げる。
+Drive, then drop|ドライブ→ドロップ
+Drive the first ball. Your partner blocks it, then you drop the next one.|1球目は強く。 ブロックされた次の球を落とす。
+Hard first, soft second.|先に強く、次は弱く。
+Baseline to net|後方からネットへ
+Move one step closer after every soft ball, then work your way back.|ソフトのたびに一歩前へ、 そして戻る。
+Stop your feet before you hit.|止まってから打つ。
+Fast hands|速い手
+Both at the net, volley back and forth. It gets faster and faster.|ネット前でボレー合戦。 どんどん速くなる。
+Press early and keep the paddle in front of you.|早めに押し、パドルは前に。
+Soft resets|ソフトリセット
+Your partner hits hard at you. Calm every ball down into the kitchen.|強打をすべてキッチンへ沈める。
+Do not swing back hard. Use Soft and absorb the pace.|強く返さず、 ソフトで勢いを吸収。
+Attack the high dink|浮いたディンクを攻撃
+Dink patiently. When one floats up high, attack it.|我慢してディンク。 浮いたら攻撃。
+Low ball: Soft. High ball: Drive.|低い球はソフト、 高い球はドライブ。
+Deep serves|深いサーブ
+Serve deep into the ring, right box and left box in turn.|左右のボックス交互にリングへ深く。
+Hold longer for a deeper serve.|長押しでより深く。
+Deep returns|コーナーへ深く返球
+Return every serve deep, to one corner and then the other.|全サーブを左右のコーナーへ深く返す。
+Deep returns keep the serving team back.|深い返球でサーブ側を後ろに留める。
+The 7–11 game|7–11ゲーム
+Half court, one against one. You start at the back and need 7 points. Your rival starts at the net and needs 11.|ハーフコートの1対1。 自分は後方から7点、 相手はネット前から11点を目指す。
+Drop the ball softly, then move up to the net.|やさしく落としてネットへ。
+Win by more for more stars.|大差で勝つほど星が増える。
+60 seconds. Points needed for 1, 2 and 3 stars.|60秒。 星1、 2、 3に必要な点数。
+My club|マイクラブ
+Upgrades|強化
+Courts|コート数
+Room for more players|より多くの人が遊べる
+Lights|照明
+Open longer in the evening|夜も長く営業
+Café|カフェ
+Guests spend more|客の支払いが増える
+Gear shop|用具店
+Sells balls and paddles|球とパドルを販売
+Coaching|教室
+Paid lessons every day|毎日のレッスン収入
+Stands|観客席
+Bigger crowds at tournaments|大会の観客が増える
+Ticket price|料金
+Low|安い
+Fair|普通
+High|高い
+Guest rating|評価
+Days left today|今日の残り
+Open day {0}|{0}日目を開店
+Open day {0}: tournament day|{0}日目を開店：大会の日
+Open now|営業中
+Full|最大
+Guests|来客
+Income|収入
+Costs|支出
+Continue|続ける
+It starts to rain.|雨が降り出した。
+Dry the courts|コートを拭く
+Close for an hour|1時間閉める
+Two groups booked the same court.|2組が同じコートを予約した。
+Offer free drinks|飲み物をサービス
+First come, first served|先着順にする
+The net on one court is torn.|ネットが1枚破れた。
+Replace it|交換する
+Tape it up|テープで直す
+A school asks for a free lesson.|学校が無料レッスンを希望。
+Say yes|引き受ける
+Charge half price|半額にする
+A guest says the music is too loud.|音楽がうるさいと言われた。
+Turn it down|音を下げる
+Keep it on|そのままにする
+A famous player drops by.|有名選手がやって来た。
+Ask for a show match|エキシビションを頼む
+Give them a quiet court|静かなコートを用意
+Players ask for new balls.|新しいボールを頼まれた。
+Open a new box|新しい箱を開ける
+Keep the old ones|古い球のまま
+A sponsor wants a banner on the fence.|スポンサーが横断幕を出したい。
+Accept|受ける
+Keep the fence clean|断る
+Host a tournament today?|今日は大会を開く？
+Host it|開催する
+Normal day|通常営業
+Footwork|フットワーク
+Run faster|速く走る
+Hit harder|強く打つ
+Touch|タッチ
+Aim more precisely|正確に狙う
+Reach|リーチ
+Get to wider balls|遠い球に届く

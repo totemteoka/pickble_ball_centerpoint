@@ -26,7 +26,7 @@ namespace Pickle
         static readonly (Task, int, int)[] Pool = { (Task.Play, 2, 30), (Task.Win, 3, 70), (Task.Smash, 6, 35), (Task.Winner, 6, 35), (Task.Rally, 10, 30), (Task.Drill, 25, 35), (Task.Star, 2, 45), (Task.Win, 2, 50) };
         public static readonly int[] Gift = { 20, 25, 30, 40, 50, 60, 100 };
 
-        public int coins; public int[] stars = new int[Career.Count], wear = { -1, -1, -1 }, best = new int[2];
+        public int coins; public int[] stars = new int[Career.Count], wear = { -1, -1, -1 }, best = new int[2], lesson = new int[Lesson.Count + 1], pro = new int[ProDrill.Count], proBest = new int[ProDrill.Count], self = new int[4]; public Club club = new Club();
         public readonly HashSet<string> owned = new HashSet<string>();
         public int day, giftDay, giftRun; public int[] task = new int[3], got = new int[3], paid = new int[3];
 
@@ -37,6 +37,10 @@ namespace Pickle
         {
             int fresh = Career.Stars(mask & ~stars[stage]); stars[stage] |= mask; int c = fresh * (stage % Career.Per == Career.Per - 1 ? 50 : 25); coins += c; if (fresh > 0) Track(Task.Star, fresh); return c;
         }
+        /// Ghi sao bài học của thầy (vị trí cuối là bài kiểm tra), trả về xu thưởng cho sao mới.
+        public int Learned(int k, int got) { int fresh = Math.Max(0, got - lesson[k]); lesson[k] += fresh; coins += fresh * 10; return fresh * 10; }
+        /// Ghi kết quả bài kiểu pro, trả về xu thưởng cho sao mới.
+        public int Drilled(int k, int score, int got) { proBest[k] = Math.Max(proBest[k], score); int fresh = Math.Max(0, got - pro[k]); pro[k] += fresh; coins += fresh * 15; return fresh * 15; }
         public bool Buy(Item it) { if (owned.Contains(it.Key) || coins < it.price) return false; coins -= it.price; owned.Add(it.Key); return true; }
         /// Mặc món đang có; bấm lần nữa thì cởi ra.
         public bool Use(Item it) { if (!owned.Contains(it.Key)) return false; int k = (int)it.kind; wear[k] = wear[k] == it.id ? -1 : it.id; return true; }
@@ -60,16 +64,16 @@ namespace Pickle
         public string Pack()
         {
             string J(IEnumerable<int> a) => string.Join(",", a);
-            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal));
+            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal), J(lesson), J(pro), J(proBest), J(club.Save()), J(self));
         }
         public static Progress Unpack(string s)
         {
-            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 || f[0] != "1") return p;
+            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 && f.Length != 17 || f[0] != "1") return p;
             try
             {
                 int[] A(string x, int n) { var a = x.Split(',').Select(int.Parse).ToArray(); if (a.Length != n) throw new FormatException(); return a; }
                 var g = A(f[6], 3); var q = new Progress { coins = Math.Max(0, int.Parse(f[1])), stars = A(f[2], Career.Count), wear = A(f[3], 3), best = A(f[4], 2), day = g[0], giftDay = g[1], giftRun = g[2], task = A(f[7], 3), got = A(f[8], 3), paid = A(f[9], 3) };
-                if (f.Length == 12) { q.total = A(f[10], Counted); q.medal = A(f[11], Medals.Length); }   // bản cũ chưa có danh hiệu
+                if (f.Length == 17) { q.club = Club.Load(A(f[15], Club.Fields)); q.self = A(f[16], 4).Select(x => Math.Max(0, Math.Min(Training.Max, x))).ToArray(); q.lesson = A(f[12], Lesson.Count + 1); q.pro = A(f[13], ProDrill.Count); q.proBest = A(f[14], ProDrill.Count); } if (f.Length >= 12) { q.total = A(f[10], Counted); q.medal = A(f[11], Medals.Length); }   // bản cũ chưa có danh hiệu
                 foreach (var o in f[5].Split(',')) if (Shop.Any(i => i.Key == o)) q.owned.Add(o);
                 for (int k = 0; k < 3; k++) if (!q.owned.Contains(k + "." + q.wear[k])) q.wear[k] = -1;
                 if (q.task.Any(t => t < 0 || t >= Pool.Length)) q.day = 0;

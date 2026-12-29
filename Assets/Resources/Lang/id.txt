@@ -245,3 +245,191 @@ Owen|Rizky
 Grace|Wulan
 Lucas|Fajar
 Hannah|Putri
+Coach|Pelatih
+Pro drills|Latihan pro
+Learn what to play in every situation.|Pelajari pukulan tepat di tiap situasi.
+Practice wall and the drills the pros use.|Dinding latihan dan latihan para pro.
+Learn|Belajar
+Train|Berlatih
+Watch|Lihat
+Try it|Coba
+Watch first|Lihat dulu
+Your turn|Giliranmu
+Coach's test|Ujian pelatih
+10 mixed balls, no hints|10 bola acak, tanpa petunjuk
+Read the ball|Baca bolanya
+What would you play?|Pukulan apa yang kamu pilih?
+Look at where the ball goes and where they stand, then pick the shot and the side.|Lihat arah bola dan posisi mereka, lalu pilih pukulan dan sisinya.
+Correct|Benar
+Balls|Bola
+to go|lagi
+Test result|Hasil ujian
+Lesson complete!|Pelajaran selesai!
+Next lesson|Pelajaran berikutnya
+All lessons|Semua pelajaran
+All drills|Semua latihan
+Try again|Coba lagi
+No swing|Jangan pukul
+Open face, tilted up|Muka bet terbuka, ke atas
+Flat face, straight ahead|Muka bet lurus ke depan
+Face down|Muka bet ke bawah
+Paddle still|Bet diam
+Deep return|Pengembalian dalam
+The serve lands deep, close to your baseline.|Servis jatuh dalam, dekat garis belakangmu.
+Hold Drive a little and send it deep down the middle.|Tahan Keras sebentar, kirim dalam ke tengah.
+A deep ball keeps them far from the net.|Bola dalam menahan mereka jauh dari net.
+Third shot drop|Drop pukulan ketiga
+You are at the back. Both rivals wait at the net.|Kamu di belakang. Kedua lawan menunggu di net.
+Use Soft so the ball drops into their kitchen.|Pakai Pelan agar bola jatuh di dapur mereka.
+They cannot smash a low ball, and you gain time to reach the net.|Bola rendah tak bisa di-smash, dan kamu sempat maju ke net.
+Dink|Dink
+Everyone is at the net and the ball bounces low.|Semua di net dan bola memantul rendah.
+Use Soft and push the stick diagonally across.|Pakai Pelan dan dorong stik menyilang.
+The diagonal is longer and the net is lower in the middle, so it is the safest path.|Diagonal lebih panjang dan net lebih rendah di tengah, jadi paling aman.
+High ball|Bola tinggi
+The ball floats high above you.|Bola melayang tinggi di atasmu.
+Press Drive as soon as the button glows.|Tekan Keras begitu tombol menyala.
+A high ball is your best chance to finish the point.|Bola tinggi adalah peluang terbaik menutup poin.
+Punch volley|Voli dorong
+You are at the net and a fast ball comes at chest height.|Kamu di net dan bola cepat datang setinggi dada.
+Press Drive early, a short punch between the two rivals.|Tekan Keras lebih awal, dorong pendek di antara dua lawan.
+They hesitate over who should take a ball in the middle.|Mereka ragu siapa yang mengambil bola tengah.
+Lob over them|Lob melewati mereka
+Both rivals lean in, right at the net.|Kedua lawan merapat ke net.
+Use Lob and send it deep over their heads.|Pakai Lob dan kirim dalam melewati kepala mereka.
+They must turn and run back while you take the net.|Mereka harus berbalik lari sementara kamu menguasai net.
+Find the gap|Cari celah
+One rival was pulled wide and left a gap.|Satu lawan tertarik ke samping dan membuka celah.
+Use Drive and push the stick toward the gap.|Pakai Keras dan dorong stik ke celah.
+Make them run instead of hitting straight at them.|Buat mereka berlari, jangan pukul langsung ke arahnya.
+Ball at your feet|Bola di kaki
+A hard ball dips down to your feet.|Bola keras menukik ke kakimu.
+Do not hit hard. Use Soft and lift it gently over the net.|Jangan pukul keras. Pakai Pelan dan angkat lewat net.
+Hitting a low ball hard puts it in the net or sets up their smash.|Memukul keras bola rendah membuatnya kena net atau memberi mereka smash.
+Let it fly|Biarkan lewat
+A hard ball flies past you, high and long.|Bola keras melewatimu, tinggi dan panjang.
+Do not press anything. Let it land outside.|Jangan tekan apa pun. Biarkan jatuh di luar.
+Hit from close range, a ball above your shoulder usually flies out.|Dipukul dari dekat, bola di atas bahu biasanya keluar.
+Perfect!|Sempurna!
+Good eye!|Jeli!
+Too late|Terlambat
+Another shot|Pukulan lain
+Into the net|Kena net
+Too long|Terlalu panjang
+Right shot, wrong spot|Pukulan benar, tempat salah
+Leave it!|Biarkan!
+Mind the kitchen|Awas dapur
+Press a little earlier, while the ball is still coming.|Tekan lebih awal, saat bola masih datang.
+Use {0} here.|Di sini pakai {0}.
+Open the paddle face a bit more and lift.|Buka muka bet sedikit lagi dan angkat.
+Let go of the button sooner.|Lepas tombol lebih cepat.
+Push the stick toward the ring.|Dorong stik ke arah lingkaran.
+That ball was going out. Do not swing.|Bola itu akan keluar. Jangan ayun.
+In the air, hit from behind the kitchen line.|Bola di udara, pukul dari belakang garis dapur.
+Aim above the line.|Bidik di atas garis.
+Wall dinks|Dinding: pelan
+Stand close and tap the ball softly against the wall, above the line.|Berdiri dekat, sentuh pelan ke dinding di atas garis.
+Hold the paddle loosely. Hit the ring for a double point.|Pegang bet dengan rileks. Lingkaran bernilai ganda.
+Wall volleys|Dinding: voli
+Keep the ball in the air. Do not let it bounce.|Jaga bola di udara, jangan sampai memantul.
+Short punches, paddle up in front of your chest.|Dorongan pendek, bet di depan dada.
+Wall drives|Dinding: drive
+Step back and drive the ball low, just above the line.|Mundur dan pukul rendah, tepat di atas garis.
+Let it bounce once, then hit through the ball.|Biarkan memantul sekali, lalu pukul tembus.
+Cross-court dinks|Dink silang
+Dink diagonally with your partner and keep the rally alive.|Dink menyilang dengan rekanmu dan jaga reli.
+Low and patient. Sides change at half time.|Rendah dan sabar. Pindah sisi di tengah waktu.
+Dinks all around|Dink ke segala arah
+Dink left, middle and right in turn.|Dink bergantian kiri, tengah, kanan.
+Follow the ring with the stick.|Ikuti lingkaran dengan stik.
+Third shot drops|Drop dari belakang
+From the baseline, drop every ball into the kitchen.|Dari belakang, jatuhkan tiap bola ke dapur.
+Open the paddle face and lift with a slow swing.|Buka muka bet dan angkat dengan ayunan pelan.
+Drive, then drop|Drive lalu drop
+Drive the first ball. Your partner blocks it, then you drop the next one.|Pukul keras bola pertama. Rekanmu memblok, lalu drop berikutnya.
+Hard first, soft second.|Keras dulu, lalu pelan.
+Baseline to net|Dari belakang ke net
+Move one step closer after every soft ball, then work your way back.|Maju selangkah tiap bola pelan, lalu mundur lagi.
+Stop your feet before you hit.|Hentikan kaki sebelum memukul.
+Fast hands|Tangan cepat
+Both at the net, volley back and forth. It gets faster and faster.|Keduanya di net, saling voli. Makin lama makin cepat.
+Press early and keep the paddle in front of you.|Tekan lebih awal, bet tetap di depan.
+Soft resets|Reset pelan
+Your partner hits hard at you. Calm every ball down into the kitchen.|Rekanmu memukul keras. Redam tiap bola ke dapur.
+Do not swing back hard. Use Soft and absorb the pace.|Jangan balas keras. Pakai Pelan dan redam lajunya.
+Attack the high dink|Serang dink tinggi
+Dink patiently. When one floats up high, attack it.|Dink dengan sabar. Saat ada yang tinggi, serang.
+Low ball: Soft. High ball: Drive.|Rendah: Pelan. Tinggi: Keras.
+Deep serves|Servis dalam
+Serve deep into the ring, right box and left box in turn.|Servis dalam ke lingkaran, kotak kanan dan kiri bergantian.
+Hold longer for a deeper serve.|Tahan lebih lama agar servis lebih dalam.
+Deep returns|Pengembalian ke sudut
+Return every serve deep, to one corner and then the other.|Kembalikan tiap servis dalam-dalam, bergantian ke dua sudut.
+Deep returns keep the serving team back.|Pengembalian dalam menahan tim servis di belakang.
+The 7–11 game|Gim 7–11
+Half court, one against one. You start at the back and need 7 points. Your rival starts at the net and needs 11.|Setengah lapangan, satu lawan satu. Kamu mulai di belakang dan butuh 7 poin. Lawan mulai di net dan butuh 11.
+Drop the ball softly, then move up to the net.|Jatuhkan bola pelan, lalu maju ke net.
+Win by more for more stars.|Menang lebih jauh, bintang lebih banyak.
+60 seconds. Points needed for 1, 2 and 3 stars.|60 detik. Poin untuk 1, 2, dan 3 bintang.
+My club|Klubku
+Upgrades|Peningkatan
+Courts|Lapangan
+Room for more players|Muat lebih banyak pemain
+Lights|Lampu
+Open longer in the evening|Buka lebih malam
+Café|Kafe
+Guests spend more|Tamu belanja lebih banyak
+Gear shop|Toko alat
+Sells balls and paddles|Jual bola dan bet
+Coaching|Kelas
+Paid lessons every day|Kelas berbayar tiap hari
+Stands|Tribun
+Bigger crowds at tournaments|Penonton turnamen lebih ramai
+Ticket price|Harga tiket
+Low|Rendah
+Fair|Sedang
+High|Tinggi
+Guest rating|Penilaian tamu
+Days left today|Sisa hari ini
+Open day {0}|Buka hari {0}
+Open day {0}: tournament day|Buka hari {0}: hari turnamen
+Open now|Sedang buka
+Full|Maks
+Guests|Tamu
+Income|Pemasukan
+Costs|Biaya
+Continue|Lanjut
+It starts to rain.|Hujan mulai turun.
+Dry the courts|Keringkan lapangan
+Close for an hour|Tutup satu jam
+Two groups booked the same court.|Dua grup memesan lapangan yang sama.
+Offer free drinks|Beri minuman gratis
+First come, first served|Siapa cepat dia dapat
+The net on one court is torn.|Net di satu lapangan sobek.
+Replace it|Ganti baru
+Tape it up|Tambal dengan lakban
+A school asks for a free lesson.|Sebuah sekolah meminta kelas gratis.
+Say yes|Setuju
+Charge half price|Minta setengah harga
+A guest says the music is too loud.|Seorang tamu bilang musiknya terlalu keras.
+Turn it down|Kecilkan
+Keep it on|Biarkan saja
+A famous player drops by.|Pemain terkenal mampir.
+Ask for a show match|Minta laga ekshibisi
+Give them a quiet court|Beri lapangan yang tenang
+Players ask for new balls.|Pemain meminta bola baru.
+Open a new box|Buka kotak baru
+Keep the old ones|Pakai yang lama
+A sponsor wants a banner on the fence.|Sponsor ingin memasang spanduk di pagar.
+Accept|Terima
+Keep the fence clean|Biarkan pagar bersih
+Host a tournament today?|Adakan turnamen hari ini?
+Host it|Adakan
+Normal day|Hari biasa
+Footwork|Gerak kaki
+Run faster|Lari lebih cepat
+Hit harder|Pukul lebih keras
+Touch|Sentuhan
+Aim more precisely|Bidik lebih tepat
+Reach|Jangkauan
+Get to wider balls|Jangkau bola lebar

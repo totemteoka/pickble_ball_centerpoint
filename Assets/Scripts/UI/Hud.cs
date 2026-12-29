@@ -47,7 +47,7 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult();
+            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
@@ -56,7 +56,7 @@ namespace Pickle.UI
 
         void BuildPlay()
         {
-            var p = Fill("Play", safe); play = p.gameObject; Fit(p, 760, 500).layout = _ => { TellPage(); tipR.anchoredPosition = new Vector2(0, p.rect.width < 900 ? -190 : -6); }; Vector2 TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = new Vector2(1, 0), C = Vector2.one * 0.5f;
+            var p = Fill("Play", safe); play = p.gameObject; Fit(p, 760, 500).layout = _ => { TellPage(); float w = p.rect.width, k = w > p.rect.height * 1.2f ? Mathf.Min(1, (w - 345) / 520) : 0; tipR.localScale = Vector3.one * (k > 0 ? k : 1); tipR.anchoredPosition = k > 0 ? new Vector2(Mathf.Max(0, 240 + 260 * k - w / 2), -6) : new Vector2(0, -190); }; Vector2 TL = new Vector2(0, 1), TR = Vector2.one, BL = Vector2.zero, BR = new Vector2(1, 0), C = Vector2.one * 0.5f;
             // bảng điểm
             var sh = scoreSh = R("shadow", p, TL, new Vector2(34, -30), new Vector2(226, 80)); Img(sh, "round", new Color(0, 0, 0, 0.35f));
             var b = scoreBox = R("Score", p, TL, new Vector2(32, -26), new Vector2(226, 80)); Img(b, "round", Navy); Img(Fill("line", b, 3), "round_line", new Color(1, 1, 1, 0.92f));
@@ -160,7 +160,7 @@ namespace Pickle.UI
         public void Smash(bool mine, float kmh) { smashA = 1; smashK.text = Mathf.RoundToInt(kmh) + " km/h"; smashT.color = mine ? new Color(1f, 0.72f, 0.15f, 1) : new Color(1f, 0.42f, 0.32f, 1); }
         RectTransform tipR; Text tipA, tipB; CanvasGroup tipG; int tipOn = -1;
         /// Mẹo cho người mới, dùng chung chữ với trang Cách chơi.
-        public void Tip(int i) { tipOn = i; if (i < 0) return; tipA.text = Lang.T(HelpText[i * 2]); tipB.text = Lang.T(HelpText[i * 2 + 1]); }
+        public void Tip(int i) { tipOn = i; if (i < 0) return; tipA.color = Gold; tipA.text = Lang.T(HelpText[i * 2]); tipB.text = Lang.T(HelpText[i * 2 + 1]); }
         public void Toast(string t) { toast.text = t; ((RectTransform)toast.transform.parent).sizeDelta = new Vector2(toast.preferredWidth + 44, 48); toastT = 1.5f; }
         public void Score(int a, int b, int serving, int num)
         {
@@ -180,7 +180,7 @@ namespace Pickle.UI
         void Update()
         {
             float dt = Time.unscaledDeltaTime; smashA = Mathf.MoveTowards(smashA, 0, dt * 1.25f); smashT.canvasRenderer.SetAlpha(Mathf.Clamp01(smashA * 2.2f)); smashK.canvasRenderer.SetAlpha(Mathf.Clamp01(smashA * 2.2f)); smashT.transform.localScale = Vector3.one * (0.92f + Mathf.Pow(Mathf.Max(0, smashA - 0.8f) * 5, 2) * 0.8f); tipG.alpha = Mathf.MoveTowards(tipG.alpha, tipOn >= 0 ? 1 : 0, dt * 5); toastT -= dt; toastG.alpha = Mathf.MoveTowards(toastG.alpha, toastT > 0 && tipOn < 0 ? 1 : 0, dt * 6); msgT -= dt; msg.alpha = Mathf.MoveTowards(msg.alpha, msgT > 0 ? 1 : 0, dt * 7); msg.transform.localScale = Vector3.one * (1 + (1 - msg.alpha) * 0.12f);
-            shotPop = Mathf.MoveTowards(shotPop, 0, dt * 5); shotBox.localScale = Vector3.one * (1 + shotPop * 0.13f);
+            PulsePoint(); ClubTick(); shotPop = Mathf.MoveTowards(shotPop, 0, dt * 5); shotBox.localScale = Vector3.one * (1 + shotPop * 0.13f);
             for (int t = 0; t < 2; t++) { flipT[t] += dt * 3.2f; flip[t].localScale = new Vector3(1, flipT[t] < 1 ? Mathf.Abs(Mathf.Cos(flipT[t] * Mathf.PI)) : 1, 1); }
         }
     }

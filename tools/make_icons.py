@@ -31,4 +31,9 @@ def duel(d):
         X = lambda x: 512 - x if m else x
         for g, c in ((30, O), (0, W)) if m else ((0, W),): rod((X(96), 446), (X(230), 300), 52 + g, c); rod((X(300), 216), (X(358), 150), 176 + g, c)
     d.ellipse((214, 14, 298, 98), fill=O); d.ellipse((222, 22, 290, 90), fill=W)
-for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag, target=target, trophy=cup, map=mapp, people=people, check=check, duel=duel).items(): save(n, f)
+def paddle(d):   # vợt nhìn ngang, mặt vợt đứng thẳng, bóng ở bên phải
+    d.rounded_rectangle((226, 24, 286, 330), 30, fill=W); d.rounded_rectangle((236, 320, 276, 488), 18, fill=W); d.rectangle((226, 336, 286, 350), fill=O)
+def arrow(d): d.rounded_rectangle((20, 226, 380, 286), 26, fill=W); d.polygon([(330, 130), (500, 256), (330, 382)], fill=W)
+def club(d):   # nhà câu lạc bộ có cờ
+    d.polygon([(256, 96), (470, 236), (42, 236)], fill=W); d.rounded_rectangle((86, 222, 426, 440), 18, fill=W); d.rectangle((214, 312, 298, 440), fill=O); d.rounded_rectangle((122, 276, 176, 330), 8, fill=O); d.rounded_rectangle((336, 276, 390, 330), 8, fill=O); d.rectangle((250, 28, 262, 110), fill=W); d.polygon([(262, 28), (346, 54), (262, 80)], fill=W)
+for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag, target=target, trophy=cup, map=mapp, people=people, check=check, duel=duel, paddle=paddle, arrow=arrow, club=club).items(): save(n, f)

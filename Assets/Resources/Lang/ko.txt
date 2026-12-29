@@ -245,3 +245,191 @@ Owen|도윤
 Grace|지우
 Lucas|현우
 Hannah|수빈
+Coach|코치
+Pro drills|프로 훈련
+Learn what to play in every situation.|상황마다 알맞은 샷을 배워요.
+Practice wall and the drills the pros use.|벽 치기와 프로들의 훈련.
+Learn|배우기
+Train|훈련
+Watch|보기
+Try it|해보기
+Watch first|먼저 보기
+Your turn|당신 차례
+Coach's test|코치의 시험
+10 mixed balls, no hints|섞인 공 10개, 힌트 없음
+Read the ball|공을 읽으세요
+What would you play?|어떤 샷을 칠까요?
+Look at where the ball goes and where they stand, then pick the shot and the side.|공의 방향과 상대 위치를 보고 샷과 방향을 고르세요.
+Correct|성공
+Balls|공
+to go|남음
+Test result|시험 결과
+Lesson complete!|수업 완료!
+Next lesson|다음 수업
+All lessons|모든 수업
+All drills|모든 훈련
+Try again|다시 하기
+No swing|치지 않기
+Open face, tilted up|면을 열어 위로
+Flat face, straight ahead|면을 곧게 앞으로
+Face down|면을 아래로
+Paddle still|패들 정지
+Deep return|깊은 리턴
+The serve lands deep, close to your baseline.|서브가 베이스라인 가까이 깊게 떨어져요.
+Hold Drive a little and send it deep down the middle.|드라이브를 조금 눌러 가운데 깊게 보내세요.
+A deep ball keeps them far from the net.|깊은 공은 상대를 네트에서 멀리 둬요.
+Third shot drop|서드 샷 드롭
+You are at the back. Both rivals wait at the net.|나는 뒤쪽, 상대 둘은 네트 앞에 있어요.
+Use Soft so the ball drops into their kitchen.|소프트로 상대 키친에 떨어뜨리세요.
+They cannot smash a low ball, and you gain time to reach the net.|낮은 공은 스매시하지 못하고, 네트로 갈 시간이 생겨요.
+Dink|딩크
+Everyone is at the net and the ball bounces low.|모두 네트 앞, 공이 낮게 튀어요.
+Use Soft and push the stick diagonally across.|소프트로 스틱을 대각선으로 미세요.
+The diagonal is longer and the net is lower in the middle, so it is the safest path.|대각선은 길고 네트 중앙은 낮아서 가장 안전해요.
+High ball|높은 공
+The ball floats high above you.|공이 머리 위로 높이 떠요.
+Press Drive as soon as the button glows.|버튼이 빛나면 바로 드라이브를 누르세요.
+A high ball is your best chance to finish the point.|높은 공은 점수를 끝낼 최고의 기회예요.
+Punch volley|펀치 발리
+You are at the net and a fast ball comes at chest height.|네트 앞에서 가슴 높이로 빠른 공이 와요.
+Press Drive early, a short punch between the two rivals.|드라이브를 일찍 눌러 두 상대 사이로 짧게 치세요.
+They hesitate over who should take a ball in the middle.|가운데 공은 누가 칠지 망설이게 돼요.
+Lob over them|머리 위로 로브
+Both rivals lean in, right at the net.|두 상대가 네트에 바짝 붙었어요.
+Use Lob and send it deep over their heads.|로브로 머리 위를 넘겨 깊게 보내세요.
+They must turn and run back while you take the net.|상대가 뒤로 뛰는 동안 네트를 차지해요.
+Find the gap|빈 곳 찾기
+One rival was pulled wide and left a gap.|상대 한 명이 옆으로 끌려가 빈 곳이 생겼어요.
+Use Drive and push the stick toward the gap.|드라이브로 빈 쪽으로 스틱을 미세요.
+Make them run instead of hitting straight at them.|정면으로 치지 말고 뛰게 만드세요.
+Ball at your feet|발밑의 공
+A hard ball dips down to your feet.|강한 공이 발밑으로 떨어져요.
+Do not hit hard. Use Soft and lift it gently over the net.|세게 치지 말고 소프트로 살짝 넘기세요.
+Hitting a low ball hard puts it in the net or sets up their smash.|낮은 공을 세게 치면 네트에 걸리거나 스매시를 내줘요.
+Let it fly|그냥 보내기
+A hard ball flies past you, high and long.|강한 공이 높고 길게 지나가요.
+Do not press anything. Let it land outside.|아무것도 누르지 말고 밖에 떨어지게 두세요.
+Hit from close range, a ball above your shoulder usually flies out.|가까이서 친 어깨 위의 공은 대개 나가요.
+Perfect!|완벽해요!
+Good eye!|잘 봤어요!
+Too late|늦었어요
+Another shot|다른 샷으로
+Into the net|네트에 걸림
+Too long|너무 길어요
+Right shot, wrong spot|샷은 맞고 위치가 달라요
+Leave it!|두세요!
+Mind the kitchen|키친 주의
+Press a little earlier, while the ball is still coming.|공이 오는 동안 조금 더 일찍 누르세요.
+Use {0} here.|여기서는 {0}.
+Open the paddle face a bit more and lift.|패들 면을 조금 더 열고 들어 올리세요.
+Let go of the button sooner.|버튼을 더 빨리 놓으세요.
+Push the stick toward the ring.|스틱을 원 쪽으로 미세요.
+That ball was going out. Do not swing.|나가는 공이었어요. 치지 마세요.
+In the air, hit from behind the kitchen line.|공중의 공은 키친 라인 뒤에서 치세요.
+Aim above the line.|선 위를 노리세요.
+Wall dinks|벽: 소프트
+Stand close and tap the ball softly against the wall, above the line.|가까이 서서 선 위로 부드럽게 치세요.
+Hold the paddle loosely. Hit the ring for a double point.|패들을 가볍게 쥐세요. 원은 두 배예요.
+Wall volleys|벽: 발리
+Keep the ball in the air. Do not let it bounce.|공을 튀기지 말고 공중에서 이어 가세요.
+Short punches, paddle up in front of your chest.|짧게 밀고 패들은 가슴 앞에 두세요.
+Wall drives|벽: 드라이브
+Step back and drive the ball low, just above the line.|물러서서 선 바로 위로 낮게 치세요.
+Let it bounce once, then hit through the ball.|한 번 튀긴 뒤 끝까지 휘두르세요.
+Cross-court dinks|크로스 딩크
+Dink diagonally with your partner and keep the rally alive.|대각선 딩크로 랠리를 이어 가세요.
+Low and patient. Sides change at half time.|낮고 끈기 있게. 절반에 자리를 바꿔요.
+Dinks all around|사방 딩크
+Dink left, middle and right in turn.|왼쪽, 가운데, 오른쪽으로 번갈아 치세요.
+Follow the ring with the stick.|스틱으로 원을 따라가세요.
+Third shot drops|서드 드롭 반복
+From the baseline, drop every ball into the kitchen.|베이스라인에서 모든 공을 키친에 떨어뜨리세요.
+Open the paddle face and lift with a slow swing.|면을 열고 천천히 들어 올리세요.
+Drive, then drop|드라이브 후 드롭
+Drive the first ball. Your partner blocks it, then you drop the next one.|첫 공은 강하게, 막힌 다음 공은 드롭하세요.
+Hard first, soft second.|먼저 강하게, 다음은 부드럽게.
+Baseline to net|베이스라인에서 네트로
+Move one step closer after every soft ball, then work your way back.|부드러운 공마다 한 걸음 앞으로, 그다음 뒤로 가세요.
+Stop your feet before you hit.|발을 멈춘 뒤 치세요.
+Fast hands|빠른 손
+Both at the net, volley back and forth. It gets faster and faster.|네트 앞에서 발리를 주고받아요. 점점 빨라져요.
+Press early and keep the paddle in front of you.|일찍 누르고 패들을 앞에 두세요.
+Soft resets|소프트 리셋
+Your partner hits hard at you. Calm every ball down into the kitchen.|강한 공을 모두 키친으로 가라앉히세요.
+Do not swing back hard. Use Soft and absorb the pace.|세게 되받지 말고 소프트로 힘을 흡수하세요.
+Attack the high dink|높은 딩크 공격
+Dink patiently. When one floats up high, attack it.|끈기 있게 딩크하다 높이 뜨면 공격하세요.
+Low ball: Soft. High ball: Drive.|낮은 공은 소프트, 높은 공은 드라이브.
+Deep serves|깊은 서브
+Serve deep into the ring, right box and left box in turn.|오른쪽과 왼쪽 박스에 번갈아 깊게 넣으세요.
+Hold longer for a deeper serve.|오래 누르면 더 깊어져요.
+Deep returns|구석으로 깊은 리턴
+Return every serve deep, to one corner and then the other.|모든 서브를 양쪽 구석에 번갈아 깊게 보내세요.
+Deep returns keep the serving team back.|깊은 리턴은 서브 팀을 뒤에 묶어 둬요.
+The 7–11 game|7–11 게임
+Half court, one against one. You start at the back and need 7 points. Your rival starts at the net and needs 11.|하프 코트 일대일. 나는 뒤에서 7점, 상대는 네트에서 11점이 필요해요.
+Drop the ball softly, then move up to the net.|부드럽게 떨어뜨리고 네트로 가세요.
+Win by more for more stars.|크게 이길수록 별이 많아요.
+60 seconds. Points needed for 1, 2 and 3 stars.|60초. 별 1, 2, 3개에 필요한 점수.
+My club|내 클럽
+Upgrades|강화
+Courts|코트 수
+Room for more players|더 많은 손님을 받아요
+Lights|조명
+Open longer in the evening|저녁에 더 오래 열어요
+Café|카페
+Guests spend more|손님이 더 써요
+Gear shop|용품점
+Sells balls and paddles|공과 패들을 팔아요
+Coaching|강습
+Paid lessons every day|매일 강습료를 받아요
+Stands|관중석
+Bigger crowds at tournaments|대회 관중이 늘어요
+Ticket price|입장료
+Low|낮음
+Fair|적당
+High|높음
+Guest rating|손님 평점
+Days left today|오늘 남은 날
+Open day {0}|{0}일째 열기
+Open day {0}: tournament day|{0}일째 열기: 대회 날
+Open now|영업 중
+Full|최대
+Guests|손님
+Income|수입
+Costs|지출
+Continue|계속
+It starts to rain.|비가 오기 시작해요.
+Dry the courts|코트를 닦기
+Close for an hour|한 시간 닫기
+Two groups booked the same court.|두 팀이 같은 코트를 예약했어요.
+Offer free drinks|음료를 무료로 주기
+First come, first served|먼저 온 순서대로
+The net on one court is torn.|코트 하나의 네트가 찢어졌어요.
+Replace it|새로 바꾸기
+Tape it up|테이프로 붙이기
+A school asks for a free lesson.|학교에서 무료 강습을 부탁해요.
+Say yes|좋다고 하기
+Charge half price|반값 받기
+A guest says the music is too loud.|손님이 음악이 너무 크대요.
+Turn it down|소리 줄이기
+Keep it on|그대로 두기
+A famous player drops by.|유명 선수가 들렀어요.
+Ask for a show match|시범 경기 부탁하기
+Give them a quiet court|조용한 코트 내주기
+Players ask for new balls.|손님들이 새 공을 원해요.
+Open a new box|새 상자 열기
+Keep the old ones|쓰던 공 쓰기
+A sponsor wants a banner on the fence.|후원사가 울타리에 현수막을 원해요.
+Accept|수락
+Keep the fence clean|울타리 비워 두기
+Host a tournament today?|오늘 대회를 열까요?
+Host it|열기
+Normal day|평소대로
+Footwork|풋워크
+Run faster|더 빨리 달려요
+Hit harder|더 세게 쳐요
+Touch|터치
+Aim more precisely|더 정확히 노려요
+Reach|리치
+Get to wider balls|먼 공에 닿아요

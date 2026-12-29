@@ -125,6 +125,84 @@ namespace Pickle.Tests
             var g = new Progress(); for (int d = 10; d < 17; d++) { Assert.AreEqual(Progress.Gift[d - 10], g.TakeGift(d)); Assert.AreEqual(0, g.TakeGift(d)); }
             Assert.AreEqual(20, g.TakeGift(17)); Assert.AreEqual(25, g.TakeGift(18)); Assert.AreEqual(20, g.TakeGift(25));
         }
+        /// Bài học của thầy: đánh mẫu phải luôn đúng, làm theo lời thầy thì đạt, làm sai thì bị bắt lỗi đúng chỗ.
+        [Test] public void CoachLessonsTeachWhatTheySay([Values(0, 1, 2, 3, 4, 5, 6, 7, 8)] int k)
+        {
+            var l = Lesson.All[k]; var seen = new List<Mark>(); int demoBad = 0; float slow = 0;
+            List<Mark> Run(int seed, int mode, bool auto)
+            {   // mode: 0 làm đúng, 1 không bấm gì, 2 sai cú, 3 không chỉ hướng
+                var v = new List<Mark>(); MatchSim m = null; m = new MatchSim(11, Level.Normal, true, seed) { autoRun = auto, onEvent = e => { if (e.kind == EvKind.Coach) { if (e.team == 1) { if (e.strength > 1) { demoBad++; Debug.Log($"[STATS] demo {l.name} {(Mark)(int)e.strength} at {e.pos}"); } } else v.Add((Mark)(int)e.strength); } } };
+                m.BeginCoach(k); for (int i = 0; i < 240; i++) m.Step(HumanInput.None); Assert.IsFalse(m.coachLive); m.CoachGo(true); int t = 0; while (!m.coachHold && t++ < 120 * 12) m.Step(HumanInput.None); Assert.IsTrue(m.coachHold, "đánh mẫu phải kết thúc"); m.CoachGo(false);
+                int n = 0; for (; n < 120 * 90 && m.phase != Phase.MatchOver && v.Count < 6; n++)
+                {
+                    var inp = HumanInput.None; bool near = m.coachLive && m.rules.lastTeam == 1 && (!l.leave || mode == 2);
+                    if (near && mode != 1) { inp.held = (l.use == Shot.Soft ? 1 : l.use == Shot.Lob ? 2 : 0); if (mode == 2 && !l.leave) inp.held = inp.held == 1 ? 0 : 1; inp.power = 0.45f; if (mode != 3) inp.steer = new Vector2(m.drillTarget.x / GameConfig.AimWide, 0); } m.Step(inp);
+                }
+                slow = Mathf.Max(slow, n / 120f / Mathf.Max(1, v.Count)); return v;
+            }
+            var good = new List<Mark>(); for (int s = 0; s < 12; s++) good.AddRange(Run(s, 0, s % 2 == 0)); int ok = good.Count(x => x <= Mark.GoodLeave); var idle = Run(50, 1, true); var wrong = Run(51, 2, true); var plain = Run(52, 3, true);
+            Debug.Log($"[STATS] lesson {k} {l.name}: right {ok}/{good.Count} [{string.Join(",", good.Where(x => x > Mark.GoodLeave).Distinct())}] idle={string.Join(",", idle.Distinct())} wrong={string.Join(",", wrong.Distinct())} no-aim={string.Join(",", plain.Distinct())} s/ball={slow:0.0}");
+            Assert.AreEqual(0, demoBad); Assert.GreaterOrEqual(ok, good.Count * 0.85f); Assert.IsTrue(idle.All(x => x == (l.leave ? Mark.GoodLeave : Mark.Late))); Assert.IsTrue(wrong.All(x => x == (l.leave ? Mark.ShouldLeave : Mark.WrongShot))); if (Mathf.Abs(l.target.x) > 1) Assert.IsTrue(plain.All(x => x == Mark.Off)); Assert.Less(slow, 9);
+            var sim = new MatchSim(11, Level.Normal, true, 1); sim.BeginCoach(k); var a = new List<Vector3>(); var b = new List<Vector3>(); sim.CoachLines(a, b); Assert.Greater(a.Count, 8); if (!l.leave) { Assert.Greater(b.Count, 5); Assert.Less((a[a.Count - 1] - new Vector3(l.me.x, 1, l.me.y)).magnitude, 2.6f); Assert.Less((b[b.Count - 1] - sim.drillTarget).magnitude, 1f); } else Assert.IsFalse(Court.InBounds(a[a.Count - 1]));
+        }
+        [Test] public void CoachTestMixesEverySituationAndSavesStars()
+        {
+            var kinds = new HashSet<Lesson>(); int over = 0; MatchSim m = null; m = new MatchSim(11, Level.Normal, true, 4) { onEvent = e => { if (e.kind == EvKind.MatchOver) over++; } }; m.BeginCoach(Lesson.Count); m.CoachGo(false);
+            for (int i = 0; i < 120 * 150 && m.phase != Phase.MatchOver; i++) { kinds.Add(m.lesson); var l = m.lesson; var inp = HumanInput.None; if (m.coachLive && m.rules.lastTeam == 1 && !l.leave) { inp.held = l.use == Shot.Soft ? 1 : l.use == Shot.Lob ? 2 : 0; inp.power = 0.45f; inp.steer = new Vector2(m.drillTarget.x / GameConfig.AimWide, 0); } m.Step(inp); }
+            Assert.AreEqual(1, over); Assert.AreEqual(Lesson.Count, kinds.Count); Assert.AreEqual(10, m.coachTries); Assert.GreaterOrEqual(m.coachGood, 8);
+            var p = new Progress(); p.Today(3); var before = string.Join("|", p.Pack().Split('|').Take(12)); Assert.AreEqual(20, p.Learned(2, 2)); Assert.AreEqual(0, p.Learned(2, 1)); Assert.AreEqual(10, p.Learned(2, 3)); Assert.AreEqual(p.Pack(), Progress.Unpack(p.Pack()).Pack()); Assert.AreEqual(3, Progress.Unpack(before).day);
+            Assert.AreEqual(3, Lesson.Stars(false, 3, 3)); Assert.AreEqual(1, Lesson.Stars(false, 3, 9)); Assert.AreEqual(0, Lesson.Stars(true, 5, 10));
+        }
+        /// Mở cửa đều đều phải có lời, nâng cấp phải hoàn vốn được mà không thành máy in tiền.
+        [Test] public void ClubGrowsPaysBackAndSaves()
+        {
+            string log = ""; foreach (int price in new[] { 0, 1, 2 })
+            {
+                var p = new Progress { coins = 120 }; var c = p.club; c.price = price; var rng = new System.Random(5); int spent = 0, bad = 0, first = 0, last = 0; var steps = new List<string>();
+                for (int d = 1; d <= 60; d++)
+                {
+                    int today = 0; for (int i = 0; i < Club.PerDay; i++) { Assert.IsNotNull(c.Open(d, rng)); Assert.IsNull(c.Open(d, rng)); int had = p.coins; var r = c.Close(rng.Next(3) > 0, p); Assert.AreEqual(had + r.net, p.coins); Assert.IsNull(c.Close(true, p)); Assert.LessOrEqual(r.guests, c.Room); Assert.GreaterOrEqual(p.coins, 0); if (r.net < 0) bad++; today += r.net; }
+                    Assert.IsNull(c.Open(d, rng)); if (d == 1) first = today; last = today; for (int t = 0; t < 6; t++) { int f = Enumerable.Range(0, 6).Where(x => c.Cost(x) > 0).OrderBy(c.Cost).DefaultIfEmpty(-1).First(); if (f < 0) break; int cost = c.Cost(f); if (!c.Upgrade(f, p)) break; spent += cost; } if (d % 15 == 0) steps.Add($"d{d}:{today}/day lv{c.lv.Sum()} r{c.rating}");
+                }
+                log += $" | price{price} first {first} last {last} spent {spent} lossDays {bad} {string.Join(" ", steps)}"; Assert.Greater(first, 15); Assert.Less(last, 700); Assert.Greater(last, first * 3); var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(c.lv, q.club.lv);
+            }
+            Debug.Log("[STATS] club" + log);
+        }
+        [Test] public void TrainingCostsCoinsAndStaysSmall()
+        {
+            var p = new Progress { coins = 100 }; Assert.IsTrue(Training.Train(p, 1)); Assert.AreEqual(20, p.coins); Assert.IsFalse(Training.Train(p, 1)); p.coins = 99999; for (int i = 0; i < 9; i++) for (int k = 0; k < 4; k++) Training.Train(p, k); Assert.AreEqual(new[] { 5, 5, 5, 5 }, p.self);
+            var s = new Skill(); Training.Apply(p, s); Assert.Less(s.speed, 1.1f); Assert.Greater(s.speed, 1.05f); Assert.Greater(s.sloppy, 0.7f); Assert.Less(s.reach, 0.15f); Assert.AreEqual(p.Pack(), Progress.Unpack(p.Pack()).Pack());
+        }
+        /// Bài kiểu pro: làm đúng thì ăn điểm đều, đứng im thì không điểm, và luôn dừng khi hết giờ.
+        [Test] public void ProDrillsRunAndScore([Values(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)] int k)
+        {
+            var d = ProDrill.All[k]; (int n, int streak, string bad) Run(int seed, int mode)
+            {   // mode: 0 làm đúng, 1 đứng im, 2 sai cú
+                var bad = new Dictionary<Mark, int>(); int over = 0; var m = new MatchSim(11, Level.Normal, true, seed) { onEvent = e => { if (e.kind == EvKind.MatchOver) over++; if (e.kind == EvKind.Coach && e.strength > 1) { bad.TryGetValue((Mark)(int)e.strength, out int c); bad[(Mark)(int)e.strength] = c + 1; } } };
+                m.BeginPro(k); for (int i = 0; i < 300; i++) m.Step(HumanInput.None); Assert.AreEqual(60, m.drillLeft); m.ProGo(); int was = -1;
+                for (int i = 0; i < 120 * 80 && over == 0; i++)
+                {
+                    var inp = HumanInput.None; bool mine = m.rules.lastTeam == 1 && m.phase == Phase.Rally || m.HumanServing && m.phaseTime > 1; var use = d.kind == ProKind.Wall ? d.use : d.kind == ProKind.Serve ? Shot.Drive : m.beat.use; int b = use == Shot.Soft ? 1 : 0; if (mode == 2) b = 2;
+                    float want = d.kind == ProKind.Wall ? m.drillTarget.x / 1.6f : d.kind == ProKind.Serve ? (m.drillTarget.x - Mathf.Sign(m.drillTarget.x) * Court.HalfW * 0.5f) / 1.15f : m.drillTarget.x / GameConfig.AimWide;
+                    if (mine && mode != 1) { inp.steer = inp.aim = new Vector2(want, 0); inp.power = d.kind == ProKind.Serve ? 0.75f : 0.4f; if (m.HumanServing) { if (was < 0) inp.released = 0; } else inp.held = b; } m.Step(inp);
+                }
+                Assert.AreEqual(1, over, "phải dừng"); return (m.drillScore, m.longestRally, string.Join(" ", bad.Select(x => x.Key + ":" + x.Value)));
+            }
+            var g = Enumerable.Range(0, 5).Select(s => Run(s + 1, 0)).ToArray(); var idle = Run(9, 1); var wrong = Run(8, 2); Debug.Log($"[STATS] pro {k} {d.name}: {string.Join(",", g.Select(x => x.n))} streak {g.Max(x => x.streak)} bad[{string.Join(" | ", g.Select(x => x.bad))}] idle {idle.n} wrong {wrong.n} ({wrong.bad}) goals {string.Join("/", d.goals)}");
+            Assert.AreEqual(0, idle.n); if (d.kind != ProKind.Serve) Assert.AreEqual(0, wrong.n); Assert.GreaterOrEqual(g.Average(x => x.n), d.goals[2]); 
+        }
+        [Test] public void SevenElevenIsHalfCourtAndEnds()
+        {
+            int wins = 0; string log = "", lastS = ""; var why = new Dictionary<string, int>(); for (int s = 1; s <= 12; s++)
+            {
+                int over = -1, outs = 0, was7 = -1; bool nap = false; var slip = new System.Random(s); var m = new MatchSim(11, Level.Normal, true, s, singles: true); m.onEvent = e => { if (e.kind == EvKind.MatchOver) over = e.team; if (e.kind == EvKind.Fault) { if (e.fault == Fault.Out) outs++; var key = $"{(e.team == 0 ? "me" : "ai")}-{e.fault}-{m.rules.hitCount}-{lastS}"; why.TryGetValue(key, out int wc); why[key] = wc + 1; } if (e.kind == EvKind.Hit) lastS = e.shot + (e.team == 0 ? "M" : "A"); }; m.BeginPro(13); m.ProGo();
+                for (int i = 0; i < 120 * 600 && over < 0; i++) { var inp = HumanInput.None; if (m.rules.lastTeam != was7) { was7 = m.rules.lastTeam; if (was7 == 1) nap = slip.NextDouble() < 0.12; } if (!nap && m.phase == Phase.Rally && m.rules.lastTeam == 1) { inp.held = m.agents[0].pos.y < -4 ? 1 : m.SmashChance ? 0 : i / 400 % 2; inp.power = 0.4f; } m.Step(inp); }
+                Assert.GreaterOrEqual(over, 0); Assert.IsTrue(m.rules.score[0] == 7 || m.rules.score[1] == 11); if (over == 0) wins++; log += $" {m.rules.score[0]}-{m.rules.score[1]}({m.longestRally},{outs})";
+            }
+            Debug.Log("[STATS] 7-11:" + log + " " + string.Join(" ", why.OrderByDescending(x => x.Value).Take(12).Select(x => x.Key + "=" + x.Value))); Assert.Greater(wins, 1);
+            var r = new Rules(11, 1, true) { seven = true }; Assert.IsFalse(r.In(new Vector3(-0.5f, 0, 4))); Assert.IsTrue(r.In(new Vector3(0.5f, 0, 4)));
+            var p = new Progress(); Assert.AreEqual(30, p.Drilled(4, 13, 2)); Assert.AreEqual(0, p.Drilled(4, 9, 1)); Assert.AreEqual(13, Progress.Unpack(p.Pack()).proBest[4]);
+        }
         /// Người chơi bấm đánh đều tay thì bài tập phải chạy hết giờ và ghi được điểm; đứng im thì không điểm nào.
         [Test] public void DrillRunsForAMinuteAndRewardsAiming([Values(false, true)] bool smash)
         {

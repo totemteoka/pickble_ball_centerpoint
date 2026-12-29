@@ -39,11 +39,12 @@ namespace Pickle.UI
             bAgain = Pill(c, "Play again", "play", big1, sz, true).gameObject; bNext = Pill(c, "Next round", "cupopen", big1, sz, true).gameObject; bNewCup = Pill(c, "New cup", "cupnew", big1, sz, true).gameObject;
             bChange = Pill(c, "Change players", "pick", two, s2, false).gameObject; bBracket = Pill(c, "Bracket", "cupopen", two, s2, false).gameObject; Pill(c, "Menu", "menu", new Vector2(0, -226), s2, false);
             prize = Tx(c, "", 25, Gold, new Vector2(0.5f, 1), new Vector2(0, -318), new Vector2(380, 34)); bStage = Pill(c, "Next stage", "careernext", big1, sz, true).gameObject; bMap = Pill(c, "Journey", "career", two, s2, false).gameObject;
+            bLesson = Pill(c, "Next lesson", "coachnext", big1, sz, true).gameObject; bRedo = Pill(c, "Try again", "redo", big1, sz, true).gameObject; bLessons = Pill(c, "All lessons", "learnlist", two, s2, false).gameObject;
         }
         /// mode: 0 trận thường, 1 thua ở giải, 2 qua vòng, 3 vô địch, 4 xem máy đấu (champs = đội thắng).
         public void Result(bool win, int a, int b, int mode, int smashes, int winners, float kmh, int rally, string champs = null)
         {
-            prize.text = ""; bStage.SetActive(false); bMap.SetActive(false); foreach (var v in statV) v.color = Color.white; statL[2].text = Lang.T("Fastest shot"); statL[3].text = Lang.T("Longest rally");
+            prize.text = ""; bLesson.SetActive(false); bRedo.SetActive(false); bLessons.SetActive(false); bStage.SetActive(false); bMap.SetActive(false); foreach (var v in statV) v.color = Color.white; statL[2].text = Lang.T("Fastest shot"); statL[3].text = Lang.T("Longest rally");
             for (int i = 0; i < 2; i++) statL[i].text = Lang.T((mode == 4 ? All : Mine)[i]); resTitle.fontSize = mode == 4 ? 30 : 42;
             resTitle.text = mode == 4 ? champs : Lang.T(mode == 3 ? "CHAMPIONS!" : win ? "You win!" : "You lose"); resScore.text = a + " – " + b;
             statV[0].text = smashes.ToString(); statV[1].text = winners.ToString(); statV[2].text = Mathf.RoundToInt(kmh) + " km/h"; statV[3].text = rally + " " + Lang.T("shots");

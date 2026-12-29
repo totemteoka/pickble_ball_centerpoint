@@ -23,6 +23,7 @@ namespace Pickle
         {
             if (a.StartsWith("medal:")) { if (prog.TakeMedal(int.Parse(a.Substring(6))) > 0) { sfx.Chime(); Keep(); hud.ShowMedals(prog); } return true; }
             if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); Records(); hud.RefreshOptions(); return true; }
+            if (CoachAct(a) || ProAct(a) || ClubAct(a)) return true;
             switch (a)
             {
                 case "career": case "careernext":

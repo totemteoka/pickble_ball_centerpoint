@@ -52,10 +52,10 @@ namespace Pickle.UI
             var lg = R("logo", b, Mid, new Vector2(-235, 122), new Vector2(430, 119)); Img(lg, "logo_wide", Color.white); record = Tx(b, "", 19, Color.white, Mid, new Vector2(-235, 44), new Vector2(440, 28));
             var go = R("career", b, Mid, new Vector2(-235, -22), new Vector2(420, 84)); Img(go, "round", Gold, true); Img(R("i", go, Mid, new Vector2(-168, 0), Vector2.one * 50), "map", Ink); Tx(go, "Journey", 32, Ink, Mid, new Vector2(24, 13), new Vector2(300, 40), shadow: false); goSub = Tx(go, "", 20, new Color32(80, 60, 20, 255), Mid, new Vector2(24, -21), new Vector2(300, 28), shadow: false); Btn(go, "career");
             Icon(b, "Quick match", new Vector2(-377, -122), new Vector2(136, 92), "ball", Teal, () => Do("play"), 19); Icon(b, "1 vs 1", new Vector2(-235, -122), new Vector2(136, 92), "duel", Coral, () => Do("one"), 23); Icon(b, "Cup", new Vector2(-93, -122), new Vector2(136, 92), "trophy", Teal, () => Do("cup"), 19);
-            Icon(b, "Practice", new Vector2(136, 66), new Vector2(200, 116), "target", Panel, () => Do("practice")); Icon(b, "Watch AI", new Vector2(346, 66), new Vector2(200, 116), "people", Plum, () => Do("watch"));
-            var t = Icon(b, "Daily tasks", new Vector2(136, -60), new Vector2(200, 116), "gift", Coral, () => Do("tasks")); Icon(b, "Shop", new Vector2(346, -60), new Vector2(200, 116), "bag", Panel, () => Do("shop")); Icon(b, "Medals", new Vector2(136, -146), new Vector2(200, 44), null, new Color(0.02f, 0.08f, 0.14f, 0.8f), () => Do("medals")); Icon(b, "Settings", new Vector2(346, -146), new Vector2(200, 44), null, new Color(0.02f, 0.08f, 0.14f, 0.8f), () => Do("settings"));
+            Icon(b, "Practice", new Vector2(96, 66), new Vector2(136, 116), "target", Panel, () => Do("practice"), 19); Icon(b, "My club", new Vector2(241, 66), new Vector2(136, 116), "club", Teal, () => Do("club"), 19); Icon(b, "Watch AI", new Vector2(386, 66), new Vector2(136, 116), "people", Plum, () => Do("watch"), 19);
+            var t = Icon(b, "Daily tasks", new Vector2(96, -60), new Vector2(136, 116), "gift", Coral, () => Do("tasks"), 19); Icon(b, "Shop", new Vector2(241, -60), new Vector2(136, 116), "bag", Panel, () => Do("shop"), 19); Icon(b, "Upgrades", new Vector2(386, -60), new Vector2(136, 116), "up", Teal, () => Do("self"), 19); Icon(b, "Medals", new Vector2(136, -146), new Vector2(200, 44), null, new Color(0.02f, 0.08f, 0.14f, 0.8f), () => Do("medals")); Icon(b, "Settings", new Vector2(346, -146), new Vector2(200, 44), null, new Color(0.02f, 0.08f, 0.14f, 0.8f), () => Do("settings"));
             var d = R("dot", t, Vector2.one, new Vector2(6, 6), Vector2.one * 32); Img(d, "disc", new Color32(230, 50, 50, 255)); dotT = Tx(d, "", 20, Color.white, Mid, Vector2.zero, Vector2.one * 32, shadow: false); dot = d.gameObject; var d2 = R("dot2", b, Mid, new Vector2(230, -128), Vector2.one * 24); Img(d2, "disc", new Color32(230, 50, 50, 255)); dot2 = d2.gameObject;
-            CoinPill(b, new Vector2(320, 158)); Tall(lg, 0, 320, 1.05f); Tall(record, 0, 232); Tall(go, 0, 152, 1.08f); Tall(b, "Quick match", -151, 40, 1.05f); Tall(b, "1 vs 1", 0, 40, 1.05f); Tall(b, "Cup", 151, 40, 1.05f); Tall(b, "Practice", -114, -84, 1.08f); Tall(b, "Watch AI", 114, -84, 1.08f); Tall(t, -114, -222, 1.08f); Tall(b, "Shop", 114, -222, 1.08f); Tall(b, "Medals", -114, -322, 1.08f); Tall(b, "Settings", 114, -322, 1.08f); Tall(d2, -12, -302);
+            CoinPill(b, new Vector2(320, 158)); Tall(lg, 0, 320, 1.05f); Tall(record, 0, 232); Tall(go, 0, 152, 1.08f); Tall(b, "Quick match", -151, 40, 1.05f); Tall(b, "1 vs 1", 0, 40, 1.05f); Tall(b, "Cup", 151, 40, 1.05f); Tall(b, "Practice", -151, -84, 1.05f); Tall(b, "My club", 0, -84, 1.05f); Tall(b, "Watch AI", 151, -84, 1.05f); Tall(t, -151, -216, 1.05f); Tall(b, "Shop", 0, -216, 1.05f); Tall(b, "Upgrades", 151, -216, 1.05f); Tall(b, "Medals", -114, -322, 1.08f); Tall(b, "Settings", 114, -322, 1.08f); Tall(d2, -12, -302);
         }
         public void Home(Progress p, int today) { int n = p.GiftReady(today) ? 1 : 0; for (int i = 0; i < 3; i++) if (p.Ready(i)) n++; dot.SetActive(n > 0); bool md = false; for (int i = 0; i < Progress.Medals.Length; i++) md |= p.MedalReady(i); dot2.SetActive(md); dotT.text = n.ToString(); goSub.text = Lang.T("Stage") + " " + (p.Unlocked + 1) + "/" + Career.Count + "   ·   " + p.StarSum + "/" + Career.Count * 3 + " " + Lang.T("stars"); Coins(p.coins); }
 
@@ -142,17 +142,22 @@ namespace Pickle.UI
         }
 
         // ---------- Tập luyện ----------
-        readonly Text[] bestT = new Text[2];
+        readonly Text[] bestT = new Text[2]; readonly Text[] learnT = new Text[2];
         void BuildPractice()
         {
             var b = PageBox("practice", "Practice"); string[] n = { "Aim training", "Smash training" }, d = { "Hit the ball into the ring. The closer, the more points.", "Smash the high balls into the ring. Smashes count double." };
+            for (int c = 0; c < 2; c++)
+            {
+                bool pr = c == 1; var co = R("learn" + c, b, Mid, new Vector2(c * 235 - 352.5f, -24), new Vector2(226, 310)); Img(co, "round", pr ? Coral : Teal); Img(R("i", co, Mid, new Vector2(0, 98), Vector2.one * 78), pr ? "trophy" : "people", Gold); Tx(co, pr ? "Pro drills" : "Coach", 29, Gold, Mid, new Vector2(0, 36), new Vector2(208, 40));
+                var cd = Tx(co, pr ? "Practice wall and the drills the pros use." : "Learn what to play in every situation.", 19, Color.white, Mid, new Vector2(0, -8), new Vector2(204, 56), shadow: false); Wrap(cd, 19); learnT[c] = Tx(co, "", 21, Gold, Mid, new Vector2(0, -56), new Vector2(206, 30), shadow: false); Icon(co, pr ? "Train" : "Learn", new Vector2(0, -110), new Vector2(190, 60), null, Gold, () => Do(pr ? "prolist" : "coach"), 27); Tall(co, c * 234 - 117, 176);
+            }
             for (int i = 0; i < 2; i++)
             {
-                int k = i; var r = R("drill" + i, b, Mid, new Vector2(i == 0 ? -220 : 220, -24), new Vector2(410, 310)); Img(r, "round", i == 0 ? Panel : Plum); Img(R("i", r, Mid, new Vector2(0, 98), Vector2.one * 72), i == 0 ? "target" : "ball", Color.white); Tx(r, n[i], 29, Color.white, Mid, new Vector2(0, 36), new Vector2(390, 40)); var t = Tx(r, d[i], 19, Pale, Mid, new Vector2(0, -8), new Vector2(360, 56), shadow: false); Wrap(t, 19);
-                bestT[i] = Tx(r, "", 21, Gold, Mid, new Vector2(0, -56), new Vector2(380, 30), shadow: false); Icon(r, "Start", new Vector2(0, -110), new Vector2(240, 60), null, Gold, () => Do("drill" + k), 27); Tall(r, 0, i == 0 ? 180 : -150);
+                int k = i; var r = R("drill" + i, b, Mid, new Vector2(i == 0 ? 117.5f : 352.5f, -24), new Vector2(226, 310)); Img(r, "round", i == 0 ? Panel : Plum); Img(R("i", r, Mid, new Vector2(0, 98), Vector2.one * 72), i == 0 ? "target" : "ball", Color.white); Tx(r, n[i], 27, Color.white, Mid, new Vector2(0, 36), new Vector2(208, 40)); var t = Tx(r, d[i], 19, Pale, Mid, new Vector2(0, -8), new Vector2(204, 56), shadow: false); Wrap(t, 19);
+                bestT[i] = Tx(r, "", 21, Gold, Mid, new Vector2(0, -56), new Vector2(206, 30), shadow: false); Icon(r, "Start", new Vector2(0, -110), new Vector2(190, 60), null, Gold, () => Do("drill" + k), 27); Tall(r, i == 0 ? -117 : 117, -156);
             }
         }
-        public void ShowPractice(Progress p) { for (int i = 0; i < 2; i++) bestT[i].text = Lang.T("Best") + ": " + p.best[i] + " " + Lang.T("points"); }
+        public void ShowPractice(Progress p) { int s = 0; foreach (int x in p.lesson) s += x; int s2 = 0; foreach (int x in p.pro) s2 += x; learnT[0].text = s + "/" + p.lesson.Length * 3 + " " + Lang.T("stars"); learnT[1].text = s2 + "/" + p.pro.Length * 3 + " " + Lang.T("stars"); for (int i = 0; i < 2; i++) bestT[i].text = Lang.T("Best") + ": " + p.best[i] + " " + Lang.T("points"); }
 
         // ---------- Nhiệm vụ ngày ----------
         readonly Text[] taskT = new Text[3], taskP = new Text[3], taskB = new Text[3], giftT = new Text[7]; readonly Image[] taskBar = new Image[3], taskBg = new Image[3], giftBg = new Image[7]; Text giftB; Image giftBtn;
