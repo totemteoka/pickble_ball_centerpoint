@@ -63,7 +63,7 @@ namespace Pickle.UI
         void RefreshPick()
         {
             int n = picks.Count; pickTitle.text = Lang.T((watchPick ? WStep : Step)[n == need ? 4 : n]); goG.alpha = n == need ? 1 : 0.35f;
-            for (int i = 0; i < 4; i++) { slotTag[i].text = Lang.T((watchPick ? WSlot : Slot)[i]); slotName[i].text = i < n ? GameConfig.Roster[picks[i]].name : i == n ? "?" : "–"; var c = ColOf(i); slotTag[i].color = c; c.a = i <= n ? 1 : 0.25f; slotLine[i].color = c; }
+            for (int i = 0; i < 4; i++) { slotTag[i].text = Lang.T((watchPick ? WSlot : Slot)[i]); slotName[i].text = i < n ? Lang.T(GameConfig.Roster[picks[i]].name) : i == n ? "?" : "–"; var c = ColOf(i); slotTag[i].color = c; c.a = i <= n ? 1 : 0.25f; slotLine[i].color = c; }
             for (int i = 0; i < cards.Length; i++)
             {
                 int at = picks.IndexOf(i); var k = cards[i]; k.tagBg.gameObject.SetActive(at >= 0); k.g.alpha = at >= 0 || n < need ? 1 : 0.45f; k.frame.color = at >= 0 ? ColOf(at) : new Color(1, 1, 1, 0.35f);

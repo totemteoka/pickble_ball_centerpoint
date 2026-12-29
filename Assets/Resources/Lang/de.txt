@@ -114,7 +114,7 @@ Side out|Aufschlagwechsel
 Your serve|Dein Aufschlag
 SMASH|SCHMETTERN
 Cup|Pokal
-PICKBALL CENTERPOINT CUP|PICKBALL CENTERPOINT POKAL
+PICKBALL CENTER POINT CUP|PICKBALL CENTER POINT POKAL
 Quarter-final|Viertelfinale
 Semi-final|Halbfinale
 Final|Finale
@@ -204,3 +204,41 @@ Out!|Aus!
 Check the replay!|Schau die Wiederholung!
 Spot on!|Volltreffer!
 So unfair!|So unfair!
+Medals|Medaillen
+How to play|So wird gespielt
+Privacy policy|Datenschutz
+Serve|Aufschlag
+Return|Rückschlag
+Smash|Schmetterball
+Kitchen|Küche
+Scoring|Zählweise
+Matches played|Gespielte Spiele
+Matches won|Gewonnene Spiele
+Stars earned|Verdiente Sterne
+Items owned|Gekaufte Artikel
+Warm-up|Aufwärmen
+Taste of victory|Siegesgeschmack
+Court legend|Platzlegende
+Cup king|Pokalkönig
+Hammer arm|Hammerarm
+Thunder|Donner
+Sharpshooter|Scharfschütze
+Rocket|Rakete
+Marathon|Marathon
+Star hunter|Sternenjäger
+Full sky|Voller Himmel
+Fashion star|Modestar
+Hold a button, then let go. The longer you hold, the deeper the ball.|Halte eine Taste und lass los. Je länger du hältst, desto tiefer fliegt der Ball.
+Press a button when the ball comes to you. You run on your own.|Drücke eine Taste, wenn der Ball kommt. Dein Spieler läuft von selbst.
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|Wähle mit dem linken Stick die Seite. Sonst geht der Ball auf die freie Seite.
+When the button glows orange, press it to smash the high ball.|Leuchtet die Taste orange, drücke sie und schmettere den hohen Ball.
+In the zone next to the net, let the ball bounce before you hit it.|In der Zone am Netz muss der Ball erst aufspringen, bevor du schlägst.
+Only the serving team scores. After the serve, the ball must bounce once on each side.|Nur das aufschlagende Team punktet. Nach dem Aufschlag muss der Ball auf jeder Seite einmal aufspringen.
+Ethan|Jonas
+Emma|Lena
+Jake|Felix
+Chloe|Clara
+Owen|Moritz
+Grace|Greta
+Lucas|Niklas
+Hannah|Hanna

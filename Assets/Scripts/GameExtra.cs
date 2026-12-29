@@ -15,8 +15,13 @@ namespace Pickle
         int Coach(int skip = 0) { for (int i = 0; ; i++) if (i != youAre && i != mateOf && skip-- == 0) return i; }
 
         /// Các nút của phần mở rộng; trả về true nếu đã xử lý.
+#if UNITY_WEBGL
+        /// Trang web gọi để nạp dữ liệu mẫu khi chụp ảnh giới thiệu (tools/store_shots.mjs).
+        [UnityEngine.Scripting.Preserve] void Demo(string pack) { prog = Progress.Unpack(pack); prog.Today(Today); tips = 63; Go("menu"); }
+#endif
         bool Extra(string a)
         {
+            if (a.StartsWith("medal:")) { if (prog.TakeMedal(int.Parse(a.Substring(6))) > 0) { sfx.Chime(); Keep(); hud.ShowMedals(prog); } return true; }
             if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); Records(); hud.RefreshOptions(); return true; }
             switch (a)
             {
@@ -31,6 +36,9 @@ namespace Pickle
                 case "claim0": case "claim1": case "claim2": if (prog.Claim(a[5] - '0') > 0) Paid(); return true;
                 case "shop": hud.ShowShop(prog); Go("shop"); return true;
                 case "buy": if (prog.Buy(hud.Chosen)) { prog.wear[(int)hud.Chosen.kind] = -1; sfx.Chime(); } if (prog.Use(hud.Chosen)) Keep(); hud.ShowShop(prog); return true;
+                case "medals": hud.ShowMedals(prog); Go("medals"); return true;
+                case "help": Go("help"); return true;
+                case "privacy": Application.OpenURL(GameConfig.PrivacyUrl); return true;
                 case "settings": Go("settings"); return true;
             }
             return false;

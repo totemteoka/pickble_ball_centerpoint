@@ -1,10 +1,10 @@
 {
- "name": "Pickble Ball CenterPoint",
- "short_name": "CenterPoint",
+ "name": "Pickble Ball Center Point",
+ "short_name": "Center Point",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
- "orientation": "landscape",
+ "orientation": "any",
  "background_color": "#0d2a45",
  "theme_color": "#0d2a45",
  "icons": [

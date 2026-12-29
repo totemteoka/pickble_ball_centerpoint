@@ -114,7 +114,7 @@ Side out|サイドアウト
 Your serve|あなたのサーブ
 SMASH|スマッシュ
 Cup|カップ
-PICKBALL CENTERPOINT CUP|PICKBALL CENTERPOINT カップ
+PICKBALL CENTER POINT CUP|PICKBALL CENTER POINT カップ
 Quarter-final|準々決勝
 Semi-final|準決勝
 Final|決勝
@@ -204,3 +204,41 @@ Out!|アウトだよ！
 Check the replay!|リプレイ見て！
 Spot on!|完璧！
 So unfair!|ひどいよ！
+Medals|メダル
+How to play|遊び方
+Privacy policy|プライバシーポリシー
+Serve|サーブ
+Return|リターン
+Smash|スマッシュを打つ
+Kitchen|キッチンエリア
+Scoring|得点
+Matches played|試合数
+Matches won|勝利数
+Stars earned|獲得スター
+Items owned|所持アイテム
+Warm-up|ウォームアップ
+Taste of victory|勝利の味
+Court legend|コートの伝説
+Cup king|カップの王者
+Hammer arm|ハンマーアーム
+Thunder|サンダー
+Sharpshooter|スナイパー
+Rocket|ロケット
+Marathon|マラソン
+Star hunter|スターハンター
+Full sky|満天の星
+Fashion star|おしゃれスター
+Hold a button, then let go. The longer you hold, the deeper the ball.|ボタンを長押しして離す。長く押すほど深く飛びます。
+Press a button when the ball comes to you. You run on your own.|ボールが来たらボタンを押す。移動は自動です。
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|左スティックで方向を選ぶ。触らなければ空いている側へ飛びます。
+When the button glows orange, press it to smash the high ball.|ボタンがオレンジに光ったら、押して高いボールをスマッシュ。
+In the zone next to the net, let the ball bounce before you hit it.|ネット際のエリアでは、ボールが一度弾んでから打ちましょう。
+Only the serving team scores. After the serve, the ball must bounce once on each side.|得点できるのはサーブ側だけ。サーブの後は、両側で一度ずつ弾ませます。
+Ethan|ケンタ
+Emma|ユイ
+Jake|リク
+Chloe|ヒナ
+Owen|ソウタ
+Grace|ミオ
+Lucas|ダイチ
+Hannah|アカリ

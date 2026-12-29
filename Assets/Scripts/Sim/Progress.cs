@@ -11,7 +11,7 @@ namespace Pickle
     public class Item { public Wear kind; public int id, price; public string name; public Item(Wear k, int i, string n, int p) { kind = k; id = i; name = n; price = p; } public string Key => (int)kind + "." + id; }
 
     /// Những gì người chơi tích được: xu, sao, đồ, nhiệm vụ. Lưu thành một chuỗi.
-    public class Progress
+    public partial class Progress
     {
         public static readonly Item[] Shop =
         {
@@ -60,15 +60,16 @@ namespace Pickle
         public string Pack()
         {
             string J(IEnumerable<int> a) => string.Join(",", a);
-            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid));
+            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal));
         }
         public static Progress Unpack(string s)
         {
-            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 || f[0] != "1") return p;
+            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 || f[0] != "1") return p;
             try
             {
                 int[] A(string x, int n) { var a = x.Split(',').Select(int.Parse).ToArray(); if (a.Length != n) throw new FormatException(); return a; }
                 var g = A(f[6], 3); var q = new Progress { coins = Math.Max(0, int.Parse(f[1])), stars = A(f[2], Career.Count), wear = A(f[3], 3), best = A(f[4], 2), day = g[0], giftDay = g[1], giftRun = g[2], task = A(f[7], 3), got = A(f[8], 3), paid = A(f[9], 3) };
+                if (f.Length == 12) { q.total = A(f[10], Counted); q.medal = A(f[11], Medals.Length); }   // bản cũ chưa có danh hiệu
                 foreach (var o in f[5].Split(',')) if (Shop.Any(i => i.Key == o)) q.owned.Add(o);
                 for (int k = 0; k < 3; k++) if (!q.owned.Contains(k + "." + q.wear[k])) q.wear[k] = -1;
                 if (q.task.Any(t => t < 0 || t >= Pool.Length)) q.day = 0;

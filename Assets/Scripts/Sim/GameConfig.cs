@@ -15,8 +15,10 @@ namespace Pickle
     /// MỌI TUỲ CHỌN CỦA GAME NẰM Ở ĐÂY. Sửa xong build lại là áp dụng.
     public static class GameConfig
     {
+        /// Trang chính sách riêng tư, cùng chỗ với bản web.
+        public const string PrivacyUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/privacy.html";
         /// Hướng màn hình: Landscape (khoá ngang), Portrait (khoá dọc), Both (tự xoay).
-        public static ScreenMode Orientation = ScreenMode.Landscape;
+        public static ScreenMode Orientation = ScreenMode.Both;
         /// Hiện màn chọn nhân vật trước trận. false = vào thẳng với DefaultCast.
         public static bool ChoosePlayers = true;
         /// Random = mỗi trận một bộ đồ, Signature = luôn mặc bộ riêng của từng người.
@@ -33,7 +35,7 @@ namespace Pickle
         public static float PullGain = 3f;
         /// Sân khi mở game lần đầu (số như dưới).
         public static int DefaultCourt = 2;
-        /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân CenterPoint (sân thượng thành phố), 3 làng quê.
+        /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân Center Point (sân thượng thành phố), 3 làng quê.
         public static int[] CupVenues = { 3, 2, 1 };
         /// Trận bốn cao thủ: tài cứu bóng (0..1) và độ hỏng tay (cao = pha bóng ngắn hơn).
         public static float MasterEdge = 0.5f, MasterSloppy = 1.4f;
@@ -44,17 +46,18 @@ namespace Pickle
         /// Thứ tự: bạn, đồng đội, đối thủ 1, đối thủ 2 (vị trí trong Roster).
         public static int[] DefaultCast = { 0, 1, 2, 3 };
 
+        /// Tên ở đây là tiếng Anh, tiếng khác lấy trong Resources/Lang như mọi dòng chữ. Chỉ dùng tên gọi thông thường.
         public static readonly Character[] Roster =
         {
             //            tên       nhanh lực chuẩn
-            new Character("Tuấn Anh", 8, 7, 8, true, new[] { 7, 6, 6 }),
-            new Character("Linh",      6, 5, 8),
-            new Character("Toàn",      5, 9, 5),
-            new Character("Trang",     7, 5, 7),
-            new Character("Thuận",     8, 6, 5),
-            new Character("Thuỳ",      5, 6, 8),
-            new Character("Đăng",      6, 8, 6),
-            new Character("Hương",     8, 5, 6),
+            new Character("Ethan", 8, 7, 8, true, new[] { 7, 6, 6 }),
+            new Character("Emma",      6, 5, 8),
+            new Character("Jake",      5, 9, 5),
+            new Character("Chloe",     7, 5, 7),
+            new Character("Owen",     8, 6, 5),
+            new Character("Grace",      5, 6, 8),
+            new Character("Lucas",      6, 8, 6),
+            new Character("Hannah",     8, 5, 6),
         };
     }
 

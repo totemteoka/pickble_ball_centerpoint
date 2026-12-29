@@ -15,3 +15,5 @@
 /Data/
 /build/
 __pycache__/
+*.jks
+*.keystore

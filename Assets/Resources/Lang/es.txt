@@ -114,7 +114,7 @@ Side out|Cambio de saque
 Your serve|Tu saque
 SMASH|REMATE
 Cup|Copa
-PICKBALL CENTERPOINT CUP|COPA PICKBALL CENTERPOINT
+PICKBALL CENTER POINT CUP|COPA PICKBALL CENTER POINT
 Quarter-final|Cuartos de final
 Semi-final|Semifinal
 Final|Final
@@ -204,3 +204,41 @@ Out!|¡Fuera!
 Check the replay!|¡Mira la repetición!
 Spot on!|¡Perfecto!
 So unfair!|¡Qué injusto!
+Medals|Medallas
+How to play|Cómo jugar
+Privacy policy|Política de privacidad
+Serve|Saque
+Return|Devolución
+Smash|Remate
+Kitchen|Cocina
+Scoring|Puntuación
+Matches played|Partidos jugados
+Matches won|Partidos ganados
+Stars earned|Estrellas ganadas
+Items owned|Artículos comprados
+Warm-up|Calentamiento
+Taste of victory|Sabor a victoria
+Court legend|Leyenda de la cancha
+Cup king|Rey de copas
+Hammer arm|Brazo de martillo
+Thunder|Trueno
+Sharpshooter|Francotirador
+Rocket|Cohete
+Marathon|Maratón
+Star hunter|Cazaestrellas
+Full sky|Cielo lleno
+Fashion star|Estrella de moda
+Hold a button, then let go. The longer you hold, the deeper the ball.|Mantén un botón y suéltalo. Cuanto más lo mantengas, más profunda va la bola.
+Press a button when the ball comes to you. You run on your own.|Pulsa un botón cuando llegue la bola. Tu jugador corre solo.
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|Empuja el stick izquierdo para elegir lado. Si no, la bola va al lado libre.
+When the button glows orange, press it to smash the high ball.|Cuando el botón brille en naranja, púlsalo para rematar la bola alta.
+In the zone next to the net, let the ball bounce before you hit it.|En la zona junto a la red, deja botar la bola antes de golpear.
+Only the serving team scores. After the serve, the ball must bounce once on each side.|Solo puntúa el equipo que saca. Tras el saque, la bola debe botar una vez en cada lado.
+Ethan|Mateo
+Emma|Lucía
+Jake|Diego
+Chloe|Elena
+Owen|Javier
+Grace|Carmen
+Lucas|Andrés
+Hannah|Paula

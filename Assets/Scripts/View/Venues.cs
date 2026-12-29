@@ -7,7 +7,7 @@ namespace Pickle.View
     /// Ba sân ngoài bãi biển: nhà thi đấu, sân thượng thành phố, sân làng quê. Dựng lần đầu khi chọn tới.
     public partial class BeachWorld
     {
-        public static readonly string[] Venues = { "Beach", "Arena", "CenterPoint", "Village" };
+        public static readonly string[] Venues = { "Beach", "Arena", "Center Point", "Village" };
         readonly Transform[] venues = new Transform[4]; readonly bool[] built = new bool[4]; Transform root, outdoor, shade, hills; Material cm; readonly Transform[] wave = new Transform[3];
         static readonly Vector4[,] CourtCol =
         {

@@ -39,7 +39,7 @@ def banner(row,bg,fg,t,x0=0,x1=2048,stripe=None,path=FX):
     y=row*256; d.rectangle((x0,y,x1-1,y+255),fill=bg)
     if stripe: d.rectangle((x0,y+10,x1-1,y+18),fill=stripe); d.rectangle((x0,y+236,x1-1,y+244),fill=stripe)
     f=fit(path,t,(x1-x0)*0.92,150); text(d,((x0+x1)//2,y+128),t,f,fg)
-banner(0,(196,48,38),(255,224,120),'GIẢI PICKBALL CENTERPOINT',stripe=(230,96,70))
+banner(0,(196,48,38),(255,224,120),'GIẢI PICKBALL CENTER POINT',stripe=(230,96,70))
 banner(1,(24,104,124),(250,246,230),'CHÚC CÁC ĐỘI THI ĐẤU TỐT!',stripe=(60,150,165))
 banner(2,(18,92,96),(255,224,120),'SÓNG BIỂN',0,1024); banner(2,(245,240,225),(24,92,130),'NƯỚC MÍA · DỪA TƯƠI',1024,2048,path=F)
 banner(3,(24,92,150),(255,255,255),'MỸ KHÊ BEACH OPEN',stripe=(250,200,70))
@@ -55,14 +55,14 @@ banner(6,(120,72,40),(250,236,200),'ĐỘI NHÀ     ĐỘI KHÁCH',1024,2048,pat
 A.save(R+'Tex/signs.png')
 
 # --- ba sân mới: chữ sơn và atlas biển hiệu thứ hai (cùng lưới 8 hàng)
-for n,t in((1,'ARENA'),(2,'CENTERPOINT'),(3,'LÀNG QUÊ')):
+for n,t in((1,'ARENA'),(2,'CENTER POINT'),(3,'LÀNG QUÊ')):
     im=Image.new('L',(2048,512),0); dd=ImageDraw.Draw(im); text(dd,(1024,256),t,fit(FX,t,1960,430),255); im.save(R+f'Tex/court_text{n}.png')
 A=Image.new('RGB',(2048,2048),(20,24,36)); d=ImageDraw.Draw(A)
 banner(0,(16,20,44),(120,220,255),'NHÀ THI ĐẤU',stripe=(255,184,44))
-banner(1,(26,18,44),(255,150,190),'SÂN CENTERPOINT',stripe=(90,220,230))
+banner(1,(26,18,44),(255,150,190),'SÂN CENTER POINT',stripe=(90,220,230))
 banner(2,(176,32,28),(255,222,96),'HỘI LÀNG PICKBALL',stripe=(255,200,70))
 banner(3,(20,30,60),(255,255,255),'BAN TỔ CHỨC',0,1024); banner(3,(30,16,40),(90,230,240),'SKY BAR',1024,2048)
-banner(4,(12,16,40),(255,196,60),'GIẢI CENTERPOINT',stripe=(60,120,255)); banner(5,(120,24,20),(255,214,90),'ĐÌNH LÀNG',0,1024); banner(5,(238,226,190),(110,60,30),'TRÀ ĐÁ · CHÈ XANH',1024,2048,path=F)
+banner(4,(12,16,40),(255,196,60),'GIẢI CENTER POINT',stripe=(60,120,255)); banner(5,(120,24,20),(255,214,90),'ĐÌNH LÀNG',0,1024); banner(5,(238,226,190),(110,60,30),'TRÀ ĐÁ · CHÈ XANH',1024,2048,path=F)
 A.save(R+'Tex/signs2.png')
 
 # --- nhiễu lặp (R mịn, G thô, B mây)
@@ -123,14 +123,14 @@ def emblem(S):
 def sky(w,h):
     t=np.linspace(0,1,h)[:,None,None]; a=np.array([22,104,150.]); b=np.array([10,36,66.]); return Image.fromarray(np.broadcast_to(a*(1-t)+b*t,(h,w,3)).astype(np.uint8)).convert('RGBA')
 L=Image.new('RGBA',(1400,900),(0,0,0,0)); L.alpha_composite(emblem(600),(400,0)); d=ImageDraw.Draw(L)
-text(d,(700,690),'PICKBLE BALL',fit(FX,'PICKBLE BALL',1340,120),(255,255,255,255)); text(d,(700,826),'CENTERPOINT',fit(FX,'CENTERPOINT',1040,86),(247,184,44,255)); L.save('Assets/Brand/logo.png')
+text(d,(700,690),'PICKBLE BALL',fit(FX,'PICKBLE BALL',1340,120),(255,255,255,255)); text(d,(700,826),'CENTER POINT',fit(FX,'CENTER POINT',1040,86),(247,184,44,255)); L.save('Assets/Brand/logo.png')
 I=sky(1024,1024); I.alpha_composite(emblem(860),(82,72)); I.convert('RGB').save('Assets/Brand/icon.png')
 sky(1024,1024).convert('RGB').save('Assets/Brand/icon_bg.png')
 G=Image.new('RGBA',(1024,1024),(0,0,0,0)); G.alpha_composite(emblem(610),(207,200)); G.save('Assets/Brand/icon_fg.png')   # nằm gọn trong vùng an toàn của icon Android
 W='Assets/WebGLTemplates/Full/'; L.resize((700,450),Image.LANCZOS).save(W+'logo.png',optimize=True); I.resize((192,192),Image.LANCZOS).convert('RGB').save(W+'icon.png',optimize=True)
 # logo nằm ngang cho màn hình menu
 def wide():
-    M=Image.new('RGBA',(1440,400),(0,0,0,0)); d=ImageDraw.Draw(M); f1=fit(FX,'PICKBLE BALL',1000,118); f2=fit(FX,'CENTERPOINT',1000,104)
-    text(d,(428,146),'PICKBLE BALL',f1,(255,255,255,255),'lm'); text(d,(428,272),'CENTERPOINT',f2,(247,184,44,255),'lm')
+    M=Image.new('RGBA',(1440,400),(0,0,0,0)); d=ImageDraw.Draw(M); f1=fit(FX,'PICKBLE BALL',1000,118); f2=fit(FX,'CENTER POINT',1000,104)
+    text(d,(428,146),'PICKBLE BALL',f1,(255,255,255,255),'lm'); text(d,(428,272),'CENTER POINT',f2,(247,184,44,255),'lm')
     S=Image.new('RGBA',M.size,(4,20,36,0)); S.putalpha(M.getchannel('A').point(lambda v:v*150//255)); S=S.filter(ImageFilter.GaussianBlur(7)); O=Image.new('RGBA',M.size,(4,20,36,0)); O.alpha_composite(S,(0,6)); O.alpha_composite(M); O.alpha_composite(emblem(400),(10,0)); return O
 wide().save(R+'UI/logo_wide.png')

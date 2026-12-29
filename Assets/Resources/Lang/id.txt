@@ -114,7 +114,7 @@ Side out|Pindah servis
 Your serve|Servismu
 SMASH|SMASH
 Cup|Piala
-PICKBALL CENTERPOINT CUP|PIALA PICKBALL CENTERPOINT
+PICKBALL CENTER POINT CUP|PIALA PICKBALL CENTER POINT
 Quarter-final|Perempat final
 Semi-final|Semifinal
 Final|Final
@@ -204,3 +204,41 @@ Out!|Keluar!
 Check the replay!|Cek tayangan ulang!
 Spot on!|Pas sekali!
 So unfair!|Tidak adil!
+Medals|Medali
+How to play|Cara main
+Privacy policy|Kebijakan privasi
+Serve|Servis
+Return|Pengembalian
+Smash|Pukulan smash
+Kitchen|Area dapur
+Scoring|Penilaian
+Matches played|Laga dimainkan
+Matches won|Laga dimenangkan
+Stars earned|Bintang didapat
+Items owned|Barang dimiliki
+Warm-up|Pemanasan
+Taste of victory|Rasa kemenangan
+Court legend|Legenda lapangan
+Cup king|Raja piala
+Hammer arm|Lengan palu
+Thunder|Guntur
+Sharpshooter|Penembak jitu
+Rocket|Roket
+Marathon|Maraton
+Star hunter|Pemburu bintang
+Full sky|Langit penuh
+Fashion star|Bintang mode
+Hold a button, then let go. The longer you hold, the deeper the ball.|Tahan tombol, lalu lepas. Makin lama ditahan, makin dalam bolanya.
+Press a button when the ball comes to you. You run on your own.|Tekan tombol saat bola datang. Pemainmu berlari sendiri.
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|Dorong stik kiri untuk memilih sisi. Jika tidak, bola menuju sisi kosong.
+When the button glows orange, press it to smash the high ball.|Saat tombol menyala oranye, tekan untuk smash bola tinggi.
+In the zone next to the net, let the ball bounce before you hit it.|Di area dekat net, biarkan bola memantul sebelum dipukul.
+Only the serving team scores. After the serve, the ball must bounce once on each side.|Hanya tim yang servis bisa mencetak poin. Setelah servis, bola harus memantul sekali di tiap sisi.
+Ethan|Bagas
+Emma|Ayu
+Jake|Dimas
+Chloe|Sari
+Owen|Rizky
+Grace|Wulan
+Lucas|Fajar
+Hannah|Putri

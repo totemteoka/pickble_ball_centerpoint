@@ -106,7 +106,14 @@ namespace Pickle.Tests
             Dictionary<string, string> Read(string c) => Resources.Load<TextAsset>("Lang/" + c).text.Trim().Split('\n').ToDictionary(l => l.Split('|')[0], l => l.Split('|')[1]);
             var all = Read("vi"); Assert.Greater(all.Count, 200);
             foreach (var c in new[] { "es", "pt", "fr", "de", "id", "ja", "ko" }) { var d = Read(c); CollectionAssert.AreEquivalent(all.Keys, d.Keys, c); foreach (var k in d) { Assert.IsNotEmpty(k.Value, c + ": " + k.Key); Assert.AreEqual(k.Key.Contains("{0}"), k.Value.Contains("{0}"), c + ": " + k.Key); } }
-            foreach (var it in Progress.Shop) Assert.IsTrue(all.ContainsKey(it.name), it.name);
+            foreach (var it in Progress.Shop) Assert.IsTrue(all.ContainsKey(it.name), it.name); foreach (var c in GameConfig.Roster) Assert.IsTrue(all.ContainsKey(c.name), c.name); foreach (var m in Progress.Medals) { Assert.IsTrue(all.ContainsKey(m.name), m.name); Assert.IsTrue(all.ContainsKey(m.what), m.what); }
+        }
+        [Test] public void MedalsCountUpPayOnceAndOldSavesStillOpen()
+        {
+            var p = new Progress { coins = 7 }; for (int i = 0; i < 100; i++) p.Count(true, 3, 1, 5 + i % 20, 60 + i % 40, i % 30 == 0); foreach (var it in Progress.Shop) p.owned.Add(it.Key); for (int i = 0; i < Career.Count; i++) p.stars[i] = 7;
+            int sum = 7; for (int i = 0; i < Progress.Medals.Length; i++) { Assert.IsTrue(p.MedalReady(i), Progress.Medals[i].name); sum += p.TakeMedal(i); Assert.AreEqual(0, p.TakeMedal(i)); } Assert.AreEqual(sum, p.coins); p.Today(5);
+            var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.IsFalse(q.MedalReady(0));
+            var old = string.Join("|", p.Pack().Split('|').Take(10)); var r = Progress.Unpack(old); Assert.AreEqual(p.coins, r.coins); Assert.AreEqual(0, r.total[0]); Assert.AreEqual(60, r.StarSum);
         }
         [Test] public void DailyTasksAndGiftsPayOncePerDay()
         {
@@ -320,7 +327,7 @@ namespace Pickle.Tests
 
         [Test] public void RosterIsComplete()
         {
-            CollectionAssert.AreEqual(new[] { "Tuấn Anh", "Linh", "Toàn", "Trang", "Thuận", "Thuỳ", "Đăng", "Hương" }, GameConfig.Roster.Select(c => c.name));
+            CollectionAssert.AreEqual("Ethan Emma Jake Chloe Owen Grace Lucas Hannah".Split(' '), GameConfig.Roster.Select(c => c.name));
             Assert.AreEqual(4, GameConfig.DefaultCast.Distinct().Count());
         }
         [Test] public void CupRunsThreeRoundsAndSurvivesSaving()

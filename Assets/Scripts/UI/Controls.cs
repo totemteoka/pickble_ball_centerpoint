@@ -32,7 +32,7 @@ namespace Pickle.UI
     /// Điện thoại nằm ngang: phóng to khung cho vừa tay, w x h là phần tối thiểu phải nhìn thấy.
     public class Zoom : MonoBehaviour
     {
-        public static bool force; public static bool Wide => (Application.isMobilePlatform || force) && Screen.width > Screen.height * 1.5f;
+        public static bool Wide => Application.isMobilePlatform && Screen.width > Screen.height * 1.5f;
         public float w, h; public bool fill = true; public System.Action<bool> layout; Vector2 seen; Vector2Int scr;
         void OnEnable() => seen = Vector2.zero;
         void Update()

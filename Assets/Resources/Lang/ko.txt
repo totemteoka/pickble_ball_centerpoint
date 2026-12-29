@@ -114,7 +114,7 @@ Side out|서브권 이동
 Your serve|내 서브
 SMASH|스매시
 Cup|컵
-PICKBALL CENTERPOINT CUP|PICKBALL CENTERPOINT 컵
+PICKBALL CENTER POINT CUP|PICKBALL CENTER POINT 컵
 Quarter-final|8강
 Semi-final|준결승
 Final|결승
@@ -204,3 +204,41 @@ Out!|아웃이라니까!
 Check the replay!|다시 보기 확인해!
 Spot on!|정확해!
 So unfair!|억울해!
+Medals|메달
+How to play|게임 방법
+Privacy policy|개인정보 처리방침
+Serve|서브
+Return|리턴
+Smash|스매시 하기
+Kitchen|키친 구역
+Scoring|점수 규칙
+Matches played|플레이한 경기
+Matches won|승리한 경기
+Stars earned|획득한 별
+Items owned|보유 아이템
+Warm-up|워밍업
+Taste of victory|승리의 맛
+Court legend|코트의 전설
+Cup king|컵의 제왕
+Hammer arm|망치 팔
+Thunder|천둥
+Sharpshooter|명사수
+Rocket|로켓
+Marathon|마라톤
+Star hunter|별 사냥꾼
+Full sky|별이 가득한 하늘
+Fashion star|패션 스타
+Hold a button, then let go. The longer you hold, the deeper the ball.|버튼을 눌렀다가 떼세요. 오래 누를수록 공이 깊게 갑니다.
+Press a button when the ball comes to you. You run on your own.|공이 오면 버튼을 누르세요. 이동은 자동입니다.
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|왼쪽 스틱으로 방향을 고르세요. 그대로 두면 빈 곳으로 갑니다.
+When the button glows orange, press it to smash the high ball.|버튼이 주황색으로 빛나면 눌러서 높은 공을 스매시하세요.
+In the zone next to the net, let the ball bounce before you hit it.|네트 옆 구역에서는 공이 한 번 튄 뒤에 치세요.
+Only the serving team scores. After the serve, the ball must bounce once on each side.|서브하는 팀만 득점합니다. 서브 후 공은 양쪽에서 한 번씩 튀어야 합니다.
+Ethan|민준
+Emma|서연
+Jake|지훈
+Chloe|하은
+Owen|도윤
+Grace|지우
+Lucas|현우
+Hannah|수빈

@@ -10,7 +10,7 @@ namespace Pickle.UI
         void BuildCup()
         {
             var root = Fill("Cup", transform); cupP = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, 0.62f), true); var r = Fill("in", root); var C = Vector2.one * 0.5f;
-            Tx(r, "PICKBALL CENTERPOINT CUP", 38, Gold, C, new Vector2(0, 318), new Vector2(740, 50), w: true); cupTeam = Tx(r, "", 28, Color.white, C, new Vector2(0, 262), new Vector2(700, 40));
+            Tx(r, "PICKBALL CENTER POINT CUP", 38, Gold, C, new Vector2(0, 318), new Vector2(740, 50), w: true); cupTeam = Tx(r, "", 28, Color.white, C, new Vector2(0, 262), new Vector2(700, 40));
             for (int i = 0; i < 3; i++)
             {
                 var b = R("round" + i, r, C, new Vector2(0, 166 - i * 126), new Vector2(620, 112)); Img(b, "round", new Color32(18, 62, 104, 245)); cupG[i] = b.gameObject.AddComponent<CanvasGroup>(); cupLine[i] = Img(Fill("l", b), "round_line", Color.white);
@@ -21,7 +21,7 @@ namespace Pickle.UI
         }
         public void ShowCup(Cup c)
         {
-            string N(int i) => GameConfig.Roster[c.who[i]].name; cupTeam.text = N(0) + " · " + N(1);
+            string N(int i) => Lang.T(GameConfig.Roster[c.who[i]].name); cupTeam.text = N(0) + " · " + N(1);
             for (int i = 0; i < 3; i++)
             {
                 cupAt[i].text = Lang.T(View.BeachWorld.Venues[GameConfig.CupVenues[i]]) + (GameConfig.CupVenues[i] == 1 ? "" : " · " + Lang.T(View.BeachWorld.Times[i])); bool done = i < c.round, now = i == c.round; cupVs[i].text = N(2 + i * 2) + " · " + N(3 + i * 2); cupSt[i].text = done ? Lang.T("Won") + " " + c.won[i] + " – " + c.lost[i] : now ? Lang.T("Next match") + " · " + c.Target + " " + Lang.T("points") : "–";

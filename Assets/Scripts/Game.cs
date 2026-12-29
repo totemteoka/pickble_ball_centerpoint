@@ -20,7 +20,7 @@ namespace Pickle
             Mats.Clear(); Application.targetFrameRate = Application.platform == RuntimePlatform.WebGLPlayer ? -1 : 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; Input.multiTouchEnabled = true;
             Lang.Load(); level = (Level)PlayerPrefs.GetInt("level", 0); points = PlayerPrefs.GetInt("points", 11); autoRun = PlayerPrefs.GetInt("auto", 1) == 1; sound = PlayerPrefs.GetInt("sound", 1) == 1; tod = PlayerPrefs.GetInt("time", 0); court = PlayerPrefs.GetInt("venue", PlayerPrefs.GetInt("court", 0) is int old && old > 0 ? old : GameConfig.DefaultCourt); cup = Cup.Unpack(PlayerPrefs.GetString("cup", "")); AudioListener.volume = sound ? 1 : 0;
             world = BeachWorld.Create(); MakeCamera(); MakeBall(); sfx = Sfx.Create();
-            prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); prog.Today(Today); mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
+            prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); prog.Today(Today); tips = PlayerPrefs.GetInt("tips", 0); if (prog.total[0] == 0 && PlayerPrefs.GetInt("games", 0) > 0) { prog.total[0] = PlayerPrefs.GetInt("games", 0); prog.total[1] = PlayerPrefs.GetInt("wins", 0); prog.total[6] = PlayerPrefs.GetInt("cups", 0); } mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
             hud = Hud.Create(); hud.itemColors = Wardrobe.Colors; hud.tryOn = TryOn; hud.optionValue = Opt; hud.onAction = Act; MakeFaces();
             var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
             NewMatch(true); Go("menu");
@@ -57,7 +57,7 @@ namespace Pickle
             hud.RefreshOptions();
         }
         bool watch;   // bốn cao thủ máy tự đấu, bạn ngồi xem
-        string Team(int t) => GameConfig.Roster[cast[t * 2]].name + " · " + GameConfig.Roster[cast[t * 2 + 1]].name;
+        string Team(int t) => Lang.T(GameConfig.Roster[cast[t * 2]].name) + " · " + Lang.T(GameConfig.Roster[cast[t * 2 + 1]].name);
         Cup cup; bool inCup; int court; void Place(int v, int t) { world.Set(v, t); sfx.Ambient(v); }
         int tod, smashes, winners, lastHitter = -1; float fastest;
         /// Ảnh chân dung nằm trên card đồ hoạ, Android có thể xoá khi chuyển app: mất thì chụp lại.
@@ -72,7 +72,7 @@ namespace Pickle
             PlayerPrefs.SetInt("games", PlayerPrefs.GetInt("games", 0) + 1); PlayerPrefs.SetInt("wins", PlayerPrefs.GetInt("wins", 0) + (win ? 1 : 0)); PlayerPrefs.SetInt("streak", win ? PlayerPrefs.GetInt("streak", 0) + 1 : 0);
             if (inCup) { mode = 1; if (win) { mode = 2; if (cup.Win(a, b)) { mode = 3; cup = null; PlayerPrefs.SetInt("cups", PlayerPrefs.GetInt("cups", 0) + 1); } PlayerPrefs.SetString("cup", cup == null ? "" : cup.Pack()); } }
             var st = stage >= 0 ? Career.Get(stage, youAre, mateOf) : null; int mask = st?.Judge(win, a, b, smashes, winners, sim.longestRally) ?? 0, pay = (win ? 20 : 8) + (mode == 3 ? 100 : 0); prog.coins += pay; if (st != null) pay += prog.Finish(stage, mask);
-            prog.Track(Task.Play, 1); if (win) prog.Track(Task.Win, 1); prog.Track(Task.Smash, smashes); prog.Track(Task.Winner, winners); prog.Track(Task.Rally, sim.longestRally); Keep();
+            prog.Count(win, smashes, winners, sim.longestRally, Mathf.RoundToInt(fastest * 3.6f), mode == 3); prog.Track(Task.Play, 1); if (win) prog.Track(Task.Win, 1); prog.Track(Task.Smash, smashes); prog.Track(Task.Winner, winners); prog.Track(Task.Rally, sim.longestRally); Keep();
             PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
             hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); hud.Prize("+" + pay + " " + Lang.T("coins")); StartCoroutine(ResultSoon());
         }
@@ -109,7 +109,7 @@ namespace Pickle
                 if (rigs[i]) { foreach (var m in rigs[i].GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in rigs[i].GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); rigs[i].gameObject.SetActive(false); Destroy(rigs[i].gameObject); }
                 var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, prog.wear, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
             }
-            string N(int i) => GameConfig.Roster[cast[i]].name;
+            string N(int i) => Lang.T(GameConfig.Roster[cast[i]].name);
             for (int i = 0; i < 4; i++) hud.Tags(i, N(i), i == 0 && !watch); opening = true;
             hud.Names(N(0) + " · " + N(1), N(2) + " · " + N(3));
         }
@@ -144,7 +144,7 @@ namespace Pickle
                 case EvKind.Hit:
                     lastHitter = e.agent; if (e.agent == 0 || watch) { fastest = Mathf.Max(fastest, sim.ballVel.magnitude); if (e.shot == Shot.Smash) smashes++; }
                     rigs[e.agent].Struck(e.pos); wasSwing[e.agent] = false; sfx.Hit(e.shot, e.strength); spin = Random.onUnitSphere * (300 + e.strength * 700); bool sm = e.shot == Shot.Smash; if (sm) { shake = e.agent == 0 ? 1.5f : 1f; Burst(e.pos, true); smashBall = true; if (!demo) { hud.Smash(e.team == 0, sim.ballVel.magnitude * 3.6f); slowUntil = Time.unscaledTime + 0.13f; } } else smashBall = false; trail.startWidth = sm ? 0.22f : 0.10f; trail.time = sm ? 0.42f : 0.16f; trail.startColor = sm ? new Color(1f, 0.55f, 0.15f, 1) : Color.white; trail.endColor = sm ? new Color(1f, 0.25f, 0.05f, 0) : new Color(1, 1, 1, 0); if (e.agent == 0 && !watch && !demo && !shooting && e.shot == Shot.Smash) Haptic(); break;
-                case EvKind.Save: if (GameConfig.ShowSaves && !demo) hud.Toast(string.Format(Lang.T("{0} saves it!"), GameConfig.Roster[cast[e.agent]].name)); break;
+                case EvKind.Save: if (GameConfig.ShowSaves && !demo) hud.Toast(string.Format(Lang.T("{0} saves it!"), Lang.T(GameConfig.Roster[cast[e.agent]].name))); break;
                 case EvKind.Bounce: sfx.Bounce(e.strength); ringPulse = 0; if (smashBall) { smashBall = false; Burst(e.pos, false); shake = Mathf.Max(shake, 0.7f); } break;
                 case EvKind.Net: sfx.Net(); world.ShakeNet(); break;
                 case EvKind.Fault:
@@ -225,8 +225,8 @@ namespace Pickle
             if (paused) return;
             var inp = scripted ?? ReadInput(); sim.autoRun = autoRun; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp); if (s != sim) break; inp.released = -1; }
-            Present();
-            if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : 1;   // khựng một nhịp lúc đập
+            Present(); Tips(inp);
+            if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : tipSlow > 0 ? 0.25f : 1;   // khựng một nhịp lúc đập
         }
         // Hình vẽ nằm giữa hai nhịp tính gần nhất, nên mượt ở mọi tốc độ màn hình.
         readonly Vector2[] posWas = new Vector2[4], velWas = new Vector2[4]; Vector3 ballWas, ballNow;

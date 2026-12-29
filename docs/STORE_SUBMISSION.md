@@ -1,0 +1,123 @@
+# Pickble Ball Center Point: thông tin nộp App Store và Google Play
+
+- Mã app (cả hai store): `com.nicepeople.pickleball.center.point`. Sau lần nộp đầu không đổi được.
+- Phiên bản **1.0.0**, build **1**. Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
+- Bản đầu **không có quảng cáo, không có mua hàng trong game**. Đừng khai hay tạo gói nào.
+- Chơi dọc và ngang, iPhone, iPad, Android 8.0 trở lên. 9 thứ tiếng, mặc định tiếng Anh.
+
+> Phần trong khung là chữ dán vào store. Chữ ngoài khung là hướng dẫn cho bạn.
+
+## 1. Bạn cần tự làm
+
+- [ ] Đăng ký mã app trên developer.apple.com, rồi tạo app mới trong App Store Connect và Play Console. Tên chỉ chắc chắn giữ được khi tạo xong.
+- [ ] Chọn email hỗ trợ cho Google Play (bắt buộc) và phần liên hệ App Review.
+- [ ] Trên Mac: kéo nhánh `ios-xcode`, chạy `setup.sh`, chọn Team, Archive. Xem mục 6.
+- [ ] Trên Windows: chạy một lệnh để tạo khoá và đóng file AAB. Xem mục 7.
+- [ ] Chơi thử trên ít nhất một iPhone và một máy Android thật.
+- [ ] Nhờ người bản xứ đọc lại các bản dịch nếu có điều kiện.
+
+## 2. Chữ trên trang store
+
+Mỗi tiếng một file trong `docs/store/`, đủ tên, phụ đề, từ khoá, mô tả ngắn và mô tả dài. Cả 9 file đã kiểm giới hạn ký tự.
+
+`en` · `vi` · `es` · `pt` · `fr` · `de` · `id` · `ja` · `ko`
+
+Muốn sửa thì sửa `tools/make_listing.py` rồi chạy lại, chương trình báo ngay nếu có dòng quá dài.
+
+What's New (bản đầu, App Store không hỏi; Google Play dán vào Release notes):
+
+```
+First release. Pick your player and partner, and enjoy doubles pickleball on four courts.
+```
+
+## 3. Các ô chung
+
+| Ô | App Store | Google Play |
+|---|---|---|
+| Ngôn ngữ chính | English (U.S.) | English (United States) |
+| Loại | Game | Game |
+| Danh mục | Games: Sports, phụ: Casual | Sports |
+| Giá | Free | Free (đã để Free thì không đổi sang trả phí được) |
+| Quảng cáo | không | No, my app does not contain ads |
+| Mua trong app | không | không |
+| SKU | `pickleball-center-point` | |
+| Copyright | `2026` + tên trên tài khoản developer | |
+| Privacy Policy | `https://totemteoka.github.io/pickble_ball_centerpoint/privacy.html` | như bên |
+| Support / Website | `https://totemteoka.github.io/pickble_ball_centerpoint/support.html` | như bên |
+
+## 4. Các bảng câu hỏi
+
+**App Store, App Privacy:** Data Not Collected.
+
+**App Store, Age Rating:** trả lời No hoặc None ở mọi câu. Trong game không có bạo lực, cờ bạc, hộp quà ngẫu nhiên, chat hay nội dung người dùng đăng. Quà mỗi ngày là số xu cố định, hiện trước.
+
+**App Store, Export Compliance:** không dùng mã hoá riêng. File Info.plist đã ghi sẵn nên thường sẽ không bị hỏi.
+
+**App Store, Content Rights:** không chứa nội dung của bên thứ ba cần xin phép.
+
+**Google Play, Data safety:** app có thu thập hay chia sẻ dữ liệu người dùng không: **No**.
+
+**Google Play, Content rating (IARC):** nhóm Game, trả lời No ở mọi câu. Mua hàng kỹ thuật số: No.
+
+**Google Play, Target audience:** nên chọn 13 trở lên. Chọn cả trẻ dưới 13 tuổi thì phải theo thêm chính sách Families, phiền hơn khi sau này thêm quảng cáo.
+
+**Google Play, các mục khác:** App access: mọi tính năng dùng được không cần đăng nhập. Advertising ID: No. Government, Financial, Health: No. News: No.
+
+## 5. Ghi chú cho người duyệt (App Review Notes)
+
+```
+Pickble Ball Center Point is a fully offline doubles pickleball game.
+No account or login is needed. There are no ads and no in-app purchases.
+Coins are earned only by playing and can be spent only on cosmetic outfits, paddles and hats.
+To start quickly: tap Quick match, tap Random, then tap Start match.
+Hold the Drive button and let go to serve. Your player runs to the ball automatically.
+The game supports both portrait and landscape.
+```
+
+Tài khoản demo: không cần, bỏ chọn Sign-in required.
+
+## 6. iOS: build trên Mac
+
+```
+git clone -b ios-xcode --single-branch --depth 1 https://github.com/totemteoka/pickble_ball_centerpoint.git pickble-ios
+cd pickble-ios
+bash setup.sh
+open Unity-iPhone.xcodeproj
+```
+
+1. `setup.sh` phải chạy trước khi mở Xcode: nó bung một file lớn mà GitHub không nhận nguyên bản và cấp quyền chạy.
+2. Target Unity-iPhone, tab Signing & Capabilities, chọn Team.
+3. Chọn Any iOS Device (arm64), rồi Product > Archive.
+4. Distribute App > App Store Connect > Upload.
+
+Lần sau muốn cập nhật thì trên máy Windows chạy `bash tools/unity.sh ios` rồi `bash tools/ios_publish.sh`, và trên Mac kéo lại từ đầu.
+
+Project này được xuất trên Windows và **chưa được build thử trên Mac**.
+
+## 7. Android: đóng file cho Google Play
+
+Bản nộp phải ký bằng khoá riêng của bạn. Mở PowerShell trong thư mục `pickle_beach`:
+
+```
+& "C:\Program Files\Git\bin\bash.exe" tools/android_release.sh
+```
+
+Lần đầu chương trình hỏi mật khẩu bạn tự đặt rồi tạo khoá ở `keys\pickble-upload.jks` trong thư mục người dùng. **Sao lưu file này và mật khẩu, đừng đưa lên git.** Xong thì tải `Builds\Android\PickbleBallCenterPoint.aab` lên Play Console, giữ Play App Signing ở chế độ mặc định.
+
+File AAB có sẵn trước khi chạy lệnh này chỉ ký bằng khoá thử, Google sẽ không nhận.
+
+Tài khoản Play cá nhân mở sau tháng 11/2023 phải chạy closed testing với ít nhất 12 người trong 14 ngày liên tục rồi mới được lên production. Tài khoản tổ chức thì không cần.
+
+## 8. Ảnh
+
+Trong `store_screenshots/`, chụp từ chính game, giao diện tiếng Anh.
+
+| Thư mục | Cỡ | Dùng cho |
+|---|---|---|
+| `iphone_6.9_landscape` | 2868 x 1320 | App Store, iPhone 6.9" |
+| `iphone_6.9_portrait` | 1320 x 2868 | App Store, iPhone 6.9", ảnh dọc thêm |
+| `ipad_13` | 2752 x 2064 | App Store, iPad 13" |
+| `google_play` | 1920 x 1080 | Google Play, điện thoại và máy tính bảng |
+| `icon_1024.png` | 1024 x 1024, không trong suốt | App Store (đã nằm sẵn trong app) |
+| `icon_512.png` | 512 x 512 | Google Play |
+| `feature_1024x500.png` | 1024 x 500 | Google Play, Feature graphic |

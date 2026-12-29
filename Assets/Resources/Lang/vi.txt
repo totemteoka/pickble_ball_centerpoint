@@ -114,7 +114,7 @@ Side out|Đổi quyền giao
 Your serve|Bạn giao bóng
 SMASH|ĐẬP!
 Cup|Giải đấu
-PICKBALL CENTERPOINT CUP|GIẢI PICKBALL CENTERPOINT
+PICKBALL CENTER POINT CUP|GIẢI PICKBALL CENTER POINT
 Quarter-final|Tứ kết
 Semi-final|Bán kết
 Final|Chung kết
@@ -204,3 +204,41 @@ Out!|Ngoài mà!
 Check the replay!|Xem lại camera đi!
 Spot on!|Quá chuẩn!
 So unfair!|Oan quá!
+Medals|Danh hiệu
+How to play|Cách chơi
+Privacy policy|Quyền riêng tư
+Serve|Giao bóng
+Return|Đỡ bóng
+Smash|Đập bóng
+Kitchen|Khu bếp
+Scoring|Tính điểm
+Matches played|Số trận đã chơi
+Matches won|Số trận thắng
+Stars earned|Số sao đã có
+Items owned|Số món đã có
+Warm-up|Khởi động
+Taste of victory|Vị chiến thắng
+Court legend|Huyền thoại sân
+Cup king|Vua giải đấu
+Hammer arm|Tay búa
+Thunder|Sấm sét
+Sharpshooter|Xạ thủ
+Rocket|Tên lửa
+Marathon|Bền bỉ
+Star hunter|Thợ săn sao
+Full sky|Đầy trời sao
+Fashion star|Sao thời trang
+Hold a button, then let go. The longer you hold, the deeper the ball.|Giữ một nút rồi thả. Giữ càng lâu bóng đi càng sâu.
+Press a button when the ball comes to you. You run on your own.|Bấm nút khi bóng tới gần. Nhân vật tự chạy tới bóng.
+Push the left stick to choose a side. Leave it and the ball goes to the open side.|Đẩy cần trái để chọn bên. Không đẩy thì bóng tự bay vào bên trống.
+When the button glows orange, press it to smash the high ball.|Khi nút sáng màu cam, bấm để đập quả bóng cao.
+In the zone next to the net, let the ball bounce before you hit it.|Trong khu sát lưới, phải chờ bóng nảy rồi mới đánh.
+Only the serving team scores. After the serve, the ball must bounce once on each side.|Chỉ đội giao bóng được ghi điểm. Sau cú giao, bóng phải nảy một lần ở mỗi bên.
+Ethan|Tuấn Anh
+Emma|Linh
+Jake|Toàn
+Chloe|Trang
+Owen|Thuận
+Grace|Thuỳ
+Lucas|Đăng
+Hannah|Hương

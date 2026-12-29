@@ -16,7 +16,7 @@ try:
 except Exception as e: print('no results',e)
 PY
         exit $R;;
-  setup|win|ios|android|webgl) "$U" -batchmode -quit -projectPath "$P" -executeMethod "Pickle.EditorTools.Builder.$1" -logFile "$P/Logs/$1.log"; R=$?
+  setup|win|ios|android|aab|webgl) "$U" -batchmode -quit -projectPath "$P" -executeMethod "Pickle.EditorTools.Builder.$1" -logFile "$P/Logs/$1.log"; R=$?
         grep -aE 'error CS|warning CS0|Shader error|\[BUILD\]|Exception|executeMethod' "Logs/$1.log" | sort -u | head -30; exit $R;;
   shots) rm -f Shots/*.png; "$U" -batchmode -projectPath "$P" -executeMethod Pickle.EditorTools.Builder.shots -shots "$P/Shots" -logFile "$P/Logs/shots.log"; R=$?
         grep -aE 'error CS|Shader error|Exception|\[SHOT\]|^  at Pickle|\(at Assets' Logs/shots.log | sort -u | head -40; exit $R;;

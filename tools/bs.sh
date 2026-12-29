@@ -1,7 +1,7 @@
 #!/bin/bash
 # BlueStacks: tools/bs.sh install | start | snap <tên> | log | <lệnh adb shell...>
 export MSYS_NO_PATHCONV=1; cd "$(dirname "$0")/.."; mkdir -p Shots
-A="/c/Program Files/BlueStacks_nxt/HD-Adb.exe"; D="127.0.0.1:5555"; P=com.honghoa.picklebeach
+A="/c/Program Files/BlueStacks_nxt/HD-Adb.exe"; D="127.0.0.1:5555"; P=com.nicepeople.pickleball.center.point
 case "$1" in
   install) "$A" connect $D >/dev/null; "$A" -s $D install -r Builds/Android/PickleBeach.apk;;
   start) "$A" -s $D logcat -c; "$A" -s $D shell am force-stop $P; "$A" -s $D shell monkey -p $P -c android.intent.category.LAUNCHER 1 | tail -1;;
