@@ -390,15 +390,10 @@ Low|낮음
 Fair|적당
 High|높음
 Guest rating|손님 평점
-Days left today|오늘 남은 날
-Open day {0}|{0}일째 열기
-Open day {0}: tournament day|{0}일째 열기: 대회 날
-Open now|영업 중
+While you were away|자리를 비운 동안
+Coins per minute|분당 코인
+Tournament complete!|대회 종료!
 Full|최대
-Guests|손님
-Income|수입
-Costs|지출
-Continue|계속
 It starts to rain.|비가 오기 시작해요.
 Dry the courts|코트를 닦기
 Close for an hour|한 시간 닫기

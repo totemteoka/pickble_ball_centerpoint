@@ -81,8 +81,8 @@ namespace Pickle
             PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
             hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); hud.Prize("+" + pay + " " + Lang.T("coins")); StartCoroutine(ResultSoon());
         }
-        void Go(string s) { if (s == "menu") { Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; }
-        void OnApplicationPause(bool p) { if (p && screen == "play" && !shooting) Go("pause"); }
+        void Go(string s) { if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; }
+        void OnApplicationPause(bool p) { ClubPause(p); if (p && screen == "play" && !shooting) Go("pause"); }
 
         void NewMatch(bool isDemo, int seed = 0)
         {
@@ -228,7 +228,7 @@ namespace Pickle
         {
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
-            if (paused) return;
+            if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
             var inp = scripted ?? ReadInput(); sim.autoRun = autoRun; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp); if (s != sim) break; inp.released = -1; }
             Present(); Tips(inp);

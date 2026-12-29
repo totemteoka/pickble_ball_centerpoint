@@ -390,15 +390,10 @@ Low|安い
 Fair|普通
 High|高い
 Guest rating|評価
-Days left today|今日の残り
-Open day {0}|{0}日目を開店
-Open day {0}: tournament day|{0}日目を開店：大会の日
-Open now|営業中
+While you were away|留守の間の収入
+Coins per minute|コイン/分
+Tournament complete!|大会終了！
 Full|最大
-Guests|来客
-Income|収入
-Costs|支出
-Continue|続ける
 It starts to rain.|雨が降り出した。
 Dry the courts|コートを拭く
 Close for an hour|1時間閉める

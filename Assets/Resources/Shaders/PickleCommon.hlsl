@@ -4,7 +4,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
 float4 _PkSky, _PkEquator, _PkGround;   // ánh sáng môi trường 3 tầng
-float4 _PkZenith, _PkCloudA, _PkCloudB, _PkSea; float _PkNight, _PkFall, _PkGlow;   // trời, biển theo buổi
+float4 _PkZenith, _PkCloudA, _PkCloudB, _PkSea; float4 _PkFallAt; float _PkNight, _PkFall, _PkGlow;   // trời, biển theo buổi
 float4 _PkHaze;                         // rgb màu sương biển, a mật độ
 TEXTURE2D(_PkNoise); SAMPLER(sampler_PkNoise);
 
@@ -25,7 +25,7 @@ half3 PkShade(PkSurf s, float3 ws, float4 cs)
 {
     Light l = GetMainLight(TransformWorldToShadowCoord(ws));
     // ban đêm: đèn sân chỉ sáng quanh sân
-    l.color *= lerp(1, lerp(0.07, 1, smoothstep(25, 9, length(ws.xz * float2(0.95, 0.80)))), _PkFall);
+    l.color *= lerp(1, lerp(0.07, 1, smoothstep(25, 9, length((ws.xz - _PkFallAt.xy) * float2(0.95, 0.80) * _PkFallAt.z))), _PkFall);
     half3 v = normalize(_WorldSpaceCameraPos - ws);
     half sh = l.shadowAttenuation;
     half nl = dot(s.n, l.direction);

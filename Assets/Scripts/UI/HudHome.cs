@@ -30,7 +30,7 @@ namespace Pickle.UI
         static void Tall(RectTransform box, string child, float x, float y, float k = 1, float sx = 0, float sy = 0) => Tall(box.Find(child), x, y, k, sx, sy);
         RectTransform PageBox(string name, string title, string back = "menu")
         {
-            var root = Fill(name, transform); pages[name] = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, name == "menu" ? 0.36f : 0.72f), true); var area = Fill("safe", root); area.gameObject.AddComponent<SafeArea>();
+            var root = Fill(name, transform); pages[name] = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, name == "menu" ? 0.36f : name == "club" ? 0 : 0.72f), true); var area = Fill("safe", root); area.gameObject.AddComponent<SafeArea>();
             var b = R("box", area, Mid, Vector2.zero, new Vector2(940, 440)); var f = b.gameObject.AddComponent<BoxFit>(); f.w = 960; f.h = 450; if (title == null) return b;
             Tall(Icon(b, "Back", new Vector2(-410, 190), new Vector2(110, 44), null, new Color(1, 1, 1, 0.18f), () => onAction?.Invoke(back)), -172, 440); Tall(Tx(b, title, 32, Color.white, Mid, new Vector2(0, 190), new Vector2(500, 44), w: true), 0, 385, 0.92f); return b;
         }

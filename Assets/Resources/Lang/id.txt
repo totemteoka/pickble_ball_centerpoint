@@ -390,15 +390,10 @@ Low|Rendah
 Fair|Sedang
 High|Tinggi
 Guest rating|Penilaian tamu
-Days left today|Sisa hari ini
-Open day {0}|Buka hari {0}
-Open day {0}: tournament day|Buka hari {0}: hari turnamen
-Open now|Sedang buka
+While you were away|Selama kamu pergi
+Coins per minute|Koin per menit
+Tournament complete!|Turnamen selesai!
 Full|Maks
-Guests|Tamu
-Income|Pemasukan
-Costs|Biaya
-Continue|Lanjut
 It starts to rain.|Hujan mulai turun.
 Dry the courts|Keringkan lapangan
 Close for an hour|Tutup satu jam

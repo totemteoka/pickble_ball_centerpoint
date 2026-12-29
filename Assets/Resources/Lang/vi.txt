@@ -390,15 +390,10 @@ Low|Thấp
 Fair|Vừa phải
 High|Cao
 Guest rating|Khách đánh giá
-Days left today|Hôm nay còn
-Open day {0}|Mở cửa ngày {0}
-Open day {0}: tournament day|Mở cửa ngày {0}: ngày có giải
-Open now|Đang mở cửa
+While you were away|Trong lúc bạn vắng mặt
+Coins per minute|Xu mỗi phút
+Tournament complete!|Giải đấu kết thúc!
 Full|Tối đa
-Guests|Khách
-Income|Thu
-Costs|Chi
-Continue|Tiếp tục
 It starts to rain.|Trời đổ mưa.
 Dry the courts|Lau khô sân
 Close for an hour|Đóng cửa một tiếng

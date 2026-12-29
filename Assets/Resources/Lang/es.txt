@@ -390,15 +390,10 @@ Low|Bajo
 Fair|Justo
 High|Alto
 Guest rating|Valoración
-Days left today|Días restantes hoy
-Open day {0}|Abrir día {0}
-Open day {0}: tournament day|Abrir día {0}: hay torneo
-Open now|Abierto
+While you were away|Mientras no estabas
+Coins per minute|Monedas por minuto
+Tournament complete!|¡Torneo terminado!
 Full|Máx.
-Guests|Clientes
-Income|Ingresos
-Costs|Gastos
-Continue|Continuar
 It starts to rain.|Empieza a llover.
 Dry the courts|Secar las pistas
 Close for an hour|Cerrar una hora

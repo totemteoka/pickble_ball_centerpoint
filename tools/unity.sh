@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 U="/c/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe"
 P="$(pwd -W 2>/dev/null || pwd)"; mkdir -p Logs
 case "$1" in
-  test) "$U" -batchmode -nographics -projectPath "$P" -runTests -testPlatform EditMode ${2:+-testFilter "$2"} -testResults "$P/Logs/tests.xml" -logFile "$P/Logs/test.log"; R=$?
+  test) rm -f Logs/tests.xml; "$U" -batchmode -nographics -projectPath "$P" -runTests -testPlatform EditMode ${2:+-testFilter "$2"} -testResults "$P/Logs/tests.xml" -logFile "$P/Logs/test.log"; R=$?
         grep -aE 'error CS|\[STATS\]' Logs/test.log | sort -u
         python - <<'PY'
 import xml.etree.ElementTree as E

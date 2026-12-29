@@ -6,7 +6,7 @@ Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline
 - Hành trình 20 chặng, mỗi chặng ba sao; quà và nhiệm vụ hằng ngày; cửa hàng trang phục, vợt, mũ mua bằng xu kiếm trong game
 - Thầy dạy: 9 tình huống bóng (đánh cú nào, đánh vào đâu, mặt vợt thế nào), có xem mẫu, đánh thử và bài kiểm tra (`Sim/Coach.cs`)
 - 14 bài tập kiểu dân chuyên: tường tập, bỏ nhỏ chéo sân, thả bóng cú thứ ba, tay nhanh, trận 7–11… (`Sim/Pro.cs`); thêm hai bài nhắm và đập bóng
-- Quản lý sân: mở cửa từng ngày, xử lý chuyện phát sinh, tổ chức giải, lấy xu nâng cấp sân (`Sim/Club.cs`)
+- Quản lý sân kiểu idle: khách ra vào khu sân 3D, trả vé, ghé quán, xử lý chuyện phát sinh, tổ chức giải, lấy xu nâng cấp (`Sim/Club.cs`, `Sim/ClubLife.cs`, `View/ClubView.cs`)
 - Nâng cấp nhân vật bằng xu: di chuyển, sức mạnh, cảm giác bóng, tầm với
 - 9 ngôn ngữ (mặc định tiếng Anh): chữ nằm ở `Assets/Resources/Lang/<mã>.txt`
 - Trận thường, giải đấu ba vòng, và "Tự giao lưu": bốn cao thủ máy tự đấu cho mình xem

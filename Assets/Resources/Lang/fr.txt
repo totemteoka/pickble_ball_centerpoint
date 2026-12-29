@@ -45,8 +45,8 @@ coins|pièces
 Need {0} more coins|Il manque {0} pièces
 Score|Score
 Seconds|Secondes
-New record!|Nouveau record !
-Time!|Terminé !
+New record!|Nouveau record !
+Time!|Terminé !
 Next stage|Étape suivante
 Missed it|Raté
 Aim at the ring|Visez le cercle
@@ -80,9 +80,9 @@ Lob|Lob
 Soft|Doux
 Drive|Fort
 shots|coups
-Hold: power. Slide: aim|Maintenir : force. Glisser : viser
+Hold: power. Slide: aim|Maintenir : force. Glisser : viser
 Aim|Viser
-Hold: power. Left stick: aim|Maintenir : force. Stick gauche : viser
+Hold: power. Left stick: aim|Maintenir : force. Stick gauche : viser
 Play|Jouer
 Paused|Pause
 Resume|Reprendre
@@ -99,7 +99,7 @@ Sound|Son
 On|Oui
 Off|Non
 Language|Langue
-You win!|Victoire !
+You win!|Victoire !
 You lose|Défaite
 Longest rally|Plus long échange
 Watch AI|Voir l'IA
@@ -110,7 +110,7 @@ Team 1|Équipe 1
 Team 2|Équipe 2
 Smashes|Smashs
 Winners|Coups gagnants
-Point!|Point !
+Point!|Point !
 Point to them|Point pour eux
 Second server|Second serveur
 Side out|Changement de service
@@ -137,7 +137,7 @@ Bracket|Tableau
 Won|Gagné
 Next match|Prochain match
 points|points
-CHAMPIONS!|CHAMPIONS !
+CHAMPIONS!|CHAMPIONS !
 Your smashes|Vos smashs
 Your winners|Vos coups gagnants
 Fastest shot|Coup le plus rapide
@@ -164,49 +164,49 @@ Control|Contrôle
 Back|Retour
 Random|Au hasard
 Start match|Commencer
-{0} saves it!|{0} sauve la balle !
+{0} saves it!|{0} sauve la balle !
 Hold, then release|Maintenez, puis relâchez
 OUT|DEHORS
 IN|DEDANS
-IN OR OUT?|DEDANS OU DEHORS ?
+IN OR OUT?|DEDANS OU DEHORS ?
 NET|FILET
 WINNER|GAGNANT
 KITCHEN|CUISINE
 TWO-BOUNCE RULE|RÈGLE DES DEUX REBONDS
 SERVE OUT|SERVICE DEHORS
 SERVE SHORT|SERVICE COURT
-IN!|DEDANS !
-OUT!|DEHORS !
-That was IN!|Elle est DEDANS !
-It hit the line!|Elle touche la ligne !
-Told you!|Je l'avais dit !
+IN!|DEDANS !
+OUT!|DEHORS !
+That was IN!|Elle est DEDANS !
+It hit the line!|Elle touche la ligne !
+Told you!|Je l'avais dit !
 Oh come on…|Oh, allez…
-In, I swear!|Dedans, je le jure !
-Look at the mark!|Regarde la marque !
-See?|Tu vois ?
+In, I swear!|Dedans, je le jure !
+Look at the mark!|Regarde la marque !
+See?|Tu vois ?
 Fine, fine…|Bon, d'accord…
-Clearly in!|Clairement dedans !
-It caught the line!|Elle frôle la ligne !
-Yes!|Oui !
-So close!|Si près !
-In by a mile!|Largement dedans !
-Hey, ref!|Hé, l'arbitre !
-Ha ha!|Ha ha !
-Next time!|La prochaine fois !
-That was OUT!|Elle est DEHORS !
-Out by a foot!|Dehors de loin !
-Way out!|Largement dehors !
-Get some glasses!|Mets des lunettes !
-Exactly!|Exactement !
+Clearly in!|Clairement dedans !
+It caught the line!|Elle frôle la ligne !
+Yes!|Oui !
+So close!|Si près !
+In by a mile!|Largement dedans !
+Hey, ref!|Hé, l'arbitre !
+Ha ha!|Ha ha !
+Next time!|La prochaine fois !
+That was OUT!|Elle est DEHORS !
+Out by a foot!|Dehors de loin !
+Way out!|Largement dehors !
+Get some glasses!|Mets des lunettes !
+Exactly!|Exactement !
 OK, it was in…|OK, dedans…
-No way, out!|Mais non, dehors !
-I was right here!|J'étais juste là !
-Eagle eyes!|Œil de lynx !
+No way, out!|Mais non, dehors !
+I was right here!|J'étais juste là !
+Eagle eyes!|Œil de lynx !
 I give up…|J'abandonne…
-Out!|Dehors !
-Check the replay!|Regarde le ralenti !
-Spot on!|Bien vu !
-So unfair!|C'est injuste !
+Out!|Dehors !
+Check the replay!|Regarde le ralenti !
+Spot on!|Bien vu !
+So unfair!|C'est injuste !
 Medals|Médailles
 How to play|Comment jouer
 Privacy policy|Confidentialité
@@ -258,13 +258,13 @@ Your turn|À vous
 Coach's test|Test de l'entraîneur
 10 mixed balls, no hints|10 balles variées, sans aide
 Read the ball|Lisez la balle
-What would you play?|Que joueriez-vous ?
+What would you play?|Que joueriez-vous ?
 Look at where the ball goes and where they stand, then pick the shot and the side.|Regardez où va la balle et où ils sont, puis choisissez le coup et le côté.
 Correct|Réussis
 Balls|Balles
 to go|restants
 Test result|Résultat du test
-Lesson complete!|Leçon terminée !
+Lesson complete!|Leçon terminée !
 Next lesson|Leçon suivante
 All lessons|Toutes les leçons
 All drills|Tous les exercices
@@ -285,14 +285,14 @@ They cannot smash a low ball, and you gain time to reach the net.|Ils ne peuvent
 Dink|Dink
 Everyone is at the net and the ball bounces low.|Tout le monde est au filet et la balle rebondit bas.
 Use Soft and push the stick diagonally across.|Utilisez Doux et poussez le stick en diagonale.
-The diagonal is longer and the net is lower in the middle, so it is the safest path.|La diagonale est plus longue et le filet plus bas au centre : c'est le plus sûr.
+The diagonal is longer and the net is lower in the middle, so it is the safest path.|La diagonale est plus longue et le filet plus bas au centre : c'est le plus sûr.
 High ball|Balle haute
 The ball floats high above you.|La balle flotte haut au-dessus de vous.
 Press Drive as soon as the button glows.|Appuyez sur Fort dès que le bouton brille.
 A high ball is your best chance to finish the point.|Une balle haute est la meilleure occasion de conclure.
 Punch volley|Volée punchée
 You are at the net and a fast ball comes at chest height.|Au filet, une balle rapide arrive à hauteur de poitrine.
-Press Drive early, a short punch between the two rivals.|Appuyez tôt sur Fort : un coup court entre les deux rivaux.
+Press Drive early, a short punch between the two rivals.|Appuyez tôt sur Fort : un coup court entre les deux rivaux.
 They hesitate over who should take a ball in the middle.|Ils hésitent sur une balle au centre.
 Lob over them|Lob par-dessus
 Both rivals lean in, right at the net.|Les deux rivaux sont collés au filet.
@@ -310,14 +310,14 @@ Let it fly|Laissez filer
 A hard ball flies past you, high and long.|Une balle rapide passe haut et long.
 Do not press anything. Let it land outside.|N'appuyez sur rien. Laissez-la sortir.
 Hit from close range, a ball above your shoulder usually flies out.|Frappée de près, une balle au-dessus de l'épaule sort souvent.
-Perfect!|Parfait !
-Good eye!|Bien vu !
+Perfect!|Parfait !
+Good eye!|Bien vu !
 Too late|Trop tard
 Another shot|Un autre coup
 Into the net|Dans le filet
 Too long|Trop long
 Right shot, wrong spot|Bon coup, mauvais endroit
-Leave it!|Laissez !
+Leave it!|Laissez !
 Mind the kitchen|Attention à la cuisine
 Press a little earlier, while the ball is still coming.|Appuyez un peu plus tôt, pendant que la balle arrive.
 Use {0} here.|Ici, utilisez {0}.
@@ -327,13 +327,13 @@ Push the stick toward the ring.|Poussez le stick vers le cercle.
 That ball was going out. Do not swing.|Cette balle sortait. Ne jouez pas.
 In the air, hit from behind the kitchen line.|En l'air, frappez derrière la ligne de cuisine.
 Aim above the line.|Visez au-dessus de la ligne.
-Wall dinks|Mur : doux
+Wall dinks|Mur : doux
 Stand close and tap the ball softly against the wall, above the line.|Près du mur, touchez doucement au-dessus de la ligne.
 Hold the paddle loosely. Hit the ring for a double point.|Tenez la raquette souplement. Le cercle compte double.
-Wall volleys|Mur : volées
+Wall volleys|Mur : volées
 Keep the ball in the air. Do not let it bounce.|Gardez la balle en l'air, sans rebond.
 Short punches, paddle up in front of your chest.|Gestes courts, raquette devant la poitrine.
-Wall drives|Mur : drives
+Wall drives|Mur : drives
 Step back and drive the ball low, just above the line.|Reculez et frappez bas, juste au-dessus de la ligne.
 Let it bounce once, then hit through the ball.|Laissez un rebond, puis traversez la balle.
 Cross-court dinks|Dinks croisés
@@ -359,7 +359,7 @@ Your partner hits hard at you. Calm every ball down into the kitchen.|Votre part
 Do not swing back hard. Use Soft and absorb the pace.|Ne renvoyez pas fort. Utilisez Doux et absorbez la vitesse.
 Attack the high dink|Attaquez le dink haut
 Dink patiently. When one floats up high, attack it.|Dinkez patiemment. Si une balle monte, attaquez.
-Low ball: Soft. High ball: Drive.|Basse : Doux. Haute : Fort.
+Low ball: Soft. High ball: Drive.|Basse : Doux. Haute : Fort.
 Deep serves|Services profonds
 Serve deep into the ring, right box and left box in turn.|Servez profond dans le cercle, carré droit puis gauche.
 Hold longer for a deeper serve.|Maintenez plus longtemps pour servir plus loin.
@@ -390,15 +390,10 @@ Low|Bas
 Fair|Correct
 High|Élevé
 Guest rating|Avis clients
-Days left today|Jours restants
-Open day {0}|Ouvrir le jour {0}
-Open day {0}: tournament day|Ouvrir le jour {0} : tournoi
-Open now|Ouvert
+While you were away|Pendant votre absence
+Coins per minute|Pièces par minute
+Tournament complete!|Tournoi terminé !
 Full|Max
-Guests|Clients
-Income|Recettes
-Costs|Dépenses
-Continue|Continuer
 It starts to rain.|Il se met à pleuvoir.
 Dry the courts|Sécher les terrains
 Close for an hour|Fermer une heure
@@ -423,7 +418,7 @@ Keep the old ones|Garder les vieilles
 A sponsor wants a banner on the fence.|Un sponsor veut une banderole sur la clôture.
 Accept|Accepter
 Keep the fence clean|Garder la clôture nette
-Host a tournament today?|Organiser un tournoi aujourd'hui ?
+Host a tournament today?|Organiser un tournoi aujourd'hui ?
 Host it|L'organiser
 Normal day|Journée normale
 Footwork|Déplacement

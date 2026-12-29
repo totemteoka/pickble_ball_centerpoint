@@ -50,7 +50,7 @@ LOTS TO DO
 • Quick match: choose players, court, difficulty and points
 • Coach: 9 lessons that show which shot to play, where to aim and how to hold the paddle
 • 14 pro-style drills, with a practice wall, third shot drops, fast hands and the 7–11 game
-• My club: rent out courts, host tournaments and grow from one court to six
+• My club: watch guests stroll in, play and spend, host tournaments and grow from one court to six
 • Aim and smash training
 • Watch mode: sit back while four top players battle it out
 • Daily tasks and 12 medals to earn

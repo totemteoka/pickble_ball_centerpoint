@@ -153,20 +153,30 @@ namespace Pickle.Tests
             var p = new Progress(); p.Today(3); var before = string.Join("|", p.Pack().Split('|').Take(12)); Assert.AreEqual(20, p.Learned(2, 2)); Assert.AreEqual(0, p.Learned(2, 1)); Assert.AreEqual(10, p.Learned(2, 3)); Assert.AreEqual(p.Pack(), Progress.Unpack(p.Pack()).Pack()); Assert.AreEqual(3, Progress.Unpack(before).day);
             Assert.AreEqual(3, Lesson.Stars(false, 3, 3)); Assert.AreEqual(1, Lesson.Stars(false, 3, 9)); Assert.AreEqual(0, Lesson.Stars(true, 5, 10));
         }
-        /// Mở cửa đều đều phải có lời, nâng cấp phải hoàn vốn được mà không thành máy in tiền.
-        [Test] public void ClubGrowsPaysBackAndSaves()
+        /// Khách vào ra đều, không ai kẹt hay đi xuyên sân; càng nâng cấp càng nhiều xu mà không thành máy in tiền.
+        [Test] public void ClubLifeFlowsAndPays([Values(0, 1, 2)] int price, [Values(0, 2, 5)] int lv)
         {
-            string log = ""; foreach (int price in new[] { 0, 1, 2 })
+            var p = new Progress { coins = 100 }; var c = p.club; c.price = price; for (int f = 0; f < 6; f++) c.lv[f] = f == 0 ? 1 + lv : lv; if (lv == 5) c.rating = 90;
+            var life = new ClubLife(c, p, 7); int had = p.coins, day = c.day, most = 0, paid = 0, tips = 0, answered = 0, cups = 0, angry = 0; var age = new Dictionary<int, float>(); var seen = new HashSet<ClubLife.Goal>(); const float dt = 1 / 30f; Assert.Greater(life.Inside, 0, "vào phải thấy khách sẵn"); Assert.AreEqual(100, p.coins);
+            for (int i = 0; i < 30 * 60 * 12; i++)
             {
-                var p = new Progress { coins = 120 }; var c = p.club; c.price = price; var rng = new System.Random(5); int spent = 0, bad = 0, first = 0, last = 0; var steps = new List<string>();
-                for (int d = 1; d <= 60; d++)
+                life.Step(dt); foreach (var e in life.events) { if (e.kind == ClubLife.Ev.Pay) paid += e.n; if (e.kind == ClubLife.Ev.Cup) { cups++; paid += e.n; } if (e.kind == ClubLife.Ev.Angry) angry++; } life.events.Clear();
+                if (life.pending != null) { life.Answer(i % 2 == 0 || life.pending == Club.Cup); answered++; } if (i % 400 == 0 && life.coins.Count > 0) { Assert.IsTrue(life.Collect(life.coins[0])); tips++; }
+                most = Mathf.Max(most, life.guests.Count); if (i % 15 > 0) continue; Assert.AreEqual(life.guests.Count, life.guests.Select(g => g.id).Distinct().Count());
+                foreach (var g in life.guests)
                 {
-                    int today = 0; for (int i = 0; i < Club.PerDay; i++) { Assert.IsNotNull(c.Open(d, rng)); Assert.IsNull(c.Open(d, rng)); int had = p.coins; var r = c.Close(rng.Next(3) > 0, p); Assert.AreEqual(had + r.net, p.coins); Assert.IsNull(c.Close(true, p)); Assert.LessOrEqual(r.guests, c.Room); Assert.GreaterOrEqual(p.coins, 0); if (r.net < 0) bad++; today += r.net; }
-                    Assert.IsNull(c.Open(d, rng)); if (d == 1) first = today; last = today; for (int t = 0; t < 6; t++) { int f = Enumerable.Range(0, 6).Where(x => c.Cost(x) > 0).OrderBy(c.Cost).DefaultIfEmpty(-1).First(); if (f < 0) break; int cost = c.Cost(f); if (!c.Upgrade(f, p)) break; spent += cost; } if (d % 15 == 0) steps.Add($"d{d}:{today}/day lv{c.lv.Sum()} r{c.rating}");
+                    seen.Add(g.goal); age.TryGetValue(g.id, out float a); age[g.id] = a + 0.5f; Assert.Less(a, 130, $"kẹt {g.goal} {g.st} {g.pos}"); Assert.IsFalse(float.IsNaN(g.pos.x + g.pos.y + g.yaw)); Assert.Less(Mathf.Abs(g.pos.x), 32); Assert.Greater(g.pos.y, -18); Assert.Less(g.pos.y, 14);
+                    if (g.st == ClubLife.St.Walk && g.goal != ClubLife.Goal.Court) for (int k = 0; k < 6; k++) if (life.courts[k].p != null && g.party != life.courts[k].p) { var d = g.pos - ClubLife.CourtAt(k); Assert.IsFalse(Mathf.Abs(d.x) < 4f && Mathf.Abs(d.y) < 2.2f && age[g.id] > 0 && g.goal == ClubLife.Goal.Queue, "đi xuyên sân đang đánh"); }
                 }
-                log += $" | price{price} first {first} last {last} spent {spent} lossDays {bad} {string.Join(" ", steps)}"; Assert.Greater(first, 15); Assert.Less(last, 700); Assert.Greater(last, first * 3); var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(c.lv, q.club.lv);
             }
-            Debug.Log("[STATS] club" + log);
+            Assert.Less(most, 60); Assert.Greater(c.day, day + 3); Assert.Greater(paid, 5); Assert.Greater(tips, 0); Assert.Greater(answered, 3); Assert.GreaterOrEqual(p.coins, 0); if (lv > 0) foreach (var g in new[] { ClubLife.Goal.Cafe, ClubLife.Goal.Shop, ClubLife.Goal.Lesson, ClubLife.Goal.Stand }) Assert.IsTrue(seen.Contains(g), g + " không ai tới");
+            float real = paid / 12f; if (lv == 5) Assert.Less(real, 70); Debug.Log($"[STATS] club giá {price} bậc {lv}: {real:0.0} xu/phút (ước {c.Rate:0.0}), đông nhất {most}, bực {angry}, giải {cups}, đánh giá {c.rating}");
+        }
+        [Test] public void ClubUpgradesAwayAndSaves()
+        {
+            var p = new Progress { coins = 100000 }; var c = p.club; Assert.LessOrEqual(c.Cost(0), 25); float r0 = c.Rate; int spent = 0; for (int f = 0; f < 6; f++) { int was = 0; while (c.Cost(f) > 0) { int k = c.Cost(f); Assert.Greater(k, was); was = k; Assert.IsTrue(c.Upgrade(f, p)); spent += k; } Assert.IsFalse(c.Upgrade(f, p)); }
+            Assert.AreEqual(100000 - spent, p.coins); Assert.Greater(c.Rate, r0 * 5); c.rating = 73; const int T = 3700000; Assert.AreEqual(0, c.Away(T, p)); int a = c.Away(T + 60, p), b = c.Away(T + 60 + 9999, p); Assert.Greater(a, 0); Assert.LessOrEqual(b, 2 * a + 2); Assert.AreEqual(0, c.Away(T, p), "chỉnh lùi giờ không được tiền");
+            var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(c.lv, q.club.lv); Debug.Log($"[STATS] club nâng hết {spent} xu, vắng 1 giờ {a}, tối đa {b}");
         }
         [Test] public void TrainingCostsCoinsAndStaysSmall()
         {

@@ -26,9 +26,20 @@ namespace Pickle.View
             sun.transform.rotation = Quaternion.LookRotation(t.dir); sun.color = t.sun; sun.intensity = t.power; sun.shadowStrength = t.shadow;
             void G(string n, Vector4 x) => Shader.SetGlobalVector(n, x);
             G("_PkSky", t.sky); G("_PkEquator", t.eq); G("_PkGround", t.ground); G("_PkHaze", t.haze); G("_PkZenith", t.zenith); G("_PkCloudA", t.cloudA); G("_PkCloudB", t.cloudB); G("_PkSea", t.sea);
-            Shader.SetGlobalFloat("_PkNight", t.night); Shader.SetGlobalFloat("_PkFall", v == 1 ? 0.62f : t.night); Shader.SetGlobalFloat("_PkGlow", i == 0 ? 0 : i == 1 ? 0.45f : 1);
+            Shader.SetGlobalFloat("_PkNight", t.night); Shader.SetGlobalFloat("_PkFall", v == 1 ? 0.62f : t.night); Shader.SetGlobalVector("_PkFallAt", new Vector4(0, 0, 1)); Shader.SetGlobalFloat("_PkGlow", i == 0 ? 0 : i == 1 ? 0.45f : 1);
             lamps.SetActive(i > 0 && v != 1);
         }
+
+        /// Trời đổi dần theo giờ ở màn quản lý sân; ra khỏi đó thì gọi Restore.
+        public void Clock(float hour, float lights, Vector3 at)
+        {
+            float x = Mathf.InverseLerp(15.5f, 18f, hour) + Mathf.InverseLerp(18.3f, 20.3f, hour), k = x > 1 ? x - 1 : x; Tone a = Tones[x > 1 ? 1 : 0], b = Tones[x > 1 ? 2 : 1]; time = -1;
+            sun.transform.rotation = Quaternion.Slerp(Quaternion.LookRotation(Low(a.dir)), Quaternion.LookRotation(Low(b.dir)), k); sun.color = Color.Lerp(a.sun, b.sun, k); sun.intensity = Mathf.Lerp(a.power, b.power * (b.night > 0 ? Mathf.Lerp(0.26f, 0.60f, lights) : 1), k); sun.shadowStrength = Mathf.Lerp(a.shadow, b.shadow, k);
+            void G(string n, Vector4 p, Vector4 q) => Shader.SetGlobalVector(n, Vector4.Lerp(p, q, k)); G("_PkSky", a.sky, b.sky * (1 + 0.35f * b.night)); G("_PkEquator", a.eq, b.eq * (1 + 0.35f * b.night)); G("_PkGround", a.ground, b.ground); G("_PkHaze", a.haze, b.haze);
+            Shader.SetGlobalFloat("_PkNight", Mathf.Lerp(a.night, b.night, k)); Shader.SetGlobalFloat("_PkFall", Mathf.Lerp(a.night, b.night, k)); Shader.SetGlobalVector("_PkFallAt", new Vector4(at.x, at.z, 1.9f)); Shader.SetGlobalFloat("_PkGlow", 0);
+        }
+        static Vector3 Low(Vector3 d) => new Vector3(d.x, d.y, Mathf.Abs(d.z));
+        public void Restore(int v, int t) { time = -1; Set(v, t); }
 
         /// Dây bóng đèn chạy theo dây cờ và mặt đèn trên hai cột cao.
         void Lamps()

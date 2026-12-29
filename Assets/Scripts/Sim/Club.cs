@@ -3,15 +3,14 @@ using System.Linq;
 
 namespace Pickle
 {
-    /// Quản lý sân: mở cửa từng ngày, xử lý chuyện phát sinh, lấy xu nâng cấp sân. Xu dùng chung với cửa hàng.
+    /// Quản lý sân: nâng cấp, giá vé, đánh giá và tiền thu. Khách ra vào nằm ở ClubLife. Xu dùng chung với cửa hàng.
     public class Club
     {
         public class Place { public string name, what; public int cost; }
         public class Choice { public string text; public int coins, rating, crowd; }
         public class Event { public string text; public Choice a, b; }
-        public class Day { public Event ev; public bool cup; public int demand, guests, turned, income, costs, net, rating; public bool done; }
 
-        public const int PerDay = 6, CupEvery = 7;
+        public const int CupEvery = 7, AwayMax = 120;   // vắng mặt chỉ tính tối đa ngần này phút
         public static readonly Place[] Places =
         {
             new Place { name = "Courts", what = "Room for more players", cost = 45 }, new Place { name = "Lights", what = "Open longer in the evening", cost = 30 }, new Place { name = "Café", what = "Guests spend more", cost = 35 },
@@ -31,40 +30,36 @@ namespace Pickle
         };
         public static readonly Event Cup = new Event { text = "Host a tournament today?", a = C("Host it", 0, 4), b = C("Normal day", 0, 0) };
 
-        public int day = 1, rating = 50, price = 1, runDay, runs, earned; public int[] lv = { 1, 0, 0, 0, 0, 0 }; public Day today;
+        public int day = 1, rating = 50, price = 1, seen, spare, earned; public int[] lv = { 1, 0, 0, 0, 0, 0 };   // seen: phút cuối cùng còn ở sân
         public int Max(int f) => f == 0 ? 6 : 5;
-        /// Giá nâng cấp lên bậc kế tiếp, 0 là đã hết bậc.
-        public int Cost(int f) => lv[f] >= Max(f) ? 0 : Places[f].cost * (lv[f] + 1) * (lv[f] + (f == 0 ? 0 : 2)) / 2;
-        public int Room => lv[0] * (8 + 2 * lv[1]);
-        public int Left(int date) => runDay == date ? Math.Max(0, PerDay - runs + (Pending ? 1 : 0)) : PerDay;
-        /// Đã mở cửa mà chưa chốt (bạn rời trang giữa chừng): vào lại thì làm tiếp ngày đó.
-        public bool Pending => today != null && !today.done;
+        /// Giá nâng cấp lên bậc kế tiếp, 0 là đã hết bậc. Bậc đầu nửa giá để mở được sớm.
+        public int Cost(int f) { if (lv[f] >= Max(f)) return 0; int n = f == 0 ? lv[f] - 1 : lv[f]; return n == 0 ? (Places[f].cost + 1) / 2 : Places[f].cost * (n + 1) * (n + 2) / 2; }
         public bool CupDay => day % CupEvery == 0;
-        int Sum => lv.Sum() - 1;
+        public int Sum => lv.Sum() - 1;
+        public bool Upgrade(int f, Progress p) { int c = Cost(f); if (c == 0 || p.coins < c) return false; p.coins -= c; lv[f]++; return true; }
 
-        public bool Upgrade(int f, Progress p) { int c = Cost(f); if (c == 0 || p.coins < c || Pending) return false; p.coins -= c; lv[f]++; return true; }
-
-        /// Mở cửa ngày mới: số khách muốn tới tuỳ đánh giá, giá vé và cơ sở; giữa ngày có một chuyện phải quyết.
-        public Day Open(int date, Random rng)
+        // ---------- Nhịp thu tiền ----------
+        public float Fee => new[] { 0.55f, 0.8f, 1.15f }[price];
+        public const float CafePay = 0.6f, ShopPay = 0.9f, PerCourt = 5.6f;   // PerCourt: khách mỗi phút một sân phục vụ nổi
+        public float CafeOdds => 0.09f * lv[2]; public float ShopOdds => 0.07f * lv[3]; public float LessonGap => 20 - 3 * lv[4];
+        public float Close => 19 + 0.8f * lv[1];
+        /// Số khách muốn tới mỗi phút.
+        public float Arrivals => (5 + rating * 0.07f + Sum * 0.75f) * new[] { 1.3f, 1f, 0.7f }[price];
+        public int Goal => Math.Max(20, Math.Min(100, 50 + 2 * Sum + new[] { 8, 0, -14 }[price]));
+        /// Xu mỗi phút khi sân đang mở.
+        public float Rate => Math.Min(Arrivals, lv[0] * PerCourt) * (Fee + CafeOdds * CafePay + ShopOdds * ShopPay) + (lv[4] > 0 ? 60 / (LessonGap + 28) : 0);
+        /// Tiền sân tự kiếm lúc bạn vắng mặt, ít hơn nhiều so với lúc có mặt.
+        public int Away(int minute, Progress p)
         {
-            if (Pending || Left(date) == 0) return null; if (runDay != date) { runDay = date; runs = 0; } runs++;
-            float want = (6 + rating * 0.20f + Sum * 1.1f) * new[] { 1.35f, 1f, 0.68f }[price] * (0.88f + 0.24f * (float)rng.NextDouble());
-            return today = new Day { cup = CupDay, ev = CupDay ? Cup : Events[rng.Next(Events.Length)], demand = (int)Math.Round(want), guests = Math.Min(Room, (int)Math.Round(want)) };
+            int gone = seen > 1000000 && minute > seen ? Math.Min(AwayMax, minute - seen) : 0; seen = minute; int n = (int)(gone * Rate * 0.12f); p.coins += n; earned += n; return n;
         }
-        /// Chốt ngày theo lựa chọn; tiền lời cộng thẳng vào xu của bạn.
-        public Day Close(bool first, Progress p)
-        {
-            var d = today; if (d == null || d.done) return null; var c = first ? d.ev.a : d.ev.b; float scale = 1 + 0.25f * (lv[0] - 1); bool host = d.cup && first; int want = (int)Math.Round(d.demand * (100 + c.crowd) / 100f);
-            d.guests = Math.Min(Room, want); d.turned = want - d.guests; float each = new[] { 0.65f, 0.95f, 1.35f }[price] + 0.05f * lv[2] + 0.05f * lv[3];
-            d.income = (int)Math.Round(d.guests * each + lv[4] * 1.6f + (host ? 8 + 9 * lv[5] + rating * 0.15f : 0) + Math.Max(0, c.coins) * scale); d.costs = (int)Math.Round((lv[0] - 1) * 1.5f + (Sum - lv[0] + 1) * 0.4f + Math.Max(0, -c.coins) * scale); d.net = Math.Max(-p.coins, d.income - d.costs);
-            int goal = 45 + 2 * Sum, before = rating; rating += c.rating + Math.Sign(goal - rating) * Math.Min(2, Math.Abs(goal - rating)) + (price == 0 ? 2 : price == 2 ? -3 : 0) - Math.Min(4, d.turned / 4); rating = Math.Max(5, Math.Min(100, rating)); d.rating = rating - before;
-            p.coins += d.net; earned = Math.Max(0, earned + d.net); day++; d.done = true; return d;
-        }
+        public float Scale => 1 + 0.25f * (lv[0] - 1);
+        public int CupPrize => 10 + 9 * lv[5] + rating * 15 / 100;
 
-        public int[] Save() => new[] { day, rating, price, runDay, runs, earned }.Concat(lv).ToArray();
+        public int[] Save() => new[] { day, rating, price, seen, spare, earned }.Concat(lv).ToArray();
         public static Club Load(int[] a)
         {
-            var c = new Club { day = Math.Max(1, a[0]), rating = Math.Max(5, Math.Min(100, a[1])), price = Math.Max(0, Math.Min(2, a[2])), runDay = a[3], runs = a[4], earned = a[5] }; for (int i = 0; i < 6; i++) c.lv[i] = Math.Max(i == 0 ? 1 : 0, Math.Min(c.Max(i), a[6 + i])); return c;
+            var c = new Club { day = Math.Max(1, a[0]), rating = Math.Max(5, Math.Min(100, a[1])), price = Math.Max(0, Math.Min(2, a[2])), seen = a[3], spare = a[4], earned = a[5] }; for (int i = 0; i < 6; i++) c.lv[i] = Math.Max(i == 0 ? 1 : 0, Math.Min(c.Max(i), a[6 + i])); return c;
         }
         public const int Fields = 12;
     }
