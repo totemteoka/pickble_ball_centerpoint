@@ -172,7 +172,7 @@ namespace Pickle
         }
         void Finish(int c, Rally r)
         {
-            Rate((club.Goal - rate) * 0.02f); foreach (var g in r.p.g)
+            if (!mute) { prog.total[(int)Stat.Served] += r.p.g.Count; prog.Track(Task.Serve, r.p.g.Count); } Rate((club.Goal - rate) * 0.02f); foreach (var g in r.p.g)
             {
                 g.cor = c < 3 ? Front : Mid; g.party = null; if (coins.Count < 7 && !mute && rng.NextDouble() < 0.45) { coins.Add(new Coin { pos = g.pos + new Vector2(R(-0.4f, 0.4f), R(-0.4f, 0.4f)) }); Say(Ev.Tip, g.pos); }
                 double x = rng.NextDouble(); int seat; if (x < club.CafeOdds && (seat = FreeSeat(Goal.Cafe, club.lv[2] * 2)) >= 0) { g.goal = Goal.Cafe; g.seat = seat; Route(g, SeatAt(seat), Back); }

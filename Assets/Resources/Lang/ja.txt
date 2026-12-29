@@ -428,3 +428,110 @@ Touch|タッチ
 Aim more precisely|正確に狙う
 Reach|リーチ
 Get to wider balls|遠い球に届く
+League|リーグ
+Challenge|チャレンジ
+2 players|2人で遊ぶ
+Daily challenge|今日のチャレンジ
+Club team|クラブチーム
+Decorate|飾りつけ
+Season|シーズン
+League table|順位表
+League prize|リーグ賞品
+Finish in the top two of the league|リーグで2位以内に入ろう
+Bronze league|ブロンズリーグ
+Silver league|シルバーリーグ
+Gold league|ゴールドリーグ
+{0} days left|残り{0}日
+Season finished|シーズン終了
+Round {0}|第{0}節
+A new season starts next month.|来月、 新しいシーズンが始まります。
+Finish in the top two to move up and win the season outfit.|2位以内で昇格し、 シーズン限定ウェアがもらえます。
+Season place: {0}|最終順位：{0}
+New outfit|新しいウェア
+Your team|あなたのチーム
+Harbor Club|ハーバークラブ
+Riverside|リバーサイド
+Palm Court|パームコート
+Night Owls|ナイトオウルズ
+Old Town|オールドタウン
+Spring bloom|春の花
+Summer wave|夏の波
+Autumn leaf|秋の葉
+Winter frost|冬の霜
+Comeback|逆転劇
+Smash party|スマッシュ祭り
+One on one|一対一
+Fortress|守りの要塞
+Match point down|相手のマッチポイント
+Marathon match|マラソンマッチ
+Uphill|苦しい追い上げ
+You start at {0}|{0}からスタート
+Challenge won!|チャレンジ成功！
+Not yet|あと少し
+Continue|つづける
+Done. Play again|達成済み。もう一度
+Face to face|対戦
+Same team|同じチーム
+One against one. Hold the phone upright to sit across from each other.|一対一の対戦。 スマホを縦にして向かい合って座ろう。
+The two of you against the computer.|2人でコンピューターと対戦。
+Play together|いっしょに遊ぶ
+Player {0}|プレーヤー{0}
+Player {0} serves|プレーヤー{0}のサーブ
+Player {0} wins!|プレーヤー{0}の勝ち！
+Player 1|プレーヤー1
+Player 2|プレーヤー2
+Player 1, choose|プレーヤー1が選ぶ
+Player 2, choose|プレーヤー2が選ぶ
+Away match|アウェー戦
+Watch them play|観戦する
+{0} guests|お客{0}人
+Invite|誘う
+Tap a teammate to put them in the starting pair.|メンバーをタップすると先発になります。
+Invite two guests to start your team.|お客を2人誘ってチームを作ろう。
+Your team on tour|チーム遠征中
+Court colors|コートの色
+Trees|木
+Sign|看板
+Uniform|制服
+Pick a style to try it|タップして試そう
+REPLAY|リプレイ
+Tap to skip|タップでスキップ
+Serve {0} club guests|クラブのお客{0}人を迎える
+Learn a lesson with the coach|コーチのレッスンを1つ受ける
+Finish {0} pro drills|プロ練習を{0}回終える
+Buy an upgrade|アップグレードを1つ買う
+Play a club team match|クラブチームで1試合する
+Win the daily challenge|今日のチャレンジに勝つ
+Good student|優等生
+Top of the class|クラス一番
+Drill lover|練習の虫
+Iron body|鉄の体
+Front desk|受付係
+Full house|満員御礼
+Grand opening|グランドオープン
+Decorator|飾りつけ名人
+Team captain|チームキャプテン
+Home pride|クラブの誇り
+Problem solver|難問ハンター
+Season champion|シーズン王者
+Coach stars|コーチの星
+Pro drill stars|プロ練習の星
+Personal upgrades|自分の強化
+Guests served|迎えたお客
+Club upgrades|クラブの強化
+Decorations owned|持っている飾り
+Club team wins|クラブチームの勝利
+Challenges won|チャレンジ勝利
+League titles|リーグ優勝
+Ben|ベン
+Mia|ミア
+Leo|レオ
+Zoe|ゾーイ
+Sam|サム
+Ivy|アイビー
+Max|マックス
+Lily|リリー
+Noah|ノア
+Ruby|ルビー
+Tom|トム
+Nora|ノラ

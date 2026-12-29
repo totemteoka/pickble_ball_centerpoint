@@ -36,7 +36,7 @@ namespace Pickle
         public int Cost(int f) { if (lv[f] >= Max(f)) return 0; int n = f == 0 ? lv[f] - 1 : lv[f]; return n == 0 ? (Places[f].cost + 1) / 2 : Places[f].cost * (n + 1) * (n + 2) / 2; }
         public bool CupDay => day % CupEvery == 0;
         public int Sum => lv.Sum() - 1;
-        public bool Upgrade(int f, Progress p) { int c = Cost(f); if (c == 0 || p.coins < c) return false; p.coins -= c; lv[f]++; return true; }
+        public bool Upgrade(int f, Progress p) { int c = Cost(f); if (c == 0 || p.coins < c) return false; p.coins -= c; lv[f]++; p.Track(Task.Upgrade, 1); return true; }
 
         // ---------- Nhịp thu tiền ----------
         public float Fee => new[] { 0.55f, 0.8f, 1.15f }[price];
@@ -70,7 +70,7 @@ namespace Pickle
         public static readonly (string name, string what)[] Kinds = { ("Footwork", "Run faster"), ("Power", "Hit harder"), ("Touch", "Aim more precisely"), ("Reach", "Get to wider balls") };
         public const int Max = 5; static readonly int[] Price = { 80, 160, 280, 440, 640 };
         public static int Cost(int level) => level >= Max ? 0 : Price[level];
-        public static bool Train(Progress p, int k) { int c = Cost(p.self[k]); if (c == 0 || p.coins < c) return false; p.coins -= c; p.self[k]++; return true; }
+        public static bool Train(Progress p, int k) { int c = Cost(p.self[k]); if (c == 0 || p.coins < c) return false; p.coins -= c; p.self[k]++; p.Track(Task.Upgrade, 1); return true; }
         public static void Apply(Progress p, Skill s) { s.speed *= 1 + 0.015f * p.self[0]; s.pace *= 1 + 0.015f * p.self[1]; s.sloppy *= 1 - 0.05f * p.self[2]; s.reach += 0.025f * p.self[3]; }
     }
 }

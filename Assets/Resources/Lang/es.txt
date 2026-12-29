@@ -428,3 +428,110 @@ Touch|Toque
 Aim more precisely|Apunta mejor
 Reach|Alcance
 Get to wider balls|Llega a bolas abiertas
+League|Liga
+Challenge|Desafío
+2 players|2 jugadores
+Daily challenge|Desafío diario
+Club team|Equipo del club
+Decorate|Decorar
+Season|Temporada
+League table|Clasificación
+League prize|Premio de liga
+Finish in the top two of the league|Termina entre los dos primeros de la liga
+Bronze league|Liga de bronce
+Silver league|Liga de plata
+Gold league|Liga de oro
+{0} days left|Quedan {0} días
+Season finished|Temporada terminada
+Round {0}|Jornada {0}
+A new season starts next month.|La nueva temporada empieza el próximo mes.
+Finish in the top two to move up and win the season outfit.|Termina entre los dos primeros para ascender y ganar el traje de la temporada.
+Season place: {0}|Puesto final: {0}
+New outfit|Traje nuevo
+Your team|Tu equipo
+Harbor Club|Club del Puerto
+Riverside|Ribera
+Palm Court|Las Palmas
+Night Owls|Búhos
+Old Town|Casco Antiguo
+Spring bloom|Flor de primavera
+Summer wave|Ola de verano
+Autumn leaf|Hoja de otoño
+Winter frost|Escarcha de invierno
+Comeback|Remontada
+Smash party|Fiesta de remates
+One on one|Uno contra uno
+Fortress|Fortaleza
+Match point down|Punto de partido en contra
+Marathon match|Partido maratón
+Uphill|Cuesta arriba
+You start at {0}|Empiezas {0}
+Challenge won!|¡Desafío superado!
+Not yet|Todavía no
+Continue|Continuar
+Done. Play again|Hecho. Jugar otra vez
+Face to face|Cara a cara
+Same team|Mismo equipo
+One against one. Hold the phone upright to sit across from each other.|Uno contra uno. Pon el teléfono en vertical para sentarse frente a frente.
+The two of you against the computer.|Los dos contra la máquina.
+Play together|Jugar juntos
+Player {0}|Jugador {0}
+Player {0} serves|Saca el jugador {0}
+Player {0} wins!|¡Gana el jugador {0}!
+Player 1|Jugador 1
+Player 2|Jugador 2
+Player 1, choose|Jugador 1, elige
+Player 2, choose|Jugador 2, elige
+Away match|Partido fuera
+Watch them play|Verlos jugar
+{0} guests|{0} clientes
+Invite|Invitar
+Tap a teammate to put them in the starting pair.|Toca a un compañero para que sea titular.
+Invite two guests to start your team.|Invita a dos clientes para crear tu equipo.
+Your team on tour|Tu equipo de gira
+Court colors|Color de pistas
+Trees|Árboles
+Sign|Cartel
+Uniform|Uniforme
+Pick a style to try it|Toca un estilo para probarlo
+REPLAY|REPETICIÓN
+Tap to skip|Toca para saltar
+Serve {0} club guests|Atiende a {0} clientes del club
+Learn a lesson with the coach|Aprende una lección con el entrenador
+Finish {0} pro drills|Completa {0} ejercicios pro
+Buy an upgrade|Compra una mejora
+Play a club team match|Juega un partido con el equipo del club
+Win the daily challenge|Gana el desafío diario
+Good student|Buen alumno
+Top of the class|Primero de la clase
+Drill lover|Amante del entreno
+Iron body|Cuerpo de hierro
+Front desk|Recepción
+Full house|Casa llena
+Grand opening|Gran apertura
+Decorator|Decorador
+Team captain|Capitán
+Home pride|Orgullo local
+Problem solver|Resuelve todo
+Season champion|Campeón de temporada
+Coach stars|Estrellas del entrenador
+Pro drill stars|Estrellas pro
+Personal upgrades|Mejoras personales
+Guests served|Clientes atendidos
+Club upgrades|Mejoras del club
+Decorations owned|Decoraciones propias
+Club team wins|Victorias del equipo
+Challenges won|Desafíos ganados
+League titles|Títulos de liga
+Ben|Beni
+Mia|Mía
+Leo|León
+Zoe|Zoe
+Sam|Samu
+Ivy|Iris
+Max|Máximo
+Lily|Lili
+Noah|Noé
+Ruby|Rubí
+Tom|Tomás
+Nora|Nora

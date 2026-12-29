@@ -35,6 +35,7 @@ namespace Pickle.UI
             RectTransform Pop(string n, float h, out GameObject o) { var v = Fill(n, b); v.offsetMin = Vector2.one * -900; v.offsetMax = Vector2.one * 900; Img(v, null, new Color(0, 0.02f, 0.05f, 0.45f), true); var c = R("c", v, Mid, Vector2.zero, new Vector2(450, h)); Img(c, "round", new Color32(16, 58, 98, 255), true); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.45f)); o = v.gameObject; o.SetActive(false); return c; }
             var e = Pop("event", 250, out evBox); evT = Tx(e, "", 27, Color.white, Mid, new Vector2(0, 70), new Vector2(400, 74), shadow: false); Wrap(evT, 27); evA = Tx(Icon(e, "", new Vector2(0, -12), new Vector2(390, 60), null, Teal, () => Do("cluba")), "", 24, Color.white, Mid, Vector2.zero, new Vector2(366, 36), shadow: false); evB = Tx(Icon(e, " ", new Vector2(0, -80), new Vector2(390, 60), null, Plum, () => Do("clubb")), "", 24, Color.white, Mid, Vector2.zero, new Vector2(366, 36), shadow: false);
             var a = Pop("away", 250, out awayBox); awayT = Tx(a, "", 28, Color.white, Mid, new Vector2(0, 82), new Vector2(410, 40), shadow: false); Img(R("i", a, Mid, new Vector2(-70, 14), Vector2.one * 56), "coin", Gold); awayN = Tx(a, "", 48, Gold, Mid, new Vector2(36, 14), new Vector2(170, 60), shadow: false); Icon(a, "Claim", new Vector2(0, -76), new Vector2(300, 62), null, Gold, () => awayBox.SetActive(false), 27);
+            BuildDecor(b); evBox.transform.SetAsLastSibling(); awayBox.transform.SetAsLastSibling();
         }
         public void ShowClub(Progress p)
         {

@@ -9,9 +9,9 @@ namespace Pickle.UI
     {
         public readonly List<int> picks = new List<int>();
         static readonly string[] Step = { "Choose your player", "Choose your partner", "Choose opponent 1", "Choose opponent 2", "Ready to play" }, WStep = { "Choose team 1", "Choose team 1", "Choose team 2", "Choose team 2", "Ready to play" }, WSlot = { "Team 1", "Team 1", "Team 2", "Team 2" }, Slot = { "You", "Partner", "Opponent 1", "Opponent 2" },
-            OStep = { "Choose your player", "Choose your opponent", "", "", "Ready to play" }, OSlot = { "You", "Opponent", "", "" };
-        string[] Steps => watchPick ? WStep : onePick ? OStep : Step; string[] Slots => watchPick ? WSlot : onePick ? OSlot : Slot;
-        bool onePick, levelPick; public System.Func<int> levelOf; RectTransform levelR; readonly Image[] levelBg = new Image[3]; readonly Text[] levelT = new Text[3];
+            OStep = { "Choose your player", "Choose your opponent", "", "", "Ready to play" }, OSlot = { "You", "Opponent", "", "" }, DStep = { "Player 1, choose", "Player 2, choose", "", "", "Ready to play" }, DSlot = { "Player 1", "Player 2", "", "" };
+        string[] Steps => duoPick ? DStep : watchPick ? WStep : onePick ? OStep : Step; string[] Slots => duoPick ? DSlot : watchPick ? WSlot : onePick ? OSlot : Slot;
+        bool onePick, levelPick, duoPick; public System.Func<int> levelOf; RectTransform levelR; readonly Image[] levelBg = new Image[3]; readonly Text[] levelT = new Text[3];
         static readonly Color[] SlotCol = { new Color32(247, 184, 44, 255), new Color32(64, 190, 170, 255), new Color32(232, 96, 78, 255), new Color32(232, 96, 78, 255) };
         class Card3 { public Image frame, tagBg; public Text tag; public CanvasGroup g; public RawImage face; }
         Color ColOf(int i) => watchPick ? SlotCol[i < 2 ? 1 : 2] : onePick && i > 0 ? SlotCol[2] : SlotCol[i];   // mode xem: mỗi đội một màu
@@ -75,7 +75,7 @@ namespace Pickle.UI
         public void SetFaces(Texture[] t) { for (int i = 0; i < cards.Length; i++) cards[i].face.texture = t[i]; }
         public int need = 4;
         /// n = 4 chọn cả trận, n = 2 chỉ chọn đội của bạn cho giải, hoặc bạn và đối thủ khi đánh đơn (one). levels = kèm nút độ khó.
-        public void BeginPick(int n = 4, bool watching = false, bool one = false, bool levels = false) { watchPick = watching; onePick = one; levelPick = levels; need = n; for (int i = 0; i < 4; i++) slotLine[i].transform.parent.gameObject.SetActive(i < n); PlaceSlots(); picks.Clear(); RefreshPick(); }
+        public void BeginPick(int n = 4, bool watching = false, bool one = false, bool levels = false, bool duo = false) { duoPick = duo; watchPick = watching; onePick = one; levelPick = levels; need = n; for (int i = 0; i < 4; i++) slotLine[i].transform.parent.gameObject.SetActive(i < n); PlaceSlots(); picks.Clear(); RefreshPick(); }
         void RefreshPick()
         {
             int n = picks.Count; pickTitle.text = Lang.T(Steps[n == need ? 4 : n]); levelR.gameObject.SetActive(levelPick); int lv = levelOf?.Invoke() ?? 0; for (int i = 0; i < 3; i++) { levelBg[i].color = i == lv ? Gold : new Color(1, 1, 1, 0.10f); levelT[i].color = i == lv ? new Color32(30, 34, 40, 255) : Color.white; } goG.alpha = n == need ? 1 : 0.35f;

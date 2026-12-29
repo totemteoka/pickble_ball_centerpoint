@@ -110,7 +110,7 @@ namespace Pickle.Tests
         }
         [Test] public void MedalsCountUpPayOnceAndOldSavesStillOpen()
         {
-            var p = new Progress { coins = 7 }; for (int i = 0; i < 100; i++) p.Count(true, 3, 1, 5 + i % 20, 60 + i % 40, i % 30 == 0); foreach (var it in Progress.Shop) p.owned.Add(it.Key); for (int i = 0; i < Career.Count; i++) p.stars[i] = 7;
+            var p = new Progress { coins = 7 }; for (int i = 0; i < 100; i++) p.Count(true, 3, 1, 5 + i % 20, 60 + i % 40, i % 30 == 0); foreach (var it in Progress.Shop) p.owned.Add(it.Key); for (int i = 0; i < Career.Count; i++) p.stars[i] = 7; foreach (var s in new[] { Stat.Served, Stat.TeamWins, Stat.Daily, Stat.Titles }) p.total[(int)s] = 1000; for (int i = 0; i < p.lesson.Length; i++) p.lesson[i] = 3; for (int i = 0; i < p.pro.Length; i++) p.pro[i] = 3; for (int i = 0; i < 4; i++) { p.self[i] = 5; p.decorOwn[i] = 31; } for (int i = 0; i < 6; i++) p.club.lv[i] = 5;
             int sum = 7; for (int i = 0; i < Progress.Medals.Length; i++) { Assert.IsTrue(p.MedalReady(i), Progress.Medals[i].name); sum += p.TakeMedal(i); Assert.AreEqual(0, p.TakeMedal(i)); } Assert.AreEqual(sum, p.coins); p.Today(5);
             var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.IsFalse(q.MedalReady(0));
             var old = string.Join("|", p.Pack().Split('|').Take(10)); var r = Progress.Unpack(old); Assert.AreEqual(p.coins, r.coins); Assert.AreEqual(0, r.total[0]); Assert.AreEqual(60, r.StarSum);

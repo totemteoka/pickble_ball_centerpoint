@@ -428,3 +428,110 @@ Touch|터치
 Aim more precisely|더 정확히 노려요
 Reach|리치
 Get to wider balls|먼 공에 닿아요
+League|리그
+Challenge|도전
+2 players|2인 플레이
+Daily challenge|오늘의 도전
+Club team|클럽 팀
+Decorate|꾸미기
+Season|시즌
+League table|순위표
+League prize|리그 상품
+Finish in the top two of the league|리그에서 2위 안에 드세요
+Bronze league|브론즈 리그
+Silver league|실버 리그
+Gold league|골드 리그
+{0} days left|{0}일 남음
+Season finished|시즌 종료
+Round {0}|{0}라운드
+A new season starts next month.|다음 달에 새 시즌이 시작됩니다.
+Finish in the top two to move up and win the season outfit.|2위 안에 들면 승격하고 시즌 의상을 받습니다.
+Season place: {0}|최종 순위: {0}
+New outfit|새 의상
+Your team|내 팀
+Harbor Club|하버 클럽
+Riverside|리버사이드
+Palm Court|팜 코트
+Night Owls|올빼미 클럽
+Old Town|올드 타운
+Spring bloom|봄꽃
+Summer wave|여름 파도
+Autumn leaf|가을 잎
+Winter frost|겨울 서리
+Comeback|역전승
+Smash party|스매시 파티
+One on one|일대일
+Fortress|철벽 수비
+Match point down|상대 매치 포인트
+Marathon match|마라톤 경기
+Uphill|오르막길
+You start at {0}|{0}에서 시작
+Challenge won!|도전 성공!
+Not yet|아직이에요
+Continue|계속
+Done. Play again|완료. 다시 하기
+Face to face|마주 보기
+Same team|같은 팀
+One against one. Hold the phone upright to sit across from each other.|일대일 대결. 휴대폰을 세로로 두고 마주 앉으세요.
+The two of you against the computer.|둘이서 컴퓨터와 대결합니다.
+Play together|함께 하기
+Player {0}|플레이어 {0}
+Player {0} serves|플레이어 {0} 서브
+Player {0} wins!|플레이어 {0} 승리!
+Player 1|플레이어 1
+Player 2|플레이어 2
+Player 1, choose|플레이어 1 선택
+Player 2, choose|플레이어 2 선택
+Away match|원정 경기
+Watch them play|경기 보기
+{0} guests|손님 {0}명
+Invite|초대
+Tap a teammate to put them in the starting pair.|팀원을 눌러 선발로 넣으세요.
+Invite two guests to start your team.|손님 두 명을 초대해 팀을 만드세요.
+Your team on tour|우리 팀 원정 중
+Court colors|코트 색
+Trees|나무
+Sign|간판
+Uniform|유니폼
+Pick a style to try it|스타일을 눌러 보세요
+REPLAY|다시 보기
+Tap to skip|눌러서 건너뛰기
+Serve {0} club guests|클럽 손님 {0}명 맞이하기
+Learn a lesson with the coach|코치 수업 하나 듣기
+Finish {0} pro drills|프로 훈련 {0}번 마치기
+Buy an upgrade|업그레이드 하나 사기
+Play a club team match|클럽 팀 경기 한 번 하기
+Win the daily challenge|오늘의 도전 이기기
+Good student|모범생
+Top of the class|반에서 일등
+Drill lover|훈련광
+Iron body|강철 몸
+Front desk|안내 데스크
+Full house|만원 사례
+Grand opening|그랜드 오픈
+Decorator|장식가
+Team captain|팀 주장
+Home pride|클럽의 자랑
+Problem solver|해결사
+Season champion|시즌 챔피언
+Coach stars|코치 별
+Pro drill stars|프로 훈련 별
+Personal upgrades|개인 업그레이드
+Guests served|맞이한 손님
+Club upgrades|클럽 업그레이드
+Decorations owned|보유한 장식
+Club team wins|클럽 팀 승리
+Challenges won|이긴 도전
+League titles|리그 우승
+Ben|벤
+Mia|미아
+Leo|레오
+Zoe|조이
+Sam|샘
+Ivy|아이비
+Max|맥스
+Lily|릴리
+Noah|노아
+Ruby|루비
+Tom|톰
+Nora|노라

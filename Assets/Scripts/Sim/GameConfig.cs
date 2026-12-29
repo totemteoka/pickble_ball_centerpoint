@@ -35,6 +35,10 @@ namespace Pickle
         public static float PullGain = 3f;
         /// Đánh đơn, theo mức Dễ, Vừa, Khó (mức Khó máy đã nhanh và chuẩn sẵn nên được nới tay hơn): tỉ lệ đối thủ đỡ bổng cho bạn đập, độ hỏng thêm khi phải chạy xa, tỉ lệ nhắm chỗ trống, hệ số run tay.
         public static float[] SoloPop = { 0.30f, 0.20f, 0.35f }, SoloPull = { 1.0f, 0.6f, 1.3f }, SoloOpen = { 0.50f, 0.60f, 0.45f }, SoloShake = { 0.90f, 0.90f, 1.05f };
+        /// Quay chậm: bật tắt, pha bóng dài từ bao nhiêu cú thì chiếu lại, và cách nhau ít nhất bao nhiêu giây.
+        public static bool Replays = true; public static int ReplayRally = 14; public static float ReplayGap = 18;
+        /// Hai người chung một máy đấu nhau: độ run tay và phần hỏng thêm khi bị kéo chạy xa.
+        public static float DuelShake = 2.0f, DuelPull = 2.4f;
         /// Sân khi mở game lần đầu (số như dưới).
         public static int DefaultCourt = 2;
         /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân Center Point (sân thượng thành phố), 3 làng quê.

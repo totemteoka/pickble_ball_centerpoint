@@ -428,3 +428,110 @@ Touch|Cảm giác bóng
 Aim more precisely|Nhắm chuẩn hơn
 Reach|Tầm với
 Get to wider balls|Với được bóng xa hơn
+League|Mùa giải
+Challenge|Thử thách
+2 players|2 người chơi
+Daily challenge|Thử thách mỗi ngày
+Club team|Đội câu lạc bộ
+Decorate|Trang trí
+Season|Mùa này
+League table|Bảng xếp hạng
+League prize|Thưởng mùa giải
+Finish in the top two of the league|Đứng trong hai hạng đầu mùa giải
+Bronze league|Hạng Đồng
+Silver league|Hạng Bạc
+Gold league|Hạng Vàng
+{0} days left|Còn {0} ngày
+Season finished|Mùa giải đã xong
+Round {0}|Vòng {0}
+A new season starts next month.|Mùa mới bắt đầu vào tháng sau.
+Finish in the top two to move up and win the season outfit.|Về nhất hoặc nhì để lên hạng và nhận bộ đồ của mùa.
+Season place: {0}|Hạng chung cuộc: {0}
+New outfit|Bộ đồ mới
+Your team|Đội của bạn
+Harbor Club|CLB Bến Cảng
+Riverside|CLB Ven Sông
+Palm Court|CLB Hàng Dừa
+Night Owls|CLB Cú Đêm
+Old Town|CLB Phố Cổ
+Spring bloom|Hoa xuân
+Summer wave|Sóng hạ
+Autumn leaf|Lá thu
+Winter frost|Sương đông
+Comeback|Lật kèo
+Smash party|Tiệc đập bóng
+One on one|Một chọi một
+Fortress|Pháo đài
+Match point down|Cứu điểm cuối
+Marathon match|Trận đường dài
+Uphill|Ngược dốc
+You start at {0}|Bắt đầu ở tỉ số {0}
+Challenge won!|Vượt thử thách!
+Not yet|Chưa được rồi
+Continue|Tiếp tục
+Done. Play again|Đã xong. Chơi lại
+Face to face|Đối mặt
+Same team|Cùng đội
+One against one. Hold the phone upright to sit across from each other.|Một chọi một. Dựng dọc máy để ngồi đối diện nhau.
+The two of you against the computer.|Hai người cùng đấu với máy.
+Play together|Chơi cùng nhau
+Player {0}|Người chơi {0}
+Player {0} serves|Người chơi {0} giao bóng
+Player {0} wins!|Người chơi {0} thắng!
+Player 1|Người chơi 1
+Player 2|Người chơi 2
+Player 1, choose|Người chơi 1 chọn nhân vật
+Player 2, choose|Người chơi 2 chọn nhân vật
+Away match|Trận sân khách
+Watch them play|Xem đội đánh
+{0} guests|{0} khách
+Invite|Mời
+Tap a teammate to put them in the starting pair.|Chạm vào thành viên để cho ra sân.
+Invite two guests to start your team.|Mời hai khách để lập đội.
+Your team on tour|Đội của bạn đi thi đấu
+Court colors|Màu sân
+Trees|Cây xanh
+Sign|Biển hiệu
+Uniform|Đồng phục
+Pick a style to try it|Chạm một kiểu để xem thử
+REPLAY|XEM LẠI
+Tap to skip|Chạm để bỏ qua
+Serve {0} club guests|Phục vụ {0} khách ở câu lạc bộ
+Learn a lesson with the coach|Học một bài với thầy
+Finish {0} pro drills|Hoàn thành {0} bài tập pro
+Buy an upgrade|Mua một nâng cấp
+Play a club team match|Đánh một trận với đội câu lạc bộ
+Win the daily challenge|Thắng thử thách trong ngày
+Good student|Học trò giỏi
+Top of the class|Đứng đầu lớp
+Drill lover|Mê tập luyện
+Iron body|Mình đồng da sắt
+Front desk|Lễ tân
+Full house|Kín sân
+Grand opening|Khai trương lớn
+Decorator|Nhà trang trí
+Team captain|Đội trưởng
+Home pride|Niềm tự hào
+Problem solver|Giỏi gỡ rối
+Season champion|Vô địch mùa giải
+Coach stars|Sao bài của thầy
+Pro drill stars|Sao bài tập pro
+Personal upgrades|Nâng cấp bản thân
+Guests served|Khách đã phục vụ
+Club upgrades|Nâng cấp câu lạc bộ
+Decorations owned|Đồ trang trí đã có
+Club team wins|Trận đội CLB thắng
+Challenges won|Thử thách đã thắng
+League titles|Chức vô địch mùa
+Ben|Bảo
+Mia|My
+Leo|Long
+Zoe|Vy
+Sam|Sơn
+Ivy|An
+Max|Minh
+Lily|Ly
+Noah|Nam
+Ruby|Hồng
+Tom|Tâm
+Nora|Nga

@@ -30,9 +30,14 @@ namespace Pickle.View
             for (int i = 0; i < 8; i++) { float u = i * Mathf.PI / 4, w = u + Mathf.PI / 4; k.color = i % 2 == 0 ? a : b; int o = k.V(new Vector3(x, y + 0.5f, z)); k.V(new Vector3(x + Mathf.Cos(u) * r, y, z + Mathf.Sin(u) * r)); k.V(new Vector3(x + Mathf.Cos(w) * r, y, z + Mathf.Sin(w) * r)); k.Tri(o, o + 2, o + 1); }
             k.color = H(0xD8DCE0); k.Rod(new Vector3(x, 0, z), new Vector3(x, y + 0.5f, z), 0.05f, 6);
         }
-        static void Tree(MeshKit k, float x, float z, float s, int kind)
+        static void Palm(MeshKit k, float x, float z, float s, int i)
         {
-            k.color = H(0x7A5A3C); k.Rod(new Vector3(x, 0, z), new Vector3(x, 1.4f * s, z), 0.16f * s, 6); int[] g = { 0x4E8F3A, 0x6BA544, 0x3F7F3C, 0x86B04A };
+            float h = 3.1f * s, bend = (i % 3 - 1) * 0.35f; k.color = H(0x9A7A54); k.Rod(new Vector3(x, 0, z), new Vector3(x + bend * 0.4f, h * 0.55f, z), 0.13f * s, 6); k.Rod(new Vector3(x + bend * 0.4f, h * 0.55f, z), new Vector3(x + bend, h, z), 0.10f * s, 6); var (a, b) = Decor.Paint[1][3];
+            for (int l = 0; l < 8; l++) { float u = (l + i * 0.37f) * Mathf.PI / 4; k.color = H(l % 2 == 0 ? a : b); for (int q = 0; q < 2; q++) k.Ellipsoid(new Vector3(x + bend + Mathf.Cos(u) * (0.5f + q * 0.62f) * s, h + (0.12f - q * 0.36f) * s, z + Mathf.Sin(u) * (0.5f + q * 0.62f) * s), new Vector3(0.40f - q * 0.08f, 0.12f, 0.40f - q * 0.08f) * s, 6, 4); }
+        }
+        static void Tree(MeshKit k, float x, float z, float s, int kind, int style)
+        {
+            k.color = H(0x7A5A3C); k.Rod(new Vector3(x, 0, z), new Vector3(x, 1.4f * s, z), 0.16f * s, 6); int[] g = { 0x4E8F3A, 0x6BA544, 0x3F7F3C, 0x86B04A }; if (style > 0 && style != 3) { var (a, b) = Decor.Paint[1][style]; g = new[] { a, b, b, a }; }
             k.color = H(g[kind % 4]); k.Ellipsoid(new Vector3(x, 2.1f * s, z), new Vector3(1.15f, 1.0f, 1.15f) * s, 9, 6); k.color = H(g[(kind + 1) % 4]); k.Ellipsoid(new Vector3(x + 0.35f * s, 2.8f * s, z - 0.2f * s), new Vector3(0.75f, 0.7f, 0.75f) * s, 9, 6);
         }
         static MeshKit Car(Color32 c, bool van)
@@ -53,17 +58,31 @@ namespace Pickle.View
             k = new MeshKit();   // hàng rào cây, cổng, cây to
             void Hedge(float x0, float z0, float x1, float z1) { float L = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(z1 - z0)); int n = Mathf.RoundToInt(L / 0.75f); for (int i = 0; i <= n; i++) { float u = i / (float)n; k.color = Color32.Lerp(H(0x3F7F3C), H(0x5C9A45), R(0, 1)); k.Ellipsoid(new Vector3(Mathf.Lerp(x0, x1, u), 0.38f, Mathf.Lerp(z0, z1, u)), new Vector3(0.55f, R(0.45f, 0.58f), 0.45f), 7, 5); } }
             Hedge(-18.9f, -10.2f, -2.1f, -10.2f); Hedge(2.1f, -10.2f, 18.9f, -10.2f); Hedge(-19, -10.2f, -19, 14.9f); Hedge(19, -10.2f, 19, 14.9f); Hedge(-19, 15, 19, 15);
-            for (int s = -1; s <= 1; s += 2) { Box(k, s * 1.75f, 0, -10.2f, 0.4f, 2.7f, 0.4f, H(0xF4F1E8)); Box(k, s * 1.75f, 2.7f, -10.2f, 0.55f, 0.16f, 0.55f, H(0xF7B82C)); }
-            Box(k, 0, 2.55f, -10.2f, 3.3f, 0.62f, 0.2f, H(0x14746F)); k.color = H(0xF6DC2E); k.Ellipsoid(new Vector3(0, 2.87f, -10.36f), new Vector3(0.24f, 0.24f, 0.08f), 10, 6);
-            Box(k, 3.4f, 0, -9.1f, 1.7f, 0.85f, 0.6f, H(0x14746F)); Box(k, 3.4f, 0.85f, -9.1f, 1.9f, 0.1f, 0.75f, H(0xF4F1E8)); Shade(k, 3.4f, -8.8f, 1.75f, 1.35f, H(0xE5484D), H(0xF4F1E8));
+            k.Spawn("green", Props, transform);
+        }
+
+        // ---------- Trang trí ----------
+        int[] decor = new int[Decor.Kinds];
+        public void Paint(int[] d) { decor = (int[])d.Clone(); var (a, b) = Decor.Paint[3][decor[3]]; crowd.Uniform(a, b); }
+        /// Cổng, biển hiệu và quầy lễ tân; kiểu sau có thêm cờ hoặc đèn.
+        static MeshKit Gate(int style)
+        {
+            var k = new MeshKit(); var (m, n) = Decor.Paint[2][style]; for (int s = -1; s <= 1; s += 2) { Box(k, s * 1.75f, 0, 0, 0.4f, 2.7f, 0.4f, style == 4 ? H(m) : H(0xF4F1E8)); Box(k, s * 1.75f, 2.7f, 0, 0.55f, 0.16f, 0.55f, H(n)); if (style > 0) { k.color = H(0xD8DCE0); k.Rod(new Vector3(s * 1.75f, 2.8f, 0), new Vector3(s * 1.75f, 4.3f, 0), 0.04f, 5); Box(k, s * 1.75f + 0.42f, 3.75f, 0, 0.8f, 0.5f, 0.04f, H(m)); Box(k, s * 1.75f + 0.42f, 3.93f, -0.01f, 0.8f, 0.14f, 0.05f, H(n)); } }
+            float w = style > 2 ? 4.3f : 3.3f, h = style > 2 ? 0.85f : 0.62f; Box(k, 0, 2.55f, 0, w, h, 0.2f, H(m)); if (style > 0) { Box(k, 0, 2.55f + h, 0, w + 0.1f, 0.09f, 0.26f, H(n)); Box(k, 0, 2.47f, 0, w + 0.1f, 0.09f, 0.26f, H(n)); } k.color = H(0xF6DC2E); k.Ellipsoid(new Vector3(0, 2.55f + h / 2, -0.16f), new Vector3(0.24f, 0.24f, 0.08f) * (style > 2 ? 1.35f : 1), 10, 6);
+            Box(k, 3.4f, 0, 1.1f, 1.7f, 0.85f, 0.6f, H(m)); Box(k, 3.4f, 0.85f, 1.1f, 1.9f, 0.1f, 0.75f, H(0xF4F1E8)); Shade(k, 3.4f, 1.4f, 1.75f, 1.35f, style == 0 ? H(0xE5484D) : H(m), H(0xF4F1E8)); return k;
+        }
+        static MeshKit Trees(int style)
+        {
+            var k = new MeshKit(); var rng = new System.Random(4);
             float[] tx = { -22, -25.5f, -21.8f, -24.5f, -22, -25, 22, 25.2f, 21.9f, 24.4f, 22.3f, 25, -17, -11, -4, 3, 10, 16.5f, -20, 20, -14, 0, 13, -31, 31, -30, 30, -9, 7, -27, -16, -6, 8, 18, 28 }, tz = { -8, -3, 2, 6, 11, 15, -8, -4, 1, 6, 10.5f, 15, 17.5f, 18.5f, 17.2f, 18.4f, 17.6f, 18.2f, 18, 17.8f, 22, 22.5f, 22, 0, 2, 12, 13, 26, 26, -21, -20.6f, -21.5f, -20.4f, -21.3f, -21 };
-            for (int i = 0; i < tx.Length; i++) Tree(k, tx[i], tz[i], R(0.85f, 1.25f), i); k.Spawn("green", Props, transform);
+            for (int i = 0; i < tx.Length; i++) { float s = 0.85f + 0.4f * (float)rng.NextDouble(); if (style == 3 && i % 4 != 3) Palm(k, tx[i], tz[i], s, i); else Tree(k, tx[i], tz[i], s, i, style); } return k;
         }
 
         // ---------- Những thứ đổi theo bậc nâng cấp ----------
         public void Show(Club c, bool pop)
         {
-            for (int i = 0; i < 6; i++) { int n = i; Put("court" + i, c.lv[0] > i ? 1 : 0, ClubLife.CourtAt(i), l => CourtTile(n, l), pop); }
+            for (int i = 0; i < 6; i++) { int n = i; Put("court" + i, c.lv[0] > i ? 1 + decor[0] * 10 : 0, ClubLife.CourtAt(i), l => CourtTile(n, l), pop); }
+            Put("trees", decor[1], Vector2.zero, Trees, false); Put("gate", decor[2], new Vector2(0, -10.2f), Gate, pop);
             Put("cafe", c.lv[2], new Vector2(-12.8f, 12.4f), Cafe, pop); Put("shop", c.lv[3], new Vector2(-4.4f, 12.4f), Shop, pop); Put("coach", c.lv[4], new Vector2(12.9f, 12.4f), Wall, pop); Put("stand", c.lv[5], new Vector2(4, 12), Stand, pop); Put("light", c.lv[1], Vector2.zero, Lights, false);
         }
         void Put(string n, int lv, Vector2 at, System.Func<int, MeshKit> make, bool pop)
@@ -81,7 +100,7 @@ namespace Pickle.View
             {   // chưa mở: bãi cỏ có cọc và biển dấu cộng
                 Flat(k, -5.2f, -3.2f, 5.2f, 3.2f, 0.02f, H(0x9DB26A)); Flat(k, -4.6f, -2.6f, 4.6f, 2.6f, 0.03f, H(0x8FA75E)); for (int s = 0; s < 4; s++) Box(k, s < 2 ? -5 : 5, 0, s % 2 == 0 ? -3 : 3, 0.16f, 0.6f, 0.16f, H(0xF4F1E8)); Box(k, 0, 0, 0, 0.14f, 1.1f, 0.14f, H(0x8A6A48)); Box(k, 0, 0.95f, -0.02f, 1.5f, 0.95f, 0.12f, H(0xF7B82C)); Box(k, 0, 1.36f, -0.1f, 0.62f, 0.14f, 0.08f, H(0x1E2228)); Box(k, 0, 1.12f, -0.1f, 0.14f, 0.62f, 0.08f, H(0x1E2228)); return k;
             }
-            int[] outer = { 0x1F8A84, 0x2F7D4F, 0x7A4A8C, 0xB85A3A, 0x2B6CA3, 0x3E8F5E }, inner = { 0x1F5FA8, 0x2B6CB8, 0x2C5FA0, 0x1F7F8A, 0x2F8A5A, 0x2A5FB0 }; var W = H(0xFFFFFF);
+            int[] outer = { 0x1F8A84, 0x2F7D4F, 0x7A4A8C, 0xB85A3A, 0x2B6CA3, 0x3E8F5E }, inner = { 0x1F5FA8, 0x2B6CB8, 0x2C5FA0, 0x1F7F8A, 0x2F8A5A, 0x2A5FB0 }; var W = H(0xFFFFFF); if (lv > 10) { var (a, b) = Decor.Paint[0][lv / 10]; outer[i] = a; inner[i] = b; }
             Flat(k, -5.2f, -3.2f, 5.2f, 3.2f, 0.02f, H(outer[i])); Flat(k, -4.4f, -2.4f, 4.4f, 2.4f, 0.035f, H(inner[i])); Flat(k, -1.4f, -2.4f, 1.4f, 2.4f, 0.045f, Color32.Lerp(H(inner[i]), H(0xE8864A), 0.75f));
             void L(float x0, float z0, float x1, float z1) => Flat(k, x0, z0, x1, z1, 0.06f, W); const float t = 0.06f; L(-4.4f, 2.4f - t, 4.4f, 2.4f + t); L(-4.4f, -2.4f - t, 4.4f, -2.4f + t); L(-4.4f - t, -2.4f, -4.4f + t, 2.4f); L(4.4f - t, -2.4f, 4.4f + t, 2.4f); L(-1.4f - t, -2.4f, -1.4f + t, 2.4f); L(1.4f - t, -2.4f, 1.4f + t, 2.4f); L(-4.4f, -t, -1.4f, t); L(1.4f, -t, 4.4f, t);
             for (int s = -1; s <= 1; s += 2) { k.color = H(0x22303C); k.Rod(new Vector3(0, 0, s * 2.7f), new Vector3(0, 0.95f, s * 2.7f), 0.06f, 6); }
@@ -177,11 +196,14 @@ namespace Pickle.View
             Slot free = null; foreach (var s in slots) { if (s.id == id) { s.p = p; s.used = true; return; } if (s.id < 0 && free == null) free = s; }
             if (free == null) return; free.id = id; free.used = true; free.p = p; free.phase = id * 1.7f; Dress(free, id);
         }
+        int coat = 0x14746F, trim = 0xF7B82C;
+        /// Đổi đồng phục nhân viên: xoá chỗ cũ để khung sau mặc lại.
+        public void Uniform(int a, int b) { if (coat == a && trim == b) return; coat = a; trim = b; foreach (var s in slots) if (s.id > 9000) s.id = -1; }
         static readonly int[] Skin = { 0xF0C49E, 0xE3AE85, 0xC98A5E, 0x9A6440, 0xF5D2B3 }, Hair = { 0x2A1C16, 0x15120F, 0x5A3820, 0xB98A4A, 0x3A2A22 }, Shirt = { 0xE5484D, 0x2F9BE0, 0xF7B82C, 0xF4F1E8, 0x45B36B, 0xE77FA0, 0x7A4A8C, 0xE8864A, 0x1F8A84, 0x33475E }, Pants = { 0x24262C, 0xF4F1E8, 0x2B4A78, 0x7C8590, 0x3A2F4A }, Shoe = { 0xF4F1E8, 0xE5484D, 0x2F9BE0, 0x24262C };
         void Dress(Slot s, int id)
         {
             var r = new System.Random(id * 7919 + 13); s.girl = r.Next(2) == 0; s.cap = r.Next(3) == 0; Color32 P(int[] a) => MeshKit.Hex(a[r.Next(a.Length)]); bool staff = id > 9000;
-            var c = new[] { P(Skin), P(Hair), staff ? MeshKit.Hex(0x14746F) : P(Shirt), P(Pants), P(Shoe), staff ? MeshKit.Hex(0xF7B82C) : P(Shirt), MeshKit.Hex(0x1C1512) }; if (staff) s.cap = true; int o = System.Array.IndexOf(slots, s) * ts.Length; for (int i = 0; i < ts.Length; i++) col[o + i] = c[ts[i]]; paint = true;
+            var c = new[] { P(Skin), P(Hair), staff ? MeshKit.Hex(coat) : P(Shirt), P(Pants), P(Shoe), staff ? MeshKit.Hex(trim) : P(Shirt), MeshKit.Hex(0x1C1512) }; if (staff) s.cap = true; int o = System.Array.IndexOf(slots, s) * ts.Length; for (int i = 0; i < ts.Length; i++) col[o + i] = c[ts[i]]; paint = true;
         }
 
         public void End(float now)

@@ -428,3 +428,110 @@ Touch|Sentuhan
 Aim more precisely|Bidik lebih tepat
 Reach|Jangkauan
 Get to wider balls|Jangkau bola lebar
+League|Liga
+Challenge|Tantangan
+2 players|2 pemain
+Daily challenge|Tantangan harian
+Club team|Tim klub
+Decorate|Hias
+Season|Musim
+League table|Klasemen
+League prize|Hadiah liga
+Finish in the top two of the league|Finis di dua besar liga
+Bronze league|Liga perunggu
+Silver league|Liga perak
+Gold league|Liga emas
+{0} days left|Sisa {0} hari
+Season finished|Musim selesai
+Round {0}|Ronde {0}
+A new season starts next month.|Musim baru dimulai bulan depan.
+Finish in the top two to move up and win the season outfit.|Finis di dua besar untuk naik dan mendapat baju musim ini.
+Season place: {0}|Peringkat musim: {0}
+New outfit|Baju baru
+Your team|Tim kamu
+Harbor Club|Klub Pelabuhan
+Riverside|Tepi Sungai
+Palm Court|Taman Palem
+Night Owls|Burung Malam
+Old Town|Kota Tua
+Spring bloom|Bunga semi
+Summer wave|Ombak panas
+Autumn leaf|Daun gugur
+Winter frost|Embun beku
+Comeback|Bangkit
+Smash party|Pesta smash
+One on one|Satu lawan satu
+Fortress|Benteng
+Match point down|Kritis di match point
+Marathon match|Laga maraton
+Uphill|Menanjak
+You start at {0}|Kamu mulai di {0}
+Challenge won!|Tantangan berhasil!
+Not yet|Belum berhasil
+Continue|Lanjut
+Done. Play again|Selesai. Main lagi
+Face to face|Berhadapan
+Same team|Satu tim
+One against one. Hold the phone upright to sit across from each other.|Satu lawan satu. Tegakkan ponsel agar bisa duduk berhadapan.
+The two of you against the computer.|Kalian berdua melawan komputer.
+Play together|Main bersama
+Player {0}|Pemain {0}
+Player {0} serves|Pemain {0} servis
+Player {0} wins!|Pemain {0} menang!
+Player 1|Pemain 1
+Player 2|Pemain 2
+Player 1, choose|Pemain 1, pilih
+Player 2, choose|Pemain 2, pilih
+Away match|Laga tandang
+Watch them play|Tonton mereka
+{0} guests|{0} tamu
+Invite|Undang
+Tap a teammate to put them in the starting pair.|Ketuk rekan untuk menjadikannya pemain inti.
+Invite two guests to start your team.|Undang dua tamu untuk membentuk tim.
+Your team on tour|Tim kamu bertanding
+Court colors|Warna lapangan
+Trees|Pohon
+Sign|Papan nama
+Uniform|Seragam
+Pick a style to try it|Ketuk gaya untuk mencobanya
+REPLAY|ULANGAN
+Tap to skip|Ketuk untuk lewati
+Serve {0} club guests|Layani {0} tamu klub
+Learn a lesson with the coach|Ikuti satu pelajaran pelatih
+Finish {0} pro drills|Selesaikan {0} latihan pro
+Buy an upgrade|Beli satu peningkatan
+Play a club team match|Mainkan satu laga tim klub
+Win the daily challenge|Menangkan tantangan harian
+Good student|Murid teladan
+Top of the class|Juara kelas
+Drill lover|Suka latihan
+Iron body|Tubuh baja
+Front desk|Resepsionis
+Full house|Penuh sesak
+Grand opening|Pembukaan besar
+Decorator|Dekorator
+Team captain|Kapten tim
+Home pride|Kebanggaan klub
+Problem solver|Pemecah masalah
+Season champion|Juara musim
+Coach stars|Bintang pelatih
+Pro drill stars|Bintang latihan pro
+Personal upgrades|Peningkatan diri
+Guests served|Tamu dilayani
+Club upgrades|Peningkatan klub
+Decorations owned|Hiasan dimiliki
+Club team wins|Kemenangan tim klub
+Challenges won|Tantangan dimenangkan
+League titles|Gelar liga
+Ben|Beni
+Mia|Mia
+Leo|Leo
+Zoe|Zahra
+Sam|Sam
+Ivy|Intan
+Max|Maks
+Lily|Lili
+Noah|Nuh
+Ruby|Rubi
+Tom|Tomi
+Nora|Nora

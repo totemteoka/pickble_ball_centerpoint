@@ -28,7 +28,7 @@ namespace Pickle
         void ClubScene(bool on)
         {
             clubOn = on; foreach (var r in rigs) if (r) r.gameObject.SetActive(!on); if (!on) { prog.club.seen = Minute; Keep(); life = null; if (clubV) clubV.gameObject.SetActive(false); world.Restore(court, tod); return; }
-            int gift = prog.club.Away(Minute, prog); Keep(); if (!clubV) clubV = ClubView.Create(); clubV.gameObject.SetActive(true); clubV.Show(prog.club, false); life = new ClubLife(prog.club, prog, System.Environment.TickCount); clubPan = clubSlide = Vector2.zero; clubKeep = 0; hud.ClubShut(); hud.ShowClub(prog); if (gift > 0) hud.ClubBox("While you were away", gift);
+            int gift = prog.club.Away(Minute, prog); Keep(); if (!clubV) clubV = ClubView.Create(); clubV.gameObject.SetActive(true); clubV.Paint(prog.decor); hud.ShowDecor(prog, false); clubV.Show(prog.club, false); life = new ClubLife(prog.club, prog, System.Environment.TickCount); clubPan = clubSlide = Vector2.zero; clubKeep = 0; hud.ClubShut(); hud.ShowClub(prog); if (gift > 0) hud.ClubBox("While you were away", gift);
         }
         void ClubPause(bool pause) { if (!clubOn || prog == null) return; if (pause) { prog.club.seen = Minute; Keep(); } else { int g = prog.club.Away(Minute, prog); if (g > 0) { hud.ShowClub(prog); hud.ClubBox("While you were away", g); } } }
 

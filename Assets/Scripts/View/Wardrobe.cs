@@ -26,8 +26,10 @@ namespace Pickle.View
         {
             new Kit(0x1478A8, 0x0C4E74, 0xF2F4F2, 0x35B6D8, 0xF2F4F2, 0x1478A8, 0xF2F4F2), new Kit(0xF4B8CC, 0xD8608C, 0x5A8A5E, 0xD8608C, 0xFBF2F4, 0xD8608C, 0xFBF2F4), new Kit(0x2E6B46, 0xC8D8A0, 0xD8CBA8, 0x2E6B46, 0xD8CBA8, 0x2E6B46, 0xC8D8A0), new Kit(0xD0202A, 0xF6CF3A, 0xD0202A, 0xF6CF3A, 0xF6CF3A, 0xD0202A, 0xF6CF3A),
             new Kit(0xC6F036, 0x20242C, 0x20242C, 0xC6F036, 0x20242C, 0x20242C, 0xC6F036), new Kit(0xB9A4E8, 0x6E54B0, 0xF4F0FA, 0xB9A4E8, 0xF4F0FA, 0x6E54B0, 0xF4F0FA), new Kit(0x1C2550, 0x5C78E0, 0x141830, 0x5C78E0, 0x5C78E0, 0x141830, 0x5C78E0), new Kit(0xF2EBDC, 0xD9A52A, 0x2A2420, 0xD9A52A, 0xD9A52A, 0xD9A52A, 0x2A2420),
+            // phần thưởng mùa giải: xuân, hạ, thu, đông
+            new Kit(0xF7C1D6, 0x6DB56A, 0xF8F4EE, 0x6DB56A, 0x6DB56A, 0xF7C1D6, 0x6DB56A), new Kit(0x18B5C8, 0xFFE04A, 0x0D4F78, 0xFFE04A, 0xFFE04A, 0x18B5C8, 0xFFE04A), new Kit(0xB4481E, 0xF2B233, 0x3A241A, 0xF2B233, 0xF2B233, 0xB4481E, 0xF2B233), new Kit(0xDDF1FA, 0x3E74C4, 0x1E3560, 0x8CC8F0, 0x3E74C4, 0xDDF1FA, 0x3E74C4),
         };
-        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1 };
+        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1, 3, 2, 3, 2 };
         static readonly (int, int)[] SoldPaddle = { (0xF6C22E, 0xFFFFFF), (0xD8264A, 0xFFD8E0), (0x5CD0A8, 0xF4FFFA), (0x3C9CE8, 0xFFFFFF), (0xE8501C, 0x241410), (0x7A3CC8, 0xE8D8FF), (0x1C1E22, 0x9AA2AC), (0xE0B030, 0x3A2A0C) };
         static readonly (Hat, int)[] SoldHat = { (Hat.Band, 0xF6F6F2), (Hat.Band, 0xD0282C), (Hat.Band, 0xE0B040), (Hat.Cap, 0x1E2026), (Hat.Cap, 0xC8282C), (Hat.Cap, 0x2A5CB0), (Hat.Cap, 0xE884A8), (Hat.Conical, 0xE6D3A4) };
         public static (int, int) Colors(Item it) => it.kind == Wear.Outfit ? (Sold[it.id].shirt, Sold[it.id].shirt2) : it.kind == Wear.Paddle ? SoldPaddle[it.id] : (SoldHat[it.id].Item2, SoldHat[it.id].Item2);
@@ -40,8 +42,19 @@ namespace Pickle.View
         // bộ riêng của từng người, theo thứ tự GameConfig.Roster
         static readonly int[] Signature = { 9, 1, 0, 3, 4, 5, 6, 7 };
 
+        /// Khách của câu lạc bộ: số lẻ là nữ, vóc dáng và tóc khác nhau.
+        static Look GuestBody(int i)
+        {
+            int[] skin = { 0xE3AE85, 0xF0C49E, 0x9A6440, 0xF5D2B3, 0xC98A5E, 0x7A4C30 }, hair = { 0x5A3820, 0x15120F, 0x2A1C16, 0xB98A4A, 0x8A3C1E }; bool girl = i % 2 == 1;
+            return new Look { skin = skin[i * 5 % 6], hair = hair[i * 3 % 5], skirt = girl, hat = (Hat)(i % 3), hairStyle = girl ? (i % 4 == 1 ? Hair.Pony : Hair.Bun) : default, height = girl ? 0.94f + i % 3 * 0.012f : 0.99f + i % 5 * 0.013f, bulk = girl ? 1 : 0.97f + i % 4 * 0.045f, cut = i / 2 % 3 };
+        }
+        /// Đồng phục câu lạc bộ theo hai màu đã chọn.
+        public static Look Uniform(int who, (int, int) c, out int face, out int edge) { var l = Dress(who, new Kit(c.Item1, c.Item2, 0x23262E, c.Item1, c.Item2, c.Item1, c.Item2), out face, out edge); l.style = 3; return l; }
+        static int KitOf(int who) => who < Signature.Length ? Signature[who] : who * 7 % Kits.Length;
+
         static Look Body(int who)
         {
+            if (who >= 100) return GuestBody(who - 100);
             switch (who)
             {
                 case 0: return new Look { skin = 0xCF9670, hair = 0x14100E, hat = Hat.Band, height = 1.03f, bulk = 1.05f };
@@ -60,12 +73,12 @@ namespace Pickle.View
             var l = Body(who); l.shirt = k.shirt; l.shirt2 = k.shirt2; l.pants = k.pants; l.shoe = 0xF2F2EE; l.shoe2 = k.shoe2; l.hatCol = k.hat;
             l.style = l.skirt ? new[] { 0, 3, 2 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 3] : new[] { 1, 2, 3, 0 }[System.Math.Max(0, System.Array.IndexOf(Kits, k)) % 4]; face = k.face; edge = k.edge; return l;
         }
-        public static Look Own(int who, out int face, out int edge) => Dress(who, Kits[Signature[who]], out face, out edge);
+        public static Look Own(int who, out int face, out int edge) => Dress(who, Kits[KitOf(who)], out face, out edge);
 
         /// Bốn người trong một trận không ai trùng đồ.
         public static Look ForMatch(int who, HashSet<int> used, System.Random rng, out int face, out int edge)
         {
-            int k = Signature[who];
+            int k = KitOf(who);
             if (GameConfig.Outfits == OutfitMode.Random) do k = rng.Next(Kits.Length); while (used.Contains(k));
             used.Add(k); var l = Dress(who, Kits[k], out face, out edge);
             if (GameConfig.Outfits == OutfitMode.Random) { int h = rng.Next(3); l.hat = h == 0 ? Hat.None : h == 1 ? Hat.Band : Hat.Cap; }

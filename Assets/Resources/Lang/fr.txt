@@ -428,3 +428,110 @@ Touch|Toucher
 Aim more precisely|Viser plus juste
 Reach|Allonge
 Get to wider balls|Atteindre les balles larges
+League|Ligue
+Challenge|Défi
+2 players|2 joueurs
+Daily challenge|Défi du jour
+Club team|Équipe du club
+Decorate|Décorer
+Season|Saison
+League table|Classement
+League prize|Prix de la ligue
+Finish in the top two of the league|Terminez dans les deux premiers de la ligue
+Bronze league|Ligue de bronze
+Silver league|Ligue d'argent
+Gold league|Ligue d'or
+{0} days left|{0} jours restants
+Season finished|Saison terminée
+Round {0}|Journée {0}
+A new season starts next month.|La nouvelle saison commence le mois prochain.
+Finish in the top two to move up and win the season outfit.|Terminez dans les deux premiers pour monter et gagner la tenue de la saison.
+Season place: {0}|Place finale : {0}
+New outfit|Nouvelle tenue
+Your team|Votre équipe
+Harbor Club|Club du Port
+Riverside|Les Rives
+Palm Court|Les Palmiers
+Night Owls|Les Hiboux
+Old Town|Vieille Ville
+Spring bloom|Fleur de printemps
+Summer wave|Vague d'été
+Autumn leaf|Feuille d'automne
+Winter frost|Givre d'hiver
+Comeback|Remontée
+Smash party|Fête du smash
+One on one|Un contre un
+Fortress|Forteresse
+Match point down|Balle de match contre vous
+Marathon match|Match marathon
+Uphill|En pente
+You start at {0}|Vous partez à {0}
+Challenge won!|Défi réussi !
+Not yet|Pas encore
+Continue|Continuer
+Done. Play again|Réussi. Rejouer
+Face to face|Face à face
+Same team|Même équipe
+One against one. Hold the phone upright to sit across from each other.|Un contre un. Tenez le téléphone droit pour vous asseoir face à face.
+The two of you against the computer.|Vous deux contre l'ordinateur.
+Play together|Jouer ensemble
+Player {0}|Joueur {0}
+Player {0} serves|Le joueur {0} sert
+Player {0} wins!|Le joueur {0} gagne !
+Player 1|Joueur 1
+Player 2|Joueur 2
+Player 1, choose|Joueur 1, choisissez
+Player 2, choose|Joueur 2, choisissez
+Away match|Match à l'extérieur
+Watch them play|Les regarder jouer
+{0} guests|{0} clients
+Invite|Inviter
+Tap a teammate to put them in the starting pair.|Touchez un équipier pour le titulariser.
+Invite two guests to start your team.|Invitez deux clients pour créer votre équipe.
+Your team on tour|Votre équipe en déplacement
+Court colors|Couleur des terrains
+Trees|Arbres
+Sign|Enseigne
+Uniform|Uniforme
+Pick a style to try it|Touchez un style pour l'essayer
+REPLAY|RALENTI
+Tap to skip|Toucher pour passer
+Serve {0} club guests|Servez {0} clients du club
+Learn a lesson with the coach|Suivez une leçon avec le coach
+Finish {0} pro drills|Terminez {0} exercices pro
+Buy an upgrade|Achetez une amélioration
+Play a club team match|Jouez un match avec l'équipe du club
+Win the daily challenge|Gagnez le défi du jour
+Good student|Bon élève
+Top of the class|Premier de la classe
+Drill lover|Fou d'exercices
+Iron body|Corps d'acier
+Front desk|Accueil
+Full house|Salle comble
+Grand opening|Grande ouverture
+Decorator|Décorateur
+Team captain|Capitaine
+Home pride|Fierté du club
+Problem solver|Débrouillard
+Season champion|Champion de la saison
+Coach stars|Étoiles du coach
+Pro drill stars|Étoiles pro
+Personal upgrades|Améliorations perso
+Guests served|Clients servis
+Club upgrades|Améliorations du club
+Decorations owned|Décorations acquises
+Club team wins|Victoires de l'équipe
+Challenges won|Défis gagnés
+League titles|Titres de ligue
+Ben|Benoît
+Mia|Mia
+Leo|Léo
+Zoe|Zoé
+Sam|Samy
+Ivy|Ivy
+Max|Maxime
+Lily|Lili
+Noah|Noé
+Ruby|Rose
+Tom|Thomas
+Nora|Nora
