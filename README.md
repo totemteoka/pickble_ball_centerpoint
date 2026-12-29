@@ -1,6 +1,6 @@
 # Pickble Ball Center Point
 
-Game pickleball đánh đôi 3D, chơi offline, làm bằng Unity 6000.6.6f1 (URP). Android, iOS và WebGL.
+Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline, làm bằng Unity 6000.6.6f1 (URP). Android, iOS và WebGL.
 
 - 4 sân: Bãi biển, Nhà thi đấu, Center Point (sân thượng thành phố), Làng quê
 - Hành trình 20 chặng, mỗi chặng ba sao; quà và nhiệm vụ hằng ngày; cửa hàng trang phục, vợt, mũ mua bằng xu kiếm trong game
@@ -18,4 +18,4 @@ WASD / mũi tên để chạy, giữ rồi thả J (Mạnh), K (Nhẹ), L (Bổn
 
 - Hồ sơ đưa lên App Store và Google Play: `docs/STORE_SUBMISSION.md`, ảnh ở `store_screenshots/`
 - Project Xcode đã xuất sẵn: nhánh `ios-xcode` (đẩy lại bằng `tools/ios_publish.sh`)
-- Ký bản Google Play: `tools/android_release.sh`
+- Ký bản Google Play: `tools/android_release.sh`; cập nhật đè app đã có: `tools/android_update.sh`

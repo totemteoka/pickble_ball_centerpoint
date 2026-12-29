@@ -45,6 +45,7 @@ EASY TO PLAY
 
 LOTS TO DO
 • Journey: 20 stages with three goals each
+• 1 vs 1: singles matches on Easy, Normal or Pro
 • Center Point Cup: a knockout tournament
 • Quick match: choose players, court, difficulty and points
 • Practice: aim and smash training

@@ -45,6 +45,7 @@ MUDAH DIMAINKAN
 
 BANYAK YANG BISA DILAKUKAN
 • Perjalanan: 20 babak dengan tiga target
+• 1 vs 1: laga tunggal tingkat Mudah, Normal, atau Pro
 • Piala Center Point: turnamen sistem gugur
 • Laga cepat: pilih pemain, lapangan, kesulitan, dan poin
 • Latihan: membidik dan smash

@@ -4,14 +4,17 @@ using UnityEngine.UI;
 
 namespace Pickle.UI
 {
-    /// Màn chọn nhân vật: bạn -> đồng đội -> hai đối thủ.
+    /// Màn chọn nhân vật: bạn -> đồng đội -> hai đối thủ; đánh đơn: bạn -> đối thủ. Kèm ba mức độ khó.
     public partial class Hud
     {
         public readonly List<int> picks = new List<int>();
-        static readonly string[] Step = { "Choose your player", "Choose your partner", "Choose opponent 1", "Choose opponent 2", "Ready to play" }, WStep = { "Choose team 1", "Choose team 1", "Choose team 2", "Choose team 2", "Ready to play" }, WSlot = { "Team 1", "Team 1", "Team 2", "Team 2" }, Slot = { "You", "Partner", "Opponent 1", "Opponent 2" };
+        static readonly string[] Step = { "Choose your player", "Choose your partner", "Choose opponent 1", "Choose opponent 2", "Ready to play" }, WStep = { "Choose team 1", "Choose team 1", "Choose team 2", "Choose team 2", "Ready to play" }, WSlot = { "Team 1", "Team 1", "Team 2", "Team 2" }, Slot = { "You", "Partner", "Opponent 1", "Opponent 2" },
+            OStep = { "Choose your player", "Choose your opponent", "", "", "Ready to play" }, OSlot = { "You", "Opponent", "", "" };
+        string[] Steps => watchPick ? WStep : onePick ? OStep : Step; string[] Slots => watchPick ? WSlot : onePick ? OSlot : Slot;
+        bool onePick, levelPick; public System.Func<int> levelOf; RectTransform levelR; readonly Image[] levelBg = new Image[3]; readonly Text[] levelT = new Text[3];
         static readonly Color[] SlotCol = { new Color32(247, 184, 44, 255), new Color32(64, 190, 170, 255), new Color32(232, 96, 78, 255), new Color32(232, 96, 78, 255) };
         class Card3 { public Image frame, tagBg; public Text tag; public CanvasGroup g; public RawImage face; }
-        Color ColOf(int i) => watchPick ? SlotCol[i < 2 ? 1 : 2] : SlotCol[i];   // mode xem: mỗi đội một màu
+        Color ColOf(int i) => watchPick ? SlotCol[i < 2 ? 1 : 2] : onePick && i > 0 ? SlotCol[2] : SlotCol[i];   // mode xem: mỗi đội một màu
         GameObject pick; Text pickTitle; readonly Card3[] cards = new Card3[8]; readonly Text[] slotName = new Text[4], slotTag = new Text[4]; bool watchPick; readonly Image[] slotLine = new Image[4]; Image goBg; CanvasGroup goG;
 
         void BuildPick()
@@ -34,6 +37,12 @@ namespace Pickle.UI
                 var t = R("tag", b, new Vector2(0.5f, 1), new Vector2(0, -113), new Vector2(120, 28)); k.tagBg = Img(t, "round", Gold); k.tag = Tx(t, "", 18, new Color32(20, 26, 34, 255), C, Vector2.zero, new Vector2(120, 28), shadow: false);
                 b.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (picks.Count < need && !picks.Contains(id)) { picks.Add(id); onAction?.Invoke("tick"); RefreshPick(); } });
             }
+            levelR = R("levels", r, C, new Vector2(0, -388), new Vector2(480, 54)); Img(levelR, "round", new Color(0.03f, 0.10f, 0.16f, 0.9f));
+            for (int i = 0; i < 3; i++)
+            {
+                int id = i; var b = R("level" + i, levelR, C, new Vector2((i - 1) * 158, 0), new Vector2(152, 44)); levelBg[i] = Img(b, "round", Gold, true); levelT[i] = Tx(b, ((Level)i).ToString(), 23, Color.white, C, Vector2.zero, new Vector2(138, 40), shadow: false);
+                b.gameObject.AddComponent<Button>().onClick.AddListener(() => onAction?.Invoke("level" + id));
+            }
             int first = r.childCount;
             Small(r, "Back", new Vector2(-270, -312), 170, () => { if (picks.Count == 0) onAction?.Invoke("menu"); else { picks.RemoveAt(picks.Count - 1); onAction?.Invoke("tick"); RefreshPick(); } });
             Small(r, "Random", new Vector2(-90, -312), 170, () => { while (picks.Count < need) { int x = Random.Range(0, 8); if (!picks.Contains(x)) picks.Add(x); } onAction?.Invoke("tick"); RefreshPick(); });
@@ -42,12 +51,19 @@ namespace Pickle.UI
             for (int i = first; i < r.childCount; i++) foot.Add((RectTransform)r.GetChild(i));
             Fit(r, 1440, 480).layout = wide =>
             {   // nằm ngang trên điện thoại: tám người một hàng
-                pickTitle.rectTransform.anchoredPosition = new Vector2(0, wide ? 206 : 382); slotY = wide ? 142 : 310; for (int i = 0; i < 4; i++) { var s = (RectTransform)slotLine[i].transform.parent; s.anchoredPosition = new Vector2(s.anchoredPosition.x, slotY); }
+                pickTitle.rectTransform.anchoredPosition = new Vector2(0, wide ? 206 : 382); wideNow = wide; PlaceSlots();
                 for (int i = 0; i < 8; i++) ((RectTransform)cards[i].g.transform).anchoredPosition = wide ? new Vector2((i - 3.5f) * 178, -27) : new Vector2((i % 4 - 1.5f) * 180, i < 4 ? 142 : -130);
                 foreach (var f in foot) f.anchoredPosition = new Vector2(f.anchoredPosition.x, wide ? -199 : -312);
             };
         }
-        float slotY = 310;
+        bool wideNow;
+        /// Hàng ô đã chọn; màn ngang thì nút độ khó nằm cùng hàng, cả cụm canh giữa.
+        void PlaceSlots()
+        {
+            float y = wideNow ? 142 : 310, x0 = wideNow && levelPick ? -250 : 0;
+            for (int i = 0; i < 4; i++) ((RectTransform)slotLine[i].transform.parent).anchoredPosition = new Vector2(x0 + (i - (need - 1) * 0.5f) * 180, y);
+            levelR.anchoredPosition = wideNow ? new Vector2(need * 90 + 8, 142) : new Vector2(0, -388); levelR.localScale = Vector3.one * (wideNow ? 1.05f : 1);
+        }
         void Small(Transform p, string label, Vector2 pos, float w, System.Action act)
         { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, new Vector2(w, 64)); Img(r, "round", new Color(1, 1, 1, 0.18f), true); Tx(r, label, 24, Color.white, C, Vector2.zero, new Vector2(w, 50)); r.gameObject.AddComponent<Button>().onClick.AddListener(() => act()); }
         void Stat(Transform p, string label, int v, float y)
@@ -58,16 +74,16 @@ namespace Pickle.UI
 
         public void SetFaces(Texture[] t) { for (int i = 0; i < cards.Length; i++) cards[i].face.texture = t[i]; }
         public int need = 4;
-        /// n = 4 chọn cả trận, n = 2 chỉ chọn đội của bạn cho giải.
-        public void BeginPick(int n = 4, bool watching = false) { watchPick = watching; need = n; for (int i = 0; i < 4; i++) { var s = (RectTransform)slotLine[i].transform.parent; s.gameObject.SetActive(i < n); s.anchoredPosition = new Vector2((i - (n - 1) * 0.5f) * 180, slotY); } picks.Clear(); RefreshPick(); }
+        /// n = 4 chọn cả trận, n = 2 chỉ chọn đội của bạn cho giải, hoặc bạn và đối thủ khi đánh đơn (one). levels = kèm nút độ khó.
+        public void BeginPick(int n = 4, bool watching = false, bool one = false, bool levels = false) { watchPick = watching; onePick = one; levelPick = levels; need = n; for (int i = 0; i < 4; i++) slotLine[i].transform.parent.gameObject.SetActive(i < n); PlaceSlots(); picks.Clear(); RefreshPick(); }
         void RefreshPick()
         {
-            int n = picks.Count; pickTitle.text = Lang.T((watchPick ? WStep : Step)[n == need ? 4 : n]); goG.alpha = n == need ? 1 : 0.35f;
-            for (int i = 0; i < 4; i++) { slotTag[i].text = Lang.T((watchPick ? WSlot : Slot)[i]); slotName[i].text = i < n ? Lang.T(GameConfig.Roster[picks[i]].name) : i == n ? "?" : "–"; var c = ColOf(i); slotTag[i].color = c; c.a = i <= n ? 1 : 0.25f; slotLine[i].color = c; }
+            int n = picks.Count; pickTitle.text = Lang.T(Steps[n == need ? 4 : n]); levelR.gameObject.SetActive(levelPick); int lv = levelOf?.Invoke() ?? 0; for (int i = 0; i < 3; i++) { levelBg[i].color = i == lv ? Gold : new Color(1, 1, 1, 0.10f); levelT[i].color = i == lv ? new Color32(30, 34, 40, 255) : Color.white; } goG.alpha = n == need ? 1 : 0.35f;
+            for (int i = 0; i < 4; i++) { slotTag[i].text = Lang.T(Slots[i]); slotName[i].text = i < n ? Lang.T(GameConfig.Roster[picks[i]].name) : i == n ? "?" : "–"; var c = ColOf(i); slotTag[i].color = c; c.a = i <= n ? 1 : 0.25f; slotLine[i].color = c; }
             for (int i = 0; i < cards.Length; i++)
             {
                 int at = picks.IndexOf(i); var k = cards[i]; k.tagBg.gameObject.SetActive(at >= 0); k.g.alpha = at >= 0 || n < need ? 1 : 0.45f; k.frame.color = at >= 0 ? ColOf(at) : new Color(1, 1, 1, 0.35f);
-                if (at >= 0) { k.tagBg.color = ColOf(at); k.tag.text = Lang.T((watchPick ? WSlot : Slot)[at]); }
+                if (at >= 0) { k.tagBg.color = ColOf(at); k.tag.text = Lang.T(Slots[at]); }
             }
         }
     }

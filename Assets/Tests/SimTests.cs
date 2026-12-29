@@ -213,6 +213,55 @@ namespace Pickle.Tests
             Assert.IsFalse(faults.ContainsKey(Fault.TwoBounceRule));
         }
 
+        /// Luật đơn: không có người giao thứ hai, điểm chẵn giao ô phải, lẻ ô trái, thua pha là mất giao.
+        [Test] public void SinglesRules()
+        {
+            var r = new Rules(11, 0, true); Assert.AreEqual(1, r.serverNumber); Assert.IsTrue(r.ServeFromRight); Assert.AreEqual(0, r.Receiver);
+            Assert.AreEqual(RallyResult.Point, r.EndRally(0)); Assert.IsFalse(r.ServeFromRight); Assert.AreEqual(0, r.server);
+            Assert.AreEqual(RallyResult.SideOut, r.EndRally(1)); Assert.AreEqual(1, r.servingTeam); Assert.IsTrue(r.ServeFromRight, "đối thủ 0 điểm thì giao ô phải"); Assert.AreEqual(1, r.score[0]); Assert.AreEqual(0, r.score[1]);
+            Assert.AreEqual(RallyResult.SideOut, r.EndRally(0)); Assert.IsFalse(r.ServeFromRight, "1 điểm thì giao ô trái");
+        }
+
+        /// Hai máy đánh đơn: trận kết thúc, có pha bóng thật, hai người ngồi ngoài không bao giờ chạm bóng.
+        [TestCase(Level.Easy)] [TestCase(Level.Normal)] [TestCase(Level.Pro)]
+        public void SinglesMatchesFinish(Level level)
+        {
+            var hits = new List<int>(); var wins = new int[2]; float secs = 0; int bench = 0, smash = 0; var faults = new Dictionary<Fault, int>();
+            System.Threading.Tasks.Parallel.For(0, 16, seed =>
+            {
+                int cur = 0, i = 0; var m = new MatchSim(7, level, false, seed, null, false, true);
+                m.onEvent = e => { lock (hits) { if (e.kind == EvKind.Hit) { cur++; if (e.agent % 2 == 1) bench++; if (e.shot == Shot.Smash) smash++; } if (e.kind == EvKind.Fault) { hits.Add(cur); cur = 0; faults.TryGetValue(e.fault, out var n); faults[e.fault] = n + 1; } } };
+                for (; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++) m.Step(HumanInput.None);
+                Assert.AreEqual(Phase.MatchOver, m.phase); lock (hits) { wins[m.rules.Winner]++; secs += i / 120f; }
+            });
+            Debug.Log($"[STATS] singles {level}: rallies={hits.Count} avgHits={hits.Average():0.0} max={hits.Max()} wins={wins[0]}-{wins[1]} avgMatch={secs / 16:0}s smash={smash} faults={string.Join(",", faults.Select(k => k.Key + ":" + k.Value))}");
+            Assert.AreEqual(0, bench); Assert.Greater(hits.Average(), 3.5); Assert.Greater(wins.Min(), 1);
+        }
+
+        /// Ba mức độ khó phải khó dần với cùng một người chơi chỉ bấm nút.
+        [Test] public void SinglesLevelsGetHarder()
+        {
+            var share = new float[3]; var text = "";
+            for (int l = 0; l < 3; l++)
+            {
+                int mine = 0, theirs = 0, wins = 0, serves = 0; float len = 0, n = 0; var gate = new object();
+                System.Threading.Tasks.Parallel.For(0, 40, seed =>
+                {
+                    float hold = 0; int btn = 0; var rnd = new System.Random(seed); var m = new MatchSim(7, (Level)l, true, seed, null, false, true);
+                    m.onEvent = e => { lock (gate) { if (e.kind == EvKind.Hit && e.agent == 0 && e.shot == Shot.Serve) serves++; if (e.kind == EvKind.Fault) { len += m.rules.hitCount; n++; } } };
+                    for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++)
+                    {
+                        var inp = HumanInput.None; bool want = m.phase == Phase.Rally && m.responder == 0 && m.rules.lastTeam == 1 || m.HumanServing && m.phaseTime > 1.5f && m.phaseTime % 1f < 0.4f;
+                        if (want) { if (hold == 0) btn = rnd.Next(10) < 6 ? 0 : rnd.Next(5) < 4 ? 1 : 2; inp.held = btn; hold += MatchSim.Dt; inp.power = Mathf.Clamp01(hold); } else if (hold > 0) { inp.released = btn; inp.power = Mathf.Clamp01(hold); hold = 0; }
+                        m.Step(inp);
+                    }
+                    lock (gate) { Assert.AreEqual(Phase.MatchOver, m.phase); mine += m.rules.score[0]; theirs += m.rules.score[1]; if (m.rules.Winner == 0) wins++; }
+                });
+                share[l] = mine / (float)(mine + theirs); text += $" {(Level)l}: wins={wins}/40 points={share[l]:P0} len={len / n:0.0}"; Assert.Greater(serves, 40);
+            }
+            Debug.Log("[STATS] singles human bot" + text); Assert.Greater(share[0], share[1] + 0.03f); Assert.Greater(share[1], share[2] + 0.03f); Assert.Greater(share[2], 0.1f);
+        }
+
         /// Người chơi giữ nút Mạnh như bình thường (bấm khi bóng sang, đôi lúc thả sớm) phải gặp smash đều.
         [Test] public void HumanGetsSmashes([Values(Level.Easy, Level.Normal, Level.Pro)] Level level)
         {

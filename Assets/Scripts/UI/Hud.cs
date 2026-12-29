@@ -120,7 +120,7 @@ namespace Pickle.UI
                     var t = Fill("t", tags[k]).gameObject.AddComponent<Text>(); t.font = cond; t.fontSize = 28; t.alignment = TextAnchor.MiddleCenter; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false; tagT[k] = t;
                 }
             }
-            tagT[i].text = name; tagT[i].color = me ? new Color(1f, 0.83f, 0.30f) : Color.white; tags[i].sizeDelta = new Vector2(tagT[i].preferredWidth + 30, 42); tagG.alpha = 0;
+            tags[i].gameObject.SetActive(name != null); tagT[i].text = name ?? ""; tagT[i].color = me ? new Color(1f, 0.83f, 0.30f) : Color.white; tags[i].sizeDelta = new Vector2(tagT[i].preferredWidth + 30, 42); tagG.alpha = 0;
         }
         public void TagAt(int i, Vector3 view) { tags[i].anchorMin = tags[i].anchorMax = new Vector2(view.x, view.y); tags[i].anchoredPosition = Vector2.zero; tags[i].localScale = Vector3.one * Mathf.Min(tagBox.rect.width, tagBox.rect.height) / 868f; }
         /// Trả về true khi còn thấy tên trên màn hình.

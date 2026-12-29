@@ -27,7 +27,7 @@ Muốn sửa thì sửa `tools/make_listing.py` rồi chạy lại, chương tr�
 What's New (bản đầu, App Store không hỏi; Google Play dán vào Release notes):
 
 ```
-First release. Pick your player and partner, and enjoy doubles pickleball on four courts.
+First release. Play doubles or 1 vs 1 pickleball on four courts, with three difficulty levels.
 ```
 
 ## 3. Các ô chung
@@ -67,7 +67,7 @@ First release. Pick your player and partner, and enjoy doubles pickleball on fou
 ## 5. Ghi chú cho người duyệt (App Review Notes)
 
 ```
-Pickble Ball Center Point is a fully offline doubles pickleball game.
+Pickble Ball Center Point is a fully offline pickleball game with doubles and 1 vs 1 singles modes.
 No account or login is needed. There are no ads and no in-app purchases.
 Coins are earned only by playing and can be spent only on cosmetic outfits, paddles and hats.
 To start quickly: tap Quick match, tap Random, then tap Start match.
@@ -106,6 +106,8 @@ Bản nộp phải ký bằng khoá riêng của bạn. Mở PowerShell trong th
 Lần đầu chương trình hỏi mật khẩu bạn tự đặt rồi tạo khoá ở `keys\pickble-upload.jks` trong thư mục người dùng. **Sao lưu file này và mật khẩu, đừng đưa lên git.** Xong thì tải `Builds\Android\PickbleBallCenterPoint.aab` lên Play Console, giữ Play App Signing ở chế độ mặc định.
 
 File AAB có sẵn trước khi chạy lệnh này chỉ ký bằng khoá thử, Google sẽ không nhận.
+
+Muốn đăng đè lên một app đã có sẵn trên Google Play thì dùng `tools/android_update.sh <mã app> <versionCode mới> <keystore cũ>`: phải có đúng khoá tải lên của app đó, và versionCode phải lớn hơn số cao nhất từng tải lên.
 
 Tài khoản Play cá nhân mở sau tháng 11/2023 phải chạy closed testing với ít nhất 12 người trong 14 ngày liên tục rồi mới được lên production. Tài khoản tổ chức thì không cần.
 

@@ -1,3 +1,6 @@
+1 vs 1|1 vs 1
+Choose your opponent|Escolha seu adversário
+Opponent|Adversário
 Journey|Jornada
 Quick match|Partida rápida
 Practice|Treino

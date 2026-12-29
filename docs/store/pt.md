@@ -45,6 +45,7 @@ FÁCIL DE JOGAR
 
 MUITO PARA FAZER
 • Jornada: 20 etapas com três metas cada
+• 1 vs 1: partidas de simples no Fácil, Normal ou Pro
 • Copa Center Point: torneio mata-mata
 • Partida rápida: escolha jogadores, quadra, dificuldade e pontos
 • Treino: mira e smash

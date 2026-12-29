@@ -5,7 +5,7 @@ namespace Pickle
     public enum Fault { None, Out, Net, DoubleBounce, KitchenVolley, TwoBounceRule, ServeOut, ServeShort }
     public enum RallyResult { Point, SecondServer, SideOut }
 
-    /// Luật tính điểm đánh đôi truyền thống: chỉ đội giao bóng ghi điểm, hơn 2 điểm mới thắng.
+    /// Luật tính điểm truyền thống, đôi và đơn: chỉ bên giao bóng ghi điểm, hơn 2 điểm mới thắng.
     public class Rules
     {
         public readonly int target;
@@ -18,16 +18,19 @@ namespace Pickle
 
         public int hitCount, lastTeam = -1, bounces;
 
-        public Rules(int target, int firstTeam)
+        /// Đánh đơn: không có người giao thứ hai; điểm của người giao chẵn thì giao ô phải, lẻ thì ô trái.
+        public readonly bool singles;
+        public Rules(int target, int firstTeam, bool singles = false)
         {
+            this.singles = singles; if (singles) serverNumber = 1;
             this.target = target;
             servingTeam = firstTeam;
         }
 
-        public bool ServeFromRight => rightPlayer[servingTeam] == server;
+        public bool ServeFromRight => singles ? score[servingTeam] % 2 == 0 : rightPlayer[servingTeam] == server;
         public int ReceivingTeam => 1 - servingTeam;
         /// Người nhận đứng chéo sân với người giao.
-        public int Receiver => ServeFromRight ? rightPlayer[ReceivingTeam] : 1 - rightPlayer[ReceivingTeam];
+        public int Receiver => singles ? 0 : ServeFromRight ? rightPlayer[ReceivingTeam] : 1 - rightPlayer[ReceivingTeam];
         public bool VolleyAllowed => hitCount >= 3;
 
         public void BeginRally() { hitCount = 0; lastTeam = -1; bounces = 0; }
@@ -68,10 +71,11 @@ namespace Pickle
         {
             if (winner == servingTeam)
             {
-                score[winner]++;
+                score[winner]++; if (singles) return RallyResult.Point;
                 rightPlayer[winner] = 1 - rightPlayer[winner];
                 return RallyResult.Point;
             }
+            if (singles) { servingTeam = winner; return RallyResult.SideOut; }
             if (serverNumber == 1)
             {
                 serverNumber = 2;

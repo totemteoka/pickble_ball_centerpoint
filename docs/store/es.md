@@ -45,6 +45,7 @@ FÁCIL DE JUGAR
 
 MUCHO POR HACER
 • Viaje: 20 etapas con tres objetivos cada una
+• 1 vs 1: individuales en Fácil, Normal o Pro
 • Copa Center Point: torneo eliminatorio
 • Partido rápido: elige jugadores, cancha, dificultad y puntos
 • Práctica: puntería y remates

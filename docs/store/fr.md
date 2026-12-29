@@ -45,6 +45,7 @@ FACILE À JOUER
 
 BEAUCOUP À FAIRE
 • Parcours : 20 étapes avec trois objectifs chacune
+• 1 vs 1 : matchs en simple, Facile, Normal ou Pro
 • Coupe Center Point : un tournoi à élimination directe
 • Match rapide : joueurs, terrain, difficulté et points au choix
 • Entraînement : visée et smash

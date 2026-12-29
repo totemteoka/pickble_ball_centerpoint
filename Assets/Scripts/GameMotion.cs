@@ -50,12 +50,12 @@ namespace Pickle
         /// Kết thúc trận ngay để xem đội thua đi ra.
         IEnumerator Leave(Action<string> snap)
         {
-            UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; sim.rules.score[0] = 10; sim.rules.score[1] = 5;
+            UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; one = Environment.GetEnvironmentVariable("ONE") == "1"; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; sim.rules.score[0] = 10; sim.rules.score[1] = 5;
             float t = 0; while (sim.phase != Phase.MatchOver && t < 200) { yield return null; t += Time.deltaTime; }
             Debug.Log("[SHOT] #M leave winner " + sim.rules.Winner + " after " + t); int lose = (Environment.GetEnvironmentVariable("SIDE") == "win" ? sim.rules.Winner : 1 - sim.rules.Winner) * 2;
             for (int f = 0; f < 432; f++)
             {
-                yield return null; if (f % 18 != 0) continue; bool close = f % 36 == 0; var p = (rigs[lose].pos + rigs[lose + 1].pos) * 0.5f; var at = new Vector3(p.x, 0.8f, p.y);
+                yield return null; if (f % 18 != 0) continue; bool close = f % 36 == 0; var p = one ? rigs[lose].pos : (rigs[lose].pos + rigs[lose + 1].pos) * 0.5f; var at = new Vector3(p.x, 0.8f, p.y);
                 cam.fieldOfView = close ? 40 : fitFov; if (close) { cam.transform.position = at + (lose == sim.rules.Winner * 2 ? new Vector3(0.6f, 0.9f, -4.6f) : new Vector3(p.x > 0 ? 4.6f : -4.6f, 0.9f, 3.2f)); cam.transform.LookAt(at); } snap($"leave{(close ? 0 : 1)}_{f / 36:00}");
             }
         }

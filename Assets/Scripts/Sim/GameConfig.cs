@@ -25,14 +25,16 @@ namespace Pickle
         public static OutfitMode Outfits = OutfitMode.Random;
         /// Hiện dòng chữ khi có pha cứu bóng khó.
         public static bool ShowSaves = false;
-        /// Hệ số phản xạ của bộ thứ hai (0..1).
-        public static float AltGain = 0.11f, AltTrim = 0.07f;
+        /// Hệ số phản xạ của bộ thứ hai (0..1); AltSolo: phần còn giữ lại khi đánh đơn.
+        public static float AltGain = 0.11f, AltTrim = 0.07f, AltSolo = 0.1f;
         /// Chỉ hướng hết cỡ thì bóng nhắm cách giữa sân bao xa (mép sân là 3.05 m).
         public static float AimWide = 2.5f;
         /// Bạn nhắm hướng thì bóng lệch ngang ít lại còn chừng này phần, và cánh tự chọn cách giữa sân bao xa.
         public static float AimSteady = 0.5f, WingWide = 1.9f;
         /// Đối thủ phải chạy ngang xa để đỡ cú của bạn thì đánh trả kém đi bao nhiêu (0 = không ảnh hưởng).
         public static float PullGain = 3f;
+        /// Đánh đơn, theo mức Dễ, Vừa, Khó (mức Khó máy đã nhanh và chuẩn sẵn nên được nới tay hơn): tỉ lệ đối thủ đỡ bổng cho bạn đập, độ hỏng thêm khi phải chạy xa, tỉ lệ nhắm chỗ trống, hệ số run tay.
+        public static float[] SoloPop = { 0.30f, 0.20f, 0.35f }, SoloPull = { 1.0f, 0.6f, 1.3f }, SoloOpen = { 0.50f, 0.60f, 0.45f }, SoloShake = { 0.90f, 0.90f, 1.05f };
         /// Sân khi mở game lần đầu (số như dưới).
         public static int DefaultCourt = 2;
         /// Sân của tứ kết, bán kết, chung kết: 0 bãi biển, 1 nhà thi đấu, 2 sân Center Point (sân thượng thành phố), 3 làng quê.
@@ -71,10 +73,11 @@ namespace Pickle
             float N(int v) => (v - 6.5f) / 3.5f;
             return new Skill { alt = true, edge = GameConfig.MasterEdge, speed = 1.06f + N(c.speed) * 0.05f, pace = 1.03f + N(c.power) * 0.05f, sloppy = GameConfig.MasterSloppy * (1 - N(c.control) * 0.08f) * (c.alt ? 1 - GameConfig.AltTrim : 1), react = 0.6f, reach = 0.18f };
         }
-        public static Skill Of(Character c)
+        /// solo: đánh đơn, một người quyết định cả trận nên chênh lệch chỉ số được thu hẹp lại.
+        public static Skill Of(Character c, bool solo = false)
         {
-            float N(int v) => (v - 6.5f) / 3.5f;
-            float g = c.alt ? GameConfig.AltGain : 0;
+            float N(int v) => (v - 6.5f) / 3.5f * (solo ? 0.7f : 1);
+            float g = c.alt ? GameConfig.AltGain * (solo ? GameConfig.AltSolo : 1) : 0;
             return new Skill { alt = c.alt, edge = g, speed = 1 + N(c.speed) * 0.09f, pace = 1 + N(c.power) * 0.07f, sloppy = 1 - N(c.control) * 0.16f, react = 1 - 0.6f * g, reach = 0.22f * g };
         }
     }

@@ -12,7 +12,7 @@ namespace Pickle.EditorTools
     /// Cấu hình project và build bằng dòng lệnh (tools/unity.sh).
     public static class Builder
     {
-        const string Scene = "Assets/Scenes/Game.unity", Id = "com.nicepeople.pickleball.center.point", Version = "1.0.0"; const int BuildNo = 1;   // mỗi lần nộp lên store phải tăng BuildNo
+        const string Scene = "Assets/Scenes/Game.unity", Id = "com.nicepeople.pickleball.center.point", Version = "1.0.0"; const int BuildNo = 2;   // mỗi lần nộp lên store phải tăng BuildNo
 
         [MenuItem("Pickle/Setup project")]
         public static void setup()
@@ -64,12 +64,13 @@ namespace Pickle.EditorTools
         public static void win() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/PickleBeach.exe");
         public static void ios() => Build(BuildTarget.iOS, "Builds/iOS");
         public static void android() { EditorUserBuildSettings.buildAppBundle = false; Build(BuildTarget.Android, "Builds/Android/PickleBeach.apk"); }
-        /// Bản nộp Google Play. Khoá ký lấy từ biến môi trường PICKLE_KEYSTORE, PICKLE_KEYALIAS, PICKLE_KEYPASS; thiếu thì ký tạm bằng khoá thử, chỉ để kiểm tra.
+        static string E(string n) => System.Environment.GetEnvironmentVariable(n);
+        /// Bản nộp Google Play. PICKLE_ID, PICKLE_BUILDNO: đóng riêng cho một mã app khác (cập nhật app đã có trên Play), không đổi cấu hình gốc. Khoá ký lấy từ biến môi trường PICKLE_KEYSTORE, PICKLE_KEYALIAS, PICKLE_KEYPASS; thiếu thì ký tạm bằng khoá thử, chỉ để kiểm tra.
         public static void aab()
         {
-            string E(string n) => System.Environment.GetEnvironmentVariable(n); bool signed = !string.IsNullOrEmpty(E("PICKLE_KEYSTORE")); PlayerSettings.Android.useCustomKeystore = signed;
-            if (signed) { PlayerSettings.Android.keystoreName = E("PICKLE_KEYSTORE"); PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = E("PICKLE_KEYPASS"); PlayerSettings.Android.keyaliasName = E("PICKLE_KEYALIAS") ?? "upload"; }
-            Debug.Log("[BUILD] khoá ký " + (signed ? "thật" : "THỬ, chưa nộp được")); EditorUserBuildSettings.buildAppBundle = true; Build(BuildTarget.Android, "Builds/Android/PickbleBallCenterPoint.aab"); EditorUserBuildSettings.buildAppBundle = false; PlayerSettings.Android.useCustomKeystore = false;
+            bool signed = !string.IsNullOrEmpty(E("PICKLE_KEYSTORE")); PlayerSettings.Android.useCustomKeystore = signed;
+            if (signed) { PlayerSettings.Android.keystoreName = E("PICKLE_KEYSTORE"); PlayerSettings.Android.keyaliasPass = E("PICKLE_KEYPASS"); PlayerSettings.Android.keystorePass = E("PICKLE_STOREPASS") ?? E("PICKLE_KEYPASS"); PlayerSettings.Android.keyaliasName = E("PICKLE_KEYALIAS") ?? "upload"; }
+            Debug.Log("[BUILD] khoá ký " + (signed ? "thật" : "THỬ, chưa nộp được")); EditorUserBuildSettings.buildAppBundle = true; Build(BuildTarget.Android, string.IsNullOrEmpty(E("PICKLE_ID")) ? "Builds/Android/PickbleBallCenterPoint.aab" : "Builds/Android/" + E("PICKLE_ID") + ".aab"); EditorUserBuildSettings.buildAppBundle = false; PlayerSettings.Android.useCustomKeystore = false;
         }
         /// Bản web chạy thử: không nén để máy chủ tĩnh nào cũng mở được.
         public static void webgl()
@@ -105,8 +106,11 @@ namespace Pickle.EditorTools
 
         static void Build(BuildTarget t, string path)
         {
-            Brand(t == BuildTarget.WebGL); Orientation(); PlayerSettings.bundleVersion = Version; PlayerSettings.Android.bundleVersionCode = BuildNo; PlayerSettings.iOS.buildNumber = BuildNo.ToString(); PlayerSettings.iOS.appleEnableAutomaticSigning = true; PlayerSettings.iOS.requiresFullScreen = true; PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad; PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36; AssetDatabase.SaveAssets();
+            Brand(t == BuildTarget.WebGL); Orientation(); PlayerSettings.bundleVersion = Version; PlayerSettings.Android.bundleVersionCode = BuildNo; PlayerSettings.iOS.buildNumber = BuildNo.ToString(); PlayerSettings.iOS.appleEnableAutomaticSigning = true; PlayerSettings.iOS.requiresFullScreen = true; PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad; PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36; bool other = t == BuildTarget.Android && !string.IsNullOrEmpty(E("PICKLE_ID"));
+            if (other) { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, E("PICKLE_ID")); if (int.TryParse(E("PICKLE_BUILDNO"), out int no)) PlayerSettings.Android.bundleVersionCode = no; Debug.Log("[BUILD] mã app " + E("PICKLE_ID") + ", versionCode " + PlayerSettings.Android.bundleVersionCode); }
+            AssetDatabase.SaveAssets();
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, locationPathName = path }); Debug.Log($"[BUILD] {t} {r.summary.result} {r.summary.totalSize / 1048576}MB lỗi={r.summary.totalErrors} {r.summary.totalTime.TotalSeconds:0}s");
+            if (other) { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id); PlayerSettings.Android.bundleVersionCode = BuildNo; AssetDatabase.SaveAssets(); }
             if (r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
             if (t == BuildTarget.iOS) { var pl = path + "/Info.plist"; var x = File.ReadAllText(pl); if (!x.Contains("ITSAppUsesNonExemptEncryption")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>ITSAppUsesNonExemptEncryption</key>\n    <false/>")); }
         }

@@ -1,3 +1,6 @@
+1 vs 1|1 vs 1
+Choose your opponent|Wähle deinen Gegner
+Opponent|Gegner
 Journey|Karriere
 Quick match|Schnelles Spiel
 Practice|Training

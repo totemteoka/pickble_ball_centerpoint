@@ -72,6 +72,8 @@ def chk(k,n,s,m,b=False):
     x=len(s.encode()) if b else len(s)
     if x>m: bad.append((k,n,x,m))
     return s
+ONE={'en':'1 vs 1: singles matches on Easy, Normal or Pro','vi':'1 vs 1: đánh đơn ba mức Dễ, Bình thường, Khó','es':'1 vs 1: individuales en Fácil, Normal o Pro','pt':'1 vs 1: partidas de simples no Fácil, Normal ou Pro','fr':'1 vs 1 : matchs en simple, Facile, Normal ou Pro','de':'1 vs 1: Einzel auf Leicht, Normal oder Profi','id':'1 vs 1: laga tunggal tingkat Mudah, Normal, atau Pro','ja':'1 vs 1:シングルス、難しさは3段階','ko':'1 vs 1: 세 가지 난이도의 단식 경기'}
+for k,v in L.items(): v[8][1][1].insert(1,ONE[k])   # dòng thứ hai của phần chế độ chơi
 os.makedirs('docs/store',exist_ok=True); chk('*','tên',NAME,30)
 for k,(lang,ios,gp,sub,kw,short,promo,intro,secs,end) in L.items():
     chk(k,'phụ đề',sub,30); chk(k,'từ khoá',kw,100); chk(k,'mô tả ngắn',short,80); chk(k,'quảng bá',promo,170)

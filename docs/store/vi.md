@@ -45,6 +45,7 @@ DỄ CHƠI
 
 NHIỀU THỨ ĐỂ CHƠI
 • Hành trình: 20 chặng, mỗi chặng ba mục tiêu
+• 1 vs 1: đánh đơn ba mức Dễ, Bình thường, Khó
 • Cúp Center Point: giải đấu loại trực tiếp
 • Đánh nhanh: tự chọn người, sân, độ khó và số điểm
 • Tập luyện: tập ngắm và tập đập bóng

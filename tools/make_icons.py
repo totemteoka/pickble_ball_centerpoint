@@ -25,4 +25,10 @@ def people(d):
     for x, y, r in ((160, 170, 74), (352, 170, 74)): d.ellipse((x - r, y - r, x + r, y + r), fill=W); d.pieslice((x - 126, 270, x + 126, 610), 180, 360, fill=W)
     d.rectangle((0, 440, 512, 512), fill=O)
 def check(d): d.line([(80, 270), (206, 396), (436, 130)], fill=W, width=72, joint='curve')
-for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag, target=target, trophy=cup, map=mapp, people=people, check=check).items(): save(n, f)
+def duel(d):
+    def rod(a, b, w, c): d.line((a, b), fill=c, width=w); [d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=c) for x, y in (a, b)]
+    for m in (0, 1):   # hai cây vợt bắt chéo, cây trước có viền hở
+        X = lambda x: 512 - x if m else x
+        for g, c in ((30, O), (0, W)) if m else ((0, W),): rod((X(96), 446), (X(230), 300), 52 + g, c); rod((X(300), 216), (X(358), 150), 176 + g, c)
+    d.ellipse((214, 14, 298, 98), fill=O); d.ellipse((222, 22, 290, 90), fill=W)
+for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag, target=target, trophy=cup, map=mapp, people=people, check=check, duel=duel).items(): save(n, f)

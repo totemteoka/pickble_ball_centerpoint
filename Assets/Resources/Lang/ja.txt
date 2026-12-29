@@ -1,3 +1,6 @@
+1 vs 1|1 vs 1
+Choose your opponent|相手を選ぶ
+Opponent|相手
 Journey|ジャーニー
 Quick match|クイックマッチ
 Practice|練習

@@ -1,3 +1,6 @@
+1 vs 1|1 vs 1
+Choose your opponent|Chọn đối thủ
+Opponent|Đối thủ
 Journey|Hành trình
 Quick match|Đánh nhanh
 Practice|Tập luyện
@@ -87,7 +90,7 @@ Quit match|Thoát trận
 Play again|Đấu lại
 Menu|Về menu
 Easy|Dễ
-Normal|Vừa
+Normal|Bình thường
 Pro|Khó
 Difficulty|Độ khó
 Points to win|Điểm thắng

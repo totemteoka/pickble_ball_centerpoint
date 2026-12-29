@@ -45,6 +45,7 @@ LEICHT ZU SPIELEN
 
 VIEL ZU TUN
 • Reise: 20 Etappen mit je drei Zielen
+• 1 vs 1: Einzel auf Leicht, Normal oder Profi
 • Center Point-Pokal: ein K.-o.-Turnier
 • Schnelles Spiel: Spieler, Platz, Schwierigkeit und Punkte wählen
 • Training: Zielen und Schmettern
