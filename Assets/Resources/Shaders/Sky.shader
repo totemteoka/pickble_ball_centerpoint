@@ -18,7 +18,7 @@ Shader "Pickle/Sky"
                 half3 c = lerp(_PkHaze.rgb * 1.08, _PkZenith.rgb, smoothstep(0, 0.45, y));
                 float2 uv = d.xz / (y + 0.13) * 0.09;
                 float t = _Time.y * 0.0012;
-                float n = PkNoise(uv + t).b * 0.62 + PkNoise(uv * 2.7 + t * 2).b * 0.26 + PkNoise(uv * 7 - t).g * 0.12;
+                float n = PkNoise(uv + t).b * 0.62 + PkNoise(uv * 2.7 + t * 2).b * 0.26 + PkNoise(uv * 7 - t).g * 0.12 + _PkCover * 0.26;
                 float m = smoothstep(0.42, 0.60, n);
                 half3 cl = lerp(_PkCloudA.rgb, _PkCloudB.rgb, smoothstep(0.5, 0.72, n + 0.03 * smoothstep(0.2, -0.2, d.x)));
                 c = lerp(c, cl, m * 0.9 * smoothstep(0.0, 0.10, y));

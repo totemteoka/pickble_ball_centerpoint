@@ -1,0 +1,46 @@
+using System.IO;
+using UnityEngine;
+#if !UNITY_EDITOR && (UNITY_WEBGL || UNITY_IOS)
+using System.Runtime.InteropServices;
+#endif
+
+namespace Pickle
+{
+    /// Những việc phải nhờ điện thoại hoặc trình duyệt: đánh giá, chia sẻ, lời nhắc, chép và dán mã.
+    public static class Phone
+    {
+        public const int Bells = 3;
+#if UNITY_EDITOR || !(UNITY_WEBGL || UNITY_IOS || UNITY_ANDROID)
+        public static bool CanRemind => false; public static bool CanRate => false; public static bool AskFirst => true;
+        public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { }
+        public static void Share(byte[] png, string text) => File.WriteAllBytes(Path.Combine(Application.temporaryCachePath, "share.png"), png);
+        public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
+#elif UNITY_WEBGL
+        [DllImport("__Internal")] static extern void Page_Share(byte[] p, int n, string text);
+        [DllImport("__Internal")] static extern void Page_Copy(string s);
+        [DllImport("__Internal")] static extern string Page_Ask(string title);
+        public static bool CanRemind => false; public static bool CanRate => false; public static bool AskFirst => true;
+        public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { }
+        public static void Share(byte[] png, string text) => Page_Share(png, png.Length, text);
+        public static void Copy(string s) => Page_Copy(s); public static string Paste(string title) => Page_Ask(title);
+#elif UNITY_IOS
+        [DllImport("__Internal")] static extern void Pk_Review();
+        [DllImport("__Internal")] static extern void Pk_Share(string path, string text);
+        [DllImport("__Internal")] static extern void Pk_Ask();
+        [DllImport("__Internal")] static extern void Pk_Remind(int id, int seconds, string title, string body);
+        [DllImport("__Internal")] static extern void Pk_Quiet();
+        /// iPhone tự hiện bảng chấm sao của Apple và tự giới hạn số lần, không được hỏi trước.
+        public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => false;
+        public static void Rate() => Pk_Review(); public static void AskRemind() => Pk_Ask(); public static void Remind(int id, int seconds, string title, string body) => Pk_Remind(id, seconds, title, body); public static void Quiet() => Pk_Quiet();
+        public static void Share(byte[] png, string text) { var f = Path.Combine(Application.temporaryCachePath, "share.png"); File.WriteAllBytes(f, png); Pk_Share(f, text); }
+        public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
+#else
+        static AndroidJavaObject Screen => new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
+        static void Call(string f, params object[] a) { using (var c = new AndroidJavaClass("pickle.phone.Phone")) { var all = new object[a.Length + 1]; all[0] = Screen; a.CopyTo(all, 1); c.CallStatic(f, all); } }
+        public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => true;
+        public static void Rate() => Application.OpenURL("https://play.google.com/store/apps/details?id=" + Application.identifier); public static void AskRemind() => Call("ask"); public static void Remind(int id, int seconds, string title, string body) => Call("remind", id, seconds, title, body); public static void Quiet() => Call("quiet", Bells);
+        public static void Share(byte[] png, string text) { using (var d = Screen.Call<AndroidJavaObject>("getCacheDir")) File.WriteAllBytes(Path.Combine(d.Call<string>("getAbsolutePath"), "share.png"), png); Call("share", text); }
+        public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
+#endif
+    }
+}

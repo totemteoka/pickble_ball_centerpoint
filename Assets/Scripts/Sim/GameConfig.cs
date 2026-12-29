@@ -16,6 +16,7 @@ namespace Pickle
     public static class GameConfig
     {
         /// Trang chính sách riêng tư, cùng chỗ với bản web.
+        public const string SiteUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/";
         public const string PrivacyUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/privacy.html";
         /// Hướng màn hình: Landscape (khoá ngang), Portrait (khoá dọc), Both (tự xoay).
         public static ScreenMode Orientation = ScreenMode.Both;
@@ -70,7 +71,7 @@ namespace Pickle
     /// Hệ số thi đấu suy ra từ nhân vật; mặc định là người trung bình.
     public class Skill
     {
-        public float sloppy = 1, speed = 1, pace = 1, react = 1, reach = 0, edge = 0; public bool alt;
+        public float sloppy = 1, speed = 1, pace = 1, react = 1, reach = 0, edge = 0, spin = 0; public bool alt;
         /// Trận biểu diễn: ai cũng là cao thủ, chỉ khác nhau chút tính cách.
         public static Skill Master(Character c)
         {

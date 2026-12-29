@@ -12,6 +12,9 @@ Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline
 - Hai người chung một máy: đối mặt (máy dọc ngồi đối diện, máy ngang ngồi cạnh nhau) hoặc cùng đội; bàn phím A S D và J K L (`GameModes.cs`)
 - Quay chậm cú ăn điểm đẹp từ góc máy khác (`GameReplay.cs`)
 - Nâng cấp nhân vật bằng xu: di chuyển, sức mạnh, cảm giác bóng, tầm với
+- Thời tiết: gió đẩy bóng lệch (có mũi tên), mưa và tuyết làm bóng nảy thấp hơn; tự đổi theo mùa hoặc tự chọn (`Sim/Weather.cs`, `View/Skies.cs`)
+- Sự kiện theo lịch: mùa đông, Tết, hè, Giáng sinh, mỗi dịp có đồ trang trí và bộ đồ riêng
+- Vợt có chỉ số lực, xoáy, chuẩn; trận đầu có hướng dẫn; chia sẻ ảnh kết quả; mã sao lưu để chuyển máy; lời nhắc tuỳ chọn (`GameMore.cs`, `Phone.cs`, `Assets/Plugins/`)
 - 9 ngôn ngữ (mặc định tiếng Anh): chữ nằm ở `Assets/Resources/Lang/<mã>.txt`
 - Trận thường, giải đấu ba vòng, và "Tự giao lưu": bốn cao thủ máy tự đấu cho mình xem
 - Luật: giao chéo sân, luật hai lần nảy, luật bếp (cả bàn chân và đà sau cú vô-lê), tính điểm theo đội giao

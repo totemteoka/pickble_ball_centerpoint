@@ -535,3 +535,61 @@ Noah|노아
 Ruby|루비
 Tom|톰
 Nora|노라
+Weather|날씨
+Auto|자동
+Clear sky|맑음
+Wind|바람
+Rain|비
+Snow|눈
+The wind pushes the ball. Watch the arrow.|바람이 공을 밀어냅니다. 화살표를 보세요.
+Wet court: the ball bounces lower.|젖은 코트: 공이 낮게 튑니다.
+Snowy court: the ball bounces lower.|눈 덮인 코트: 공이 낮게 튑니다.
+Event|이벤트
+Winter games|겨울 게임
+Lunar New Year|설날
+Summer splash|여름 축제
+Christmas cup|크리스마스 컵
+Any match: win +2, lose +1|모든 경기: 승리 +2, 패배 +1
+Days left: {0}|남은 날: {0}일
+Outfit|의상 한 벌
+Event prize|이벤트 상품
+Win it in a holiday event|명절 이벤트에서 받을 수 있어요
+Wear it now|지금 입기
+Later|나중에
+Midnight sparkle|한밤의 반짝임
+Lucky red|행운의 빨강
+Sunny splash|여름 햇살
+Santa suit|산타 의상
+Spin|스핀
+Welcome to the court!|코트에 오신 것을 환영해요!
+Play a short match to 3 points. Tips show you each button.|3점짜리 짧은 경기를 해 보세요. 버튼마다 도움말이 나와요.
+Skip|건너뛰기
+Well played!|잘했어요!
+Backup|백업
+Changing phones? Copy your code, keep it somewhere safe, then paste it in the game on the new phone.|휴대폰을 바꾸시나요? 코드를 복사해 안전한 곳에 보관한 뒤 새 휴대폰의 게임에 붙여 넣으세요.
+Copy my code|내 코드 복사
+Paste a code|코드 붙여 넣기
+Copied|복사했어요
+Send the code to yourself in a message or a note.|메시지나 메모로 코드를 자신에게 보내 두세요.
+No code found|코드가 없어요
+Copy the whole code first, then come back here.|먼저 코드 전체를 복사한 뒤 돌아오세요.
+This code does not work|사용할 수 없는 코드예요
+Replace this game?|이 게임을 바꿀까요?
+The progress on this phone will be lost.|이 휴대폰의 진행 상황은 사라져요.
+Replace|바꾸기
+Cancel|취소
+OK|확인
+Reminders|알림
+Daily reminder?|매일 알려 드릴까요?
+One message in the evening when a new challenge is ready. You can turn it off in Settings.|새 도전이 준비되면 저녁에 한 번만 알려 드려요. 설정에서 끌 수 있어요.
+Remind me|알려 주세요
+No thanks|괜찮아요
+Today's challenge is ready.|오늘의 도전이 준비됐어요.
+Your club has money waiting for you.|클럽에 받을 돈이 있어요.
+Your partner is waiting on the court.|파트너가 코트에서 기다려요.
+Enjoying the game?|게임이 재미있나요?
+A rating helps other players find it.|평가는 다른 사람들이 게임을 찾는 데 도움이 돼요.
+Rate the game|게임 평가하기
+Not now|다음에
+Challenge streak|도전 연속 기록
+Play with me in Pickble Ball Center Point!|저와 함께 Pickble Ball Center Point 해요!

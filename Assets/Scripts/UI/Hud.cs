@@ -47,7 +47,7 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay();
+            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
@@ -82,7 +82,7 @@ namespace Pickle.UI
             var m = R("Msg", p, new Vector2(0.5f, 0.5f), new Vector2(0, 26), new Vector2(520, 120)); msg = m.gameObject.AddComponent<CanvasGroup>(); msg.blocksRaycasts = false; big = Tx(m, "", 50, Color.white, C, new Vector2(0, 16), new Vector2(520, 60), w: true); small = Tx(m, "", 25, Gold, C, new Vector2(0, -30), new Vector2(520, 34)); msg.alpha = 0;
             smashT = Tx(p, "SMASH!", 84, Gold, C, new Vector2(0, 190), new Vector2(700, 110), w: true); smashT.raycastTarget = false; smashT.canvasRenderer.SetAlpha(0); smashK = Tx(p, "", 34, Color.white, C, new Vector2(0, 128), new Vector2(300, 44)); smashK.canvasRenderer.SetAlpha(0);
             tipR = R("Tip", p, new Vector2(0.5f, 1), new Vector2(0, -86), new Vector2(520, 84)); Img(tipR, "round", new Color(0.03f, 0.12f, 0.2f, 0.92f)); Img(Fill("l", tipR), "round_line", Gold); tipG = tipR.gameObject.AddComponent<CanvasGroup>(); tipG.alpha = 0; tipG.blocksRaycasts = false; tipA = Tx(tipR, "", 21, Gold, C, new Vector2(0, 26), new Vector2(490, 26), shadow: false); tipB = Tx(tipR, "", 19, Color.white, C, new Vector2(0, -12), new Vector2(490, 50), shadow: false); Wrap(tipB, 19);
-            var ts = R("Toast", p, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(300, 48)); Img(ts, "round", Dark); Img(Fill("l", ts), "round_line", Gold); toastG = ts.gameObject.AddComponent<CanvasGroup>(); toastG.alpha = 0; toastG.blocksRaycasts = false; toast = Tx(ts, "", 25, Gold, C, Vector2.zero, new Vector2(290, 40), shadow: false);
+            var ts = toastR = R("Toast", p, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(300, 48)); Img(ts, "round", Dark); Img(Fill("l", ts), "round_line", Gold); toastG = ts.gameObject.AddComponent<CanvasGroup>(); toastG.alpha = 0; toastG.blocksRaycasts = false; toast = Tx(ts, "", 25, Gold, C, Vector2.zero, new Vector2(290, 40), shadow: false);
         }
 
         void ShotBtn(int id, string label, Vector2 pos, float d, string icon, float ic, int fs, bool flipY = false)
@@ -106,7 +106,7 @@ namespace Pickle.UI
 
         RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); Fit(c, 460, h + 40, false); return c; }
         void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
-        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); pause.SetActive(s == "pause"); result.SetActive(s == "result"); foreach (var g in pages) g.Value.SetActive(g.Key == s); if (s == "menu" || s == "settings" || s == "language") RefreshOptions(); TellPage(); }
+        public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); ask.SetActive(false); shareP.SetActive(false); pause.SetActive(s == "pause"); result.SetActive(s == "result"); foreach (var g in pages) g.Value.SetActive(g.Key == s); if (s == "menu" || s == "settings" || s == "language") RefreshOptions(); TellPage(); }
         public void RefreshOptions() { TellPage(); foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
         RectTransform tagBox; CanvasGroup tagG; readonly RectTransform[] tags = new RectTransform[4]; readonly Text[] tagT = new Text[4]; bool tagOn;
         /// Tên trên đầu bốn người lúc mới vào trận.
@@ -149,8 +149,8 @@ namespace Pickle.UI
         /// Màn ngang: khung mách nước nằm giữa bảng tỉ số và nút tạm dừng, không đè lên bên nào.
         void PlaceTip()
         {
-            var r = ((RectTransform)play.transform).rect; if (r.width <= r.height * 1.2f) { tipR.localScale = Vector3.one; tipR.anchoredPosition = new Vector2(0, -190); return; }
-            float left = 32 + scoreBox.sizeDelta.x + 12, k = Mathf.Clamp((r.width - left - 96) / 520, 0.5f, 1); tipR.localScale = Vector3.one * k; tipR.anchoredPosition = new Vector2(Mathf.Max(0, left + 260 * k - r.width / 2), -14);
+            var r = ((RectTransform)play.transform).rect; if (r.width <= r.height * 1.2f) { tipR.localScale = toastR.localScale = Vector3.one; tipR.anchoredPosition = new Vector2(0, -190); toastR.anchoredPosition = new Vector2(0, -206); return; }
+            float left = 32 + scoreBox.sizeDelta.x + 12, k = Mathf.Clamp((r.width - left - 96) / 520, 0.5f, 1); tipR.localScale = Vector3.one * k; tipR.anchoredPosition = new Vector2(Mathf.Max(0, left + 260 * k - r.width / 2), -14); toastR.localScale = tipR.localScale; toastR.anchoredPosition = tipR.anchoredPosition + new Vector2(0, -16);
         }
         void ApplyNames()
         {
@@ -165,10 +165,10 @@ namespace Pickle.UI
             if (on) { float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 16); driveBg.color = Color.Lerp(new Color(0.95f, 0.40f, 0.08f, 0.85f), new Color(1f, 0.66f, 0.12f, 0.95f), p); driveBg.transform.localScale = Vector3.one * (1.10f + p * 0.08f); }
         }
         public void Smash(bool mine, float kmh) { smashA = 1; smashK.text = Mathf.RoundToInt(kmh) + " km/h"; smashT.color = mine ? new Color(1f, 0.72f, 0.15f, 1) : new Color(1f, 0.42f, 0.32f, 1); }
-        RectTransform tipR; Text tipA, tipB; CanvasGroup tipG; int tipOn = -1;
+        RectTransform tipR, toastR; Text tipA, tipB; CanvasGroup tipG; int tipOn = -1;
         /// Mẹo cho người mới, dùng chung chữ với trang Cách chơi.
         public void Tip(int i) { tipOn = i; if (i < 0) return; tipA.color = Gold; tipA.text = Lang.T(HelpText[i * 2]); tipB.text = Lang.T(HelpText[i * 2 + 1]); }
-        public void Toast(string t) { toast.text = t; ((RectTransform)toast.transform.parent).sizeDelta = new Vector2(toast.preferredWidth + 44, 48); toastT = 1.5f; }
+        public void Toast(string t, float time = 1.5f) { toast.text = t; ((RectTransform)toast.transform.parent).sizeDelta = new Vector2(toast.preferredWidth + 44, 48); toastT = time; }
         public void Score(int a, int b, int serving, int num)
         {
             for (int t = 0; t < 2; t++) { var s = (t == 0 ? a : b).ToString(); if (scoreT[t].text != s) { scoreT[t].text = s; flipT[t] = 0; } for (int i = 0; i < 2; i++) balls[t][i].enabled = serving == t && i < num; }

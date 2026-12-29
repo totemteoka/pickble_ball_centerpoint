@@ -18,6 +18,8 @@ namespace Pickle
 #if UNITY_WEBGL
         /// Trang web gọi để nạp dữ liệu mẫu khi chụp ảnh giới thiệu (tools/store_shots.mjs).
         [UnityEngine.Scripting.Preserve] void Demo(string pack) { prog = Progress.Unpack(pack); prog.Today(Today); tips = 63; Go("menu"); }
+        /// Xem trước một ngày khác trong năm, để soi đồ trang trí từng dịp lễ.
+        [UnityEngine.Scripting.Preserve] void When(string day) { when = System.DateTime.Parse(day, System.Globalization.CultureInfo.InvariantCulture); Go("menu"); }
         /// Kết thúc trận ngay với tỉ số cho trước, để chụp màn kết quả.
         [UnityEngine.Scripting.Preserve] void Over(string score) { var v = score.Split('-'); sim.rules.score[0] = int.Parse(v[0]); sim.rules.score[1] = int.Parse(v[1]); sim.phase = Phase.MatchOver; Finish(sim.rules.score[0] > sim.rules.score[1]); }
 #endif

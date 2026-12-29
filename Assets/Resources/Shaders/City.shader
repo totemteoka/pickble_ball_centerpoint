@@ -27,7 +27,7 @@ Shader "Pickle/City"
                 float h = Hash(id + seed * 7.3), on = step(0.60 - 0.12 * frac(seed * 0.13), h); on = lerp(on, 0.42, fade);
                 half3 warm = lerp(half3(1.5, 0.95, 0.42), half3(0.85, 1.05, 1.35), step(0.82, Hash(id.yx + seed)));
                 half3 wall = SRGBToLinear(i.c.rgb) * (0.85 + 0.3 * PkNoise(i.uv * 0.02).g);
-                PkSurf s; s.n = normalize(i.n); s.albedo = lerp(wall, half3(0.045, 0.075, 0.11), win); s.smooth = lerp(0.08, 0.7, win); s.rim = win * 0.8; s.skin = 0; s.trans = 0;
+                PkSurf s; s.n = normalize(i.n); s.albedo = lerp(wall, half3(0.045, 0.075, 0.11), win); s.smooth = lerp(0.08, 0.7, win); s.rim = win * 0.8; s.skin = 0; s.trans = 0; PkCoat(s, i.ws, 1);
                 half3 c = PkShade(s, i.ws, i.cs); float d = max(0, distance(i.ws, _WorldSpaceCameraPos) - 18);
                 c += warm * win * on * _PkGlow * (0.35 + 0.65 * h) * exp(-d * _PkHaze.a * 0.7);
                 return half4(c, 1);

@@ -535,3 +535,61 @@ Noah|Nuh
 Ruby|Rubi
 Tom|Tomi
 Nora|Nora
+Weather|Cuaca
+Auto|Otomatis
+Clear sky|Cerah
+Wind|Angin
+Rain|Hujan
+Snow|Salju
+The wind pushes the ball. Watch the arrow.|Angin mendorong bola. Lihat panahnya.
+Wet court: the ball bounces lower.|Lapangan basah: bola memantul lebih rendah.
+Snowy court: the ball bounces lower.|Lapangan bersalju: bola memantul lebih rendah.
+Event|Acara
+Winter games|Pesta musim dingin
+Lunar New Year|Tahun Baru Imlek
+Summer splash|Serunya musim panas
+Christmas cup|Piala Natal
+Any match: win +2, lose +1|Semua laga: menang +2, kalah +1
+Days left: {0}|Sisa hari: {0}
+Outfit|Kostum
+Event prize|Hadiah acara
+Win it in a holiday event|Menangkan di acara liburan
+Wear it now|Pakai sekarang
+Later|Nanti
+Midnight sparkle|Kilau tengah malam
+Lucky red|Merah keberuntungan
+Sunny splash|Mentari musim panas
+Santa suit|Kostum Sinterklas
+Spin|Putaran
+Welcome to the court!|Selamat datang di lapangan!
+Play a short match to 3 points. Tips show you each button.|Mainkan laga singkat sampai 3 poin. Tips menjelaskan tiap tombol.
+Skip|Lewati
+Well played!|Main bagus!
+Backup|Cadangan
+Changing phones? Copy your code, keep it somewhere safe, then paste it in the game on the new phone.|Ganti ponsel? Salin kodemu, simpan di tempat aman, lalu tempel di game pada ponsel baru.
+Copy my code|Salin kodeku
+Paste a code|Tempel kode
+Copied|Tersalin
+Send the code to yourself in a message or a note.|Kirim kode ini ke dirimu lewat pesan atau catatan.
+No code found|Kode tidak ditemukan
+Copy the whole code first, then come back here.|Salin seluruh kode dulu, lalu kembali ke sini.
+This code does not work|Kode ini tidak berlaku
+Replace this game?|Ganti permainan ini?
+The progress on this phone will be lost.|Kemajuan di ponsel ini akan hilang.
+Replace|Ganti
+Cancel|Batal
+OK|Oke
+Reminders|Pengingat
+Daily reminder?|Pengingat harian?
+One message in the evening when a new challenge is ready. You can turn it off in Settings.|Satu pesan di malam hari saat ada tantangan baru. Bisa dimatikan di Pengaturan.
+Remind me|Ingatkan aku
+No thanks|Tidak, terima kasih
+Today's challenge is ready.|Tantangan hari ini sudah siap.
+Your club has money waiting for you.|Ada uang menunggumu di klub.
+Your partner is waiting on the court.|Rekanmu menunggu di lapangan.
+Enjoying the game?|Suka game ini?
+A rating helps other players find it.|Penilaianmu membantu pemain lain menemukannya.
+Rate the game|Beri nilai
+Not now|Lain kali
+Challenge streak|Tantangan beruntun
+Play with me in Pickble Ball Center Point!|Ayo main Pickble Ball Center Point bersamaku!

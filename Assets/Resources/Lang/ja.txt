@@ -535,3 +535,61 @@ Noah|ノア
 Ruby|ルビー
 Tom|トム
 Nora|ノラ
+Weather|天気
+Auto|おまかせ
+Clear sky|晴れ
+Wind|風
+Rain|雨
+Snow|雪
+The wind pushes the ball. Watch the arrow.|風でボールが流れます。 矢印を見ましょう。
+Wet court: the ball bounces lower.|ぬれたコート：ボールが低く弾みます。
+Snowy court: the ball bounces lower.|雪のコート：ボールが低く弾みます。
+Event|イベント
+Winter games|冬のゲーム
+Lunar New Year|旧正月
+Summer splash|サマーフェス
+Christmas cup|クリスマスカップ
+Any match: win +2, lose +1|どの試合でも：勝ち +2、 負け +1
+Days left: {0}|残り {0} 日
+Outfit|ウェア
+Event prize|イベント賞品
+Win it in a holiday event|季節のイベントで手に入ります
+Wear it now|今すぐ着る
+Later|あとで
+Midnight sparkle|真夜中のきらめき
+Lucky red|幸運の赤
+Sunny splash|夏の太陽
+Santa suit|サンタの服
+Spin|スピン
+Welcome to the court!|コートへようこそ！
+Play a short match to 3 points. Tips show you each button.|3点の短い試合をしましょう。 ボタンの使い方はヒントで教えます。
+Skip|スキップ
+Well played!|ナイスプレー！
+Backup|バックアップ
+Changing phones? Copy your code, keep it somewhere safe, then paste it in the game on the new phone.|機種変更ですか？コードをコピーして安全な場所に保存し、 新しいスマホのゲームに貼り付けてください。
+Copy my code|コードをコピー
+Paste a code|コードを貼り付け
+Copied|コピーしました
+Send the code to yourself in a message or a note.|メッセージやメモで自分に送っておきましょう。
+No code found|コードがありません
+Copy the whole code first, then come back here.|先にコード全体をコピーしてから戻ってきてください。
+This code does not work|このコードは使えません
+Replace this game?|このデータを置き換えますか？
+The progress on this phone will be lost.|このスマホの進行状況は消えます。
+Replace|置き換える
+Cancel|キャンセル
+OK|わかりました
+Reminders|お知らせ
+Daily reminder?|毎日お知らせしますか？
+One message in the evening when a new challenge is ready. You can turn it off in Settings.|新しいチャレンジがある日の夜に1通だけ届きます。 設定でいつでもオフにできます。
+Remind me|知らせて
+No thanks|いいえ
+Today's challenge is ready.|今日のチャレンジの準備ができました。
+Your club has money waiting for you.|クラブでお金が待っています。
+Your partner is waiting on the court.|パートナーがコートで待っています。
+Enjoying the game?|楽しんでいますか？
+A rating helps other players find it.|評価は他のプレイヤーがゲームを見つける助けになります。
+Rate the game|評価する
+Not now|今はしない
+Challenge streak|チャレンジ連続
+Play with me in Pickble Ball Center Point!|一緒に Pickble Ball Center Point で遊ぼう！

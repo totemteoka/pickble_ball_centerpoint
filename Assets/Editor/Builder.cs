@@ -113,7 +113,7 @@ namespace Pickle.EditorTools
             if (other) { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id); PlayerSettings.Android.bundleVersionCode = BuildNo; PlayerSettings.bundleVersion = Version; AssetDatabase.SaveAssets(); }
             if (t == BuildTarget.Android) { PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = ""; AssetDatabase.SaveAssets(); }   // không để lại đường dẫn khoá trong cấu hình
             if (r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
-            if (t == BuildTarget.iOS) { var pl = path + "/Info.plist"; var x = File.ReadAllText(pl); if (!x.Contains("ITSAppUsesNonExemptEncryption")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>ITSAppUsesNonExemptEncryption</key>\n    <false/>")); }
+            if (t == BuildTarget.iOS) { var pl = path + "/Info.plist"; var x = File.ReadAllText(pl); if (!x.Contains("ITSAppUsesNonExemptEncryption")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>ITSAppUsesNonExemptEncryption</key>\n    <false/>")); x = File.ReadAllText(pl); if (!x.Contains("NSPhotoLibraryAddUsageDescription")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>NSPhotoLibraryAddUsageDescription</key>\n    <string>Save your match picture to Photos.</string>")); }
         }
     }
 }

@@ -37,3 +37,13 @@ def arrow(d): d.rounded_rectangle((20, 226, 380, 286), 26, fill=W); d.polygon([(
 def club(d):   # nhà câu lạc bộ có cờ
     d.polygon([(256, 96), (470, 236), (42, 236)], fill=W); d.rounded_rectangle((86, 222, 426, 440), 18, fill=W); d.rectangle((214, 312, 298, 440), fill=O); d.rounded_rectangle((122, 276, 176, 330), 8, fill=O); d.rounded_rectangle((336, 276, 390, 330), 8, fill=O); d.rectangle((250, 28, 262, 110), fill=W); d.polygon([(262, 28), (346, 54), (262, 80)], fill=W)
 for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag, target=target, trophy=cup, map=mapp, people=people, check=check, duel=duel, paddle=paddle, arrow=arrow, club=club).items(): save(n, f)
+def share(d):   # ba chấm nối nhau
+    for a, b in (((130, 256), (380, 116)), ((130, 256), (380, 396))): d.line((a, b), fill=W, width=36)
+    for x, y in ((130, 256), (380, 116), (380, 396)): d.ellipse((x - 78, y - 78, x + 78, y + 78), fill=W)
+def flake(d):
+    import math
+    for i in range(6):
+        a = math.pi / 3 * i + math.pi / 6; X = lambda r, o=0: (256 + math.cos(a + o) * r, 256 + math.sin(a + o) * r); d.line((256, 256, *X(226)), fill=W, width=34)
+        for s in (-1, 1): d.line((*X(130), *X(212, s * 0.42)), fill=W, width=30)
+def cloud(d): d.ellipse((60, 130, 260, 330), fill=W); d.ellipse((170, 60, 390, 280), fill=W); d.ellipse((300, 150, 470, 320), fill=W); d.rounded_rectangle((90, 220, 440, 330), 50, fill=W); [d.line((x, 370, x - 34, 460), fill=W, width=34) for x in (170, 270, 370)]
+for n, f in dict(share=share, flake=flake, cloud=cloud).items(): save(n, f)

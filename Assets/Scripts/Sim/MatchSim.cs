@@ -105,6 +105,8 @@ namespace Pickle
             rules.score[0] = a; rules.score[1] = b; for (int t = 0; t < 2; t++) rules.rightPlayer[t] = singles ? 0 : rules.score[t] % 2; rules.servingTeam = serving; rules.serverNumber = 1; rules.server = rules.rightPlayer[serving];
             foreach (var g in squad) { g.pos = SpotFor(g); g.vel = Vector2.zero; } EnterServe();
         }
+        /// Thời tiết của trận, mặc định trời đẹp.
+        public Weather air; float spinOn;   // spinOn: độ xoáy của quả bóng đang bay tới
         int plannedFor = -1; Vector2 planStand; bool planLeave; float thinkIn;
 
         readonly bool showcase;
@@ -565,7 +567,7 @@ namespace Pickle
             }
             if (coachDemo) target = new Vector3(drillTarget.x, Court.BallR, drillTarget.z);
             float e = (coachDemo ? 0 : coach ? 0.35f : drill && pro != null ? 0.45f : 1) * Sloppy(a) * (0.7f + stretch * 1.7f + low * 0.9f + incoming * 1.3f + a.power * 0.7f);
-            if (showcase && lastShot == Shot.Smash) e *= 1.7f;
+            if (rules.hitCount > 0) e *= 1 + spinOn; if (showcase && lastShot == Shot.Smash) e *= 1.7f;
             float pull = a.team == 1 && !a.human && agents[0].human && rules.lastTeam == 0 && rules.hitCount > 1 && byHuman ? Mathf.Clamp01((Mathf.Abs(a.pos.x - a.from.x) - 0.5f) / 1.3f) : 0;
             if (Duel && rules.hitCount > 1)
             {   // hai người thật đấu nhau: bị kéo chạy xa thì đánh hỏng hoặc bổng, bên nào cũng như bên nào
@@ -640,7 +642,13 @@ namespace Pickle
         {
             var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
             var v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push);
-            BallPath.Compute(from, v, path);
+            BallPath.Compute(from, v, path, 5, air.Push, air.Bounce);
+            if (air.wind != 0)
+            {   // ai cũng biết đánh bù gió, nhưng bù không hết
+                foreach (var smp in path) if (smp.mark == BallMark.Bounce) { target.x -= (smp.pos.x - target.x) * Weather.Correct; break; }
+                v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push); BallPath.Compute(from, v, path, 5, air.Push, air.Bounce);
+            }
+            spinOn = shot == Shot.Smash ? 0 : a.skill.spin;
             idx = 0; bounced = false; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
             if (fault != Fault.None) { End(1 - a.team, fault, a.id); return; }

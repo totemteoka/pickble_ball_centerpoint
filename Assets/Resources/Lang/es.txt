@@ -535,3 +535,61 @@ Noah|Noé
 Ruby|Rubí
 Tom|Tomás
 Nora|Nora
+Weather|Clima
+Auto|Automático
+Clear sky|Despejado
+Wind|Viento
+Rain|Lluvia
+Snow|Nieve
+The wind pushes the ball. Watch the arrow.|El viento empuja la bola. Mira la flecha.
+Wet court: the ball bounces lower.|Pista mojada: la bola bota menos.
+Snowy court: the ball bounces lower.|Pista con nieve: la bola bota menos.
+Event|Evento
+Winter games|Juegos de invierno
+Lunar New Year|Año Nuevo lunar
+Summer splash|Fiesta de verano
+Christmas cup|Copa de Navidad
+Any match: win +2, lose +1|Cualquier partido: ganar +2, perder +1
+Days left: {0}|Días restantes: {0}
+Outfit|Conjunto
+Event prize|Premio de evento
+Win it in a holiday event|Gánalo en un evento festivo
+Wear it now|Ponérmelo
+Later|Más tarde
+Midnight sparkle|Brillo de medianoche
+Lucky red|Rojo de la suerte
+Sunny splash|Sol de verano
+Santa suit|Traje de Papá Noel
+Spin|Efecto
+Welcome to the court!|¡Bienvenido a la pista!
+Play a short match to 3 points. Tips show you each button.|Juega un partido corto a 3 puntos. Los consejos te enseñan cada botón.
+Skip|Saltar
+Well played!|¡Bien jugado!
+Backup|Copia de seguridad
+Changing phones? Copy your code, keep it somewhere safe, then paste it in the game on the new phone.|¿Cambias de teléfono? Copia tu código, guárdalo en un lugar seguro y pégalo en el juego del teléfono nuevo.
+Copy my code|Copiar mi código
+Paste a code|Pegar un código
+Copied|Copiado
+Send the code to yourself in a message or a note.|Envíate el código en un mensaje o una nota.
+No code found|No hay código
+Copy the whole code first, then come back here.|Copia primero el código completo y vuelve aquí.
+This code does not work|Este código no funciona
+Replace this game?|¿Reemplazar esta partida?
+The progress on this phone will be lost.|Se perderá el progreso de este teléfono.
+Replace|Reemplazar
+Cancel|Cancelar
+OK|Vale
+Reminders|Recordatorios
+Daily reminder?|¿Recordatorio diario?
+One message in the evening when a new challenge is ready. You can turn it off in Settings.|Un mensaje por la tarde cuando haya un nuevo desafío. Puedes desactivarlo en Ajustes.
+Remind me|Recuérdamelo
+No thanks|No, gracias
+Today's challenge is ready.|El desafío de hoy está listo.
+Your club has money waiting for you.|Tu club tiene dinero esperándote.
+Your partner is waiting on the court.|Tu pareja te espera en la pista.
+Enjoying the game?|¿Te gusta el juego?
+A rating helps other players find it.|Una valoración ayuda a que otros lo encuentren.
+Rate the game|Valorar el juego
+Not now|Ahora no
+Challenge streak|Racha de desafíos
+Play with me in Pickble Ball Center Point!|¡Juega conmigo a Pickble Ball Center Point!

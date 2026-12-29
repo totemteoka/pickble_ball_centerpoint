@@ -80,7 +80,22 @@ namespace Pickle.View
                 for (int i = 0; i < d.Length; i++) { double t = i / (double)SR; d[i] += (float)(Math.Sin(6.28318 * 4300 * t) * Math.Max(0, Math.Sin(6.28318 * 14 * t)) * 0.010); }
                 birds = AudioClip.Create("birds", d.Length, 1, SR, false); birds.SetData(d, 0);
             }
-            var clip = venue == 3 ? birds : sea; if (waves.clip != clip) waves.clip = clip; waves.volume = venue == 0 ? 0.14f : venue == 3 ? 0.30f : 0; waves.pitch = 1;   // hai sân trong phố: chỉ nhạc, bỏ tiếng ù nền if (!waves.isPlaying) waves.Play();
+            var clip = venue == 3 ? birds : sea; if (waves.clip != clip) waves.clip = clip; waves.volume = venue == 0 ? 0.14f : venue == 3 ? 0.30f : 0; waves.pitch = 1;   // hai sân trong phố: chỉ nhạc, bỏ tiếng ù nền
+            if (!waves.isPlaying) waves.Play();
+        }
+        AudioSource air; AudioClip rainC, windC;
+        /// Tiếng mưa rơi hoặc gió thổi, chạy vòng dưới nhạc.
+        public void Weather(Sky s)
+        {
+            if (!air) { if (s != Sky.Rain && s != Sky.Wind) return; air = gameObject.AddComponent<AudioSource>(); air.loop = true; } if (s != Sky.Rain && s != Sky.Wind) { air.Stop(); return; }
+            AudioClip Make(bool rain)
+            {
+                int n = 6 * SR, x = SR / 2; var q = new System.Random(rain ? 3 : 4); var d = new float[n + x]; float a = 0, b = 0;
+                for (int i = 0; i < d.Length; i++) { float w = (float)q.NextDouble() * 2 - 1, t = i / (float)SR; if (rain) { a += (w - a) * 0.38f; b += (a - b) * 0.05f; d[i] = (a - b) * 0.34f; } else { float g = 0.5f + 0.3f * Mathf.Sin(t * 6.2832f / 6 * 2) + 0.2f * Mathf.Sin(t * 6.2832f / 6 * 5 + 1); a += (w - a) * (0.010f + 0.022f * g); b += (a - b) * 0.004f; d[i] = (a - b) * (0.6f + 2.6f * g); } }
+                if (rain) for (int k = 0; k < 900; k++) { int o = q.Next(d.Length - 400); float v = 0.04f + (float)q.NextDouble() * 0.09f, f = 1400 + (float)q.NextDouble() * 2600; for (int i = 0; i < 300; i++) d[o + i] += v * Mathf.Exp(-i / 60f) * Mathf.Sin(6.2832f * f * i / SR); }
+                var o2 = new float[n]; for (int i = 0; i < n; i++) o2[i] = i < x ? Mathf.Lerp(d[n + i], d[i], i / (float)x) : d[i]; var c = AudioClip.Create(rain ? "rain" : "wind", n, 1, SR, false); c.SetData(o2, 0); return c;
+            }
+            var want = s == Sky.Rain ? rainC ? rainC : rainC = Make(true) : windC ? windC : windC = Make(false); if (air.clip != want) air.clip = want; air.volume = s == Sky.Rain ? 0.30f : 0.34f; if (!air.isPlaying) air.Play();
         }
         void P(AudioClip c, float v, float pitch = 1) { src.pitch = pitch; src.PlayOneShot(c, v); }
         public void Hit(Shot s, float k) { if (s == Shot.Smash) P(smash, 1f); else if (s == Shot.Soft || s == Shot.Lob) P(soft, 0.75f); else P(pop, 0.45f + k * 0.45f, 1 + (float)r.NextDouble() * 0.05f); }

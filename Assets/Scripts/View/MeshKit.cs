@@ -178,6 +178,8 @@ namespace Pickle.View
             if (tex != null) m.SetTexture("_BaseMap", Tex(tex));
             return cache[key] = m;
         }
+        /// Người, bóng, vợt: không bị tuyết phủ hay ướt theo cảnh.
+        public static Material Bare(this Material m) { m.SetFloat("_Bare", 1); return m; }
         public static Material Fx(int mode, Color col, bool add = false)
         {
             var m = new Material(Sh("Fx")); m.SetFloat("_Mode", mode); m.SetColor("_Color", col); m.SetFloat("_Dst", add ? 1 : 10); return m;

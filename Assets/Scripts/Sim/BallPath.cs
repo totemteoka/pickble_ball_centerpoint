@@ -25,7 +25,7 @@ namespace Pickle
             p += v * Dt;
         }
 
-        public static void Compute(Vector3 p, Vector3 v, List<BallSample> path, float maxTime = 5f)
+        public static void Compute(Vector3 p, Vector3 v, List<BallSample> path, float maxTime = 5f, Vector3 wind = default, float bounce = 1f)
         {
             path.Clear();
             path.Add(new BallSample { pos = p, vel = v });
@@ -33,7 +33,7 @@ namespace Pickle
             for (int i = 0; i < n; i++)
             {
                 var prev = p;
-                Step(ref p, ref v);
+                Step(ref p, ref v); if (v.y != 0) v += wind * Dt;   // bóng lăn sát đất thì gió không đẩy nữa
                 var mark = BallMark.None;
                 if (prev.z * p.z <= 0f && prev.z != 0f && Mathf.Abs(prev.z - p.z) > 1e-6f)
                 {
@@ -57,7 +57,7 @@ namespace Pickle
                 if (p.y < Court.BallR && v.y < 0f)
                 {
                     p.y = Court.BallR;
-                    v = new Vector3(v.x * BounceXZ, -v.y * BounceY, v.z * BounceXZ);
+                    v = new Vector3(v.x * BounceXZ, -v.y * BounceY * bounce, v.z * BounceXZ);
                     if (v.y < 0.35f) v.y = 0f;
                     bounces++;
                     mark = BallMark.Bounce;

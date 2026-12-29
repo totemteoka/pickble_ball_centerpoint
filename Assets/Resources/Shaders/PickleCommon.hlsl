@@ -5,6 +5,7 @@
 
 float4 _PkSky, _PkEquator, _PkGround;   // ánh sáng môi trường 3 tầng
 float4 _PkZenith, _PkCloudA, _PkCloudB, _PkSea; float4 _PkFallAt; float _PkNight, _PkFall, _PkGlow;   // trời, biển theo buổi
+float _PkSnow, _PkWet, _PkGust, _PkCover, _PkWindX;   // thời tiết: phủ tuyết, ướt, gió giật, mây che, gió ngang
 float4 _PkHaze;                         // rgb màu sương biển, a mật độ
 TEXTURE2D(_PkNoise); SAMPLER(sampler_PkNoise);
 
@@ -20,6 +21,21 @@ half3 PkHaze(half3 c, float3 ws)
 half3 PkNoise(float2 uv) { return SAMPLE_TEXTURE2D(_PkNoise, sampler_PkNoise, uv).rgb; }
 
 struct PkSurf { half3 albedo; half3 n; half smooth; half rim; half skin; half trans; };
+
+/// Tuyết đọng ở mặt ngửa, mưa làm bề mặt sẫm và bóng; amt là lượng phủ.
+void PkCoat(inout PkSurf s, float3 ws, half amt)
+{
+    if (_PkSnow > 0.001)
+    {
+        half n = PkNoise(ws.xz * 0.11).g * 0.6 + PkNoise(ws.xz * 0.9).r * 0.4, m = smoothstep(0.35, 0.8, s.n.y + (n - 0.5) * 0.5) * smoothstep(0.42, 0.62, n + amt * _PkSnow - 0.35);
+        s.albedo = lerp(s.albedo, half3(0.74, 0.80, 0.90), m * 0.94); s.smooth = lerp(s.smooth, 0.22, m); s.trans *= 1 - m; s.rim = lerp(s.rim, 0.05, m);
+    }
+    if (_PkWet > 0.001)
+    {
+        half up = saturate(s.n.y), pool = smoothstep(0.50, 0.66, PkNoise(ws.xz * 0.07 + 0.2).g) * up * amt; s.albedo *= 1 - _PkWet * (0.30 + 0.18 * pool);
+        s.smooth = lerp(s.smooth, 0.62 + 0.25 * pool, _PkWet * (0.4 + 0.5 * up)); s.rim += _PkWet * (0.10 + 0.75 * pool) * up;
+    }
+}
 
 half3 PkShade(PkSurf s, float3 ws, float4 cs)
 {

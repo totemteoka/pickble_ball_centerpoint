@@ -535,3 +535,61 @@ Noah|Nam
 Ruby|Hồng
 Tom|Tâm
 Nora|Nga
+Weather|Thời tiết
+Auto|Tự động
+Clear sky|Trời đẹp
+Wind|Gió
+Rain|Mưa
+Snow|Tuyết
+The wind pushes the ball. Watch the arrow.|Gió đẩy bóng đi lệch. Nhìn mũi tên nhé.
+Wet court: the ball bounces lower.|Sân ướt: bóng nảy thấp hơn.
+Snowy court: the ball bounces lower.|Sân có tuyết: bóng nảy thấp hơn.
+Event|Sự kiện
+Winter games|Hội mùa đông
+Lunar New Year|Tết Nguyên Đán
+Summer splash|Hè sôi động
+Christmas cup|Cúp Giáng sinh
+Any match: win +2, lose +1|Trận nào cũng tính: thắng +2, thua +1
+Days left: {0}|Còn {0} ngày
+Outfit|Trang phục
+Event prize|Quà sự kiện
+Win it in a holiday event|Nhận ở sự kiện dịp lễ
+Wear it now|Mặc luôn
+Later|Để sau
+Midnight sparkle|Đêm lấp lánh
+Lucky red|Đỏ may mắn
+Sunny splash|Nắng hè
+Santa suit|Đồ ông già Noel
+Spin|Xoáy
+Welcome to the court!|Chào mừng ra sân!
+Play a short match to 3 points. Tips show you each button.|Đánh một trận ngắn 3 điểm. Có mẹo chỉ từng nút.
+Skip|Bỏ qua
+Well played!|Đánh hay lắm!
+Backup|Sao lưu
+Changing phones? Copy your code, keep it somewhere safe, then paste it in the game on the new phone.|Sắp đổi điện thoại? Chép mã của bạn, cất ở chỗ an toàn, rồi dán vào game trên máy mới.
+Copy my code|Chép mã của tôi
+Paste a code|Dán mã
+Copied|Đã chép
+Send the code to yourself in a message or a note.|Gửi mã cho chính bạn qua tin nhắn hoặc ghi chú.
+No code found|Chưa thấy mã
+Copy the whole code first, then come back here.|Hãy chép đủ cả mã rồi quay lại đây.
+This code does not work|Mã này không dùng được
+Replace this game?|Thay tiến độ hiện tại?
+The progress on this phone will be lost.|Tiến độ trên máy này sẽ mất.
+Replace|Thay
+Cancel|Huỷ
+OK|Đồng ý
+Reminders|Nhắc chơi
+Daily reminder?|Nhắc mỗi ngày?
+One message in the evening when a new challenge is ready. You can turn it off in Settings.|Một tin nhắc vào buổi tối khi có thử thách mới. Tắt được trong Cài đặt.
+Remind me|Nhắc tôi
+No thanks|Không cần
+Today's challenge is ready.|Thử thách hôm nay đã sẵn sàng.
+Your club has money waiting for you.|Câu lạc bộ có tiền đang chờ bạn.
+Your partner is waiting on the court.|Đồng đội đang chờ bạn ngoài sân.
+Enjoying the game?|Bạn thích game chứ?
+A rating helps other players find it.|Đánh giá của bạn giúp nhiều người biết tới game hơn.
+Rate the game|Đánh giá game
+Not now|Để lúc khác
+Challenge streak|Chuỗi thử thách
+Play with me in Pickble Ball Center Point!|Chơi Pickble Ball Center Point với mình nhé!

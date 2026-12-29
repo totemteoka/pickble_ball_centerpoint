@@ -8,7 +8,7 @@ namespace Pickle
     /// Thử thách ngày, mùa giải, đội câu lạc bộ, trang trí sân và hai người chơi chung một máy.
     public partial class Game
     {
-        enum Sp { None, Daily, League, Crew, Duo }
+        enum Sp { None, Daily, League, Crew, Duo, First, Fest }
         Sp sp; bool duoTeam; Daily daily; RenderTexture[] guestFaces; bool Versus => sp == Sp.Duo && !duoTeam && !demo; bool Both => watch || sp == Sp.Duo;
         /// Mã người từ 100 trở lên là khách của câu lạc bộ.
         const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Roster[c] : Crew.Guests[c - Guest];
@@ -31,7 +31,7 @@ namespace Pickle
                 case "crewplay": case "crewwatch": { var w = prog.crew; if (!w.Ready) return true; Fresh(Sp.Crew); watch = a == "crewwatch"; var f = w.Foes; cast = new[] { Guest + w.a, Guest + w.b, Guest + f[0], Guest + f[1] }; NewMatch(false); Go("play"); return true; }
                 case "duo": Leave(); Go("duo"); return true;
                 case "duovs": case "duoteam": Leave(); Fresh(Sp.Duo); duoTeam = a == "duoteam"; one = !duoTeam; Faces(); hud.BeginPick(2, false, one, duoTeam, true); Go("pick"); return true;
-                case "start":
+                case "start": if (hud.picks.Count < hud.need) return true;
                     if (sp == Sp.Duo && duoTeam) { cast = new[] { hud.picks[0], hud.picks[1], 0, 0 }; var o = new System.Collections.Generic.List<int>(); for (int i = 0; i < GameConfig.Roster.Length; i++) if (!hud.picks.Contains(i)) o.Add(i); for (int i = 2; i < 4; i++) { int k = Random.Range(0, o.Count); cast[i] = o[k]; o.RemoveAt(k); } NewMatch(false); Go("play"); return true; }
                     if (sp == Sp.None && !one && hud.need == 2 && teamFor == "league") { youAre = hud.picks[0]; mateOf = hud.picks[1]; PlayerPrefs.SetInt("you", youAre); PlayerPrefs.SetInt("mate", mateOf); return ModeAct("league"); }
                     return false;
@@ -54,9 +54,9 @@ namespace Pickle
             if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Skill.Of(Who(cast[seat]), one && !isDemo);
             var w = prog.crew; int id = cast[seat] - Guest; return Skill.Of(seat < 2 ? w.Of(id) : Crew.At(id, w.FoeLevel));
         }
-        int TargetOf(int usual) => sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
-        Level LevelOf(Level usual) => sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
-        (int, int) VenueOf() => sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : (court, tod);
+        int TargetOf(int usual) => sp == Sp.First ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
+        Level LevelOf(Level usual) => sp == Sp.First ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
+        (int, int) VenueOf() => sp == Sp.Fest ? fest.kind == Fest.NewYear ? (2, 2) : fest.kind == Fest.Tet ? (3, 0) : fest.kind == Fest.Summer ? (0, 0) : (2, 1) : sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : (court, tod);
         void BeginMode(bool isDemo)
         {
             EndReplay(); wantReplay = false; tapeN = 0; hitAt = -1; if (!isDemo && sp == Sp.Daily && daily.a + daily.b > 0) { sim.Begin(daily.a, daily.b, 0); } if (!isDemo && sp == Sp.Duo) { sim.AddSecond(Second); if (Versus) sim.drama = false; } pad[0].btn = pad[1].btn = -1; cam.nearClipPlane = 0.3f;
@@ -101,7 +101,9 @@ namespace Pickle
                 prog.Count(win, smashes, winners, sim.longestRally, kmh, false); prog.Track(Task.Play, 1); if (win) prog.Track(Task.Win, 1); prog.Track(Task.Smash, smashes); prog.Track(Task.Winner, winners); prog.Track(Task.Rally, sim.longestRally);
             }
             hud.Result(win, a, b, 0, smashes, winners, fastest * 3.6f, sim.longestRally);
-            if (sp == Sp.Crew) { pay = prog.PlayCrew(win); hud.After(null, "Continue", "team", win ? "Next match" : "Play again", watch ? "crewwatch" : "crewplay"); }
+            if (sp == Sp.First) { prog.coins += pay = 100; hud.After(Lang.T("Well played!"), "Continue", "menu"); }
+            else if (sp == Sp.Fest) { prog.coins += pay = win ? 20 : 8; hud.After(null, "Event", "fest", "Play again", "festplay"); hud.Stat2(Lang.T(Festival.Names[(int)fest.kind]), prog.festPts + "/" + Festival.Need[2]); }
+            else if (sp == Sp.Crew) { pay = prog.PlayCrew(win); hud.After(null, "Continue", "team", win ? "Next match" : "Play again", watch ? "crewwatch" : "crewplay"); }
             else if (sp == Sp.Daily) { int mask = daily.Judge(win, b, smashes, sim.longestRally); prog.coins += pay = win ? 20 : 8; bool ok = mask == 3; if (ok) pay += prog.WinDaily(Today); hud.DailyGoals(daily, mask); hud.After(Lang.T(ok ? "Challenge won!" : "Not yet"), ok ? "Continue" : "Play again", ok ? "daily" : "dailyplay"); }
             else
             {

@@ -54,6 +54,13 @@ Shader "Pickle/Court"
                 col = lerp(col, half3(0.55, 0.43, 0.28), smoothstep(0.55, 0.85, mid.b) * smoothstep(5.5, 9, a.x) * 0.08 * _PkCourtA.w);
                 PkSurf s; s.albedo = col; s.n = normalize(i.n + half3(fine.r - 0.5, 0, fine.g - 0.5) * 0.10);
                 s.smooth = 0.34; s.rim = 0.02; s.skin = 0; s.trans = 0;
+                // sân được quét liên tục: tuyết chỉ lấm tấm trong vạch, dày dần ra rìa
+                PkCoat(s, i.ws, lerp(-0.12, 0.62, smoothstep(0.4, 4.5, max(a.x - W, a.y - L))));
+                if (_PkWet > 0.001) for (int k = 0; k < 2; k++)
+                {   // vòng nước loang chỗ giọt mưa rơi
+                    float2 g = p * 1.7 + k * 0.37, id = floor(g); float h = frac(sin(dot(id, float2(127.1, 311.7)) + k * 7) * 43758.5), t = frac(_Time.y * 1.4 + h), h2 = frac(h * 57.3 + floor(_Time.y * 1.4 + h) * 0.37);
+                    float2 q = frac(g) - 0.5 - (float2(h2, frac(h2 * 13.7)) - 0.5) * 0.5; float r = length(q), ring1 = smoothstep(0.035, 0, abs(r - t * 0.24)) * (1 - t); s.n.xz += q / max(r, 0.01) * ring1 * 0.35; s.albedo += ring1 * 0.05;
+                }
                 return half4(PkShade(s, i.ws, i.cs), 1);
             }
             ENDHLSL

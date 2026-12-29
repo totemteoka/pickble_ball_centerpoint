@@ -116,8 +116,9 @@ namespace Pickle
 
     public partial class Progress
     {
-        /// Đồ chỉ có ở cuối mùa giải, không bán.
-        public static readonly Item[] Prizes = { new Item(Wear.Outfit, 8, "Spring bloom", 0), new Item(Wear.Outfit, 9, "Summer wave", 0), new Item(Wear.Outfit, 10, "Autumn leaf", 0), new Item(Wear.Outfit, 11, "Winter frost", 0) };
+        /// Đồ không bán: bốn bộ đầu ở cuối mùa giải, bốn bộ sau ở sự kiện, theo thứ tự Fest.
+        public static readonly Item[] Prizes = { new Item(Wear.Outfit, 8, "Spring bloom", 0), new Item(Wear.Outfit, 9, "Summer wave", 0), new Item(Wear.Outfit, 10, "Autumn leaf", 0), new Item(Wear.Outfit, 11, "Winter frost", 0),
+            new Item(Wear.Outfit, 12, "Midnight sparkle", 0), new Item(Wear.Outfit, 13, "Lucky red", 0), new Item(Wear.Outfit, 14, "Sunny splash", 0), new Item(Wear.Outfit, 15, "Santa suit", 0) };
         public Crew crew = new Crew(); public Season season = new Season(); public int dailyDay, dailyRun; public int[] decor = new int[Decor.Kinds], decorOwn = { 1, 1, 1, 1 };
 
         // ---------- Thử thách ngày ----------

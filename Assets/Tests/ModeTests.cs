@@ -11,9 +11,9 @@ namespace Pickle.Tests
     {
         [Test] public void OldSavesOpenInTheNewVersion()
         {
-            var p = new Progress { coins = 321 }; p.Today(5); p.medal[3] = 1; p.total[1] = 9; p.stars[0] = 7; var f = p.Pack().Split('|'); Assert.AreEqual(21, f.Length);
+            var p = new Progress { coins = 321 }; p.Today(5); p.medal[3] = 1; p.total[1] = 9; p.stars[0] = 7; var f = p.Pack().Split('|'); Assert.AreEqual(22, f.Length);
             f[10] = string.Join(",", f[10].Split(',').Take(7)); f[11] = string.Join(",", f[11].Split(',').Take(12));
-            foreach (int n in new[] { 12, 17 }) { var q = Progress.Unpack(string.Join("|", f.Take(n))); Assert.AreEqual(321, q.coins); Assert.AreEqual(9, q.total[1]); Assert.AreEqual(1, q.medal[3]); Assert.AreEqual(Progress.Medals.Length, q.medal.Length); Assert.AreEqual(q.Pack(), Progress.Unpack(q.Pack()).Pack()); }
+            foreach (int n in new[] { 12, 17, 21 }) { var q = Progress.Unpack(string.Join("|", f.Take(n))); Assert.AreEqual(321, q.coins); Assert.AreEqual(9, q.total[1]); Assert.AreEqual(1, q.medal[3]); Assert.AreEqual(Progress.Medals.Length, q.medal.Length); Assert.AreEqual(q.Pack(), Progress.Unpack(q.Pack()).Pack()); }
         }
         [Test] public void DailyChallengeChangesEveryDayAndPaysOnce()
         {

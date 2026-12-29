@@ -21,19 +21,19 @@ namespace Pickle.View
         /// Đổi sân và buổi. Nhà thi đấu dùng ánh sáng riêng, không theo buổi.
         public void Set(int v, int i)
         {
-            v = Mathf.Clamp(v, 0, 3); i = Mathf.Clamp(i, 0, 2); if (i == time && v == venue) return; bool moved = v != venue; time = i; venue = v; if (moved) ShowVenue();
-            var t = Tones[v == 1 ? 3 : i];
+            v = Mathf.Clamp(v, 0, 3); i = Mathf.Clamp(i, 0, 2); if (i == time && v == venue && sky == wasSky && wind == wasWind) return; wasSky = sky; wasWind = wind; bool moved = v != venue; time = i; venue = v; if (moved) ShowVenue();
+            var t = Tones[v == 1 ? 3 : i]; if (v != 1) t = Gloom(t, sky);
             sun.transform.rotation = Quaternion.LookRotation(t.dir); sun.color = t.sun; sun.intensity = t.power; sun.shadowStrength = t.shadow;
             void G(string n, Vector4 x) => Shader.SetGlobalVector(n, x);
             G("_PkSky", t.sky); G("_PkEquator", t.eq); G("_PkGround", t.ground); G("_PkHaze", t.haze); G("_PkZenith", t.zenith); G("_PkCloudA", t.cloudA); G("_PkCloudB", t.cloudB); G("_PkSea", t.sea);
             Shader.SetGlobalFloat("_PkNight", t.night); Shader.SetGlobalFloat("_PkFall", v == 1 ? 0.62f : t.night); Shader.SetGlobalVector("_PkFallAt", new Vector4(0, 0, 1)); Shader.SetGlobalFloat("_PkGlow", i == 0 ? 0 : i == 1 ? 0.45f : 1);
-            lamps.SetActive(i > 0 && v != 1);
+            lamps.SetActive((i > 0 || sky == Sky.Rain) && v != 1); Air(v == 1 ? default : new Weather { sky = sky, wind = wind });
         }
 
         /// Trời đổi dần theo giờ ở màn quản lý sân; ra khỏi đó thì gọi Restore.
         public void Clock(float hour, float lights, Vector3 at)
         {
-            float x = Mathf.InverseLerp(15.5f, 18f, hour) + Mathf.InverseLerp(18.3f, 20.3f, hour), k = x > 1 ? x - 1 : x; Tone a = Tones[x > 1 ? 1 : 0], b = Tones[x > 1 ? 2 : 1]; time = -1;
+            float x = Mathf.InverseLerp(15.5f, 18f, hour) + Mathf.InverseLerp(18.3f, 20.3f, hour), k = x > 1 ? x - 1 : x; Tone a = Tones[x > 1 ? 1 : 0], b = Tones[x > 1 ? 2 : 1]; if (time != -1) Air(default); time = -1;
             sun.transform.rotation = Quaternion.Slerp(Quaternion.LookRotation(Low(a.dir)), Quaternion.LookRotation(Low(b.dir)), k); sun.color = Color.Lerp(a.sun, b.sun, k); sun.intensity = Mathf.Lerp(a.power, b.power * (b.night > 0 ? Mathf.Lerp(0.26f, 0.60f, lights) : 1), k); sun.shadowStrength = Mathf.Lerp(a.shadow, b.shadow, k);
             void G(string n, Vector4 p, Vector4 q) => Shader.SetGlobalVector(n, Vector4.Lerp(p, q, k)); G("_PkSky", a.sky, b.sky * (1 + 0.35f * b.night)); G("_PkEquator", a.eq, b.eq * (1 + 0.35f * b.night)); G("_PkGround", a.ground, b.ground); G("_PkHaze", a.haze, b.haze);
             Shader.SetGlobalFloat("_PkNight", Mathf.Lerp(a.night, b.night, k)); Shader.SetGlobalFloat("_PkFall", Mathf.Lerp(a.night, b.night, k)); Shader.SetGlobalVector("_PkFallAt", new Vector4(at.x, at.z, 1.9f)); Shader.SetGlobalFloat("_PkGlow", 0);
@@ -71,7 +71,7 @@ namespace Pickle.View
                 c.p[i] = new Vector3(Random.Range(-4.5f, 4.5f), Random.Range(3.2f, 8.5f), Random.Range(-6.5f, 3f)); c.vel[i] = new Vector3(Random.Range(-0.4f, 0.4f), -Random.Range(0.9f, 1.7f), Random.Range(-0.3f, 0.3f)); c.ax[i] = Random.onUnitSphere; c.ph[i] = Random.value * 9;
                 k.color = MeshKit.Hex(col[i % col.Length]); int o = k.V(Vector3.zero); k.V(Vector3.up); k.V(Vector3.right); k.V(Vector3.one); k.Quad(o, o + 1, o + 2, o + 3);
             }
-            var g = k.Spawn("bits", Mats.Surf("confetti", 0.3f, 0.1f, 0, twoSided: true), c.transform, false); c.m = Instantiate(g.GetComponent<MeshFilter>().sharedMesh); g.GetComponent<MeshFilter>().mesh = c.m; c.m.MarkDynamic(); c.m.bounds = new Bounds(Vector3.zero, Vector3.one * 60); c.Update();
+            var g = k.Spawn("bits", Mats.Surf("confetti", 0.3f, 0.1f, 0, twoSided: true).Bare(), c.transform, false); c.m = Instantiate(g.GetComponent<MeshFilter>().sharedMesh); g.GetComponent<MeshFilter>().mesh = c.m; c.m.MarkDynamic(); c.m.bounds = new Bounds(Vector3.zero, Vector3.one * 60); c.Update();
         }
         void Update()
         {

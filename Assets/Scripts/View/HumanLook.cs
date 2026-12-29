@@ -4,7 +4,7 @@ using Ring = Pickle.View.MeshKit.Ring;
 
 namespace Pickle.View
 {
-    public enum Hat { None, Cap, Band, Conical }
+    public enum Hat { None, Cap, Band, Conical, Santa, Beanie }
     public enum Hair { Short, Pony, Bun }
 
     public class Look
@@ -179,7 +179,7 @@ namespace Pickle.View
             for (int side = -1; side <= 1; side += 2)
             {
                 int th = side < 0 ? ThL : ThR, shn = th + 1, ft = th + 2; float x = 0.092f * side, r = (fem ? 0.88f : 1.07f) * B, rt = fem ? 0.98f : r;
-                k.Loft(new[]
+                if (!L.longPants || L.skirt) k.Loft(new[]
                 {
                     new Ring(P(x,fem?0.84f:0.76f,0), 0.060f*rt,0.068f*rt, skin, O(th)), new Ring(P(x,fem?0.77f:0.72f,0), 0.070f*rt,0.078f*rt, skin, O(th)),
                     new Ring(P(x,0.64f,0.004f), 0.063f*Mathf.Lerp(r,rt,0.5f),0.070f*Mathf.Lerp(r,rt,0.5f), skin, O(th)), new Ring(P(x,0.555f,0.006f), 0.053f*r,0.058f*r, skin, M(th,shn,0.12f)),
@@ -196,7 +196,7 @@ namespace Pickle.View
                         new Ring(P(side*0.070f,0.93f,0), 0.080f*B,0.108f*B, pa, M(Hips,th,0.15f)), new Ring(P(side*0.084f,0.86f,0), 0.090f*B,0.112f*B, pa, M(Hips,th,0.55f)),
                         new Ring(P(x,0.78f,0), 0.092f*B,0.106f*B, pa, O(th)), new Ring(P(x,0.66f,0.002f), 0.086f*B,0.094f*B, pa, O(th)),
                     };
-                    if (L.longPants) { p.Add(new Ring(P(x,0.54f,0.004f),0.072f,0.076f,pa,M(th,shn,0.2f))); p.Add(new Ring(P(x,0.47f,0),0.070f,0.074f,pa,M(th,shn,0.8f))); p.Add(new Ring(P(x,0.3f,-0.005f),0.066f,0.070f,pa,O(shn))); }
+                    if (L.longPants) { p.Add(new Ring(P(x,0.56f,0.004f),0.074f,0.079f,pa,M(th,shn,0.12f))); p.Add(new Ring(P(x,0.52f,0.006f),0.071f,0.077f,pa,M(th,shn,0.35f))); p.Add(new Ring(P(x,0.49f,0.005f),0.070f,0.076f,pa,M(th,shn,0.6f))); p.Add(new Ring(P(x,0.455f,0),0.069f,0.074f,pa,M(th,shn,0.88f))); p.Add(new Ring(P(x,0.3f,-0.005f),0.066f,0.070f,pa,O(shn))); }
                     int hb = L.longPants ? shn : th;
                     p.Add(new Ring(P(x+side*0.003f,hem,0.004f), L.longPants?0.064f:0.086f,L.longPants?0.068f:0.090f, pa, O(hb)));
                     p.Add(new Ring(P(x+side*0.003f,hem+0.004f,0.004f), L.longPants?0.05f:0.070f,L.longPants?0.05f:0.074f, paD, O(hb)));
@@ -230,7 +230,7 @@ namespace Pickle.View
             var smr = go.GetComponent<SkinnedMeshRenderer>();
             smr.sharedMesh = k.Build("human", bones, root); smr.bones = bones; smr.rootBone = bones[0];
             smr.localBounds = new Bounds(Vector3.zero, Vector3.one * 3.2f);
-            smr.sharedMaterial = Mats.Surf("human", 0.16f, 0.10f, 0.05f, 0.75f, detailScale: 3f);
+            smr.sharedMaterial = Mats.Surf("human", 0.16f, 0.10f, 0.05f, 0.75f, detailScale: 3f).Bare();
             smr.quality = SkinQuality.Bone2; root.localScale = Vector3.one * L.height;
             return smr;
         }
@@ -361,6 +361,15 @@ namespace Pickle.View
                 }
                 for (int i = c0; i < k.v.Count; i++) k.v[i] += new Vector3(0, 0.012f + Mathf.Max(0, k.v[i].z) * 0.06f, 0);   // đội cao lên cho lộ mày mắt
             }
+            if (L.hat == Hat.Santa || L.hat == Hat.Beanie)
+            {
+                bool xmas = L.hat == Hat.Santa; Color32 fold = xmas ? MeshKit.Hex(0xF6F4EE) : Color32.Lerp(hc, Color.white, 0.22f), pom = MeshKit.Hex(0xF6F4EE); var q = Quaternion.Euler(-9, 0, 0);
+                Ring W(float x, float y, float z, float a, float b, Color32 c, bool tilt = true) => new Ring(new Vector3(x, y, z), a, b, c, k.bone) { q = tilt ? q : Quaternion.identity };
+                k.Loft(new[] { W(0,1.748f,0,0.080f,0.102f,fold), W(0,1.745f,0.001f,0.093f,0.115f,fold), W(0,1.722f,0.003f,0.0985f,0.1205f,fold), W(0,1.700f,0.004f,0.094f,0.116f,fold), W(0,1.697f,0.004f,0.080f,0.102f,fold) }, 24, false, false);
+                if (xmas) k.Loft(new[] { W(0.088f,1.848f,-0.098f,0.008f,0.008f,hc,false), W(0.062f,1.868f,-0.075f,0.020f,0.020f,hc,false), W(0.032f,1.862f,-0.045f,0.033f,0.036f,hc,false), W(0.010f,1.830f,-0.020f,0.054f,0.062f,hc), W(0,1.785f,-0.006f,0.076f,0.090f,hc), W(0,1.740f,0,0.088f,0.108f,hc) }, 20, true, false);
+                else k.Loft(new[] { W(0,1.823f,-0.005f,0.005f,0.005f,hc), W(0,1.819f,-0.005f,0.030f,0.036f,hc), W(0,1.803f,-0.004f,0.060f,0.074f,hc), W(0,1.775f,-0.002f,0.081f,0.100f,hc), W(0,1.740f,0,0.088f,0.110f,hc) }, 20, true, false);
+                k.color = pom; k.Ellipsoid(xmas ? new Vector3(0.094f, 1.838f, -0.104f) : new Vector3(0, 1.838f, -0.006f), Vector3.one * (xmas ? 0.025f : 0.028f), 10, 8); k.color = hair;
+            }
             if (L.hat == Hat.Conical)
             {
                 int n0 = k.v.Count;
@@ -394,7 +403,7 @@ namespace Pickle.View
             for (int i = 0; i < 40; i++) { int a = r0 + i * 2, d = r0 + (i + 1) % 40 * 2; k.Quad(a, a + 1, d + 1, d); }
             k.color = Color32.Lerp(f, Color.white, 0.75f);
             for (int s = -1; s <= 1; s += 2) { int m = k.v.Count; for (int i = 0; i <= 20; i++) { float a = i * Mathf.PI * 2 / 20; k.V(new Vector3(Mathf.Cos(a) * 0.030f, -0.22f + Mathf.Sin(a) * 0.030f, 0.0074f * s)); k.V(new Vector3(Mathf.Cos(a) * 0.040f, -0.22f + Mathf.Sin(a) * 0.040f, 0.0074f * s)); } for (int i = 0; i < 20; i++) { int a = m + i * 2; if (s > 0) k.Quad(a, a + 1, a + 3, a + 2); else k.Quad(a + 2, a + 3, a + 1, a); } }
-            var go = k.Spawn("paddle", Mats.Surf("paddle", 0.35f, 0.08f, 0.03f, twoSided: true), hand);
+            var go = k.Spawn("paddle", Mats.Surf("paddle", 0.35f, 0.08f, 0.03f, twoSided: true).Bare(), hand);
             go.transform.localPosition = new Vector3(0.012f, -0.075f, 0);
             return go;
         }

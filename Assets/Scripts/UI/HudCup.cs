@@ -38,7 +38,7 @@ namespace Pickle.UI
             var big1 = new Vector2(0, -78); var sz = new Vector2(310, 64); var two = new Vector2(0, -156); var s2 = new Vector2(310, 56);
             bAgain = Pill(c, "Play again", "play", big1, sz, true).gameObject; bNext = Pill(c, "Next round", "cupopen", big1, sz, true).gameObject; bNewCup = Pill(c, "New cup", "cupnew", big1, sz, true).gameObject;
             bChange = Pill(c, "Change players", "pick", two, s2, false).gameObject; bBracket = Pill(c, "Bracket", "cupopen", two, s2, false).gameObject; Pill(c, "Menu", "menu", new Vector2(0, -226), s2, false);
-            prize = Tx(c, "", 25, Gold, new Vector2(0.5f, 1), new Vector2(0, -318), new Vector2(380, 34)); bStage = Pill(c, "Next stage", "careernext", big1, sz, true).gameObject; bMap = Pill(c, "Journey", "career", two, s2, false).gameObject;
+            BuildShareButton(c); prize = Tx(c, "", 25, Gold, new Vector2(0.5f, 1), new Vector2(0, -318), new Vector2(380, 34)); bStage = Pill(c, "Next stage", "careernext", big1, sz, true).gameObject; bMap = Pill(c, "Journey", "career", two, s2, false).gameObject;
             bLesson = Pill(c, "Next lesson", "coachnext", big1, sz, true).gameObject; bRedo = Pill(c, "Try again", "redo", big1, sz, true).gameObject; bLessons = Pill(c, "All lessons", "learnlist", two, s2, false).gameObject; BuildAfter(c, big1, sz, two, s2);
         }
         /// mode: 0 trận thường, 1 thua ở giải, 2 qua vòng, 3 vô địch, 4 xem máy đấu (champs = đội thắng).

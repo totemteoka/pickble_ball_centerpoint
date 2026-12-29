@@ -12,6 +12,7 @@ Shader "Pickle/Surface"
         _Detail("Detail", Range(0,1)) = 0.15
         _DetailScale("Detail scale", Float) = 0.6
         _Wind("Wind", Float) = 0
+        _Bare("No snow", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
     SubShader
@@ -23,15 +24,16 @@ Shader "Pickle/Surface"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST; half4 _BaseColor;
-            half _Smooth, _Rim, _Skin, _Trans, _Detail; float _DetailScale, _Wind;
+            half _Smooth, _Rim, _Skin, _Trans, _Detail; float _DetailScale, _Wind, _Bare;
         CBUFFER_END
         struct A { float4 p:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; half4 c:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         struct V { float4 cs:SV_POSITION; float3 ws:TEXCOORD0; half3 n:TEXCOORD1; float2 uv:TEXCOORD2; half4 c:COLOR; };
         float3 Sway(float3 ws, half w)
         {
             float t = _Time.y;
-            float a = _Wind * (1 - w);     // alpha đỉnh = 1 là đứng yên
+            float a = _Wind * (1 - w) * (1 + _PkGust);     // alpha đỉnh = 1 là đứng yên
             ws.x += (sin(t * 1.3 + ws.z * 0.35 + ws.x * 0.2) + 0.35 * sin(t * 4.1 + ws.x * 2.3 + ws.y)) * a;
+            ws.x += a * _PkWindX * 0.9;
             ws.y += 0.5 * sin(t * 1.7 + ws.x * 0.9 + ws.z * 1.1) * a;
             return ws;
         }
@@ -63,6 +65,7 @@ Shader "Pickle/Surface"
                 half2 nz = PkNoise(duv).rg - 0.5; half big = PkNoise(duv * 0.13).g - 0.5;
                 s.albedo = col * (1 + (nz.x * 0.7 + nz.y + big * 1.2) * 2 * _Detail);
                 s.smooth = _Smooth; s.rim = _Rim; s.skin = _Skin; s.trans = _Trans;
+                if (_Bare < 0.5) PkCoat(s, i.ws, 1);
                 return half4(PkShade(s, i.ws, i.cs), 1);
             }
             ENDHLSL

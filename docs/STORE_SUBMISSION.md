@@ -56,7 +56,7 @@ First release. Play doubles or 1 vs 1 pickleball on four courts, with three diff
 
 **App Store, Content Rights:** không chứa nội dung của bên thứ ba cần xin phép.
 
-**Google Play, Data safety:** app có thu thập hay chia sẻ dữ liệu người dùng không: **No**.
+**Google Play, Data safety:** app có thu thập hay chia sẻ dữ liệu người dùng không: **No**. Lời nhắc hẹn ngay trên máy và mã sao lưu do người chơi tự gửi, nên câu trả lời này vẫn đúng.
 
 **Google Play, Content rating (IARC):** nhóm Game, trả lời No ở mọi câu. Mua hàng kỹ thuật số: No.
 
@@ -69,7 +69,8 @@ First release. Play doubles or 1 vs 1 pickleball on four courts, with three diff
 ```
 Pickble Ball Center Point is a fully offline pickleball game with doubles and 1 vs 1 singles modes.
 No account or login is needed. There are no ads and no in-app purchases.
-Coins are earned only by playing and can be spent only on cosmetic outfits, paddles and hats.
+Coins are earned only by playing and can be spent only on in-game items and upgrades.
+Reminders are optional local notifications. They are off until the player turns them on.
 To start quickly: tap Quick match, tap Random, then tap Start match.
 Hold the Drive button and let go to serve. Your player runs to the ball automatically.
 The game supports both portrait and landscape.

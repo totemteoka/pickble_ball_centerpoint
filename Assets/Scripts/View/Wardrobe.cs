@@ -28,17 +28,21 @@ namespace Pickle.View
             new Kit(0xC6F036, 0x20242C, 0x20242C, 0xC6F036, 0x20242C, 0x20242C, 0xC6F036), new Kit(0xB9A4E8, 0x6E54B0, 0xF4F0FA, 0xB9A4E8, 0xF4F0FA, 0x6E54B0, 0xF4F0FA), new Kit(0x1C2550, 0x5C78E0, 0x141830, 0x5C78E0, 0x5C78E0, 0x141830, 0x5C78E0), new Kit(0xF2EBDC, 0xD9A52A, 0x2A2420, 0xD9A52A, 0xD9A52A, 0xD9A52A, 0x2A2420),
             // phần thưởng mùa giải: xuân, hạ, thu, đông
             new Kit(0xF7C1D6, 0x6DB56A, 0xF8F4EE, 0x6DB56A, 0x6DB56A, 0xF7C1D6, 0x6DB56A), new Kit(0x18B5C8, 0xFFE04A, 0x0D4F78, 0xFFE04A, 0xFFE04A, 0x18B5C8, 0xFFE04A), new Kit(0xB4481E, 0xF2B233, 0x3A241A, 0xF2B233, 0xF2B233, 0xB4481E, 0xF2B233), new Kit(0xDDF1FA, 0x3E74C4, 0x1E3560, 0x8CC8F0, 0x3E74C4, 0xDDF1FA, 0x3E74C4),
+            // quà sự kiện: năm mới, Tết, hè, Giáng sinh
+            new Kit(0x161A3A, 0xE8C050, 0x101226, 0xE8C050, 0xE8C050, 0x161A3A, 0xE8C050), new Kit(0xC8141E, 0xF6C840, 0xF3E6C8, 0xF6C840, 0xF6C840, 0xC8141E, 0xF6C840), new Kit(0xFF8A3C, 0x20C4C0, 0x187A9A, 0x20C4C0, 0x20C4C0, 0xFF8A3C, 0x20C4C0), new Kit(0xC4161E, 0xF8F6F0, 0xC4161E, 0xF8F6F0, 0xC4161E, 0x1E7A3C, 0xF8F6F0),
         };
-        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1, 3, 2, 3, 2 };
+        static readonly int[] SoldStyle = { 2, 3, 2, 2, 3, 3, 2, 1, 3, 2, 3, 2, 3, 2, 2, 3 };
         static readonly (int, int)[] SoldPaddle = { (0xF6C22E, 0xFFFFFF), (0xD8264A, 0xFFD8E0), (0x5CD0A8, 0xF4FFFA), (0x3C9CE8, 0xFFFFFF), (0xE8501C, 0x241410), (0x7A3CC8, 0xE8D8FF), (0x1C1E22, 0x9AA2AC), (0xE0B030, 0x3A2A0C) };
         static readonly (Hat, int)[] SoldHat = { (Hat.Band, 0xF6F6F2), (Hat.Band, 0xD0282C), (Hat.Band, 0xE0B040), (Hat.Cap, 0x1E2026), (Hat.Cap, 0xC8282C), (Hat.Cap, 0x2A5CB0), (Hat.Cap, 0xE884A8), (Hat.Conical, 0xE6D3A4) };
         public static (int, int) Colors(Item it) => it.kind == Wear.Outfit ? (Sold[it.id].shirt, Sold[it.id].shirt2) : it.kind == Wear.Paddle ? SoldPaddle[it.id] : (SoldHat[it.id].Item2, SoldHat[it.id].Item2);
         /// Mặc đồ đã mua lên người chơi; ô nào -1 thì giữ đồ cũ.
         public static Look Wearing(int who, Look l, int[] wear, ref int face, ref int edge)
         {
-            var was = (l.hat, l.hatCol); if (wear[0] >= 0) { l = Dress(who, Sold[wear[0]], out face, out edge); l.style = l.skirt && SoldStyle[wear[0]] == 1 ? 3 : SoldStyle[wear[0]]; l.hat = was.hat; }
+            var was = (l.hat, l.hatCol); if (wear[0] >= 0) { l = Dress(who, Sold[wear[0]], out face, out edge); l.style = l.skirt && SoldStyle[wear[0]] == 1 ? 3 : SoldStyle[wear[0]]; (l.hat, l.hatCol) = was; if (wear[0] == 15) { l.hat = Hat.Santa; l.hatCol = 0xC4161E; l.longSleeve = true; l.longPants = !l.skirt; } }
             if (wear[1] >= 0) (face, edge) = SoldPaddle[wear[1]]; if (wear[2] >= 0) (l.hat, l.hatCol) = SoldHat[wear[2]]; return l;
         }
+        /// Trời tuyết: áo dài tay và mũ len, dịp Giáng sinh thì mũ ông già Noel.
+        public static Look Warm(Look l, Fest f) { l.longSleeve = true; l.longPants = !l.skirt; l.hat = f == Fest.Christmas ? Hat.Santa : Hat.Beanie; l.hatCol = f == Fest.Christmas ? 0xC4161E : l.shirt2; return l; }
         // bộ riêng của từng người, theo thứ tự GameConfig.Roster
         static readonly int[] Signature = { 9, 1, 0, 3, 4, 5, 6, 7 };
 
