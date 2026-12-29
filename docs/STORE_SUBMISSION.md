@@ -42,8 +42,9 @@ First release. Pick your player and partner, and enjoy doubles pickleball on fou
 | Mua trong app | không | không |
 | SKU | `pickleball-center-point` | |
 | Copyright | `2026` + tên trên tài khoản developer | |
-| Privacy Policy | `https://totemteoka.github.io/pickble_ball_centerpoint/privacy.html` | như bên |
+| Privacy Policy | `https://totemteoka.github.io/pickble_ball_centerpoint/support.html#privacy` | như bên |
 | Support / Website | `https://totemteoka.github.io/pickble_ball_centerpoint/support.html` | như bên |
+| Trang xoá dữ liệu (nếu được hỏi) | | `https://totemteoka.github.io/pickble_ball_centerpoint/support.html#delete` |
 
 ## 4. Các bảng câu hỏi
 
