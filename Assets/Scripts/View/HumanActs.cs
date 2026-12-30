@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace Pickle.View
 {
-    /// Động tác toàn thân: điệu ăn mừng riêng, nghiêng vai theo cú đánh, bay người cứu bóng.
+    /// Động tác toàn thân: điệu ăn mừng riêng, nghiêng vai theo cú đánh.
     public partial class HumanRig
     {
         /// Từ số này trở lên là điệu ăn mừng riêng (gesture = Cheers + số điệu).
         public const int Cheers = 10, CheerCount = 8;
         public bool Volley, Diving;       // đặt trước khi gọi BeginSwing
-        bool punch, diveOn, aElbow; float diveK, diveHand, diveUp, tiltS, aCrouch, aSway, aPitch, aRoll, aLift, aSpin, aHead; readonly Vector3[] aFoot = new Vector3[2];
+        bool punch, diveOn, aElbow; float diveK, tiltS, aCrouch, aSway, aPitch, aRoll, aLift, aSpin, aHead; readonly Vector3[] aFoot = new Vector3[2];
 
         static float Hump(float t, float a, float b) => t <= a || t >= b ? 0 : Mathf.Sin((t - a) / (b - a) * Mathf.PI);
         static float Arc(float t, float a, float b) { float u = (t - a) / (b - a); return u <= 0 || u >= 1 ? 0 : 4 * u * (1 - u); }
@@ -22,15 +22,6 @@ namespace Pickle.View
                 want = over ? (u < 0.5f ? -amp : amp) : s * (u < 0.55f ? -amp : amp * 0.7f);
             }
             tiltS = Mathf.Lerp(tiltS, want, 1 - Mathf.Exp(-(swinging ? 16 : 8) * dt));
-        }
-
-        /// Bay người: cả thân đổ về phía bóng quanh mũi chân, chống tay rồi bật dậy.
-        void DiveNow(Vector3 root, Quaternion q, out Vector3 at, out Quaternion rot)
-        {
-            at = root; rot = Quaternion.identity; diveHand = diveUp = 0; if (!diveOn) return;
-            var to = Quaternion.Inverse(q) * (contact - root); to.y = 0; to = to.sqrMagnitude < 0.04f ? Vector3.forward : to.normalized; float u = swinging ? Mathf.Clamp01(swingT / swingTotal) : 1, k = swinging ? Ease(u * 1.05f) : 1 - Ease((post - 0.34f) / 0.55f);
-            if (!swinging && post > 0.95f) { diveOn = false; return; }
-            float ang = swinging ? 60 * k : 60 * k + 12 * Hump(post, 0, 0.6f); rot = Quaternion.AngleAxis(ang, q * new Vector3(to.z, 0, -to.x)); diveHand = swinging ? 1 : 1 - Ease((post - 0.1f) / 0.4f); diveUp = swinging ? 0.09f * k + 0.08f * Hump(u, 0.35f, 1.6f) : 0.09f * k + 0.04f * Hump(post, 0, 0.35f);
         }
 
         /// Phần thân của điệu ăn mừng: nhún, lắc, nhảy, xoay, nhấc chân.

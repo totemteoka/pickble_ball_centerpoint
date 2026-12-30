@@ -65,6 +65,6 @@ namespace Pickle
             bubble -= dt; string b = bubble > 0 ? bubbleT : screen == "play" && sim.coachDemo && !sim.coachLive ? Lang.T("Watch first") : null; hud.Say(1, b, b == null ? default : cam.WorldToViewportPoint(rigs[1].b[HumanBuilder.Head].position + Vector3.up * 0.36f));
         }
         /// Đánh mẫu và quả đầu tiên chạy chậm để kịp nhìn.
-        float CoachPace => !sim.coach || demo || !sim.coachLive ? 1 : sim.coachDemo ? 0.5f : !sim.coachTest && sim.coachTries == 0 && sim.rules.lastTeam == 1 ? 0.65f : 1;
+        float CoachPace => Showing && fx >= 0 ? 0.6f : !sim.coach || demo || !sim.coachLive ? 1 : sim.coachDemo ? 0.5f : !sim.coachTest && sim.coachTries == 0 && sim.rules.lastTeam == 1 ? 0.65f : 1;
     }
 }

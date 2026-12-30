@@ -100,6 +100,13 @@ namespace Pickle.View
         void P(AudioClip c, float v, float pitch = 1) { src.pitch = pitch; src.PlayOneShot(c, v); }
         public void Hit(Shot s, float k) { if (s == Shot.Smash) P(smash, 1f); else if (s == Shot.Soft || s == Shot.Lob) P(soft, 0.75f); else P(pop, 0.45f + k * 0.45f, 1 + (float)r.NextDouble() * 0.05f); }
         public void Bounce(float k) => P(bounce, 0.25f + k * 0.5f);
+        AudioClip thud;
+        /// Người ngã xuống sân: một tiếng bịch trầm rồi tiếng áo quần trượt trên mặt sân.
+        public void Thud()
+        {
+            if (!thud) { var r = new System.Random(5); float lp = 0, hp = 0; thud = Make("thud", 0.55f, t => { float n = (float)r.NextDouble() * 2 - 1; lp += (n - lp) * 0.18f; hp += (lp - hp) * 0.03f; return Mathf.Sin(6.283f * (62 * t - 28 * t * t)) * Mathf.Exp(-t * 22) * 0.9f + (lp - hp) * 1.1f * Mathf.Clamp01(t * 30) * Mathf.Exp(-t * 8); }); }
+            P(thud, 0.7f);
+        }
         public void Net() => P(net, 0.8f);
         public void Clap(float v) => crowd.PlayOneShot(clap, v);   // nguồn riêng để tiếng đánh bóng không làm méo
         public void Ovation() => crowd.PlayOneShot(ovation, 0.9f);

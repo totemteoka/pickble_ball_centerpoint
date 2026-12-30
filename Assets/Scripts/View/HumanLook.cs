@@ -87,7 +87,7 @@ namespace Pickle.View
                 new Ring(P(0,0.900f,0), wa*B+0.024f, 0.124f*B, sh2, O(Hips)),
                 new Ring(P(0,0.905f,0), wa*B+0.010f, 0.110f*B, sh2, O(Hips)),
             };
-            int t0 = k.v.Count; void Print() { if (printed) for (int i = t0; i < k.v.Count; i++) k.uv[i] = ShirtUv(k.v[i]); }
+            var inked = new HashSet<int>(); int t0 = k.v.Count; void Print() { if (printed) for (int i = t0; i < k.v.Count; i++) { k.uv[i] = ShirtUv(k.v[i]); inked.Add(i); } }
             k.Loft(torso, 22, !fem, false); Print();
             // cổ
             if (fem) k.Loft(new[]
@@ -138,17 +138,30 @@ namespace Pickle.View
                     new Ring(P(x,1.05f,z), 0.041f*r,0.040f*r, skin, O(fa)), new Ring(P(x,0.97f,z), 0.034f*r,0.033f*r, skin, O(fa)),
                     new Ring(P(x,0.895f,z), 0.025f*r,0.022f*r, skin, M(fa,ha,0.2f)), new Ring(P(x,0.865f,z), 0.026f*r,0.022f*r, skin, O(ha)),
                 }, 12, false, false);
-                // bàn tay: phải nắm vợt, trái khum
-                k.bone = O(ha); k.color = skin;
-                bool grip = side > 0;
-                k.Ellipsoid(P(x,0.832f,z), new Vector3(0.024f,0.046f,0.038f)*r, 10, 7);
-                for (int f = 0; f < 4; f++)
+                // bàn tay: phải nắm trọn cán vợt (cán chạy dọc trục Y của tay, ngón trỏ gần mặt vợt nhất), trái thả lỏng, lòng bàn tay úp vào người
+                k.bone = O(ha); k.color = skin; bool grip = side > 0; float hs = fem ? 0.90f : 1.06f; Vector3 H(float hx, float hy, float hz) => P(x + hx, 0.870f + hy, z + hz);
+                if (grip)
                 {
-                    float fz = z + 0.028f - f * 0.0185f;
-                    if (grip) k.Tube(new[] { P(x+0.014f,0.812f,fz), P(x+0.030f,0.792f,fz), P(x+0.018f,0.768f,fz), P(x-0.010f,0.774f,fz) }, _ => 0.0098f, 6);
-                    else k.Tube(new[] { P(x,0.805f,fz), P(x-0.004f,0.768f,fz), P(x+0.010f,0.738f,fz) }, q => 0.0100f - q*0.0025f, 6);
+                    k.Ellipsoid(H(0, 0, 0), new Vector3(0.026f, 0.026f, 0.023f) * r, 10, 7);
+                    k.Ellipsoid(H(0.002f, -0.062f, -0.013f), new Vector3(0.033f * hs, 0.052f, 0.0175f * hs), 12, 9);
+                    for (int f = 0; f < 4; f++)
+                    {
+                        float fy = -0.104f + f * 0.0192f, fr = (f == 3 ? 0.0088f : 0.0100f) * hs, u = f == 3 ? 0.9f : 1;
+                        k.Tube(new[] { H(-0.018f,fy+0.004f,-0.017f), H(-0.032f*u,fy+0.002f,-0.004f), H(-0.032f*u,fy,0.018f), H(-0.018f,fy-0.002f,0.033f), H(0.004f,fy-0.003f,0.036f), H(0.018f,fy-0.003f,0.028f) }, t => fr * (1 - 0.14f * t), 7);
+                    }
+                    k.Tube(new[] { H(0.016f,-0.030f,-0.010f), H(0.031f,-0.056f,0.004f), H(0.029f,-0.082f,0.024f), H(0.014f,-0.102f,0.040f), H(-0.002f,-0.112f,0.043f) }, t => (0.0135f - 0.0035f * t) * hs, 8);
                 }
-                k.Tube(new[] { P(x+side*0.004f,0.850f,z+0.026f), P(x+0.010f,0.822f,z+0.052f), P(x+0.014f,0.795f,z+0.050f) }, _ => 0.0105f, 6);
+                else
+                {
+                    k.Loft(new[] { new Ring(H(0,0.004f,0), 0.022f*hs,0.026f*hs, skin, O(ha)), new Ring(H(0,-0.018f,0), 0.0205f*hs,0.031f*hs, skin, O(ha)), new Ring(H(0,-0.045f,0), 0.0185f*hs,0.038f*hs, skin, O(ha)), new Ring(H(0.001f,-0.070f,0), 0.0165f*hs,0.039f*hs, skin, O(ha)), new Ring(H(0.002f,-0.084f,0), 0.0125f*hs,0.036f*hs, skin, O(ha)) }, 12);
+                    float[] len = { 0.92f, 1f, 0.94f, 0.76f };
+                    for (int f = 0; f < 4; f++)
+                    {
+                        float fz = (0.0275f - f * 0.0184f) * hs, n = len[f] * hs, c = 1 + f * 0.18f;
+                        k.Tube(new[] { H(0,-0.072f,fz), H(0.001f,-0.072f-0.026f*n,fz*1.03f), H(0.010f*c,-0.072f-0.049f*n,fz*1.02f), H(0.024f*c,-0.072f-0.066f*n,fz) }, t => (0.0100f - t * 0.0022f) * hs, 7);
+                    }
+                    k.Tube(new[] { H(0.002f,-0.022f,0.018f), H(0.006f,-0.046f,0.040f*hs), H(0.012f,-0.070f,0.049f*hs), H(0.018f,-0.090f,0.047f*hs) }, t => (0.0130f - 0.0036f * t) * hs, 7);
+                }
                 if (side < 0 && !L.longSleeve) { k.color = MeshKit.Hex(0xF4F4F0); k.Loft(new[] { new Ring(P(x,0.925f,z),0.031f*r,0.029f*r,k.color,O(fa)), new Ring(P(x,0.888f,z),0.029f*r,0.027f*r,k.color,O(fa)) }, 12); }
             }
 
@@ -228,6 +241,7 @@ namespace Pickle.View
 
             var go = new GameObject("body", typeof(SkinnedMeshRenderer)); go.transform.SetParent(root, false);
             var smr = go.GetComponent<SkinnedMeshRenderer>();
+            if (printed) for (int i = 0; i < k.uv.Count; i++) if (!inked.Contains(i)) k.uv[i] = Vector2.zero;   // hoa văn chỉ in lên áo, không dính ra tay và mặt
             smr.sharedMesh = k.Build("human", bones, root); smr.bones = bones; smr.rootBone = bones[0];
             smr.localBounds = new Bounds(Vector3.zero, Vector3.one * 3.2f);
             var mat = Mats.Surf(printed ? "human" + L.print : "human", 0.16f, 0.10f, 0.05f, 0.75f, detailScale: 3f).Bare(); if (printed) mat.SetTexture("_BaseMap", ShirtArt(L.print, MeshKit.Hex(L.shirt), MeshKit.Hex(L.shirt2))); smr.sharedMaterial = mat;

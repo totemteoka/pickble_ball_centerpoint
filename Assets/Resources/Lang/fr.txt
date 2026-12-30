@@ -735,7 +735,7 @@ Skill points to use: {0}|Points de compétence à utiliser : {0}
 Play and train as your own character to level up and get points.|Jouez et entraînez votre personnage pour monter de niveau et gagner des points.
 Points|Points
 How it works|Aide
-Try this skill|Essayer
+Preview|Aperçu
 How skills work|Les compétences
 Combo skills|Avec tenue
 Basic skills|De base
@@ -752,4 +752,50 @@ When the button glows, tap it. Your next shot or the next few seconds become spe
 Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Jouez et entraînez votre personnage pour gagner de l'EXP. Les niveaux ouvrent compétences et objets et donnent des points.
 Combo skills only work while you wear both items shown. Without them the skill is off.|Ces compétences marchent seulement avec les deux objets indiqués. Sinon, elles sont inactives.
 Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Chaussures : vitesse. Chapeaux : concentration. Tenues : énergie. Extras : portée. Les objets rares font plus.
-Tap Try this skill for a short match with any skill, even a locked one.|Touchez Essayer pour un court match avec n'importe quelle compétence, même bloquée.
+Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.|Touchez Aperçu pour voir une compétence ou Essayer pour un court match. Même les bloquées.
+See it in action|À voir en action
+Staff|Équipe
+Areas|Espaces
+Goals|Objectifs
+Ball kid|Ramasseur
+Receptionist|Accueil
+Groundskeeper|Jardinier
+Barista|Barista
+Manager|Gérant
+Picks up tips for you|Ramasse les pourboires
+Guests wait longer|Les clients patientent plus
+Guests rate you higher|Meilleure note des clients
+Drinks earn more|Les boissons rapportent plus
+Earns more while you are away|Gagne plus en votre absence
+Gym|Salle de sport
+Kids corner|Coin enfants
+Pool|Piscine
+Guests warm up here|On s'échauffe ici
+Families stay longer|Les familles restent plus
+Guests relax after a game|Détente après le match
+Club earnings|Gains du club
+Tournaments hosted|Tournois organisés
+VIP guests|Clients VIP
+Days open|Jours d'ouverture
+Tap the star to greet them|Touchez l'étoile pour accueillir
+A guest forgot their paddle.|Un client a oublié sa raquette.
+Lend them one|Lui en prêter une
+Sell them one|Lui en vendre une
+A company wants to rent the club.|Une entreprise veut louer le club.
+Rent it out|Le louer
+Keep it open to all|Rester ouvert à tous
+The café ran out of ice.|Le café n'a plus de glaçons.
+Rush to buy more|Vite en acheter
+Serve warm drinks|Servir des boissons tièdes
+A child lost their ball.|Un enfant a perdu sa balle.
+Give them a new one|En donner une neuve
+Help them look|L'aider à chercher
+Name and logo|Nom et logo
+Name your club|Nommez le club
+Idea|Idée
+Background|Fond
+Symbol|Symbole
+More land|Plus de terrain
+Space for 2 more courts|Place pour 2 terrains de jeu
+Buy land to build more|Achetez du terrain pour bâtir
+Feedback|Votre avis

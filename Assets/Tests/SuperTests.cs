@@ -17,6 +17,19 @@ namespace Pickle.Tests
                 if (want) { if (hold == 0) btn = r.Next(8) < 5 ? 0 : r.Next(4) < 3 ? 1 : 2; i.held = btn; hold += MatchSim.Dt; i.power = Mathf.Clamp01(hold); } else if (hold > 0) { i.released = btn; i.power = Mathf.Clamp01(hold); hold = 0; } return i;
             } }
 
+        [Test] public void ThePreviewShowsEverySkillQuickly()
+        {
+            foreach (Super k in System.Enum.GetValues(typeof(Super))) for (int seed = 0; seed < 6; seed++)
+            {
+                var m = New(seed, (int)k, 1, Level.Easy, true); m.autoRun = true; m.drama = false; var s = new Showman(seed); float first = -1, t = 0; int seen = 0; bool timed = Supers.Timed((int)k); m.onEvent = e => { if (e.kind == EvKind.Super && (timed ? e.strength == 0 : k == Super.Rocket || e.strength > 0)) { seen++; if (first < 0) first = t; } };
+                for (; t < 45; t += MatchSim.Dt) m.Step(s.Play(m, MatchSim.Dt)); Assert.GreaterOrEqual(seen, 2, k + " " + seed); Assert.That(first, Is.InRange(0f, 16f), k + " " + seed);
+            }
+        }
+        [Test] public void AfterAMatchYouAreShownASkillYouDoNotHave()
+        {
+            var p = new Progress(); var got = new System.Collections.Generic.HashSet<int>(); for (int n = 0; n < 30; n++) { int k = p.Tempt(n); Assert.AreEqual(0, p.skill[k]); Assert.LessOrEqual(Supers.LevelFor(k), p.Level + 5); got.Add(k); } Assert.Greater(got.Count, 3);
+            for (int i = 0; i < Supers.Count; i++) p.skill[i] = 1; Assert.AreEqual(-1, p.Tempt(3)); p.skill[15] = 0; Assert.AreEqual(15, p.Tempt(7));
+        }
         [Test] public void EverySuperHelpsALittleAndNeverDecidesTheMatch()
         {
             const int N = 160; const float Clumsy = 0.24f; const int K = Supers.Count + 1; var win = new int[K]; var pts = new int[K]; var used = new int[K]; var fired = new int[K]; var gained = new int[K]; var gate = new object();

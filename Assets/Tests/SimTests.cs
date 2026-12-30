@@ -165,12 +165,42 @@ namespace Pickle.Tests
                 most = Mathf.Max(most, life.guests.Count); if (i % 15 > 0) continue; Assert.AreEqual(life.guests.Count, life.guests.Select(g => g.id).Distinct().Count());
                 foreach (var g in life.guests)
                 {
-                    seen.Add(g.goal); age.TryGetValue(g.id, out float a); age[g.id] = a + 0.5f; Assert.Less(a, 130, $"kẹt {g.goal} {g.st} {g.pos}"); Assert.IsFalse(float.IsNaN(g.pos.x + g.pos.y + g.yaw)); Assert.Less(Mathf.Abs(g.pos.x), 32); Assert.Greater(g.pos.y, -18); Assert.Less(g.pos.y, 14);
+                    seen.Add(g.goal); age.TryGetValue(g.id, out float a); age[g.id] = a + 0.5f; Assert.Less(a, 130, $"kẹt {g.goal} {g.st} {g.pos}"); Assert.IsFalse(float.IsNaN(g.pos.x + g.pos.y + g.yaw)); Assert.Less(Mathf.Abs(g.pos.x), 32); Assert.Greater(g.pos.y, -18); Assert.Less(g.pos.y, 21);
                     if (g.st == ClubLife.St.Walk && g.goal != ClubLife.Goal.Court) for (int k = 0; k < 6; k++) if (life.courts[k].p != null && g.party != life.courts[k].p) { var d = g.pos - ClubLife.CourtAt(k); Assert.IsFalse(Mathf.Abs(d.x) < 4f && Mathf.Abs(d.y) < 2.2f && age[g.id] > 0 && g.goal == ClubLife.Goal.Queue, "đi xuyên sân đang đánh"); }
                 }
             }
             Assert.Less(most, 60); Assert.Greater(c.day, day + 3); Assert.Greater(paid, 5); Assert.Greater(tips, 0); Assert.Greater(answered, 3); Assert.GreaterOrEqual(p.coins, 0); if (lv > 0) foreach (var g in new[] { ClubLife.Goal.Cafe, ClubLife.Goal.Shop, ClubLife.Goal.Lesson, ClubLife.Goal.Stand }) Assert.IsTrue(seen.Contains(g), g + " không ai tới");
             float real = paid / 12f; if (lv == 5) Assert.Less(real, 70); Debug.Log($"[STATS] club giá {price} bậc {lv}: {real:0.0} xu/phút (ước {c.Rate:0.0}), đông nhất {most}, bực {angry}, giải {cups}, đánh giá {c.rating}");
+        }
+        /// Nhân viên, khu mới, khách VIP: mở đúng cấp, có người tới, trả tiền, và lưu lại được.
+        [Test] public void ClubStaffAreasAndVips()
+        {
+            var p = new Progress { coins = 1000000 }; var c = p.club; Assert.IsFalse(c.Hire(0, p)); Assert.IsFalse(c.Expand(0, p)); Assert.IsFalse(c.Annex(p)); p.exp = Growth.Total(18); Assert.IsTrue(c.Annex(p)); for (int f = 0; f < 6; f++) while (c.Upgrade(f, p)) { } float r0 = c.Rate; int had = p.coins;
+            for (int i = 0; i < Club.Staff.Length; i++) { Assert.IsTrue(c.Hire(i, p)); Assert.IsTrue(c.Hire(i, p)); Assert.IsTrue(c.Hire(i, p)); Assert.IsFalse(c.Hire(i, p)); } for (int i = 0; i < 3; i++) { Assert.IsTrue(c.Expand(i, p)); Assert.IsTrue(c.Expand(i, p)); Assert.IsTrue(c.Expand(i, p)); } Debug.Log($"[STATS] club thêm: {had - p.coins} xu, thu {r0:0.0} lên {c.Rate:0.0} mỗi phút"); Assert.That(c.Rate / r0, Is.InRange(1.1f, 1.7f));
+            c.rating = 80; var life = new ClubLife(c, p, 5); int kid = 0, vip = 0, spots = 0, greeted = 0; float sum = 0; var age = new Dictionary<int, float>(); const float dt = 1 / 30f;
+            for (int i = 0; i < 30 * 60 * 12; i++)
+            {
+                int n = life.coins.Count; life.Step(dt); foreach (var e in life.events) { if (e.kind == ClubLife.Ev.Pay) { sum += e.n; if (life.coins.Count < n) kid++; } if (e.kind == ClubLife.Ev.Vip) { vip++; sum += e.n; } } life.events.Clear(); if (life.pending != null) life.Answer(true); if (life.Greet()) greeted++;
+                if (i % 15 > 0) continue; foreach (var g in life.guests) { age.TryGetValue(g.id, out float a); age[g.id] = a + 0.5f; Assert.Less(a, 170, $"kẹt {g.goal} {g.st} {g.pos}"); if (g.st == ClubLife.St.Relax) { spots |= 1 << g.area; Assert.Less((g.pos - ClubLife.SpotAt(g.area, g.seat)).magnitude, 0.2f); } }
+            }
+            Assert.AreEqual(7, spots, "khu nào cũng phải có khách"); Assert.Greater(kid, 5); Assert.Greater(greeted, 2); Assert.Greater(vip, 2); Assert.GreaterOrEqual(c.vips, vip); Assert.Less(sum / 12, 110); Debug.Log($"[STATS] club đầy đủ: {sum / 12:0.0} xu/phút, vip {vip}, nhặt hộ {kid}");
+            for (int g = 0; g < 6; g++) { int k = 0; while (c.Claim(g, p) > 0) k++; Assert.AreEqual(k, c.goal[g]); Assert.LessOrEqual(k, Club.Steps); } Assert.Greater(c.goal[4], 3); var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(c.staff, q.club.staff); Assert.AreEqual(c.area, q.club.area); Assert.AreEqual(c.goal, q.club.goal);
+            var f2 = new Progress { coins = 7 }.Pack().Split('|'); f2[15] = "4,60,1,3000000,0,90,2,1,1,0,0,0"; var old = Progress.Unpack(string.Join("|", f2)); Assert.AreEqual(7, old.coins); Assert.AreEqual(4, old.club.day); Assert.AreEqual(2, old.club.lv[0]); Assert.AreEqual(0, old.club.staff.Sum());
+            Assert.AreEqual(new[] { "Gym", "VIP guests" }, Club.OpenAt(7, 9)); Assert.AreEqual(new[] { "Receptionist", "More land" }, Club.OpenAt(5, 7));
+        }
+        /// Mua đất: đúng cấp, có thêm hai sân mỗi lô, sân nào cũng có người đánh; tên và logo lưu lại được.
+        [Test] public void ClubLandNameAndLogo([Values(1, 5)] int seed)
+        {
+            var p = new Progress { coins = 1000000 }; var c = p.club; Assert.IsFalse(c.BuyLand(p)); p.exp = Growth.Total(7); while (c.Upgrade(0, p)) { } Assert.AreEqual(6, c.lv[0]); Assert.IsTrue(c.BuyLand(p)); Assert.IsFalse(c.BuyLand(p)); Assert.AreEqual(8, c.Max(0)); p.exp = Growth.Total(20); while (c.BuyLand(p)) { } Assert.AreEqual(4, c.land); int was = p.coins;
+            for (int f = 0; f < 6; f++) while (c.Upgrade(f, p)) { } Assert.AreEqual(14, c.lv[0]); for (int i = 0; i < Club.Staff.Length; i++) while (c.Hire(i, p)) { } for (int i = 0; i < 3; i++) while (c.Expand(i, p)) { }
+            for (int i = 0; i < 14; i++) for (int k = 0; k < i; k++) { var d = ClubLife.CourtAt(i) - ClubLife.CourtAt(k); Assert.IsTrue(Mathf.Abs(d.x) > 10.5f || Mathf.Abs(d.y) > 6.5f, $"sân {i} đè sân {k}"); }
+            c.rating = 80; var life = new ClubLife(c, p, seed); var used = new int[14]; float sum = 0; int turned = 0; var age = new Dictionary<int, float>(); const float dt = 1 / 30f; for (int i = 0; i < 30 * 60 * 8; i++)
+            {
+                life.Step(dt); foreach (var e in life.events) { if (e.kind == ClubLife.Ev.Pay) sum += e.n; if (e.kind == ClubLife.Ev.Angry) turned++; } life.events.Clear(); if (life.pending != null) life.Answer(true); life.Greet(); if (i % 15 > 0) continue; for (int k = 0; k < 14; k++) if (life.courts[k].on) used[k]++; foreach (var g in life.guests) { age.TryGetValue(g.id, out float a); age[g.id] = a + 0.5f; Assert.Less(a, 200, $"kẹt {g.goal} {g.st} {g.pos}"); }
+            }
+            Debug.Log($"[STATS] land seed {seed}: sân {string.Join(",", used)} / 960, {sum / 8:0.0} xu/phút, ước {c.Rate:0.0}, bỏ về {turned}, xây hết {was - p.coins}"); foreach (int u in used) Assert.Greater(u, 60); Assert.Less(sum / 8, 190); Assert.Greater(sum / 8, 60);
+            c.Call("  Sân|của <b>Mình</b>\n nhé  "); Assert.LessOrEqual(c.name.Length, Club.NameMax); Assert.IsFalse(c.name.Contains("|") || c.name.Contains("<") || c.name.Contains("\n")); c.Pick(0, 3); c.Pick(2, 4); Assert.AreNotEqual(c.logo[2], c.logo[3]); c.Pick(1, 99); var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(c.name, q.club.name); Assert.AreEqual(c.logo, q.club.logo); Assert.AreEqual(4, q.club.land); Assert.AreEqual(14, q.club.lv[0]);
+            var o = p.Pack().Split('|').Take(24).ToArray(); o[15] = string.Join(",", o[15].Split(',').Take(28)); var old = Progress.Unpack(string.Join("|", o)); Assert.AreEqual("", old.club.name); Assert.AreEqual(0, old.club.land); Assert.AreEqual(6, old.club.lv[0]); Assert.AreEqual(new[] { 0, 0, 0, 4 }, old.club.logo); Assert.AreEqual(p.coins, old.coins);
         }
         [Test] public void ClubUpgradesAwayAndSaves()
         {

@@ -68,13 +68,13 @@ namespace Pickle.UI
             }
             var box = R("info", b, Mid, new Vector2(-150, -158), new Vector2(618, 118)); Img(box, "round", new Color(0.02f, 0.08f, 0.14f, 0.85f)); skName = Tx(box, "", 24, Gold, Mid, new Vector2(0, 39), new Vector2(590, 32), shadow: false); skWhat = Tx(box, "", 19, Color.white, Mid, new Vector2(0, 10), new Vector2(590, 28), shadow: false); Wrap(skWhat, 19); Tall(box, 0, -226, 1, 460, 138); Tall(skName, 0, 48, 0.76f); Tall(skWhat, 0, 14, 1, 440, 44);
             for (int i = 0; i < 3; i++) { int k = i; var q = R("need" + i, box, Mid, new Vector2((i - 1) * 202, -30), new Vector2(196, 44)); Img(q, "round", new Color(1, 1, 1, 0.10f), true); reqG[i] = q.gameObject; needI[i] = Img(R("i", q, Mid, new Vector2(-80, 0), Vector2.one * 24), "check", Good); needT[i] = Tx(q, "", 19, Color.white, Mid, new Vector2(12, 0), new Vector2(154, 28), shadow: false); if (k > 0) q.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("gear" + (k - 1))); Tall(q, (i - 1) * 150, -40, 0.74f); }
-            var y = Icon(b, "Buy", new Vector2(314, -128), new Vector2(296, 58), null, Gold, () => Do("superbuy"), 24); skBuy = y.GetComponent<Image>(); skBuyT = y.GetComponentInChildren<Text>(); Tall(y, 0, -330, 1, 460, 56); Tall(Icon(b, "Try this skill", new Vector2(314, -190), new Vector2(296, 54), null, Teal, () => Do("supertry"), 24), 0, -394, 1, 460, 56);
-            BuildSkillHelp();
+            var y = Icon(b, "Buy", new Vector2(314, -128), new Vector2(296, 58), null, Gold, () => Do("superbuy"), 24); skBuy = y.GetComponent<Image>(); skBuyT = y.GetComponentInChildren<Text>(); Tall(y, 0, -330, 1, 460, 56); Tall(Icon(b, "Preview", new Vector2(239, -190), new Vector2(145, 54), null, Plum, () => Do("supershow"), 23), -117, -394, 1, 226, 56); Tall(Icon(b, "Try it", new Vector2(389, -190), new Vector2(145, 54), null, Teal, () => Do("supertry"), 23), 117, -394, 1, 226, 56);
+            BuildSkillHelp(); BuildPreview();
         }
         static readonly string[] SkillHelp =
         {
             "Fill the energy", "Every good shot fills the ring. Smashes fill it twice as fast.", "Let it go", "When the button glows, tap it. Your next shot or the next few seconds become special.", "Level up", "Play and train as your own character to earn EXP. Levels open skills and gear and give points.",
-            "Match the gear", "Combo skills only work while you wear both items shown. Without them the skill is off.", "Gear numbers", "Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.", "Try first", "Tap Try this skill for a short match with any skill, even a locked one.",
+            "Match the gear", "Combo skills only work while you wear both items shown. Without them the skill is off.", "Gear numbers", "Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.", "Try first", "Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.",
         };
         void BuildSkillHelp()
         {

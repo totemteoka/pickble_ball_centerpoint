@@ -6,17 +6,18 @@ namespace Pickle.View
 {
     /// Khu sân nhìn từ trên xuống: sân, quán nước, cửa hàng, khán đài, đường cái và xe. Dựng theo bậc nâng cấp.
     /// Cả khu thu nhỏ 0.4 lần để vừa tầm bóng đổ của máy quay.
-    public class ClubView : MonoBehaviour
+    public partial class ClubView : MonoBehaviour
     {
         public const float K = 0.4f; static readonly Vector3 At = new Vector3(0, 0, -400);
         readonly Dictionary<string, (GameObject g, int lv)> built = new Dictionary<string, (GameObject, int)>(); readonly Dictionary<string, float> bounce = new Dictionary<string, float>();
-        MiniCrowd crowd; readonly Transform[] balls = new Transform[7], coins = new Transform[8], cars = new Transform[3]; readonly float[] carX = { -30, 44, 12 }, carV = { 9, -8, 7 }; GameObject glow; readonly MiniCrowd.Pose[] staff = new MiniCrowd.Pose[4];
+        MiniCrowd crowd; readonly Transform[] balls = new Transform[Club.MostCourts + 1], coins = new Transform[8], crowns = new Transform[4], cars = new Transform[3]; readonly float[] carX = { -30, 44, 12 }, carV = { 9, -8, 7 }; GameObject glow; readonly MiniCrowd.Pose[] staff = new MiniCrowd.Pose[4];
         static Color32 H(int h) => MeshKit.Hex(h); static Material Props => Mats.Surf("clubprops", 0.18f, 0.06f, 0.06f, detailScale: 1.4f);
 
         public static ClubView Create()
         {
-            var v = new GameObject("Club").AddComponent<ClubView>(); v.transform.position = At; v.transform.localScale = Vector3.one * K; v.Ground(); v.crowd = MiniCrowd.Create(v.transform, 60);
-            var k = new MeshKit { color = H(0xF6DC2E) }; k.Ellipsoid(Vector3.zero, Vector3.one * 0.19f, 8, 6); for (int i = 0; i < 7; i++) v.balls[i] = (i == 0 ? k.Spawn("ball", Props, v.transform) : Instantiate(v.balls[0].gameObject, v.transform)).transform;
+            var v = new GameObject("Club").AddComponent<ClubView>(); v.transform.position = At; v.transform.localScale = Vector3.one * K; v.Ground();
+            var k = new MeshKit { color = H(0xF6DC2E) }; k.Ellipsoid(Vector3.zero, Vector3.one * 0.19f, 8, 6); for (int i = 0; i < v.balls.Length; i++) v.balls[i] = (i == 0 ? k.Spawn("ball", Props, v.transform) : Instantiate(v.balls[0].gameObject, v.transform)).transform;
+            k = new MeshKit { color = H(0xFFC02E) }; for (int i = 0; i < 5; i++) { float a = i * Mathf.PI * 2 / 5; var p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.27f; k.Rod(p, p * 1.3f + Vector3.up * 0.34f, 0.07f, 5); k.Ellipsoid(p * 1.3f + Vector3.up * 0.38f, Vector3.one * 0.09f, 6, 5); } k.Loft(new[] { new Ring(new Vector3(0, 0.14f, 0), 0.31f, 0.31f, H(0xFFC02E)), new Ring(new Vector3(0, -0.02f, 0), 0.29f, 0.29f, H(0xD98E12)) }, 14); for (int i = 0; i < 4; i++) v.crowns[i] = (i == 0 ? k.Spawn("crown", Props, v.transform) : Instantiate(v.crowns[0].gameObject, v.transform)).transform;
             k = new MeshKit(); var gold = H(0xFFC02E); var dark = H(0xD98E12); k.Loft(new[] { new Ring(new Vector3(0, 0.07f, 0), 0.36f, 0.36f, gold), new Ring(new Vector3(0, 0.07f, 0), 0.42f, 0.42f, dark), new Ring(new Vector3(0, -0.07f, 0), 0.42f, 0.42f, dark), new Ring(new Vector3(0, -0.07f, 0), 0.36f, 0.36f, gold) }, 14);
             for (int i = 0; i < 8; i++) v.coins[i] = (i == 0 ? k.Spawn("coin", Mats.Surf("clubcoin", 0.6f, 0.5f, 0), v.transform) : Instantiate(v.coins[0].gameObject, v.transform)).transform;
             int[] paint = { 0xE5484D, 0xF4F1E8, 0x2F9BE0 }; for (int i = 0; i < 3; i++) v.cars[i] = Car(H(paint[i]), i == 1).Spawn("car", Props, v.transform).transform; return v;
@@ -57,42 +58,45 @@ namespace Pickle.View
             k.Spawn("ground", Mats.Surf("clubground", 0.04f, 0.02f, 0.22f, detailScale: 1.1f), transform, false);
             k = new MeshKit();   // hàng rào cây, cổng, cây to
             void Hedge(float x0, float z0, float x1, float z1) { float L = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(z1 - z0)); int n = Mathf.RoundToInt(L / 0.75f); for (int i = 0; i <= n; i++) { float u = i / (float)n; k.color = Color32.Lerp(H(0x3F7F3C), H(0x5C9A45), R(0, 1)); k.Ellipsoid(new Vector3(Mathf.Lerp(x0, x1, u), 0.38f, Mathf.Lerp(z0, z1, u)), new Vector3(0.55f, R(0.45f, 0.58f), 0.45f), 7, 5); } }
-            Hedge(-18.9f, -10.2f, -2.1f, -10.2f); Hedge(2.1f, -10.2f, 18.9f, -10.2f); Hedge(-19, -10.2f, -19, 14.9f); Hedge(19, -10.2f, 19, 14.9f); Hedge(-19, 15, 19, 15);
+            Hedge(-18.9f, -10.2f, -2.1f, -10.2f); Hedge(2.1f, -10.2f, 18.9f, -10.2f);
             k.Spawn("green", Props, transform);
         }
 
         // ---------- Trang trí ----------
         int[] decor = new int[Decor.Kinds];
-        public void Paint(int[] d) { decor = (int[])d.Clone(); var (a, b) = Decor.Paint[3][decor[3]]; crowd.Uniform(a, b); }
+        public void Paint(int[] d) { decor = (int[])d.Clone(); if (crowd) Dress(); }
+        void Dress() { var (a, b) = Decor.Paint[3][decor[3]]; crowd.Uniform(a, b); }
         /// Cổng, biển hiệu và quầy lễ tân; kiểu sau có thêm cờ hoặc đèn.
         static MeshKit Gate(int style)
         {
             var k = new MeshKit(); var (m, n) = Decor.Paint[2][style]; for (int s = -1; s <= 1; s += 2) { Box(k, s * 1.75f, 0, 0, 0.4f, 2.7f, 0.4f, style == 4 ? H(m) : H(0xF4F1E8)); Box(k, s * 1.75f, 2.7f, 0, 0.55f, 0.16f, 0.55f, H(n)); if (style > 0) { k.color = H(0xD8DCE0); k.Rod(new Vector3(s * 1.75f, 2.8f, 0), new Vector3(s * 1.75f, 4.3f, 0), 0.04f, 5); Box(k, s * 1.75f + 0.42f, 3.75f, 0, 0.8f, 0.5f, 0.04f, H(m)); Box(k, s * 1.75f + 0.42f, 3.93f, -0.01f, 0.8f, 0.14f, 0.05f, H(n)); } }
-            float w = style > 2 ? 4.3f : 3.3f, h = style > 2 ? 0.85f : 0.62f; Box(k, 0, 2.55f, 0, w, h, 0.2f, H(m)); if (style > 0) { Box(k, 0, 2.55f + h, 0, w + 0.1f, 0.09f, 0.26f, H(n)); Box(k, 0, 2.47f, 0, w + 0.1f, 0.09f, 0.26f, H(n)); } k.color = H(0xF6DC2E); k.Ellipsoid(new Vector3(0, 2.55f + h / 2, -0.16f), new Vector3(0.24f, 0.24f, 0.08f) * (style > 2 ? 1.35f : 1), 10, 6);
+            Box(k, 0, 2.86f, 0, 7.7f, 1.4f, 0.3f, H(n));   // tên và logo nằm trên tấm này, xem ClubSign
             Box(k, 3.4f, 0, 1.1f, 1.7f, 0.85f, 0.6f, H(m)); Box(k, 3.4f, 0.85f, 1.1f, 1.9f, 0.1f, 0.75f, H(0xF4F1E8)); Shade(k, 3.4f, 1.4f, 1.75f, 1.35f, style == 0 ? H(0xE5484D) : H(m), H(0xF4F1E8)); return k;
         }
         static MeshKit Trees(int style)
         {
-            var k = new MeshKit(); var rng = new System.Random(4);
+            var k = new MeshKit(); var rng = new System.Random(4); int land = style / 20; bool annex = style / 10 % 2 == 1; style %= 10;
             float[] tx = { -22, -25.5f, -21.8f, -24.5f, -22, -25, 22, 25.2f, 21.9f, 24.4f, 22.3f, 25, -17, -11, -4, 3, 10, 16.5f, -20, 20, -14, 0, 13, -31, 31, -30, 30, -9, 7, -27, -16, -6, 8, 18, 28 }, tz = { -8, -3, 2, 6, 11, 15, -8, -4, 1, 6, 10.5f, 15, 17.5f, 18.5f, 17.2f, 18.4f, 17.6f, 18.2f, 18, 17.8f, 22, 22.5f, 22, 0, 2, 12, 13, 26, 26, -21, -20.6f, -21.5f, -20.4f, -21.3f, -21 };
-            for (int i = 0; i < tx.Length; i++) { float s = 0.85f + 0.4f * (float)rng.NextDouble(); if (style == 3 && i % 4 != 3) Palm(k, tx[i], tz[i], s, i); else Tree(k, tx[i], tz[i], s, i, style); } return k;
+            for (int i = 0; i < tx.Length; i++) { float s = 0.85f + 0.4f * (float)rng.NextDouble(); if (annex && tz[i] > 14.9f && tz[i] < 25 && Mathf.Abs(tx[i]) < 20.5f || Cleared(land, tx[i], tz[i])) continue; if (style == 3 && i % 4 != 3) Palm(k, tx[i], tz[i], s, i); else Tree(k, tx[i], tz[i], s, i, style); } return k;
         }
 
         // ---------- Những thứ đổi theo bậc nâng cấp ----------
-        public void Show(Club c, bool pop)
+        public void Show(Club c, bool pop, bool annex)
         {
-            for (int i = 0; i < 6; i++) { int n = i; Put("court" + i, c.lv[0] > i ? 1 + decor[0] * 10 : 0, ClubLife.CourtAt(i), l => CourtTile(n, l), pop); }
-            Put("trees", decor[1], Vector2.zero, Trees, false); Put("gate", decor[2], new Vector2(0, -10.2f), Gate, pop);
-            Put("cafe", c.lv[2], new Vector2(-12.8f, 12.4f), Cafe, pop); Put("shop", c.lv[3], new Vector2(-4.4f, 12.4f), Shop, pop); Put("coach", c.lv[4], new Vector2(12.9f, 12.4f), Wall, pop); Put("stand", c.lv[5], new Vector2(4, 12), Stand, pop); Put("light", c.lv[1], Vector2.zero, Lights, false);
+            int seats = 68 + 12 * c.land; if (!crowd || crowd.Room != seats) { if (crowd) Destroy(crowd.gameObject); crowd = MiniCrowd.Create(transform, seats); Dress(); } Put("land", c.land + 1, Vector2.zero, l => Land(l - 1), false); Brand(c);
+            Put("back", annex ? 2 : 1, Vector2.zero, BackYard, false); for (int i = 0; i < 3; i++) { int n = i; Put("area" + i, annex ? 1 + c.area[i] : 0, ClubLife.AreaAt(i), l => AreaTile(n, l - 1), pop); }
+            for (int i = 0; i < Club.BaseCourts + Club.PerLot * c.land; i++) { int n = i; Put("court" + i, c.lv[0] > i ? 1 + decor[0] * 10 : 0, ClubLife.CourtAt(i), l => CourtTile(n % 6, l), pop); }
+            Put("trees", decor[1] + (annex ? 10 : 0) + c.land * 20, Vector2.zero, Trees, false); Put("gate", decor[2], new Vector2(0, -10.2f), Gate, pop);
+            Put("cafe", c.lv[2], new Vector2(-12.8f, 12.4f), Cafe, pop); Put("shop", c.lv[3], new Vector2(-4.4f, 12.4f), Shop, pop); Put("coach", c.lv[4], new Vector2(12.9f, 12.4f), Wall, pop); Put("stand", c.lv[5], new Vector2(4, 12), Stand, pop); Put("light", c.lv[1] + c.land * 10, Vector2.zero, Lights, false);
         }
         void Put(string n, int lv, Vector2 at, System.Func<int, MeshKit> make, bool pop)
         {
             if (built.TryGetValue(n, out var b)) { if (b.lv == lv) return; foreach (var f in b.g.GetComponentsInChildren<MeshFilter>()) Destroy(f.sharedMesh); Destroy(b.g); if (pop) bounce[n] = 0; }
             var g = make(lv).Spawn(n, Props, transform); g.transform.localPosition = new Vector3(at.x, 0, at.y); built[n] = (g, lv); if (n != "light") return;
-            var k = new MeshKit { color = H(0xFFFFFF) }; for (int i = 0; i < lv; i++) { var p = Mast[i]; for (int s = -1; s <= 1; s += 2) k.Box(new Vector3(p.x + s * 0.42f, 5.13f, p.y - 0.1f), new Vector3(0.66f, 0.13f, 0.62f)); } glow = k.Spawn("glow", Mats.Fx(3, new Color(4.2f, 4.0f, 3.2f, 1)), g.transform, false); glow.SetActive(false);
+            var k = new MeshKit { color = H(0xFFFFFF) }; foreach (var p in Masts(lv % 10, lv / 10)) { for (int s = -1; s <= 1; s += 2) k.Box(new Vector3(p.x + s * 0.42f, 5.13f, p.y - 0.1f), new Vector3(0.66f, 0.13f, 0.62f)); } glow = k.Spawn("glow", Mats.Fx(3, new Color(4.2f, 4.0f, 3.2f, 1)), g.transform, false); glow.SetActive(false);
         }
         static readonly Vector2[] Mast = { new Vector2(-5.8f, 0.5f), new Vector2(5.8f, 0.5f), new Vector2(-17.9f, 0.5f), new Vector2(17.9f, 0.5f), new Vector2(0, 8.9f) };
-        static MeshKit Lights(int lv) { var k = new MeshKit(); Flat(k, 0, 0, 0.01f, 0.01f, -0.02f, H(0xCFC6B4)); for (int i = 0; i < lv; i++) { var p = Mast[i]; k.color = H(0x3A4450); k.Rod(new Vector3(p.x, 0, p.y), new Vector3(p.x, 5.2f, p.y), 0.09f, 7); Box(k, p.x, 5.15f, p.y, 1.7f, 0.14f, 0.55f, H(0x3A4450)); } return k; }
+        static MeshKit Lights(int lv) { var k = new MeshKit(); Flat(k, 0, 0, 0.01f, 0.01f, -0.02f, H(0xCFC6B4)); foreach (var p in Masts(lv % 10, lv / 10)) { k.color = H(0x3A4450); k.Rod(new Vector3(p.x, 0, p.y), new Vector3(p.x, 5.2f, p.y), 0.09f, 7); Box(k, p.x, 5.15f, p.y, 1.7f, 0.14f, 0.55f, H(0x3A4450)); } return k; }
 
         static MeshKit CourtTile(int i, int lv)
         {
@@ -105,6 +109,45 @@ namespace Pickle.View
             void L(float x0, float z0, float x1, float z1) => Flat(k, x0, z0, x1, z1, 0.06f, W); const float t = 0.06f; L(-4.4f, 2.4f - t, 4.4f, 2.4f + t); L(-4.4f, -2.4f - t, 4.4f, -2.4f + t); L(-4.4f - t, -2.4f, -4.4f + t, 2.4f); L(4.4f - t, -2.4f, 4.4f + t, 2.4f); L(-1.4f - t, -2.4f, -1.4f + t, 2.4f); L(1.4f - t, -2.4f, 1.4f + t, 2.4f); L(-4.4f, -t, -1.4f, t); L(1.4f, -t, 4.4f, t);
             for (int s = -1; s <= 1; s += 2) { k.color = H(0x22303C); k.Rod(new Vector3(0, 0, s * 2.7f), new Vector3(0, 0.95f, s * 2.7f), 0.06f, 6); }
             Box(k, 0, 0.12f, 0, 0.03f, 0.68f, 5.4f, H(0x37434F)); Box(k, 0, 0.78f, 0, 0.09f, 0.1f, 5.4f, W); Box(k, -4.9f, 0, 2.95f, 0.5f, 0.35f, 0.3f, H(0xF7B82C)); return k;
+        }
+        static void HedgeRow(MeshKit k, float x0, float z0, float x1, float z1)
+        {
+            float L = Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(z1 - z0)); int n = Mathf.RoundToInt(L / 0.75f); for (int i = 0; i <= n; i++) { float u = i / (float)n, r = Mathf.Repeat(Mathf.Sin(i * 12.9898f + x0) * 43758.5f, 1); k.color = Color32.Lerp(H(0x3F7F3C), H(0x5C9A45), r); k.Ellipsoid(new Vector3(Mathf.Lerp(x0, x1, u), 0.38f, Mathf.Lerp(z0, z1, u)), new Vector3(0.55f, 0.45f + 0.13f * r, 0.45f), 7, 5); }
+        }
+        /// Phía sau: chưa mở thì là hàng rào kín, mở rồi thì thành khu đất mới có hai lối vào.
+        static MeshKit BackYard(int lv)
+        {
+            var k = new MeshKit(); if (lv < 2) { HedgeRow(k, -19, 15, 19, 15); return k; }
+            Flat(k, -18.8f, 14.8f, 18.8f, 24.2f, 0, H(0xCFC6B4)); foreach (float x in new[] { -8f, 8.7f }) Flat(k, x - 0.75f, 9.4f, x + 0.75f, 15.2f, 0.012f, H(0xE2DAC8)); Flat(k, -18.4f, 15.2f, 18.4f, 16.6f, 0.012f, H(0xE2DAC8));
+            HedgeRow(k, -19, 15, -19, 24.2f); HedgeRow(k, 19, 15, 19, 24.2f); HedgeRow(k, -19, 24.4f, 19, 24.4f); return k;
+        }
+        static MeshKit AreaTile(int a, int lv)
+        {
+            var k = new MeshKit(); if (lv < 0) { Flat(k, 0, 0, 0.01f, 0.01f, -0.02f, H(0xCFC6B4)); return k; } if (lv == 0) { Empty(k, 10.4f, 5.2f); return k; } var W = H(0xF4F1E8); var dark = H(0x2A3440);
+            if (a == 0)
+            {   // phòng tập: nhà mái che, mỗi bậc thêm hai máy chạy
+                Flat(k, -5.3f, -2.9f, 5.3f, 3.2f, 0.02f, H(0x3B4552)); Flat(k, -5.0f, -2.6f, 5.0f, 0.2f, 0.03f, H(0x4C5A6A)); Box(k, 0, 0, 2.2f, 10.4f, 2.5f, 1.8f, H(0xE9EDF0)); Box(k, 0, 2.5f, 1.9f, 10.8f, 0.2f, 2.7f, H(0xE8864A)); for (int i = 0; i < 6; i++) Box(k, -4.2f + i * 1.68f, 0.5f, 1.27f, 1.3f, 1.5f, 0.06f, H(0x24435C));
+                for (int i = 0; i < lv * 2; i++) { float x = -3.75f + i * 1.5f, z = -1.5f; Box(k, x, 0, z, 0.95f, 0.18f, 1.7f, dark); Box(k, x, 0.18f, z, 0.7f, 0.03f, 1.5f, H(0x6B7785)); for (int s = -1; s <= 1; s += 2) { k.color = H(0xD8DCE0); k.Rod(new Vector3(x + s * 0.42f, 0.1f, z - 0.75f), new Vector3(x + s * 0.42f, 1.15f, z - 0.85f), 0.045f, 5); } Box(k, x, 1.1f, z - 0.86f, 0.9f, 0.28f, 0.1f, H(i % 2 == 0 ? 0xE5484D : 0xF7B82C)); }
+                for (int i = 0; i < 4; i++) { float x = -4.4f + i * 2.9f; k.color = dark; k.Tube(new[] { new Vector3(x - 0.4f, 0.3f, 0.6f), new Vector3(x + 0.4f, 0.3f, 0.6f) }, _ => 0.06f, 6); for (int s = -1; s <= 1; s += 2) { k.color = H(0xE5484D); k.Tube(new[] { new Vector3(x + s * 0.32f, 0.3f, 0.6f), new Vector3(x + s * 0.48f, 0.3f, 0.6f) }, _ => 0.27f, 10); } }
+            }
+            else if (a == 1)
+            {   // góc trẻ em: nền xốp ghép màu, cầu trượt, hồ bóng, xích đu
+                int[] c = { 0xF7B82C, 0x2F9BE0, 0x45B36B, 0xE5484D }; for (int i = 0; i < 10; i++) for (int j = 0; j < 6; j++) Flat(k, -5 + i, -3 + j, -4 + i, -2 + j, 0.02f, Color32.Lerp(H(c[(i + j * 3) % 4]), W, 0.45f));
+                Box(k, -3.4f, 0, 1.7f, 1.3f, 1.7f, 1.3f, H(0x2F9BE0)); for (int s = 0; s < 4; s++) { k.color = H(0xF7B82C); var p = new Vector3(-3.4f + (s < 2 ? -0.6f : 0.6f), 1.7f, 1.7f + (s % 2 == 0 ? -0.6f : 0.6f)); k.Rod(p, p + Vector3.up * 1.1f, 0.06f, 5); } k.color = H(0xE5484D); for (int i = 0; i < 8; i++)
+                {   // mái chóp: mỗi mặt có đỉnh riêng, hai mặt chung đỉnh thì hướng sáng triệt tiêu và cháy trắng cả hình
+                    Vector3 Eave(int n) => new Vector3(-3.4f + (n % 4 < 2 ? -0.9f : 0.9f), 2.75f, 1.7f + (n % 4 == 0 || n % 4 == 3 ? -0.9f : 0.9f)); int o = k.V(new Vector3(-3.4f, 3.7f, 1.7f)); k.V(Eave(i < 4 ? i : i + 1)); k.V(Eave(i < 4 ? i + 1 : i)); k.Tri(o, o + 1, o + 2);
+                }
+                k.color = H(0xF7B82C); k.Box(new Vector3(-1.7f, 0.95f, 1.7f), new Vector3(2.6f, 0.1f, 0.9f), Quaternion.Euler(0, 0, -36)); for (int s = -1; s <= 1; s += 2) { k.color = H(0xE5484D); k.Box(new Vector3(-1.7f, 1.08f, 1.7f + s * 0.45f), new Vector3(2.6f, 0.26f, 0.08f), Quaternion.Euler(0, 0, -36)); }
+                if (lv > 1) { Box(k, 1.4f, 0, 1.6f, 2.5f, 0.5f, 2.0f, H(0x7A4A8C)); for (int i = 0; i < 40; i++) { k.color = H(c[i % 4]); k.Ellipsoid(new Vector3(0.4f + i % 8 * 0.28f, 0.52f + i % 3 * 0.05f, 0.85f + i / 8 * 0.36f), Vector3.one * 0.19f, 6, 5); } }
+                if (lv > 2) { k.color = H(0xE5484D); foreach (float x in new[] { 3.2f, 4.9f }) { k.Rod(new Vector3(x, 0, 1.1f), new Vector3(x, 2.3f, 1.7f), 0.07f, 6); k.Rod(new Vector3(x, 0, 2.3f), new Vector3(x, 2.3f, 1.7f), 0.07f, 6); } k.Rod(new Vector3(3.1f, 2.3f, 1.7f), new Vector3(5.0f, 2.3f, 1.7f), 0.07f, 6); k.color = dark; foreach (float x in new[] { 3.65f, 4.45f }) { k.Rod(new Vector3(x - 0.18f, 2.3f, 1.7f), new Vector3(x - 0.18f, 0.6f, 1.6f), 0.02f, 4); k.Rod(new Vector3(x + 0.18f, 2.3f, 1.7f), new Vector3(x + 0.18f, 0.6f, 1.6f), 0.02f, 4); Box(k, x, 0.55f, 1.6f, 0.5f, 0.08f, 0.3f, H(0x2F9BE0)); } }
+            }
+            else
+            {   // hồ bơi: viền gỗ, nước hai màu, ghế nằm và dù theo bậc
+                Flat(k, -5.3f, -3.0f, 5.3f, 3.3f, 0.02f, H(0xD9B98C)); for (int i = 0; i < 10; i++) Flat(k, -5.3f, -3 + i * 0.63f, 5.3f, -2.95f + i * 0.63f, 0.025f, H(0xBE9A6C)); Flat(k, -4.7f, -0.7f, 4.7f, 2.9f, 0.05f, W); Flat(k, -4.45f, -0.45f, 4.45f, 2.65f, 0.06f, H(0x2FA9DE)); Flat(k, -4.45f, 1.1f, 4.45f, 2.65f, 0.065f, H(0x2290CC)); for (int i = 0; i < 14; i++) Flat(k, -4f + i % 7 * 1.2f, 0.1f + i / 7 * 1.3f + i % 3 * 0.2f, -3.3f + i % 7 * 1.2f, 0.16f + i / 7 * 1.3f + i % 3 * 0.2f, 0.07f, H(0x8FDCF5));
+                for (int s = -1; s <= 1; s += 2) { k.color = H(0xD8DCE0); k.Rod(new Vector3(4.2f + s * 0.25f, 0, 2.4f), new Vector3(4.2f + s * 0.25f, 0.9f, 2.7f), 0.05f, 5); } k.color = H(0xE5484D); k.Ellipsoid(new Vector3(-2.4f, 0.12f, 1.4f), new Vector3(0.55f, 0.13f, 0.55f), 14, 5); k.color = H(0x2290CC); k.Ellipsoid(new Vector3(-2.4f, 0.2f, 1.4f), new Vector3(0.26f, 0.08f, 0.26f), 12, 4);
+                for (int i = 0; i < lv * 2; i++) { float x = -4f + i * 1.6f; Box(k, x, 0.12f, -2.05f, 0.62f, 0.3f, 0.9f, W); Box(k, x, 0.12f, -1.55f, 0.62f, 0.75f, 0.12f, H(0x2F9BE0)); if (i % 2 == 0) Shade(k, x + 0.8f, -1.7f, 2.0f, 1.05f, H(i % 4 == 0 ? 0xE5484D : 0xF7B82C), W); }
+            }
+            return k;
         }
         static void Empty(MeshKit k, float w, float d) { Flat(k, -w / 2, -d / 2, w / 2, d / 2, 0.02f, H(0xB7AE9B)); for (int s = 0; s < 4; s++) Box(k, (s < 2 ? -1 : 1) * w / 2, 0, (s % 2 == 0 ? -1 : 1) * d / 2, 0.14f, 0.5f, 0.14f, H(0xF7B82C)); Box(k, 0, 0, 0, 0.14f, 0.9f, 0.14f, H(0x8A6A48)); Box(k, 0, 0.8f, 0, 1.2f, 0.75f, 0.1f, H(0xF7B82C)); Box(k, 0, 1.12f, -0.08f, 0.5f, 0.12f, 0.06f, H(0x1E2228)); Box(k, 0, 0.93f, -0.08f, 0.12f, 0.5f, 0.06f, H(0x1E2228)); }
         static void House(MeshKit k, float w, float h, Color32 wall, Color32 a, Color32 b)
@@ -147,16 +190,19 @@ namespace Pickle.View
         public void Tick(ClubLife life, float dt)
         {
             foreach (var n in new List<string>(bounce.Keys)) { float t = bounce[n] += dt; float s = t > 0.7f ? 1 : 1 + Mathf.Sin(t * 14) * 0.16f * (1 - t / 0.7f); built[n].g.transform.localScale = new Vector3(1 / s, s, 1 / s); if (t > 0.7f) bounce.Remove(n); }
-            crowd.Begin(); foreach (var g in life.guests) crowd.Add(g.id, new MiniCrowd.Pose { at = new Vector3(g.pos.x, g.h, g.pos.y), yaw = g.yaw, act = Act(g), speed = g.speed, swing = g.swing });
+            crowd.Begin(); foreach (var g in life.guests) crowd.Add(g.id, new MiniCrowd.Pose { at = new Vector3(g.pos.x, g.st == ClubLife.St.Relax && g.area == 0 ? 0.2f : g.h, g.pos.y), yaw = g.yaw, act = Act(g), speed = g.speed, swing = g.swing });
             float now = Time.time; crowd.Add(9001, new MiniCrowd.Pose { at = new Vector3(3.4f, 0, -8.3f), yaw = 180, act = life.Waiting > 0 ? MiniCrowd.Act.Wave : MiniCrowd.Act.Stand, swing = 9 }); if (life.club.lv[2] > 0) crowd.Add(9002, new MiniCrowd.Pose { at = new Vector3(-13.6f, 0, 12.0f), yaw = 180, act = MiniCrowd.Act.Stand, swing = 9 });
+            if (life.club.staff[0] > 0) crowd.Add(9004, new MiniCrowd.Pose { at = new Vector3(life.kid.x, 0, life.kid.y), yaw = life.kidYaw, act = life.kidRuns ? MiniCrowd.Act.Walk : MiniCrowd.Act.Stand, speed = 3.4f, swing = 9 }); if (life.club.staff[1] > 0) crowd.Add(9005, new MiniCrowd.Pose { at = new Vector3(2.4f, 0, -9.0f), yaw = -150, act = life.VipWaiting != null ? MiniCrowd.Act.Wave : MiniCrowd.Act.Stand, swing = 9 });
+            if (life.club.staff[2] > 0) { float u = Mathf.Repeat(now * 0.055f, 2), gx = Mathf.Lerp(-17.3f, 17.3f, Mathf.PingPong(u, 1)); crowd.Add(9006, new MiniCrowd.Pose { at = new Vector3(gx, 0, 0.75f), yaw = u < 1 ? 90 : -90, act = MiniCrowd.Act.Walk, speed = 1.9f, swing = 9 }); } if (life.club.staff[3] > 0) crowd.Add(9007, new MiniCrowd.Pose { at = new Vector3(-11.6f, 0, 12.0f), yaw = 180, act = MiniCrowd.Act.Wave, swing = 9 }); if (life.club.staff[4] > 0) crowd.Add(9008, new MiniCrowd.Pose { at = new Vector3(-1.2f, 0, -8.9f), yaw = 160, act = MiniCrowd.Act.Stand, swing = 9 });
+            int cr = 0; foreach (var g in life.guests) if (g.vip && cr < crowns.Length) { crowns[cr].gameObject.SetActive(true); crowns[cr].localPosition = new Vector3(g.pos.x, g.h + 2.45f + 0.08f * Mathf.Sin(now * 3 + cr), g.pos.y); crowns[cr++].localRotation = Quaternion.Euler(0, now * 90, 0); } for (; cr < crowns.Length; cr++) crowns[cr].gameObject.SetActive(false);
             if (life.club.lv[4] > 0) crowd.Add(9003, new MiniCrowd.Pose { at = new Vector3(14.3f, 0, 10.9f), yaw = -70, act = life.guests.Exists(g => g.st == ClubLife.St.Lesson) ? MiniCrowd.Act.Wave : MiniCrowd.Act.Stand, swing = 9 }); crowd.End(now);
-            for (int i = 0; i < 6; i++) { var r = life.courts[i]; bool on = r.p != null && r.on; balls[i].gameObject.SetActive(on); if (on) { var b = r.Ball; balls[i].localPosition = r.pause > 0 ? new Vector3(r.to.x, 0.2f, r.to.z) : b; } }
-            var les = life.guests.Find(g => g.st == ClubLife.St.Lesson); balls[6].gameObject.SetActive(les != null); if (les != null) { float u = Mathf.PingPong(les.t * 1.25f, 1); balls[6].localPosition = new Vector3(les.pos.x + 0.3f, 0.75f + 0.7f * u, Mathf.Lerp(les.pos.y + 0.4f, 13.75f, u)); if (u < 0.08f && les.swing > 0.5f) les.swing = 0; }
+            int last = life.courts.Length; for (int i = 0; i < last; i++) { var r = life.courts[i]; bool on = r.p != null && r.on; balls[i].gameObject.SetActive(on); if (on) { var b = r.Ball; balls[i].localPosition = r.pause > 0 ? new Vector3(r.to.x, 0.2f, r.to.z) : b; } }
+            var les = life.guests.Find(g => g.st == ClubLife.St.Lesson); balls[last].gameObject.SetActive(les != null); if (les != null) { float u = Mathf.PingPong(les.t * 1.25f, 1); balls[last].localPosition = new Vector3(les.pos.x + 0.3f, 0.75f + 0.7f * u, Mathf.Lerp(les.pos.y + 0.4f, 13.75f, u)); if (u < 0.08f && les.swing > 0.5f) les.swing = 0; }
             for (int i = 0; i < 8; i++) { bool on = i < life.coins.Count; coins[i].gameObject.SetActive(on); if (!on) continue; var c = life.coins[i]; float hop = c.t < 0.5f ? Mathf.Sin(c.t * 2 * Mathf.PI) * 1.2f : 0; coins[i].localPosition = new Vector3(c.pos.x, 0.75f + hop + 0.1f * Mathf.Sin(now * 3 + i), c.pos.y); coins[i].localRotation = Quaternion.Euler(0, now * 170 + i * 40, 0) * Quaternion.Euler(90, 0, 0); coins[i].localScale = Vector3.one * (c.t > 13 && Mathf.Repeat(now * 5, 1) < 0.4f ? 0.6f : 1.15f); }
             for (int i = 0; i < 3; i++) { carX[i] += carV[i] * dt; if (Mathf.Abs(carX[i]) > 60) carX[i] = -60 * Mathf.Sign(carV[i]); cars[i].localPosition = new Vector3(carX[i], 0, carV[i] > 0 ? -15.4f : -13.7f); cars[i].localRotation = Quaternion.Euler(0, carV[i] > 0 ? 0 : 180, 0); }
             if (glow) glow.SetActive(life.hour > 17.5f);
         }
-        static MiniCrowd.Act Act(ClubLife.Guest g) => g.st == ClubLife.St.Walk ? MiniCrowd.Act.Walk : g.st == ClubLife.St.Play || g.st == ClubLife.St.Lesson ? MiniCrowd.Act.Play : g.st == ClubLife.St.Sit ? MiniCrowd.Act.Sit : g.st == ClubLife.St.Watch ? MiniCrowd.Act.Cheer : g.st == ClubLife.St.Angry ? MiniCrowd.Act.Angry : MiniCrowd.Act.Stand;
+        static MiniCrowd.Act Act(ClubLife.Guest g) => g.st == ClubLife.St.Relax ? g.area == 0 ? MiniCrowd.Act.Walk : g.area == 1 ? MiniCrowd.Act.Cheer : MiniCrowd.Act.Sit : g.st == ClubLife.St.Walk ? MiniCrowd.Act.Walk : g.st == ClubLife.St.Play || g.st == ClubLife.St.Lesson ? MiniCrowd.Act.Play : g.st == ClubLife.St.Sit ? MiniCrowd.Act.Sit : g.st == ClubLife.St.Watch ? MiniCrowd.Act.Cheer : g.st == ClubLife.St.Angry ? MiniCrowd.Act.Angry : MiniCrowd.Act.Stand;
     }
 
     /// Đám đông tí hon: mọi người chung một lưới, tính lại mỗi khung hình, nên mấy chục người vẫn chỉ tốn một lần vẽ.
@@ -182,6 +228,7 @@ namespace Pickle.View
             tv = V.ToArray(); tn = N.ToArray(); tt = T.ToArray(); tp = P.ToArray(); ts = S.ToArray();
         }
 
+        public int Room => slots.Length;
         public static MiniCrowd Create(Transform parent, int max)
         {
             if (tv == null) Template(); var c = new GameObject("People", typeof(MeshFilter), typeof(MeshRenderer)).AddComponent<MiniCrowd>(); c.transform.SetParent(parent, false); int m = tv.Length; c.slots = new Slot[max]; for (int i = 0; i < max; i++) c.slots[i] = new Slot(); c.v = new Vector3[m * max]; c.n = new Vector3[m * max]; c.col = new Color32[m * max];

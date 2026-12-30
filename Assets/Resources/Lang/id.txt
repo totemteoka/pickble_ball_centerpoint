@@ -735,7 +735,7 @@ Skill points to use: {0}|Poin skill tersisa: {0}
 Play and train as your own character to level up and get points.|Main dan berlatih dengan karaktermu untuk naik level dan dapat poin.
 Points|Poin
 How it works|Cara kerja
-Try this skill|Coba skill ini
+Preview|Pratinjau
 How skills work|Cara kerja skill
 Combo skills|Skill kombo
 Basic skills|Skill dasar
@@ -752,4 +752,50 @@ When the button glows, tap it. Your next shot or the next few seconds become spe
 Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Main dan berlatih dengan karaktermu untuk dapat EXP. Level membuka skill dan item serta memberi poin.
 Combo skills only work while you wear both items shown. Without them the skill is off.|Skill kombo hanya aktif saat kamu memakai kedua item itu. Tanpa keduanya skill mati.
 Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Sepatu memberi kecepatan, topi fokus, baju energi, dan ekstra jangkauan. Item langka lebih hebat.
-Tap Try this skill for a short match with any skill, even a locked one.|Ketuk Coba skill ini untuk main singkat dengan skill apa pun, bahkan yang terkunci.
+Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.|Ketuk Pratinjau untuk menonton skill, atau Coba untuk laga singkat. Skill terkunci juga bisa.
+See it in action|Lihat aksinya
+Staff|Staf
+Areas|Area
+Goals|Target
+Ball kid|Pemungut bola
+Receptionist|Resepsionis
+Groundskeeper|Perawat lapangan
+Barista|Barista
+Manager|Manajer
+Picks up tips for you|Memungut tip untukmu
+Guests wait longer|Tamu menunggu lebih lama
+Guests rate you higher|Penilaian tamu lebih baik
+Drinks earn more|Minuman lebih untung
+Earns more while you are away|Untung lebih saat kamu pergi
+Gym|Gym
+Kids corner|Pojok anak
+Pool|Kolam renang
+Guests warm up here|Tamu pemanasan di sini
+Families stay longer|Keluarga tinggal lebih lama
+Guests relax after a game|Tamu bersantai usai main
+Club earnings|Pendapatan klub
+Tournaments hosted|Turnamen digelar
+VIP guests|Tamu VIP
+Days open|Hari buka
+Tap the star to greet them|Ketuk bintang untuk menyambut
+A guest forgot their paddle.|Seorang tamu lupa membawa bet.
+Lend them one|Pinjami satu
+Sell them one|Jual satu
+A company wants to rent the club.|Sebuah perusahaan ingin menyewa klub.
+Rent it out|Sewakan
+Keep it open to all|Tetap buka untuk umum
+The café ran out of ice.|Kafe kehabisan es.
+Rush to buy more|Segera beli lagi
+Serve warm drinks|Sajikan minuman hangat
+A child lost their ball.|Seorang anak kehilangan bola.
+Give them a new one|Beri yang baru
+Help them look|Bantu mencari
+Name and logo|Nama dan logo
+Name your club|Beri nama klub
+Idea|Ide
+Background|Latar
+Symbol|Simbol
+More land|Tambah lahan
+Space for 2 more courts|Muat 2 lapangan lagi
+Buy land to build more|Beli lahan untuk membangun
+Feedback|Masukan

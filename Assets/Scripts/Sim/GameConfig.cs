@@ -17,6 +17,8 @@ namespace Pickle
     {
         /// Trang chính sách riêng tư, cùng chỗ với bản web.
         public const string SiteUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/";
+        /// Link form góp ý; để trống thì nút "Góp ý" trong Cài đặt không hiện.
+        public static readonly string FeedbackUrl = "";
         public const string PrivacyUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/privacy.html";
         /// Hướng màn hình: Landscape (khoá ngang), Portrait (khoá dọc), Both (tự xoay).
         public static ScreenMode Orientation = ScreenMode.Both;

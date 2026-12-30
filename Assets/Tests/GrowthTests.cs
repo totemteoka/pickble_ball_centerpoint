@@ -31,6 +31,12 @@ namespace Pickle.Tests
             p = new Progress(); p.skill[7] = 2; Assert.IsFalse(p.Locked(7), "kỹ năng đã mua trước đây vẫn dùng được");
         }
         [Test] public void RareGearNeedsALevel() { var it = Progress.Shop.First(i => i.price == 600); var p = new Progress { coins = 9999 }; Assert.IsFalse(p.Buy(it)); p.exp = Growth.Total(12); Assert.IsTrue(p.Buy(it)); }
+        [Test] public void TheClubOpensAtItsLevel()
+        {
+            var p = new Progress(); Assert.IsFalse(p.ClubOpen); for (int d = 1; d < 400; d++) { p.Today(d); for (int i = 0; i < 3; i++) { var k = p.TaskAt(i).kind; Assert.IsTrue(k != Task.Serve && k != Task.Team, "chưa có sân thì không giao việc ở sân"); } }
+            p.exp = Growth.Total(Growth.Club) - 1; Assert.IsFalse(p.ClubOpen); p.exp++; Assert.IsTrue(p.ClubOpen); Assert.IsTrue(p.ClubNew); bool serve = false; for (int d = 400; d < 500; d++) { p.Today(d); for (int i = 0; i < 3; i++) serve |= p.TaskAt(i).kind == Task.Serve; } Assert.IsTrue(serve);
+            var old = new Progress(); old.club.Away(3000000, old); old = Progress.Unpack(old.Pack()); Assert.AreEqual(1, old.Level); Assert.IsTrue(old.ClubOpen, "ai đã có sân thì giữ nguyên"); Assert.IsFalse(old.ClubNew);
+        }
         [Test] public void EveryItemHasFairNumbers() { foreach (var i in Progress.Shop.Concat(Progress.Prizes)) { if (Kit.StatName(i.kind) != null) Assert.That(Kit.Pips(i.kind, i.id), Is.InRange(1, Kit.Max), i.name); } var k = new Kit(new[] { -1, -1, -1, -1, -1, -1 }); Assert.AreEqual(0, k.energy + k.focus + k.speed + k.reach); }
 
         [Test] public void GrowingHelpsButYouCanStillLose()

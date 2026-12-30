@@ -8,7 +8,7 @@ namespace Pickle
     /// Thử thách ngày, mùa giải, đội câu lạc bộ, trang trí sân và hai người chơi chung một máy.
     public partial class Game
     {
-        enum Sp { None, Daily, League, Crew, Duo, First, Fest, Try }
+        enum Sp { None, Daily, League, Crew, Duo, First, Fest, Try, Show }
         Sp sp; bool duoTeam; Daily daily; RenderTexture[] guestFaces; bool Versus => sp == Sp.Duo && !duoTeam && !demo; bool Both => watch || sp == Sp.Duo;
         /// Mã người từ 100 trở lên là khách của câu lạc bộ.
         const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Of(c) : Crew.Guests[c - Guest];
@@ -20,7 +20,7 @@ namespace Pickle
             if (sp == Sp.Duo && a == "pick") a = duoTeam ? "duoteam" : "duovs"; else if (a == "pick") sp = Sp.None;
             if (a.StartsWith("crewpick:")) { if (prog.crew.Pick(int.Parse(a.Substring(9)))) Keep(); hud.ShowTeam(prog, guestFaces); return true; }
             if (a.StartsWith("crew:")) { if (prog.crew.Pay(int.Parse(a.Substring(5)), prog)) { sfx.Chime(); Keep(); } hud.ShowTeam(prog, guestFaces); return true; }
-            if (MeAct(a)) return true;
+            if (ShowAct(a) || MeAct(a)) return true;
             switch (a)
             {
                 case "league": Leave(); teamFor = "cup"; if (prog.season.Sync(Season.Month(System.DateTime.Now))) Keep(); hud.ShowLeague(prog, youAre, mateOf, DaysLeft); Go("league"); return true;
@@ -36,7 +36,7 @@ namespace Pickle
                     if (sp == Sp.Duo && duoTeam) { cast = new[] { hud.picks[0], hud.picks[1], 0, 0 }; var o = new System.Collections.Generic.List<int>(); for (int i = 0; i < GameConfig.Roster.Length; i++) if (!hud.picks.Contains(i)) o.Add(i); for (int i = 2; i < 4; i++) { int k = Random.Range(0, o.Count); cast[i] = o[k]; o.RemoveAt(k); } NewMatch(false); Go("play"); return true; }
                     if (sp == Sp.None && !one && hud.need == 2 && teamFor == "league") { youAre = hud.picks[0]; mateOf = hud.picks[1]; PlayerPrefs.SetInt("you", youAre); PlayerPrefs.SetInt("mate", mateOf); return ModeAct("league"); }
                     return false;
-                case "decor": hud.tryKind = -1; hud.ShowDecor(prog, !hud.Decorating); clubV.Paint(prog.decor); clubV.Show(prog.club, false); return true;
+                case "decor": hud.tryKind = -1; hud.ShowDecor(prog, !hud.Decorating); clubV.Paint(prog.decor); clubV.Show(prog.club, false, prog.club.Annex(prog)); return true;
                 case "decortry": { if (prog.Has(hud.tryKind, hud.tryStyle)) { prog.Paint(hud.tryKind, hud.tryStyle); hud.tryKind = -1; Keep(); } ShowPaint(); return true; }
                 case "decorbuy": if (hud.tryKind >= 0 && prog.Paint(hud.tryKind, hud.tryStyle)) { hud.tryKind = -1; sfx.Chime(); Keep(); } ShowPaint(); return true;
                 case "skip": EndReplay(); return true;
@@ -46,7 +46,7 @@ namespace Pickle
         /// Về một trang ngoài trận: phía sau là trận máy tự đánh.
         void Leave() { bool was = screen != "menu" && screen != "club" && demo == false; sp = Sp.None; one = false; stage = -1; if (was) Lobby(); else { watch = inCup = false; drill = -1; } }
         void Fresh(Sp kind) { watch = inCup = one = false; stage = drill = -1; sp = kind; }
-        void ShowPaint() { var d = (int[])prog.decor.Clone(); if (hud.tryKind >= 0) d[hud.tryKind] = hud.tryStyle; clubV.Paint(d); clubV.Show(prog.club, true); hud.ShowDecor(prog, true); }
+        void ShowPaint() { var d = (int[])prog.decor.Clone(); if (hud.tryKind >= 0) d[hud.tryKind] = hud.tryStyle; clubV.Paint(d); clubV.Show(prog.club, true, prog.club.Annex(prog)); hud.ShowDecor(prog, true); }
         void GuestFaces() { bool lost = guestFaces == null; if (!lost) foreach (var t in guestFaces) if (!t || !t.IsCreated()) lost = true; if (lost) guestFaces = Portraits(guestFaces, Guest, Crew.Size, 116, 104); }
 
         // ---------- Dựng trận ----------
@@ -55,8 +55,8 @@ namespace Pickle
             if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Skill.Of(Who(cast[seat]), one && !isDemo);
             var w = prog.crew; int id = cast[seat] - Guest; return Skill.Of(seat < 2 ? w.Of(id) : Crew.At(id, w.FoeLevel));
         }
-        int TargetOf(int usual) => sp == Sp.First || sp == Sp.Try ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
-        Level LevelOf(Level usual) => sp == Sp.First || sp == Sp.Try ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
+        int TargetOf(int usual) => sp == Sp.Show ? 21 : sp == Sp.First || sp == Sp.Try ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
+        Level LevelOf(Level usual) => sp == Sp.First || sp == Sp.Try || sp == Sp.Show ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
         (int, int) VenueOf() => sp == Sp.Fest ? fest.kind == Fest.NewYear ? (2, 2) : fest.kind == Fest.Tet ? (3, 0) : fest.kind == Fest.Summer ? (0, 0) : (2, 1) : sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : (court, tod);
         void BeginMode(bool isDemo)
         {

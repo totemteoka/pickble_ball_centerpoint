@@ -43,6 +43,7 @@ namespace Pickle
                 case "buy": if (prog.Buy(hud.Chosen)) { prog.wear[(int)hud.Chosen.kind] = -1; sfx.Chime(); } if (prog.Use(hud.Chosen)) { Keep(); GearNews(); } hud.ShowShop(prog); return true;
                 case "medals": hud.ShowMedals(prog); Go("medals"); return true;
                 case "help": Go("help"); return true;
+                case "feedback": Application.OpenURL(GameConfig.FeedbackUrl); return true;
                 case "privacy": Application.OpenURL(GameConfig.PrivacyUrl); return true;
                 case "settings": Go("settings"); return true;
             }
@@ -65,7 +66,7 @@ namespace Pickle
         {
             EndFit(); var look = Wardrobe.Own(who, out int face, out int edge); look = Wardrobe.Wearing(who, look, w, ref face, ref edge);
             fitKind = kind; fitT = 0; fitCam = new GameObject("FitCam").AddComponent<Camera>(); fitCam.enabled = false; fitCam.clearFlags = CameraClearFlags.SolidColor; fitCam.backgroundColor = new Color(0.10f, 0.33f, 0.50f); fitCam.nearClipPlane = 0.2f; fitCam.farClipPlane = 9; fitCam.cullingMask = 1 << FitLayer; var d = fitCam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
-            var r = fitRig = HumanRig.Create("fit", look, null, face, edge); r.pos = FitAt; r.yaw = 160; r.mood = kind == Wear.Outfit || kind == Wear.Extra || kind == Wear.Hat ? Mood.Idle : Mood.Ready; r.gesture = r.mood == Mood.Idle ? 0 : HumanRig.Cheers + id; r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f, FitAt.y - 6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f); foreach (var t in r.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = FitLayer;
+            var r = fitRig = HumanRig.Create("fit", look, null, face, edge); r.show = true; r.pos = FitAt; r.yaw = 160; r.mood = kind == Wear.Outfit || kind == Wear.Extra || kind == Wear.Hat ? Mood.Idle : Mood.Ready; r.gesture = r.mood == Mood.Idle ? 0 : HumanRig.Cheers + id; r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f, FitAt.y - 6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f); foreach (var t in r.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = FitLayer;
             if (!fitting || !fitting.IsCreated()) fitting = new RenderTexture(512, 744, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; fitCam.targetTexture = fitting; FitPose(0, true); fitCam.Render(); return fitting;
         }
         static readonly Vector2 FitAt = new Vector2(0, -420);

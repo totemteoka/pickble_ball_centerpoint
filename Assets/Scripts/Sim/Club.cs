@@ -4,7 +4,7 @@ using System.Linq;
 namespace Pickle
 {
     /// Quản lý sân: nâng cấp, giá vé, đánh giá và tiền thu. Khách ra vào nằm ở ClubLife. Xu dùng chung với cửa hàng.
-    public class Club
+    public partial class Club
     {
         public class Place { public string name, what; public int cost; }
         public class Choice { public string text; public int coins, rating, crowd; }
@@ -27,13 +27,17 @@ namespace Pickle
             new Event { text = "A famous player drops by.", a = C("Ask for a show match", 0, 1, 25), b = C("Give them a quiet court", 0, 4) },
             new Event { text = "Players ask for new balls.", a = C("Open a new box", -4, 4), b = C("Keep the old ones", 0, -3) },
             new Event { text = "A sponsor wants a banner on the fence.", a = C("Accept", 8, -2), b = C("Keep the fence clean", 0, 2) },
+            new Event { text = "A guest forgot their paddle.", a = C("Lend them one", -1, 3), b = C("Sell them one", 5, -1) },
+            new Event { text = "A company wants to rent the club.", a = C("Rent it out", 12, -2, -20), b = C("Keep it open to all", 0, 3) },
+            new Event { text = "The café ran out of ice.", a = C("Rush to buy more", -3, 2), b = C("Serve warm drinks", 0, -2) },
+            new Event { text = "A child lost their ball.", a = C("Give them a new one", -1, 3), b = C("Help them look", 0, 1) },
         };
         public static readonly Event Cup = new Event { text = "Host a tournament today?", a = C("Host it", 0, 4), b = C("Normal day", 0, 0) };
 
         public int day = 1, rating = 50, price = 1, seen, spare, earned; public int[] lv = { 1, 0, 0, 0, 0, 0 };   // seen: phút cuối cùng còn ở sân
-        public int Max(int f) => f == 0 ? 6 : 5;
+        public int Max(int f) => f == 0 ? BaseCourts + PerLot * land : 5;
         /// Giá nâng cấp lên bậc kế tiếp, 0 là đã hết bậc. Bậc đầu nửa giá để mở được sớm.
-        public int Cost(int f) { if (lv[f] >= Max(f)) return 0; int n = f == 0 ? lv[f] - 1 : lv[f]; return n == 0 ? (Places[f].cost + 1) / 2 : Places[f].cost * (n + 1) * (n + 2) / 2; }
+        public int Cost(int f) { if (lv[f] >= Max(f)) return 0; if (f == 0 && lv[0] >= BaseCourts) return 675 + 90 * (lv[0] - BaseCourts + 1); int n = f == 0 ? lv[f] - 1 : lv[f]; return n == 0 ? (Places[f].cost + 1) / 2 : Places[f].cost * (n + 1) * (n + 2) / 2; }
         public bool CupDay => day % CupEvery == 0;
         public int Sum => lv.Sum() - 1;
         public bool Upgrade(int f, Progress p) { int c = Cost(f); if (c == 0 || p.coins < c) return false; p.coins -= c; lv[f]++; p.Track(Task.Upgrade, 1); return true; }
@@ -44,24 +48,24 @@ namespace Pickle
         public float CafeOdds => 0.09f * lv[2]; public float ShopOdds => 0.07f * lv[3]; public float LessonGap => 20 - 3 * lv[4];
         public float Close => 19 + 0.8f * lv[1];
         /// Số khách muốn tới mỗi phút.
-        public float Arrivals => (5 + rating * 0.07f + Sum * 0.75f) * new[] { 1.3f, 1f, 0.7f }[price];
-        public int Goal => Math.Max(20, Math.Min(100, 50 + 2 * Sum + new[] { 8, 0, -14 }[price]));
+        public float Arrivals => (5 + rating * 0.07f + Sum * 0.75f + land * 5) * new[] { 1.3f, 1f, 0.7f }[price];
+        public int Goal => Math.Max(20, Math.Min(100, 50 + 2 * Sum + 4 * staff[2] + new[] { 8, 0, -14 }[price]));
         /// Xu mỗi phút khi sân đang mở.
-        public float Rate => Math.Min(Arrivals, lv[0] * PerCourt) * (Fee + CafeOdds * CafePay + ShopOdds * ShopPay) + (lv[4] > 0 ? 60 / (LessonGap + 28) : 0);
+        public float Rate => Math.Min(Arrivals, lv[0] * PerCourt) * (Fee + CafeOdds * DrinkPay + ShopOdds * ShopPay + AreaRate) + (lv[4] > 0 ? 60 / (LessonGap + 28) : 0);
         /// Tiền sân tự kiếm lúc bạn vắng mặt, ít hơn nhiều so với lúc có mặt.
         public int Away(int minute, Progress p)
         {
-            int gone = seen > 1000000 && minute > seen ? Math.Min(AwayMax, minute - seen) : 0; seen = minute; int n = (int)(gone * Rate * 0.12f); p.coins += n; earned += n; return n;
+            int gone = seen > 1000000 && minute > seen ? Math.Min(AwayCap, minute - seen) : 0; seen = minute; int n = (int)(gone * Rate * 0.12f * AwayBoost); p.coins += n; earned += n; return n;
         }
-        public float Scale => 1 + 0.25f * (lv[0] - 1);
+        public float Scale => 1 + 0.25f * (Math.Min(BaseCourts, lv[0]) - 1) + 0.08f * Math.Max(0, lv[0] - BaseCourts);
         public int CupPrize => 10 + 9 * lv[5] + rating * 15 / 100;
 
-        public int[] Save() => new[] { day, rating, price, seen, spare, earned }.Concat(lv).ToArray();
+        public int[] Save() => new[] { day, rating, price, seen, spare, earned }.Concat(lv).Concat(SaveMore()).ToArray();
         public static Club Load(int[] a)
         {
-            var c = new Club { day = Math.Max(1, a[0]), rating = Math.Max(5, Math.Min(100, a[1])), price = Math.Max(0, Math.Min(2, a[2])), seen = a[3], spare = a[4], earned = a[5] }; for (int i = 0; i < 6; i++) c.lv[i] = Math.Max(i == 0 ? 1 : 0, Math.Min(c.Max(i), a[6 + i])); return c;
+            var c = new Club { day = Math.Max(1, a[0]), rating = Math.Max(5, Math.Min(100, a[1])), price = Math.Max(0, Math.Min(2, a[2])), land = Math.Max(0, Math.Min(Lots, a[28])), seen = a[3], spare = a[4], earned = a[5] }; for (int i = 0; i < 6; i++) c.lv[i] = Math.Max(i == 0 ? 1 : 0, Math.Min(c.Max(i), a[6 + i])); c.LoadMore(a, 12); return c;
         }
-        public const int Fields = 12;
+        public const int Fields = 33, OldFields = 12;
     }
 
     /// Nâng cấp bản thân: mỗi bậc chỉ nhỉnh hơn một chút, áp dụng cho nhân vật bạn đang điều khiển.

@@ -39,6 +39,7 @@ namespace Pickle
         public Vector3 contactPos;
         public bool backhand;
         public float recover;
+        public float down;              // còn nằm sân bao lâu sau cú lao người
         public bool dive;               // bóng xa hoặc thấp quá tầm: bay người cứu
         public bool volley;             // đang vung cú vô-lê: chân không được vào bếp
         public float outFor = 9;        // hai chân đã ở ngoài bếp được bao lâu
@@ -142,6 +143,7 @@ namespace Pickle
         float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy * (Under(a, Super.Wall) ? 0.4f : Under(a, Super.Dive) ? 0.7f : Under(a, Super.Wind) ? 0.55f : Under(a, Super.Magnet) ? 0.45f : a.team == 1 && superFor > 0 && On(Super.Honey) ? 1.8f : 1);
         bool Mate(Agent a) => a.team == 0 && !showcase && !singles;
         float Eager(Agent a) => a.human ? 1f : Mate(a) ? 0.95f : (level == Level.Easy ? 0.35f : level == Level.Normal ? 0.5f : 0.75f) + 0.2f * a.skill.edge;
+        public const float GetUp = 1.05f, QuickUp = 0.70f;   // giây từ lúc chạm bóng tới lúc chạy lại được
         float ReachOf(Agent a) => Reach + a.skill.reach + (Under(a, Super.Dive) ? 0.55f : Under(a, Super.Wall) ? 0.2f : Under(a, Super.Magnet) ? 0.45f : 0);
         float BaseSloppy(Agent a) => a.human ? 0.24f : Mate(a) ? (level == Level.Pro ? 0.34f : 0.44f)
             : (level == Level.Easy ? 0.60f : level == Level.Normal ? 0.43f : 0.30f) * (singles ? GameConfig.SoloShake[(int)level] : 1);
@@ -168,7 +170,7 @@ namespace Pickle
             int st; do st = styleRng.NextDouble() < 0.2 ? (int)ServeStyle.Lob : new[] { 0, 1, 3 }[styleRng.Next(3)]; while (st == lastStyle); lastStyle = st; Server.serveStyle = (ServeStyle)st;   // đa phần drive, thỉnh thoảng lốp, không lặp kiểu liền nhau
             foreach (var a in agents)
             {
-                a.swinging = false; a.recover = 0; a.momentum = 0; a.settled = 0; a.home = SpotFor(a);
+                a.swinging = false; a.recover = 0; a.down = 0; a.momentum = 0; a.settled = 0; a.home = SpotFor(a);
                 a.atNet = a.team != rules.servingTeam && a.slot != rules.Receiver;
             }
         }
@@ -501,7 +503,7 @@ namespace Pickle
                 float gap = (new Vector2(b.pos.x, b.pos.z) - stand).magnitude;
                 if (gap > ReachOf(a)) continue;
                 float dist = Mathf.Max(0, (stand - a.pos).magnitude - (ReachOf(a) - gap) * 0.45f);
-                float shortage = Mathf.Max(0, dist / a.maxSpeed + 0.12f - t);
+                float shortage = Mathf.Max(0, dist / a.maxSpeed + 0.12f + Mathf.Max(0, a.down) - t);
                 float ideal = volley ? 1.25f : 0.8f;
                 float cost = shortage * 12f + Mathf.Abs(b.pos.y - ideal) * 0.55f + t * 0.35f + dist * 0.06f;
                 // kịp tới thì ưu tiên đập bóng cao thay vì chờ bóng rơi xuống
@@ -548,6 +550,7 @@ namespace Pickle
         void Contact(Agent a)
         {
             a.swinging = false; a.recover = 0.34f; a.momentum = 0;
+            if (a.dive) { a.down = Under(a, Super.Dive) ? QuickUp : GetUp; a.recover = a.down; a.vel = Vector2.ClampMagnitude(new Vector2(a.contactPos.x, a.contactPos.z) - a.pos, 1) * 1.9f; }
             var bxz = new Vector2(ballPos.x, ballPos.z);
             float d = (bxz - a.pos).magnitude;
             if (d > ReachOf(a) + 0.12f || rules.lastTeam == a.team)
@@ -727,6 +730,11 @@ namespace Pickle
 
         void Move(Agent a, Vector2 stick)
         {
+            if (a.down > 0)
+            {   // đang nằm sân: trượt thêm một đoạn rồi mới chống tay dậy, không chạy ngay được
+                a.down -= Dt; a.push = Vector2.zero; a.vel *= Mathf.Exp(-6 * Dt); bool outside = Mathf.Abs(a.pos.y) >= Court.VolleyLine; a.pos += a.vel * Dt; float sd = Court.SideSign(a.team);
+                a.pos = new Vector2(Mathf.Clamp(a.pos.x, -5.2f, 5.2f), Mathf.Clamp(a.pos.y * sd, outside ? Court.VolleyLine : 0.42f, Court.HalfL + 2.6f) * sd); return;
+            }
             Vector2 want;
             float top = a.maxSpeed;
             if (a.human && stick.sqrMagnitude > 0.02f && phase == Phase.Rally) want = Vector2.ClampMagnitude(stick, 1f) * (top * 1.05f);

@@ -735,7 +735,7 @@ Skill points to use: {0}|남은 스킬 포인트: {0}
 Play and train as your own character to level up and get points.|내 캐릭터로 경기하고 훈련해서 레벨과 포인트를 올리세요.
 Points|포인트
 How it works|사용 방법
-Try this skill|이 스킬 써 보기
+Preview|미리 보기
 How skills work|스킬 사용 방법
 Combo skills|콤보 스킬
 Basic skills|기본 스킬
@@ -752,4 +752,50 @@ When the button glows, tap it. Your next shot or the next few seconds become spe
 Play and train as your own character to earn EXP. Levels open skills and gear and give points.|내 캐릭터로 경기하고 훈련하면 EXP를 얻어요. 레벨이 오르면 스킬과 장비가 열리고 포인트를 받아요.
 Combo skills only work while you wear both items shown. Without them the skill is off.|콤보 스킬은 표시된 두 아이템을 착용해야만 작동해요. 없으면 꺼져요.
 Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|신발은 속도, 모자는 집중, 옷은 에너지, 소품은 범위. 희귀 아이템은 더 특별해요.
-Tap Try this skill for a short match with any skill, even a locked one.|이 스킬 써 보기를 누르면 잠긴 스킬도 짧은 경기로 써 볼 수 있어요.
+Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.|미리 보기로 스킬을 보거나 써 보기로 짧은 경기를 해 보세요. 잠긴 스킬도 돼요.
+See it in action|직접 보기
+Staff|직원
+Areas|구역
+Goals|목표
+Ball kid|볼보이
+Receptionist|접수원
+Groundskeeper|코트 관리인
+Barista|바리스타
+Manager|매니저
+Picks up tips for you|팁을 대신 주워 줘요
+Guests wait longer|손님이 더 오래 기다려요
+Guests rate you higher|평점이 더 잘 올라요
+Drinks earn more|음료 수입이 늘어요
+Earns more while you are away|자리를 비워도 더 벌어요
+Gym|헬스장
+Kids corner|키즈 코너
+Pool|수영장
+Guests warm up here|손님이 몸을 푸는 곳
+Families stay longer|가족이 더 오래 머물러요
+Guests relax after a game|경기 후 쉬는 곳
+Club earnings|클럽 수입
+Tournaments hosted|개최한 대회
+VIP guests|VIP 손님
+Days open|영업 일수
+Tap the star to greet them|별을 눌러 맞이하세요
+A guest forgot their paddle.|손님이 패들을 두고 왔어요.
+Lend them one|빌려주기
+Sell them one|하나 팔기
+A company wants to rent the club.|회사가 클럽을 빌리고 싶어 해요.
+Rent it out|빌려주기로 하기
+Keep it open to all|모두에게 열어 두기
+The café ran out of ice.|카페에 얼음이 떨어졌어요.
+Rush to buy more|서둘러 사 오기
+Serve warm drinks|따뜻한 음료 내기
+A child lost their ball.|아이가 공을 잃어버렸어요.
+Give them a new one|새 공 주기
+Help them look|같이 찾아 주기
+Name and logo|이름과 로고
+Name your club|클럽 이름 입력
+Idea|추천
+Background|배경
+Symbol|문양
+More land|땅 넓히기
+Space for 2 more courts|코트 2개를 더 지을 공간
+Buy land to build more|땅을 사면 더 지을 수 있어요
+Feedback|의견 보내기

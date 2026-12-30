@@ -292,7 +292,7 @@ namespace Pickle.View
             k.color = Dark(e, 0.12f); int r0 = k.v.Count; foreach (var p in o) { k.V(new Vector3(p.x, p.y, 0.0078f)); k.V(new Vector3(p.x, p.y, -0.0078f)); }
             for (int i = 0; i < n; i++) { int a = r0 + i * 2, d = r0 + (i + 1) % n * 2; k.Quad(a, a + 1, d + 1, d); }
             var tex = PaddleArt(art, f, e); var mat = Mats.Surf(tex.name, 0.38f, 0.08f, 0.02f, twoSided: true).Bare(); mat.SetTexture("_BaseMap", tex);
-            var go = k.Spawn("paddle", mat, hand); go.transform.localPosition = new Vector3(0.012f, -0.075f, 0); return go;
+            var go = k.Spawn("paddle", mat, hand); go.transform.localPosition = new Vector3(0, -0.075f, 0.012f); return go;
         }
     }
 }

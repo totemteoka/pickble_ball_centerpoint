@@ -735,7 +735,7 @@ Skill points to use: {0}|Điểm kỹ năng chưa dùng: {0}
 Play and train as your own character to level up and get points.|Chơi và tập bằng nhân vật của bạn để lên cấp và nhận điểm.
 Points|Điểm
 How it works|Cách dùng
-Try this skill|Thử kỹ năng này
+Preview|Xem trước
 How skills work|Kỹ năng dùng thế nào
 Combo skills|Kỹ năng phối đồ
 Basic skills|Kỹ năng cơ bản
@@ -752,4 +752,50 @@ When the button glows, tap it. Your next shot or the next few seconds become spe
 Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Chơi và tập bằng nhân vật của bạn để nhận EXP. Lên cấp mở kỹ năng, đồ mới và được cộng điểm.
 Combo skills only work while you wear both items shown. Without them the skill is off.|Kỹ năng phối đồ chỉ dùng được khi mặc đủ hai món ghi ở đó. Thiếu một món là kỹ năng tắt.
 Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Giày thêm tốc độ, mũ thêm tập trung, áo thêm năng lượng, phụ kiện thêm tầm với. Vài món hiếm còn hơn thế.
-Tap Try this skill for a short match with any skill, even a locked one.|Bấm Thử kỹ năng này để đánh một trận ngắn, kể cả kỹ năng còn khóa.
+Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.|Bấm Xem trước để coi máy diễn, Đánh thử để vào trận ngắn. Kỹ năng khóa cũng xem được.
+See it in action|Xem kỹ năng này
+Staff|Nhân viên
+Areas|Khu mới
+Goals|Mục tiêu
+Ball kid|Nhặt bóng
+Receptionist|Lễ tân
+Groundskeeper|Chăm sân
+Barista|Pha chế
+Manager|Quản lý
+Picks up tips for you|Tự nhặt xu giúp bạn
+Guests wait longer|Khách chịu đợi lâu hơn
+Guests rate you higher|Khách chấm điểm cao hơn
+Drinks earn more|Bán nước lời hơn
+Earns more while you are away|Vắng mặt vẫn thu nhiều hơn
+Gym|Phòng gym
+Kids corner|Góc trẻ em
+Pool|Hồ bơi
+Guests warm up here|Khách khởi động ở đây
+Families stay longer|Gia đình ở lại lâu hơn
+Guests relax after a game|Khách thư giãn sau trận
+Club earnings|Tiền sân thu được
+Tournaments hosted|Giải đã tổ chức
+VIP guests|Khách VIP
+Days open|Số ngày mở cửa
+Tap the star to greet them|Chạm ngôi sao để ra đón
+A guest forgot their paddle.|Một khách quên mang vợt.
+Lend them one|Cho mượn
+Sell them one|Bán một cây
+A company wants to rent the club.|Một công ty muốn thuê cả sân.
+Rent it out|Cho thuê
+Keep it open to all|Giữ sân cho mọi người
+The café ran out of ice.|Quán nước hết đá.
+Rush to buy more|Chạy đi mua thêm
+Serve warm drinks|Bán nước ấm
+A child lost their ball.|Một em bé làm mất bóng.
+Give them a new one|Tặng quả mới
+Help them look|Tìm giúp em
+Name and logo|Tên và logo
+Name your club|Đặt tên sân
+Idea|Gợi ý
+Background|Màu nền
+Symbol|Màu hình
+More land|Mua thêm đất
+Space for 2 more courts|Đủ chỗ cho 2 sân nữa
+Buy land to build more|Mua đất để xây thêm
+Feedback|Góp ý

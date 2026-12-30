@@ -20,7 +20,7 @@ namespace Pickle
         /// Trời cho trận sắp tới: theo lựa chọn trong Cài đặt, còn Tự động thì theo dịp lễ và theo mùa.
         Weather Forecast(int v)
         {
-            int seed = System.Environment.TickCount, month = (when ?? System.DateTime.Now).Month; if (v == 1 || !demo && drill >= 0) return default;
+            int seed = System.Environment.TickCount, month = (when ?? System.DateTime.Now).Month; if (v == 1 || !demo && (drill >= 0 || sp == Sp.Show)) return default;
             if (!demo && sp == Sp.First) { var w = Weather.Make(fest.Mood, 1); w.wind = 0; return w; }
             if (skyOpt > 0) return Weather.Make((Sky)(skyOpt - 1), seed); if (!demo && sp == Sp.Daily) return Weather.Pick(month, Today * 31 + 7, v);
             if (!demo && sp == Sp.Fest || fest.Mood != Sky.Clear && (demo || Random.value < 0.5f)) return Weather.Make(fest.Mood, seed); return Weather.Pick(month, seed, v);
@@ -74,7 +74,7 @@ namespace Pickle
         /// Rời game thì hẹn nhắc lúc 19 giờ các ngày 1, 3, 7 sau đó; quay lại là huỷ hết nên không bao giờ quá một lần một ngày.
         void Bells(bool leaving)
         {
-            if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; int[] days = { 1, 3, 7 }; string[] say = { "Today's challenge is ready.", "Your club has money waiting for you.", "Your partner is waiting on the court." }; var now = System.DateTime.Now;
+            if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; int[] days = { 1, 3, 7 }; string[] say = { "Today's challenge is ready.", prog.ClubOpen ? "Your club has money waiting for you." : "Today's challenge is ready.", "Your partner is waiting on the court." }; var now = System.DateTime.Now;
             for (int i = 0; i < Phone.Bells; i++) Phone.Remind(i, (int)(now.Date.AddDays(days[i]).AddHours(19) - now).TotalSeconds, "Pickble Ball Center Point", Lang.T(say[i]));
         }
 

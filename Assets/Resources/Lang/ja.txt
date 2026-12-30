@@ -735,7 +735,7 @@ Skill points to use: {0}|使えるスキルポイント：{0}
 Play and train as your own character to level up and get points.|自分のキャラで試合や練習をして、 レベルとポイントを上げよう。
 Points|ポイント
 How it works|使い方
-Try this skill|試してみる
+Preview|プレビュー
 How skills work|スキルの使い方
 Combo skills|コンボスキル
 Basic skills|基本スキル
@@ -752,4 +752,50 @@ When the button glows, tap it. Your next shot or the next few seconds become spe
 Play and train as your own character to earn EXP. Levels open skills and gear and give points.|自分のキャラで試合や練習をするとEXPがもらえる。 レベルでスキルと装備が開き、 ポイントも増える。
 Combo skills only work while you wear both items shown. Without them the skill is off.|コンボスキルは、 表示の2つを着けている間だけ使える。 足りないとオフになる。
 Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|くつはスピード、 帽子は集中、 服はエネルギー、 小物はリーチ。 レア装備には特別な効果も。
-Tap Try this skill for a short match with any skill, even a locked one.|「試してみる」で、 ロック中のスキルも短い試合で試せる。
+Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.|「プレビュー」で見る、 「試す」で短い試合。 ロック中のスキルでもOK。
+See it in action|動きを見る
+Staff|スタッフ
+Areas|エリア
+Goals|目標
+Ball kid|ボール係
+Receptionist|受付
+Groundskeeper|コート整備
+Barista|バリスタ
+Manager|マネージャー
+Picks up tips for you|チップを拾ってくれる
+Guests wait longer|お客が長く待ってくれる
+Guests rate you higher|評価が上がりやすい
+Drinks earn more|ドリンクの売上アップ
+Earns more while you are away|留守中の収入アップ
+Gym|ジム
+Kids corner|キッズコーナー
+Pool|プール
+Guests warm up here|ここで準備運動
+Families stay longer|家族連れが長居する
+Guests relax after a game|試合後にひと休み
+Club earnings|クラブの収入
+Tournaments hosted|開催した大会
+VIP guests|VIPのお客
+Days open|営業日数
+Tap the star to greet them|星をタップしてお出迎え
+A guest forgot their paddle.|お客がパドルを忘れました。
+Lend them one|貸してあげる
+Sell them one|1本売る
+A company wants to rent the club.|会社がクラブを貸し切りたいそうです。
+Rent it out|貸し切りにする
+Keep it open to all|みんなに開放する
+The café ran out of ice.|カフェの氷が切れました。
+Rush to buy more|急いで買いに行く
+Serve warm drinks|温かい飲み物を出す
+A child lost their ball.|子どもがボールをなくしました。
+Give them a new one|新しいのをあげる
+Help them look|一緒に探す
+Name and logo|名前とロゴ
+Name your club|クラブ名を入力
+Idea|候補
+Background|背景
+Symbol|マーク
+More land|土地を増やす
+Space for 2 more courts|コート2面分の広さ
+Buy land to build more|土地を買うと増設できます
+Feedback|ご意見

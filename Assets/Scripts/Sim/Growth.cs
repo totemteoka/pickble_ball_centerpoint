@@ -18,6 +18,8 @@ namespace Pickle
         public static int Match(bool win, int smashes, int winners, int rally, Level lv) => (int)Math.Round(((win ? 60 : 35) + Math.Min(20, smashes * 2 + winners * 2 + rally / 4)) * (lv == Level.Easy ? 1 : lv == Level.Normal ? 1.15 : 1.3));
         public static int Practice(int stars, int extra = 0) => Math.Min(40, 20 + 5 * stars + extra);
         public const int Task = 30;
+        /// Cấp mở phần quản lý sân.
+        public const int Club = 5;
         public static float Bonus(int run) => 1 + 0.1f * Math.Max(0, Math.Min(5, run - 1));
         /// Món đắt cần đạt cấp mới mua được.
         public static int Open(Item it) => it.price >= 600 ? 12 : it.price >= 500 ? 10 : it.price >= 450 ? 8 : it.price >= 400 ? 6 : it.price >= 320 ? 4 : 1;
@@ -50,7 +52,9 @@ namespace Pickle
     {
         /// Kinh nghiệm, điểm đã cộng, ngày thắng trận đầu, ngày chơi gần nhất và số ngày chơi liền.
         public int exp, winDay, expDay, expRun; public int[] up = new int[4];
-        public int Level => Growth.LevelAt(exp); public int Points => Math.Max(0, Level - 1 - up.Sum());
+        public int Level => Growth.LevelAt(exp); /// Đủ cấp thì mở sân; ai đã vào sân từ bản trước thì giữ nguyên.
+        public bool ClubOpen => Level >= Growth.Club || club.seen > 0 || club.Sum > 0; public bool ClubNew => ClubOpen && club.seen == 0 && club.Sum == 0;
+        public int Points => Math.Max(0, Level - 1 - up.Sum());
         public bool Raise(int k) { if (Points == 0 || up[k] >= Growth.StatMax) return false; up[k]++; return true; }
         /// Cộng EXP, trả về số cấp vừa lên; xu tặng đã vào ví.
         public int AddExp(int n) { int was = Level; exp = Math.Min(Growth.Total(Growth.Max), exp + n); int now = Level; for (int l = was + 1; l <= now; l++) coins += Growth.Gift(l); return now - was; }

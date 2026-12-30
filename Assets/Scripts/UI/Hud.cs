@@ -25,7 +25,7 @@ namespace Pickle.UI
         }
 
         static readonly Dictionary<string, Sprite> sp = new Dictionary<string, Sprite>();
-        static Sprite Sp(string n)
+        public static Sprite Sp(string n)
         {
             if (sp.TryGetValue(n, out var s) && s) return s; var t = Resources.Load<Texture2D>("UI/" + n);
             float b = n.StartsWith("round") ? 20 : 0; return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * b);

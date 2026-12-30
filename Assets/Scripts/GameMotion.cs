@@ -164,7 +164,7 @@ namespace Pickle
             IEnumerator Hit(string n, Shot s, bool bh, Vector3 c, float lead, float step, float yawCam)
             {
                 bool begun = false, done = false; const float T0 = 0.15f;
-                return Play(n, T0 + lead + 0.75f, 5, yawCam, t => t > T0 && t < T0 + lead ? new Vector2(0, step) : Vector2.zero, t =>
+                bool dv = n.StartsWith("dive"); return Play(n, T0 + lead + (dv ? 1.5f : 0.75f), dv ? 4 : 5, yawCam, t => t > T0 && t < T0 + lead ? new Vector2(0, step) : dv && t >= T0 + lead ? new Vector2(c.x, c.z).normalized * 1.9f * Mathf.Exp(-6 * (t - T0 - lead)) : Vector2.zero, t =>
                 {
                     var at = c + new Vector3(0, 0, -5 + step * lead); r.lookAt = t < T0 + lead ? Vector3.Lerp(new Vector3(0, 1.6f, 6), at, t / (T0 + lead)) : new Vector3(0, 1.2f, 4);
                     if (!begun && t >= T0) { begun = true; r.Volley = n == "volley"; r.Diving = n.StartsWith("dive"); r.BeginSwing(s, bh, at, lead); } else if (begun && !done && t < T0 + lead) r.UpdateContact(at, T0 + lead - t); if (!done && t >= T0 + lead) { done = true; r.Struck(at); }
@@ -189,8 +189,9 @@ namespace Pickle
             yield return Hit("volley", Shot.Drive, true, new Vector3(-0.30f, 1.20f, 0.55f), 0.24f, 0, 155);
             yield return Hit("lob", Shot.Lob, false, new Vector3(0.55f, 0.55f, 0.45f), 0.42f, 0.4f, 215);
             yield return Hit("smash", Shot.Smash, false, new Vector3(0.28f, 2.25f, 0.40f), 0.42f, 0.5f, 230);
-            yield return Hit("dive", Shot.Drive, false, new Vector3(1.45f, 0.45f, 0.75f), 0.40f, 0.6f, 215);
-            yield return Hit("diveL", Shot.Drive, true, new Vector3(-1.35f, 0.5f, 0.6f), 0.40f, 0.6f, 150);
+            yield return Hit("dive", Shot.Drive, false, new Vector3(1.45f, 0.45f, 0.75f), 0.40f, 0.6f, 25);
+            yield return Hit("diveF", Shot.Soft, false, new Vector3(0.35f, 0.35f, 1.5f), 0.40f, 1.2f, -90);
+            yield return Hit("diveL", Shot.Drive, true, new Vector3(-1.35f, 0.5f, 0.6f), 0.40f, 0.6f, -20);
             for (int g = 0; g < HumanRig.CheerCount; g++) { int k = g; yield return Play("cheer" + k, 2.7f, 18, 165, t => Vector2.zero, t => { r.mood = Mood.Happy; r.gesture = HumanRig.Cheers + k; }); }
             foreach (var (m, g) in new[] { (Mood.Happy, 0), (Mood.Happy, 1), (Mood.Happy, 2), (Mood.Sad, 0), (Mood.Sad, 1), (Mood.Idle, 0), (Mood.Idle, 1), (Mood.Idle, 2) }) yield return Play($"{m}{g}", 1.8f, 9, 160, t => Vector2.zero, t => { r.mood = m; r.gesture = g; });
             bool hop = false; yield return Play("split", 0.7f, 3, 160, t => Vector2.zero, t => { r.gesture = 0; if (!hop && t > 0.05f) { hop = true; r.SplitStep(); } });
