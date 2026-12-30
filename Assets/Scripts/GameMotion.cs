@@ -115,8 +115,29 @@ namespace Pickle
             System.IO.File.WriteAllText("Logs/film.csv", sb.ToString());
         }
 
+        /// Quay cảnh trong trận thật: người bị đập (hit = Smash) hoặc người đuổi bóng lốp (hit = Lob), từ lúc đối thủ sắp đánh.
+        IEnumerator Scene(Action<string> snap, Shot hit, int rows, bool dead = false)
+        {
+            UnityEngine.Random.InitState(5); watch = true; court = 2; tod = 1; Time.captureDeltaTime = 1 / 60f; Application.targetFrameRate = -1; QualitySettings.vSyncCount = 0; string tag = dead ? "beaten" : hit == Shot.Lob ? "lobbed" : "smashed"; int gap = hit == Shot.Lob ? 16 : 7, long_ = gap * 12;
+            for (int row = 0, seed = 5; row < rows && seed < 40; seed++)
+            {
+                NewMatch(dead, seed); Go("play"); hud.canvas.enabled = false; float t = 0; int who = -1, n = 0;
+                while (row < rows && t < 100 && sim.phase != Phase.MatchOver)
+                {
+                    yield return null; t += Time.deltaTime;
+                    if (who < 0) { foreach (var a in sim.agents) if (a.swinging && a.shot == hit && a.contactIn < 0.10f && a.team == row % 2 && sim.phase == Phase.Rally && sim.rules.hitCount > 2) who = -2 - a.team; if (who == -1) continue; n = 0; }
+                    if (who < -1) { n++; if (sim.rules.lastTeam != -2 - who || sim.responder < 0 || dead && !sim.beaten) { if (n > 20) who = -1; continue; } who = sim.responder; if (dead) for (int k = 0; k < 4; k++) if (stabIn[k] > 0) who = k; n = 0; }
+                    var p = rigs[who].pos; if (n % gap == 0) { var at = new Vector3(p.x, 0.85f, p.y); cam.fieldOfView = 36; cam.transform.position = at + Quaternion.Euler(0, who < 2 ? 40 : 145, 0) * new Vector3(0, 1.1f, -5.2f); cam.transform.LookAt(at); snap($"{tag}{row:00}_{n / gap:00}"); }
+                    if (++n >= long_) { who = -1; row++; }
+                }
+            }
+        }
+
         IEnumerator Motion(Action<string> snap)
         {
+            if (Environment.GetEnvironmentVariable("MOTION") == "smashed") { yield return Scene(snap, Shot.Smash, 8); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "beaten") { yield return Scene(snap, Shot.Smash, 6, true); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "lobbed") { yield return Scene(snap, Shot.Lob, 6); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "gear") { yield return Gears(); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "look") { yield return Looks(snap); yield break; }
@@ -137,6 +158,7 @@ namespace Pickle
             IEnumerator Play(string name, float secs, int every, float camYaw, Func<float, Vector2> vel, Action<float> each, float skip = 0)
             {
                 if (!string.IsNullOrEmpty(only) && Array.IndexOf(only.Split(','), name) < 0) { id++; yield break; }
+                if (float.TryParse(Environment.GetEnvironmentVariable("CAMYAW"), out float turnCam)) camYaw = turnCam;
                 r.pos = new Vector2(0, -5); r.vel = Vector2.zero; r.yaw = 0; r.mood = Mood.Ready; r.stride = r.arms = 0; r.holdBall = false; r.inHand = null; r.carry = 0; r.CancelSwing(); r.lookAt = new Vector3(0, 1, 6); r.Diving = r.Volley = false; r.Teleport(); for (int f = 0; f < 50; f++) r.Tick(1 / 60f);
                 int n = 0, steps = 0, frames = Mathf.RoundToInt(secs * 60); float skid = 0, pop = 0, gap = 0; int[] j = { HB.ThL, HB.ShL, HB.ThR, HB.ShR, HB.UaL, HB.FaL, HB.UaR, HB.FaR, HB.Chest }; var last = new Quaternion[j.Length]; var foot = new Vector3[2]; var down = new bool[2]; int popAt = 0; float popT = 0;
                 for (int f = 0; f < frames; f++)

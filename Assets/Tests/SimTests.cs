@@ -477,6 +477,27 @@ namespace Pickle.Tests
             Debug.Log($"[STATS] idle human: mate hits={mate}"); Assert.Greater(mate, 25);
         }
 
+        /// Có những quả lốp sâu cuối sân không đập được: phải quay lại đuổi, chờ nảy rồi trả; và vẫn còn quả lốp ngắn để đập.
+        [Test] public void DeepLobsForceARunBack([Values(false, true)] bool show)
+        {
+            int lobs = 0, smashed = 0, back = 0, dead = 0, smashes = 0, beat = 0, saved = 0, hits = 0, rallies = 0; float far = 0; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, 24, seed =>
+            {
+                Shot last = Shot.Serve; bool open = false; MatchSim m = null; m = new MatchSim(11, Level.Normal, false, seed, null, show); m.onEvent = e =>
+                {
+                    lock (gate)
+                    {
+                        if (e.kind == EvKind.Fault) { rallies++; if (open && last == Shot.Lob) dead++; open = false; }
+                        if (e.kind != EvKind.Hit) return; hits++; if (open && last == Shot.Smash) saved++; if (open && last == Shot.Lob) { if (e.shot == Shot.Smash) smashed++; else if (Mathf.Abs(e.pos.z) > 6.3f) { back++; far = Mathf.Max(far, Mathf.Abs(e.pos.z)); } }
+                        last = e.shot; open = m.rules.hitCount > 1; if (last == Shot.Lob) lobs++; if (last == Shot.Smash) smashes++;
+                    }
+                };
+                for (int i = 0; i < 120 * 900 && m.phase != Phase.MatchOver; i++) { bool b = m.beaten; m.Step(HumanInput.None); if (m.beaten && !b) lock (gate) beat++; }
+            });
+            Debug.Log($"[STATS] show={show}: {rallies} pha, {hits / (float)rallies:0.0} cú/pha, lốp {lobs}: đập {smashed}, chạy về trả {back} (xa nhất {far:0.0}), chết {dead}; đập {smashes}: đỡ được {saved}, bó tay {beat}");
+            Assert.Greater(back, lobs * 0.25f); Assert.Greater(smashed, lobs * 0.08f); Assert.Less(dead, lobs * 0.45f);
+        }
+
         [Test] public void ServesUseManyStyles()
         {
             var seen = new int[4]; var top = new float[4]; int style = 0, faults = 0; bool fly = false; int repeat = 0, last = -1, bad = 0, n = 0;
@@ -527,7 +548,7 @@ namespace Pickle.Tests
         [Test] public void KitchenRuleIsAlwaysEnforced([Values(Level.Easy, Level.Normal, Level.Pro)] Level lv, [Values(false, true)] bool rushNet)
         {
             int volleys = 0, bad = 0, missed = 0, ai = 0, momentum = 0, kitchenBounce = 0, humanFaults = 0; float jump = 0; var gate = new object();
-            System.Threading.Tasks.Parallel.For(0, 10, seed =>
+            System.Threading.Tasks.Parallel.For(0, 20, seed =>
             {
                 MatchSim m = null; bool bounced = false, expect = false; int who = -1; float after = 0;
                 m = new MatchSim(7, lv, true, 900 + seed) { onEvent = e => { lock (gate) {

@@ -33,6 +33,8 @@ namespace Pickle
         /// Chỉ hướng hết cỡ thì bóng nhắm cách giữa sân bao xa (mép sân là 3.05 m).
         public static float AimWide = 2.5f;
         /// Bạn nhắm hướng thì bóng lệch ngang ít lại còn chừng này phần, và cánh tự chọn cách giữa sân bao xa.
+        /// Lốp qua đầu: phải lùi quá chừng này mét thì không đập được. Tỉ lệ máy lốp khi hai đối thủ đứng sát lưới. Trễ quá bao nhiêu giây thì coi như bị đập chết.
+        public const float LobOver = 1.6f, LobOften = 0.14f, Beaten = 0.30f;
         public static float AimSteady = 0.5f, WingWide = 1.9f;
         /// Đối thủ phải chạy ngang xa để đỡ cú của bạn thì đánh trả kém đi bao nhiêu (0 = không ảnh hưởng).
         public static float PullGain = 3f;

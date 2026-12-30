@@ -336,8 +336,8 @@ namespace Pickle
             var r = agents[responder];
             if (!r.human && !r.swinging && thinkIn <= 0)
             {
-                Plan(r);
-                if (!planLeave) TryStartAiSwing(r);
+                Plan(r); if (lastShot == Shot.Smash && !drill && plan.shortage > GameConfig.Beaten) beaten = true;
+                if (!planLeave && !beaten) TryStartAiSwing(r);
             }
             else if (r.human) Plan(r);
             PositionTeams();
@@ -446,7 +446,7 @@ namespace Pickle
                 if (s.bounces > 1) break;
                 if (!Hittable(s, a.team) || s.pos.y < 0.16f || s.pos.y > MaxY) continue;
                 // trợ lực: đang trong bếp thì chờ bóng nảy, tránh lỗi oan (trừ mức Pro)
-                if (s.bounces == 0 && level != Level.Pro && !CanVolley(a, i * Dt)) continue;
+                if (s.bounces == 0 && level != Level.Pro && !CanVolley(a, i * Dt)) continue; if (OverHead(a, s)) continue;
                 var feet = a.pos + Vector2.ClampMagnitude(a.vel, 3f) * Mathf.Min(i * Dt, 0.25f);
                 float d = (new Vector2(s.pos.x, s.pos.z) - feet).magnitude;
                 if (d > reach) continue;
@@ -473,7 +473,11 @@ namespace Pickle
         }
 
         /// Người chơi được nới tầm: thấp hơn và sâu hơn một chút vẫn đập được.
-        static bool CanSmash(Agent a, BallSample s) => s.pos.y >= (a.human ? 1.28f : SmashY) && s.pos.y <= MaxY && Mathf.Abs(s.pos.z) < (a.human ? 6.6f : 5.6f);
+        bool CanSmash(Agent a, BallSample s) => !OverHead(a, s) && s.pos.y >= (a.human ? 1.28f : SmashY) && s.pos.y <= MaxY && Mathf.Abs(s.pos.z) < (a.human ? 6.6f : 5.6f);
+        /// Lốp sâu qua đầu: từ chỗ đứng lúc đối thủ đánh phải lùi quá xa thì không kịp ra sau bóng mà đập, đành quay lưng chạy về chờ bóng nảy.
+        bool OverHead(Agent a, BallSample s) => lastShot == Shot.Lob && !drill && s.bounces == 0 && Mathf.Abs(s.pos.z) - Mathf.Abs(a.from.y) > GameConfig.LobOver;
+        /// Bị đập quá tầm: không đuổi theo vô vọng, chỉ với vợt theo bóng (hình ảnh lo phần với).
+        public bool beaten; public int PathAt => idx;
         /// Bóng đang tới đủ cao để bạn đập: giao diện bật sáng nút Mạnh.
         public bool SmashChance => SmashFor(0);
         public bool SmashFor(int id) => phase == Phase.Rally && responder == id && agents[id].human && !agents[id].swinging && plannedFor == id && !planLeave && plan.i >= 0 && plan.shortage <= 0.05f && idx + plan.i < path.Count && CanSmash(agents[id], path[idx + plan.i]);
@@ -483,11 +487,11 @@ namespace Pickle
 
         struct Option { public int i; public Vector2 stand; public float shortage, cost; }
 
-        Option BestIntercept(Agent a)
+        Option BestIntercept(Agent a, int first = 6)
         {
             var best = new Option { i = -1, cost = float.MaxValue, shortage = 9f };
             float s = Court.SideSign(a.team), rx = Court.RightX(a.team);
-            for (int i = 6; idx + i < path.Count; i += 4)
+            for (int i = first; idx + i < path.Count; i += 4)
             {
                 var b = path[idx + i];
                 if (b.bounces > 1) break;
@@ -498,14 +502,14 @@ namespace Pickle
                 var stand = new Vector2(b.pos.x - rx * off, b.pos.z + s * 0.38f);
                 bool volley = b.bounces == 0;
                 if (volley && Mathf.Abs(stand.y) < Court.VolleyLine) stand.y = s * Court.VolleyLine;
-                if (volley && !CanVolley(a, t)) continue;
+                if (volley && !CanVolley(a, t) || OverHead(a, b)) continue;
                 if (Mathf.Abs(stand.y) < 0.45f) stand.y = s * 0.45f;
                 float gap = (new Vector2(b.pos.x, b.pos.z) - stand).magnitude;
                 if (gap > ReachOf(a)) continue;
                 float dist = Mathf.Max(0, (stand - a.pos).magnitude - (ReachOf(a) - gap) * 0.45f);
                 float shortage = Mathf.Max(0, dist / a.maxSpeed + 0.12f + Mathf.Max(0, a.down) - t);
                 float ideal = volley ? 1.25f : 0.8f;
-                float cost = shortage * 12f + Mathf.Abs(b.pos.y - ideal) * 0.55f + t * 0.35f + dist * 0.06f;
+                float cost = shortage * 12f + Mathf.Abs(b.pos.y - ideal) * 0.55f + t * 0.35f + dist * 0.06f + (lastShot == Shot.Lob && !drill && !volley && b.vel.y > 0 ? 0.9f : 0);   // bóng lốp nảy cao: chờ rơi xuống ngang hông mới đánh
                 // kịp tới thì ưu tiên đập bóng cao thay vì chờ bóng rơi xuống
                 if (a.eager && shortage <= 0 && CanSmash(a, b)) cost = Mathf.Abs(b.pos.y - 2.15f) * 0.5f + t * 0.35f + dist * 0.06f - 1.1f;
                 if (cost < best.cost) best = new Option { i = i, stand = stand, cost = cost, shortage = shortage };
@@ -535,6 +539,11 @@ namespace Pickle
             float depth = Mathf.Abs(b.pos.z), y = b.pos.y, r = R;
             power = 0.35f + R * 0.35f;
             if (CanSmash(a, b) && rules.hitCount > 2) { shot = Shot.Smash; power = 0.65f + R * 0.35f; return; }
+            if (rules.hitCount > 2)
+            {   // bị đẩy ra sau vạch cuối sân thì hay lốp trả để có giờ về; hai đối thủ đứng sát lưới thì thỉnh thoảng lốp qua đầu
+                int o = (1 - a.team) * 2; bool up = Mathf.Abs(agents[o].pos.y) < 3.7f && (singles || Mathf.Abs(agents[o + 1].pos.y) < 3.7f); float l = R;
+                if (depth > 6.9f && l < 0.45f || up && y < 1.1f && l < GameConfig.LobOften) { shot = Shot.Lob; power = 0.45f + R * 0.5f; return; }
+            }
             if (showcase && rules.hitCount > 2) { shot = y > 0.95f && depth < 3.6f ? (r < 0.78f ? Shot.Drive : Shot.Soft) : r < 0.40f ? Shot.Drive : r < 0.84f ? Shot.Soft : Shot.Lob; return; }
             if (rules.hitCount == 1) { shot = r < 0.8f ? Shot.Drive : Shot.Lob; return; }
             if (rules.hitCount == 2) { shot = r < 0.55f ? Shot.Soft : Shot.Drive; return; }
@@ -685,9 +694,11 @@ namespace Pickle
             }
             var r = agents[responder];
             plannedFor = -1; coverIn = 0.1f; foreach (var g in agents) { g.from = g.pos; g.eager = R < Eager(g); }
+
             thinkIn = Mate(r) ? 0.17f : level == Level.Easy ? 0.28f : level == Level.Normal ? 0.18f : 0.11f;
             if (shot == Shot.Smash) thinkIn += 0.05f;
             thinkIn = thinkIn * r.skill.react + late;
+            beaten = false; if (shot == Shot.Smash && !drill && landingIn) { var way = BestIntercept(r, r.human ? 6 : Mathf.Max(6, Mathf.CeilToInt(thinkIn / Dt))); beaten = way.i < 0 || way.shortage > GameConfig.Beaten; }   // tính cả nhịp phản xạ
             // bóng rõ ràng ra ngoài thì để yên
             float over = hasLanding ? Mathf.Max(Mathf.Abs(landing.x) - Court.HalfW, Mathf.Max(Mathf.Abs(landing.z) - Court.HalfL, Seven ? -landing.x : -9)) : 0;
             float judge = Mathf.Lerp(0.25f + Sloppy(r) * 0.8f, 0.08f, r.skill.edge);
@@ -707,7 +718,7 @@ namespace Pickle
         {
             foreach (var a in squad)
             {
-                if (a.id == responder && plannedFor == a.id && !planLeave) { a.home = planStand; continue; }
+                if (a.id == responder && plannedFor == a.id && !planLeave) { a.home = beaten ? a.pos : planStand; continue; }
                 float s = Court.SideSign(a.team);
                 if (singles)
                 {
