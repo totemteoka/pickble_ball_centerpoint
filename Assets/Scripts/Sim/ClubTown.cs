@@ -71,7 +71,12 @@ namespace Pickle
 
         // ---------- Học trò ----------
         public const int KidLevel = 11, PerDay = 3, Course = 9, KidTop = 20; public static readonly string[] Medal = { "Bronze medal", "Silver medal", "Gold medal" }; static readonly int[] KidPrize = { 50, 90, 150 };
-        public class Kid { public int name, love; public int[] skill = new int[4]; public int done; public int Sum => skill.Sum(); }
+        public class Kid { public int name, love; public int[] skill = new int[4]; public int done; public int Sum => skill.Sum();
+            /// Sức của học trò trong trận thật: môn nào tập nhiều thì chạy, đánh, đặt bóng hay với bóng tốt lên thấy rõ.
+            public Skill Play => new Skill { speed = 0.90f + 0.013f * skill[0], pace = 0.92f + 0.011f * skill[1], sloppy = 1.25f - 0.026f * skill[2], reach = 0.008f * skill[3] };
+        }
+        /// Hai học trò của câu lạc bộ khác trong trận tốt nghiệp, đã tập đủ khoá như học trò của bạn.
+        public Kid[] Rivals() { var rng = new Random(grads * 17 + 3); return Enumerable.Range(0, Persona.Names.Length).Where(n => kid == null || n != kid.name).OrderBy(_ => rng.Next()).Take(2).Select(n => new Kid { name = n, skill = new[] { 8, 8, 8, 8 } }).ToArray(); }
         public Kid kid; public int kidDay, kidUsed, grads, golds;   // kidDay: ngày thật của buổi tập gần nhất
         public bool KidOpen(Progress p) => p.Level >= KidLevel && lv[4] > 0;
         public Kid[] Kids() { var rng = new Random(grads * 31 + 11); var n = Enumerable.Range(0, Persona.Names.Length).OrderBy(_ => rng.Next()).ToArray(); var l = Enumerable.Range(0, 4).OrderBy(_ => rng.Next()).ToArray(); return Enumerable.Range(0, 3).Select(i => new Kid { name = n[i], love = l[i] }).ToArray(); }
@@ -84,7 +89,8 @@ namespace Pickle
         }
         /// Tập đều cả bốn môn thì điểm cao hơn hẳn dồn vào một môn.
         public int KidScore => kid == null ? 0 : kid.Sum + 3 * kid.skill.Min() + lv[4];
-        public int Graduate(Progress p, out int medal) { medal = -1; if (kid == null || kid.done < Course) return 0; medal = KidScore >= 46 ? 2 : KidScore >= 39 ? 1 : 0; kid = null; grads++; if (medal == 2) golds++; int c = KidPrize[medal]; p.coins += c; rating = Math.Min(100, rating + 1 + medal); return c; }
+        /// Thắng trận tốt nghiệp thì được cộng thêm điểm, nhưng tập đều vẫn quan trọng nhất.
+        public int Graduate(Progress p, bool won, out int medal) { medal = -1; if (kid == null || kid.done < Course) return 0; int score = KidScore + (won ? 5 : 0); medal = score >= 49 ? 2 : score >= 42 ? 1 : 0; kid = null; grads++; if (medal == 2) golds++; int c = KidPrize[medal]; p.coins += c; rating = Math.Min(100, rating + 1 + medal); return c; }
 
         /// Có việc làm được ngay ở thẻ này không: 0 khách quen, 1 hoạt động, 2 tài trợ, 3 học trò.
         public bool TownHot(int tab, Progress p, int today) => tab == 0 ? Enumerable.Range(0, Crew.Size).Any(BondReady) : tab == 1 ? Enumerable.Range(0, Funs.Length).Any(i => funs == 0 && CanHost(i, p)) : tab == 2 ? p.Level >= DealLevel && (deal == null || DealReady(p)) : KidOpen(p) && (kid == null || KidLeft(today) > 0);

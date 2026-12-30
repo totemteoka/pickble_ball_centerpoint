@@ -210,7 +210,7 @@ namespace Pickle.View
     {
         public enum Act { Stand, Walk, Play, Sit, Cheer, Angry, Wave }
         public struct Pose { public Vector3 at; public float yaw, speed, swing; public Act act; }
-        class Slot { public int id = -1; public bool used, girl, cap; public Pose p; public float phase; }
+        public const int PupilId = 8700; class Slot { public int id = -1; public bool used, girl, cap; public Pose p; public float phase; }
         const float Big = 1.28f; const int Torso = 0, Head = 1, ArmL = 2, ArmR = 3, LegL = 4, LegR = 5, Bat = 6, Tail = 7, Skirt = 8, Cap = 9, Parts = 10;
         static Vector3[] tv, tn; static int[] tt, tp; static byte[] ts; Slot[] slots; Vector3[] v, n; Color32[] col; Mesh mesh; readonly Vector3[] pos = new Vector3[Parts]; readonly Quaternion[] rot = new Quaternion[Parts]; bool paint;
 
@@ -249,7 +249,7 @@ namespace Pickle.View
         static readonly int[] Skin = { 0xF0C49E, 0xE3AE85, 0xC98A5E, 0x9A6440, 0xF5D2B3 }, Hair = { 0x2A1C16, 0x15120F, 0x5A3820, 0xB98A4A, 0x3A2A22 }, Shirt = { 0xE5484D, 0x2F9BE0, 0xF7B82C, 0xF4F1E8, 0x45B36B, 0xE77FA0, 0x7A4A8C, 0xE8864A, 0x1F8A84, 0x33475E }, Pants = { 0x24262C, 0xF4F1E8, 0x2B4A78, 0x7C8590, 0x3A2F4A }, Shoe = { 0xF4F1E8, 0xE5484D, 0x2F9BE0, 0x24262C };
         void Dress(Slot s, int id)
         {
-            var r = new System.Random(id * 7919 + 13); s.girl = r.Next(2) == 0; if (id >= ClubLife.RegularId && id < ClubLife.RegularId + Crew.Size) s.girl = id % 2 == 1; s.cap = r.Next(3) == 0; Color32 P(int[] a) => MeshKit.Hex(a[r.Next(a.Length)]); bool staff = id > 9000;
+            var r = new System.Random(id * 7919 + 13); s.girl = r.Next(2) == 0; if (id >= ClubLife.RegularId && id < ClubLife.RegularId + Crew.Size) s.girl = id % 2 == 1; if (id >= PupilId && id < PupilId + 20) s.girl = (id - PupilId) % 2 == 0; s.cap = r.Next(3) == 0; Color32 P(int[] a) => MeshKit.Hex(a[r.Next(a.Length)]); bool staff = id > 9000;
             var c = new[] { P(Skin), P(Hair), staff ? MeshKit.Hex(coat) : P(Shirt), P(Pants), P(Shoe), staff ? MeshKit.Hex(trim) : P(Shirt), MeshKit.Hex(0x1C1512) }; if (staff) s.cap = true; int o = System.Array.IndexOf(slots, s) * ts.Length; for (int i = 0; i < ts.Length; i++) col[o + i] = c[ts[i]]; paint = true;
         }
 

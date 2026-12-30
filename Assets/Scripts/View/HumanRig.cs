@@ -54,6 +54,15 @@ namespace Pickle.View
         }
 
         public void Teleport() { init = false; }
+        GameObject medal;
+        /// Đeo huy chương lên cổ: 0 đồng, 1 bạc, 2 vàng.
+        public void Medal(int m)
+        {
+            if (medal) return; var k = new MeshKit(); float z = fem > 0.5f ? 0.125f : 0.138f; var o = HumanBuilder.Bind[HumanBuilder.Chest]; Vector3 V(float x, float y, float q) => new Vector3(x, y, q) - o;
+            for (int s = -1; s <= 1; s += 2) { k.color = MeshKit.Hex(s < 0 ? 0x2F6FC0 : 0xE5484D); k.Tube(new[] { V(0, 1.488f, -0.080f), V(0.064f * s, 1.482f, -0.042f), V(0.082f * s, 1.458f, 0.022f), V(0.064f * s, 1.415f, z - 0.034f), V(0.034f * s, 1.350f, z - 0.004f), V(0, 1.268f, z + 0.006f) }, _ => 0.0085f, 6); }
+            var c = MeshKit.Hex(new[] { 0xC57A3E, 0xD5DCE4, 0xFFC93A }[m]); k.color = c; k.Ellipsoid(V(0, 1.225f, z + 0.010f), new Vector3(0.052f, 0.052f, 0.010f), 22, 10); k.color = Color32.Lerp(c, new Color32(255, 255, 255, 255), 0.45f); k.Ellipsoid(V(0, 1.225f, z + 0.017f), new Vector3(0.032f, 0.032f, 0.007f), 5, 6);
+            medal = k.Spawn("medal", Mats.Surf("medal", 0.62f, 0.25f, 0), b[HumanBuilder.Chest]);
+        }
 
         public void BeginSwing(Shot s, bool backhand, Vector3 at, float inSeconds)
         { swinging = true; stab = false; lost = 9; punch = (Volley || block) && s != Shot.Smash && s != Shot.Serve; diveOn = Diving; shot = s; back = backhand; contact = at; swingT = 0; swingTotal = Mathf.Max(0.05f, inSeconds); post = 9; splitT = 9; sH = hand; sD = pdir; sF = pface; sL = lhand; sTw = twist; sHip = hipTwist; }

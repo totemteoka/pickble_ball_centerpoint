@@ -53,6 +53,7 @@ namespace Pickle.View
         // bộ riêng của từng người, theo thứ tự GameConfig.Roster
         static readonly int[] Signature = { 9, 1, 0, 3, 4, 5, 6, 7 };
 
+        public const int Pupil = 120;
         /// Khách của câu lạc bộ: số lẻ là nữ, vóc dáng và tóc khác nhau.
         static Look GuestBody(int i)
         {
@@ -65,7 +66,7 @@ namespace Pickle.View
 
         static Look Body(int who)
         {
-            if (who >= 100) return GuestBody(who - 100);
+            if (who >= 100) { var g = GuestBody(who - 100); if (who > Pupil) { g.height *= 0.90f; g.bulk *= 0.93f; } return g; }   // học trò nhỏ người hơn
             switch (who)
             {
                 case 0: return new Look { skin = 0xCF9670, hair = 0x14100E, hat = Hat.Band, height = 1.03f, bulk = 1.05f };

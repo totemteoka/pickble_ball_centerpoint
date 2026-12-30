@@ -874,3 +874,5 @@ Good partner|Mitra baik
 Big business|Bisnis besar
 Earn {0} coins|Raih {0} koin
 1 day|1 hari
+{0} is on your side today!|{0} setim denganmu hari ini!
+Play the final side by side. A win helps the medal!|Main di final bersama. Menang membantu medalinya!

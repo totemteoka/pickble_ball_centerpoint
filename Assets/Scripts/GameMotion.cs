@@ -153,7 +153,7 @@ namespace Pickle
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true;
             cam.enabled = false; int me = Mathf.Max(0, Array.FindIndex(rigs, x => x.fem > 0.5f == girl)); for (int i = 0; i < 4; i++) rigs[i].gameObject.SetActive(i == me); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
             void Dump(string f, float[] d) { var b = new byte[d.Length * 4]; Buffer.BlockCopy(d, 0, b, 0, b.Length); System.IO.File.WriteAllBytes("Logs/" + f, b); }
-            if (Environment.GetEnvironmentVariable("MOTION") == "sound") { var tune = new float[Music.Length * 2]; foreach (var _ in Music.Render(tune)) { } Dump("music.raw", tune); Dump("clap.raw", Sfx.Applause(7, 1.7f)); Dump("ovation.raw", Sfx.Applause(16, 3.6f)); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "sound") { var tune = new float[Music.Length * 2]; foreach (var _ in Music.Render(tune)) { } Dump("music.raw", tune); for (int s = 0; s < 2; s++) { var band = new float[Bands.Length(s) * 2]; foreach (var _ in Bands.Render(s, band)) { } Dump("band" + s + ".raw", band); } Dump("clap.raw", Sfx.Applause(7, 1.7f)); Dump("ovation.raw", Sfx.Applause(16, 3.6f)); yield break; }
             var r = rigs[me]; int id = 0; string only = Environment.GetEnvironmentVariable("MOTION");
             IEnumerator Play(string name, float secs, int every, float camYaw, Func<float, Vector2> vel, Action<float> each, float skip = 0)
             {

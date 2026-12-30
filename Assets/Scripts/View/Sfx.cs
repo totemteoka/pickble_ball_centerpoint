@@ -66,9 +66,43 @@ namespace Pickle.View
             yield return null; yield return null; var d = new float[Music.Length * 2]; var w = System.Diagnostics.Stopwatch.StartNew();
             foreach (var _ in Music.Render(d)) if (w.ElapsedMilliseconds > 3) { yield return null; w.Restart(); }
             music = gameObject.AddComponent<AudioSource>(); music.spatialBlend = 0; music.clip = Stereo("music", d, Music.SR); music.loop = true; music.volume = 0; music.Play();
-            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.5f) { music.volume = MusicLevel * t; yield return null; } music.volume = MusicLevel;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 2.5f) { if (festive >= 0) yield break; music.volume = MusicLevel * t; yield return null; } music.volume = MusicLevel;
         }
-        const float MusicLevel = 0.7f;
+        const float MusicLevel = 0.7f, TuneLevel = 0.42f; AudioSource tune, grill; readonly AudioClip[] song = new AudioClip[2]; AudioClip boom, sizzle; int festive = -1, playing = -1; float cheer;
+        /// Phách của bản nhạc hoạt động đang vang, âm là không có.
+        public float BandBeat => tune && tune.isPlaying && playing >= 0 ? tune.time * Bands.Tempo(playing) / 60 : -1;
+        /// Âm thanh cho hoạt động của câu lạc bộ (số như Club.Funs, -1 là hết): đêm nhạc có ban nhạc, tiệc nướng có tiếng xèo xèo, pháo hoa thì giữ nhạc nền thật khẽ.
+        public void Festive(int fun)
+        {
+            if (fun >= 0 && (cheer -= Time.unscaledDeltaTime) < 0) { cheer = UnityEngine.Random.Range(7f, 12f); if (fun != 1) Clap(fun == 4 ? 0.35f : 0.18f); } if (fun == festive) return; festive = fun; cheer = 9;
+            if (fun == 1) { if (!grill) { grill = gameObject.AddComponent<AudioSource>(); grill.loop = true; grill.volume = 0.20f; grill.clip = sizzle = Sizzle(); } grill.Play(); } else if (grill) grill.Stop();
+            StopCoroutine(nameof(Swap)); StartCoroutine(nameof(Swap));
+        }
+        System.Collections.IEnumerator Swap()
+        {
+            int want = festive < 0 || festive == 5 ? -1 : festive == 4 ? 0 : 1; if (!tune) { tune = gameObject.AddComponent<AudioSource>(); tune.spatialBlend = 0; tune.loop = true; }
+            if (want >= 0 && !song[want])
+            {
+                var d = new float[Bands.Length(want) * 2]; var w = System.Diagnostics.Stopwatch.StartNew(); foreach (var _ in Bands.Render(want, d)) if (w.ElapsedMilliseconds > 5) { yield return null; w.Restart(); } song[want] = Stereo("song" + want, d, Bands.SR);
+            }
+            if (want >= 0 && (playing != want || !tune.isPlaying)) { tune.Stop(); tune.clip = song[want]; tune.volume = 0; tune.time = 0; tune.Play(); playing = want; }
+            float a = music ? music.volume : 0, b = tune.volume, a1 = want >= 0 ? 0 : festive == 5 ? MusicLevel * 0.35f : MusicLevel, b1 = want >= 0 ? TuneLevel : 0;
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime / 0.9f) { if (music) music.volume = Mathf.Lerp(a, a1, t); tune.volume = Mathf.Lerp(b, b1, t); yield return null; }
+            if (music) music.volume = a1; tune.volume = b1; if (want < 0) { tune.Stop(); playing = -1; }
+        }
+        static AudioClip Sizzle()
+        {
+            int n = 3 * SR, x = SR / 4; var q = new System.Random(8); var d = new float[n + x]; float a = 0; for (int i = 0; i < d.Length; i++) { float w = (float)q.NextDouble() * 2 - 1; a += (w - a) * 0.5f; d[i] = (w - a) * 0.16f; }
+            for (int k = 0; k < 260; k++) { int o = q.Next(d.Length - 300); float v = 0.1f + (float)q.NextDouble() * 0.35f; for (int i = 0; i < 160; i++) d[o + i] += v * ((float)q.NextDouble() * 2 - 1) * Mathf.Exp(-i / 28f); }
+            var o2 = new float[n]; for (int i = 0; i < n; i++) o2[i] = Mathf.Clamp(i < x ? Mathf.Lerp(d[n + i], d[i], i / (float)x) : d[i], -1, 1); var c = AudioClip.Create("sizzle", n, 1, SR, false); c.SetData(o2, 0); return c;
+        }
+        /// Pháo hoa nổ: một tiếng ùm trầm từ xa rồi lép bép tắt dần.
+        public void Boom()
+        {
+            if (!boom) { var q = new System.Random(6); float a = 0, b = 0; var pops = new float[SR * 2]; for (int k = 0; k < 150; k++) { int o = (int)((0.35f + q.NextDouble() * q.NextDouble() * 1.3f) * SR); float v = 0.10f * (float)q.NextDouble(); for (int i = 0; i < 90 && o + i < pops.Length; i++) pops[o + i] += v * ((float)q.NextDouble() * 2 - 1) * Mathf.Exp(-i / 16f); }
+                boom = Make("boom", 1.9f, t => { float n = (float)q.NextDouble() * 2 - 1; a += (n - a) * 0.07f; b += (a - b) * 0.10f; return Mathf.Clamp01(t * 200) * (Mathf.Sin(6.28318f * (58 * t - 9 * t * t)) * Mathf.Exp(-t * 6) * 0.75f + (a + b) * 1.5f * Mathf.Exp(-t * 5)) + pops[Mathf.Min(pops.Length - 1, (int)(t * SR))]; }); }
+            crowd.PlayOneShot(boom, UnityEngine.Random.Range(0.35f, 0.55f));
+        }
         AudioClip sea, birds;
         /// Tiếng nền theo sân, rất khẽ dưới nhạc: sóng biển, chim và dế.
         public void Ambient(int venue)

@@ -874,3 +874,5 @@ Good partner|좋은 파트너
 Big business|큰 사업
 Earn {0} coins|코인 {0}개 벌기
 1 day|1일
+{0} is on your side today!|오늘은 {0} 선수와 한 팀!
+Play the final side by side. A win helps the medal!|결승전을 함께 뛰세요. 이기면 메달에 유리해요!

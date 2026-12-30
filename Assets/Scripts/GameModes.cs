@@ -8,10 +8,12 @@ namespace Pickle
     /// Thử thách ngày, mùa giải, đội câu lạc bộ, trang trí sân và hai người chơi chung một máy.
     public partial class Game
     {
-        enum Sp { None, Daily, League, Crew, Duo, First, Fest, Try, Show }
+        enum Sp { None, Daily, League, Crew, Duo, First, Fest, Try, Show, Grad }
         Sp sp; bool duoTeam; Daily daily; RenderTexture[] guestFaces; bool Versus => sp == Sp.Duo && !duoTeam && !demo; bool Both => watch || sp == Sp.Duo;
         /// Mã người từ 100 trở lên là khách của câu lạc bộ.
-        const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Of(c) : Crew.Guests[c - Guest];
+        const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Of(c) : c > Pupil ? new Character(Persona.Names[c - Pupil - 1], 6, 6, 6) : Crew.Guests[c - Guest];
+        /// Mã từ 121 trở lên là học trò: 121 cộng số thứ tự tên.
+        const int Pupil = Wardrobe.Pupil; Club.Kid gradKid; Club.Kid[] gradFoe;
         string NameOf(int seat) => sp == Sp.Duo && !demo && (duoTeam ? seat < 2 : seat == 0 || seat == 2) ? string.Format(Lang.T("Player {0}"), seat == 0 ? 1 : 2) : Lang.T(Who(cast[seat]).name);
         static int DaysLeft => Season.DaysLeft(System.DateTime.Now); int Second => duoTeam ? 1 : 2;
 
@@ -36,6 +38,8 @@ namespace Pickle
                     if (sp == Sp.Duo && duoTeam) { cast = new[] { hud.picks[0], hud.picks[1], 0, 0 }; var o = new System.Collections.Generic.List<int>(); for (int i = 0; i < GameConfig.Roster.Length; i++) if (!hud.picks.Contains(i)) o.Add(i); for (int i = 2; i < 4; i++) { int k = Random.Range(0, o.Count); cast[i] = o[k]; o.RemoveAt(k); } NewMatch(false); Go("play"); return true; }
                     if (sp == Sp.None && !one && hud.need == 2 && teamFor == "league") { youAre = hud.picks[0]; mateOf = hud.picks[1]; PlayerPrefs.SetInt("you", youAre); PlayerPrefs.SetInt("mate", mateOf); return ModeAct("league"); }
                     return false;
+                case "gradplay": { var c = prog.club; if (c.kid == null || c.kid.done < Club.Course) return true; Go("play"); Fresh(Sp.Grad); gradKid = c.kid; gradFoe = c.Rivals(); cast = new[] { youAre, Pupil + 1 + gradKid.name, Pupil + 1 + gradFoe[0].name, Pupil + 1 + gradFoe[1].name }; NewMatch(false); return true; }
+                case "gradout": Leave(); hud.townTab = 3; Act("club"); if (clubOn) Act("town"); return true;
                 case "decor": hud.tryKind = -1; hud.ShowDecor(prog, !hud.Decorating); clubV.Paint(prog.decor); clubV.Show(prog.club, false, prog.club.Annex(prog)); return true;
                 case "decortry": { if (prog.Has(hud.tryKind, hud.tryStyle)) { prog.Paint(hud.tryKind, hud.tryStyle); hud.tryKind = -1; Keep(); } ShowPaint(); return true; }
                 case "decorbuy": if (hud.tryKind >= 0 && prog.Paint(hud.tryKind, hud.tryStyle)) { hud.tryKind = -1; sfx.Chime(); Keep(); } ShowPaint(); return true;
@@ -52,17 +56,17 @@ namespace Pickle
         // ---------- Dựng trận ----------
         Skill SkillOf(int seat, bool isDemo)
         {
-            if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Skill.Of(Who(cast[seat]), one && !isDemo);
+            if (sp == Sp.Grad && !isDemo && seat > 0) return (seat == 1 ? gradKid : gradFoe[seat - 2]).Play; if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Skill.Of(Who(cast[seat]), one && !isDemo);
             var w = prog.crew; int id = cast[seat] - Guest; return Skill.Of(seat < 2 ? w.Of(id) : Crew.At(id, w.FoeLevel));
         }
-        int TargetOf(int usual) => sp == Sp.Show ? 21 : sp == Sp.First || sp == Sp.Try ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
+        int TargetOf(int usual) => sp == Sp.Show ? 21 : sp == Sp.First || sp == Sp.Try ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : sp == Sp.Grad ? 7 : usual;
         Level LevelOf(Level usual) => sp == Sp.First || sp == Sp.Try || sp == Sp.Show ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
-        (int, int) VenueOf() => sp == Sp.Fest ? fest.kind == Fest.NewYear ? (2, 2) : fest.kind == Fest.Tet ? (3, 0) : fest.kind == Fest.Summer ? (0, 0) : (2, 1) : sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : (court, tod);
+        (int, int) VenueOf() => sp == Sp.Fest ? fest.kind == Fest.NewYear ? (2, 2) : fest.kind == Fest.Tet ? (3, 0) : fest.kind == Fest.Summer ? (0, 0) : (2, 1) : sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : sp == Sp.Grad ? (3, 0) : (court, tod);
         void BeginMode(bool isDemo)
         {
             EndReplay(); wantReplay = false; tapeN = 0; hitAt = -1; if (!isDemo && sp == Sp.Daily && daily.a + daily.b > 0) { sim.Begin(daily.a, daily.b, 0); } if (!isDemo && sp == Sp.Duo) { sim.AddSecond(Second); if (Versus) sim.drama = false; } pad[0].btn = pad[1].btn = -1; cam.nearClipPlane = 0.3f;
         }
-        void AfterMode(bool isDemo) { hud.Duo(isDemo || sp != Sp.Duo ? 0 : duoTeam ? 2 : 1); if (!isDemo && sp == Sp.Crew && watch) hud.WatchText("Your team on tour"); youRing2.gameObject.SetActive(!isDemo && sp == Sp.Duo); aimRing2.gameObject.SetActive(false); }
+        void AfterMode(bool isDemo) { hud.Duo(isDemo || sp != Sp.Duo ? 0 : duoTeam ? 2 : 1); if (!isDemo && sp == Sp.Crew && watch) hud.WatchText("Your team on tour"); if (!isDemo && sp == Sp.Grad) hud.Toast(string.Format(Lang.T("{0} is on your side today!"), Lang.T(Persona.Names[gradKid.name])), 3.5f); youRing2.gameObject.SetActive(!isDemo && sp == Sp.Duo); aimRing2.gameObject.SetActive(false); }
 
         // ---------- Hai người chung một máy ----------
         class PadIn { public int btn = -1; public float hold; public Vector2 aim; }
@@ -88,6 +92,16 @@ namespace Pickle
             cam.fieldOfView = fov; cam.nearClipPlane = Mathf.Max(0.3f, d - (asp < 1 ? 5.5f : 8.5f)); cam.transform.SetPositionAndRotation(look - q * Vector3.forward * d + (Vector3)Random.insideUnitCircle * shake * 0.05f, q); return true;
         }
 
+        /// Trận tốt nghiệp: thua cũng không buồn, thầy trò ở lại sân ăn mừng huy chương.
+        bool Proud(Agent a) => sp == Sp.Grad && !demo && a.team == 0 && sim.phase == Phase.MatchOver && sim.phaseTime > 0.35f && sim.rules.Winner != 0;
+        float honor;
+        /// Lúc trao huy chương, máy quay tiến lại gần học trò.
+        void Honor(float dt, ref Vector3 p, ref float py, ref float yw)
+        {
+            bool on = sp == Sp.Grad && !demo && sim.phase == Phase.MatchOver && sim.phaseTime > 0.9f; honor = Mathf.MoveTowards(honor, on ? 1 : 0, on ? dt / 1.1f : 1); if (honor <= 0) return; float k = Mathf.SmoothStep(0, 1, honor), tan = Mathf.Tan(fitFov * 0.5f * Mathf.Deg2Rad); var g = rigs[1].pos; var at = new Vector3(Mathf.Lerp(g.x, rigs[0].pos.x, (rigs[0].pos - g).magnitude < 2.5f ? 0.35f : 0), 1.05f, g.y);
+            var c = at + new Vector3(0, 0.55f, -Mathf.Max(1.45f / tan, 1.15f / (tan * cam.aspect))); var q = Quaternion.LookRotation(at - c).eulerAngles; p = Vector3.Lerp(p, c, k); py = Mathf.LerpAngle(py, q.x, k); yw = Mathf.LerpAngle(yw, q.y, k);
+        }
+
         // ---------- Hết trận ----------
         void FinishMode(bool win)
         {
@@ -106,6 +120,10 @@ namespace Pickle
             if (sp == Sp.First) { prog.coins += pay = 100; hud.After(Lang.T("Well played!"), "Continue", "menu"); }
             else if (sp == Sp.Fest) { prog.coins += pay = win ? 20 : 8; hud.After(null, "Event", "fest", "Play again", "festplay"); hud.Stat2(Lang.T(Festival.Names[(int)fest.kind]), prog.festPts + "/" + Festival.Need[2]); }
             else if (sp == Sp.Crew) { pay = prog.PlayCrew(win); hud.After(null, "Continue", "team", win ? "Next match" : "Play again", watch ? "crewwatch" : "crewplay"); }
+            else if (sp == Sp.Grad)
+            {
+                prog.coins += pay = win ? 20 : 8; pay += prog.club.Graduate(prog, win, out int m); m = Mathf.Max(0, m); rigs[1].Medal(m); sfx.Chime(); hud.After(Lang.T(Club.Medal[m]), "Continue", "gradout"); hud.Stat2(Lang.T("Student"), Lang.T(Persona.Names[gradKid.name]));
+            }
             else if (sp == Sp.Daily) { int mask = daily.Judge(win, b, smashes, sim.longestRally); prog.coins += pay = win ? 20 : 8; bool ok = mask == 3; if (ok) pay += prog.WinDaily(Today); hud.DailyGoals(daily, mask); hud.After(Lang.T(ok ? "Challenge won!" : "Not yet"), ok ? "Continue" : "Play again", ok ? "daily" : "dailyplay"); }
             else
             {

@@ -8,9 +8,9 @@ namespace Pickle.UI
     /// Bảng "Cộng đồng" trên màn quản lý sân: khách quen, hoạt động, tài trợ và học trò.
     public partial class Hud
     {
-        class TownRow { public GameObject o, bar; public Image disc, icon, fill, btn, lok; public Text name, what, act; public Button b; }
-        static readonly string[] TownTabs = { "Regulars", "Events", "Sponsors", "Student" }; static readonly string[] AskText = { "Serve {0} guests", "Earn {0} coins", "Host {0} events", "Win {0} team matches" }, SkillIcon = { "arrow", "flame", "target", "mark_paddle" };
-        BoxFit townFit; GameObject townBox, townFolk, townDot; readonly TownRow[] tr = new TownRow[6]; Text townNote, folkName, folkBio, folkGift; Image folkBtn, folkFill; readonly Image[] ttBtn = new Image[4]; readonly GameObject[] ttDot = new GameObject[4];
+        class TownRow { public RawImage pic; public GameObject o, bar; public Image disc, icon, fill, btn, lok; public Text name, what, act; public Button b; }
+        static readonly string[] TownTabs = { "Regulars", "Events", "Sponsors", "Student" }; static readonly string[] AskText = { "Serve {0} guests", "Earn {0} coins", "Host {0} events", "Win {0} team matches" }, SkillIcon = { "arrow", "flame", "target", "mark_paddle" }; public readonly Texture[] pupilFace = new Texture[Persona.Names.Length];
+        BoxFit townFit; GameObject townBox, townFolk, townDot; readonly TownRow[] tr = new TownRow[6]; GameObject townPicO; RawImage townPic; Text townNote, folkName, folkBio, folkGift; Image folkBtn, folkFill; readonly Image[] ttBtn = new Image[4]; readonly GameObject[] ttDot = new GameObject[4];
         class Folk { public RawImage face; public Text name; public Image line; public Image[] heart; public CanvasGroup g; public GameObject dot, lok; }
         readonly Folk[] folk = new Folk[Crew.Size]; readonly Image[] folkHeart = new Image[Club.Hearts]; public int townTab, folkAt; RectTransform clubHi; static readonly Color Rose = new Color32(238, 92, 120, 255);
         public bool Towning => townBox.activeSelf;
@@ -33,11 +33,12 @@ namespace Pickle.UI
             for (int i = 0; i < 6; i++)
             {
                 int k = i; var w = tr[i] = new TownRow(); var r = R("r" + i, box, Mid, new Vector2(0, 118 - i * 54.5f), new Vector2(346, 51)); w.o = r.gameObject; Img(r, "round", Panel, true); var dc = R("d", r, Mid, new Vector2(-148, 0), Vector2.one * 40); w.disc = Img(dc, "disc", Teal); w.icon = Img(R("i", dc, Mid, Vector2.zero, Vector2.one * 25), "ball", Color.white);
-                w.name = Line(r, "", 18, Color.white, -24, 11, 196, TextAnchor.MiddleLeft); w.what = Line(r, "", 14, Pale, -24, -11, 196, TextAnchor.MiddleLeft); var br = R("bar", r, Mid, new Vector2(-24, -21), new Vector2(196, 4)); Img(br, null, Faint); w.fill = Bar(br, Gold); w.bar = br.gameObject;
+                dc.gameObject.AddComponent<Mask>(); w.pic = R("pic", dc, Mid, Vector2.zero, Vector2.one * 40).gameObject.AddComponent<RawImage>(); w.pic.raycastTarget = false; w.name = Line(r, "", 18, Color.white, -24, 11, 196, TextAnchor.MiddleLeft); w.what = Line(r, "", 14, Pale, -24, -11, 196, TextAnchor.MiddleLeft); var br = R("bar", r, Mid, new Vector2(-24, -21), new Vector2(196, 4)); Img(br, null, Faint); w.fill = Bar(br, Gold); w.bar = br.gameObject;
                 var bt = R("b", r, Mid, new Vector2(126, 0), new Vector2(86, 39)); w.btn = Img(bt, "round", Gold, true); w.act = Tx(bt, "", 17, Ink, Mid, Vector2.zero, new Vector2(78, 30), shadow: false); w.b = bt.gameObject.AddComponent<Button>(); w.b.onClick.AddListener(() => Do("townrow:" + k)); w.lok = Img(R("lock", dc, Mid, Vector2.zero, Vector2.one * 22), "lock", Color.white);
                 Tall(r, i % 2 == 0 ? -117 : 117, 76 - i / 2 * 92, 1, 229, 87); Tall(dc, -88, 14); Tall(w.name, 27, 25, 1, 160, 28); Tall(w.what, 0, -29, 1, 214, 24); Tall(br, 0, -40, 1, 214, 4); Tall(bt, 46, -1, 0.9f, 122, 32);
             }
             townNote = Tx(box, "", 17, Color.white, Mid, new Vector2(0, -126), new Vector2(330, 90), shadow: false); Wrap(townNote, 17); Tall(townNote, 0, -108, 1, 440, 86);
+            var pc = R("pic", box, Mid, new Vector2(-132, -126), Vector2.one * 74); Img(pc, "disc", Teal); pc.gameObject.AddComponent<Mask>(); townPic = R("p", pc, Mid, Vector2.zero, Vector2.one * 74).gameObject.AddComponent<RawImage>(); townPic.raycastTarget = false; townPicO = pc.gameObject; Tall(pc, -176, -108, 1);
             clubHi = R("hi", popLayer, Mid, Vector2.zero, Vector2.one * 54, new Vector2(0.5f, 0)); Img(clubHi, "disc", Rose, true); Img(R("i", clubHi, Mid, new Vector2(0, -1), Vector2.one * 32), "heart", Color.white); clubHi.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("clubhi")); clubHi.gameObject.SetActive(false); townBox.SetActive(false);
         }
         GameObject Dot(RectTransform t) { var d = R("dot", t, new Vector2(1, 1), new Vector2(-6, -5), Vector2.one * 14, Mid); Img(d, "disc", Coral); return d.gameObject; }
@@ -48,8 +49,8 @@ namespace Pickle.UI
         public void ShowTown(Progress p, Texture[] faces, ClubLife life, int today)
         {
             townBox.SetActive(true); var c = p.club; Coins(p.coins); for (int i = 0; i < 4; i++) { ttBtn[i].color = i == townTab ? Teal : Panel; ttDot[i].SetActive(i != townTab && c.TownHot(i, p, today)); }
-            townFolk.SetActive(townTab == 0); townNote.gameObject.SetActive(townTab > 1); foreach (var r in tr) r.o.SetActive(false); if (townTab == 0) ShowFolk(p, faces); else if (townTab == 1) ShowFuns(p, life); else if (townTab == 2) ShowDeals(p); else ShowPupil(p, today);
-            int n = 0; foreach (var r in tr) if (r.o.activeSelf) n++; townNote.rectTransform.anchoredPosition = new Vector2(0, townFit.Up ? 72 - (n + 1) / 2 * 92 : 92 - n * 54.5f);   // ghi chú nằm ngay dưới hàng cuối
+            townFolk.SetActive(townTab == 0); townNote.gameObject.SetActive(townTab > 1); townPicO.SetActive(false); foreach (var r in tr) r.o.SetActive(false); if (townTab == 0) ShowFolk(p, faces); else if (townTab == 1) ShowFuns(p, life); else if (townTab == 2) ShowDeals(p); else ShowPupil(p, today);
+            int n = 0; foreach (var r in tr) if (r.o.activeSelf) n++; townNote.rectTransform.anchoredPosition = new Vector2(townPicO.activeSelf ? 44 : 0, townFit.Up ? 72 - (n + 1) / 2 * 92 : 92 - n * 54.5f); townNote.rectTransform.sizeDelta = new Vector2((townFit.Up ? 440 : 330) - (townPicO.activeSelf ? 92 : 0), 90);   // ghi chú nằm ngay dưới hàng cuối
         }
         void ShowFolk(Progress p, Texture[] faces)
         {
@@ -63,7 +64,7 @@ namespace Pickle.UI
         }
         TownRow Row(int i, string icon, Color disc, string name, string what, string act, bool can, bool shut = false, float bar = -1, Color? done = null)
         {
-            var r = tr[i]; r.o.SetActive(true); r.disc.color = shut ? Off : disc; r.icon.sprite = Sp(icon); r.icon.enabled = !shut; r.lok.enabled = shut; r.name.text = name; r.what.text = what; r.act.text = act; r.btn.color = done ?? (shut ? new Color(0, 0, 0, 0.35f) : can ? Gold : Off); r.act.color = shut || done != null ? Color.white : Ink; r.b.interactable = !shut; r.bar.SetActive(bar >= 0); Level(r.fill, bar); return r;
+            var r = tr[i]; r.o.SetActive(true); r.disc.color = shut ? Off : disc; r.icon.sprite = Sp(icon); r.pic.enabled = false; r.icon.enabled = !shut; r.lok.enabled = shut; r.name.text = name; r.what.text = what; r.act.text = act; r.btn.color = done ?? (shut ? new Color(0, 0, 0, 0.35f) : can ? Gold : Off); r.act.color = shut || done != null ? Color.white : Ink; r.b.interactable = !shut; r.bar.SetActive(bar >= 0); Level(r.fill, bar); return r;
         }
         void ShowFuns(Progress p, ClubLife life)
         {
@@ -80,15 +81,16 @@ namespace Pickle.UI
             if (c.deal != null) { var d = c.deal; var s = Club.Sponsors[d.who]; int now = c.DealNow(p); bool ok = c.DealReady(p); Row(0, s.icon, MeshKit.Hex(s.color), s.name, Asks(d) + "  ·  " + now + " / " + d.need, "+" + d.coins, ok, false, now / (float)d.need); townNote.text = ok ? Lang.T("Goal reached. Collect your pay!") : string.Format(Lang.T("Days left: {0}"), c.DealDays) + "\n" + Lang.T("Their banner hangs on your fence while you work together."); return; }
             var o = c.Offers(); for (int i = 0; i < 3; i++) { var s = Club.Sponsors[o[i].who]; Row(i, s.icon, MeshKit.Hex(s.color), s.name, Asks(o[i]) + "  ·  " + string.Format(Lang.T("{0} days"), o[i].days), "+" + o[i].coins, true); } townNote.text = Lang.T("Choose one sponsor. Reach the goal in time and they pay you.") + "\n" + Lang.T("Sponsor deals done") + ": " + c.deals;
         }
+        void Pic(TownRow r, int name) { var t = pupilFace[name]; if (!t || r.lok.enabled) return; r.pic.texture = t; r.pic.enabled = true; r.icon.enabled = false; }
         void ShowPupil(Progress p, int today)
         {
             var c = p.club; bool shut = !c.KidOpen(p); Color Tint(int i) => i % 2 == 0 ? Teal : Plum; if (c.kid == null)
             {
-                var o = c.Kids(); for (int i = 0; i < 3; i++) Row(i, "user", Tint(i), Lang.T(Persona.Names[o[i].name]), Lang.T("Talent") + ": " + Lang.T(Training.Kinds[o[i].love].name), shut ? string.Format(Lang.T("Level {0}"), Club.KidLevel) : Lang.T("Choose"), true, shut);
+                var o = c.Kids(); for (int i = 0; i < 3; i++) Pic(Row(i, "user", Tint(i), Lang.T(Persona.Names[o[i].name]), Lang.T("Talent") + ": " + Lang.T(Training.Kinds[o[i].love].name), shut ? string.Format(Lang.T("Level {0}"), Club.KidLevel) : Lang.T("Choose"), true, shut), o[i].name);
                 townNote.text = p.Level < Club.KidLevel ? string.Format(Lang.T("Reach level {0} to unlock"), Club.KidLevel) : shut ? Lang.T("Build Coaching first.") : Lang.T("Pick a student and train them three times a day.") + "\n" + Lang.T("Students graduated") + ": " + c.grads; return;
             }
-            var k = c.kid; string who = Lang.T(Persona.Names[k.name]); if (k.done >= Club.Course) { Row(0, "user", Teal, who, Lang.T("Ready for the final match"), Lang.T("Play!"), true, false, 1); townNote.text = Lang.T("All lessons are done. A balanced player gets a better medal."); return; }
-            int left = c.KidLeft(today); for (int i = 0; i < 4; i++) Row(i, SkillIcon[i], Tint(i), Lang.T(Training.Kinds[i].name) + (i == k.love ? "  +" : ""), k.skill[i] + " / " + Club.KidTop, Lang.T("Train"), left > 0, false, k.skill[i] / (float)Club.KidTop);
+            var k = c.kid; string who = Lang.T(Persona.Names[k.name]); if (k.done >= Club.Course) { Pic(Row(0, "user", Teal, who, Lang.T("Ready for the final match"), Lang.T("Play!"), true, false, 1), k.name); townNote.text = Lang.T("All lessons are done. A balanced player gets a better medal.") + "\n" + Lang.T("Play the final side by side. A win helps the medal!"); return; }
+            int left = c.KidLeft(today); for (int i = 0; i < 4; i++) Row(i, SkillIcon[i], Tint(i), Lang.T(Training.Kinds[i].name) + (i == k.love ? "  +" : ""), k.skill[i] + " / " + Club.KidTop, Lang.T("Train"), left > 0, false, k.skill[i] / (float)Club.KidTop); townPic.texture = pupilFace[k.name]; townPicO.SetActive(townPic.texture);
             townNote.text = who + "  ·  " + string.Format(Lang.T("Lesson {0}"), Mathf.Min(k.done + 1, Club.Course) + " / " + Club.Course) + "\n" + (left > 0 ? string.Format(Lang.T("Lessons left today: {0}"), left) : Lang.T("Done for today. Come back tomorrow!"));
         }
         /// Chấm báo ở nút Cộng đồng và trái tim trên đầu khách quen đang đợi.

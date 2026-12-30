@@ -874,3 +874,5 @@ Good partner|Đối tác tốt
 Big business|Làm ăn lớn
 Earn {0} coins|Thu {0} xu
 1 day|1 ngày
+{0} is on your side today!|Hôm nay {0} chung sân với bạn!
+Play the final side by side. A win helps the medal!|Vào trận cuối cùng học trò. Thắng thì huy chương dễ cao hơn!

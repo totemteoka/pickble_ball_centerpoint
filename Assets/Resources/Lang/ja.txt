@@ -874,3 +874,5 @@ Good partner|頼れるパートナー
 Big business|大きな商売
 Earn {0} coins|{0}コインを稼ぐ
 1 day|1日
+{0} is on your side today!|今日は{0}がペアです!
+Play the final side by side. A win helps the medal!|最終試合は一緒に出場。 勝つとメダルに有利!

@@ -874,3 +874,5 @@ Good partner|Guter Partner
 Big business|Großes Geschäft
 Earn {0} coins|{0} Münzen verdienen
 1 day|1 Tag
+{0} is on your side today!|{0} spielt heute mit dir!
+Play the final side by side. A win helps the medal!|Spielt das Finale zusammen. Ein Sieg hilft bei der Medaille!

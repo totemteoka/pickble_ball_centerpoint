@@ -7,7 +7,7 @@ namespace Pickle.View
     /// Hoạt động của câu lạc bộ dựng ngay trong khu sân: dây cờ, bóng bay, lò nướng, lâu đài hơi, bàn tiệc, sân khấu, pháo hoa; cùng biển tài trợ và học trò.
     public partial class ClubView
     {
-        GameObject fest; int festOn = -1; float festT, shell; Transform[] puffs; Material[] lamps; SponsorSign ad; public System.Action bang; public bool pupil, pupilBusy;
+        GameObject fest; int festOn = -1; float festT, shell; Transform[] puffs; Material[] lamps; SponsorSign ad; public System.Action bang; public bool pupil, pupilBusy; public int pupilName; public float beat = -1;   // beat: phách của bản nhạc đang vang, âm là không có nhạc
         const float FX = 11.6f, FZ = -9.2f; static readonly int[] Gay = { 0xE5484D, 0xF7B82C, 0x2F9BE0, 0x45B36B, 0xE77FA0 };
         /// Giờ dùng để tô trời: đêm nhạc và pháo hoa thì trời tối dần, xong lại sáng lên.
         float dusk; public float Sky(ClubLife life, float dt) { float to = life.fun == 5 ? 21 : life.fun == 4 ? 18.4f : 0; dusk = Mathf.MoveTowards(dusk, to > life.hour ? 1 : 0, dt * 0.7f); if (to > 0) duskTo = to; return Mathf.Lerp(life.hour, Mathf.Max(life.hour, duskTo), Mathf.SmoothStep(0, 1, dusk)); } float duskTo = 21;
@@ -66,11 +66,11 @@ namespace Pickle.View
             if (festOn == 1) { for (int i = 0; i < puffs.Length; i++) { float u = Mathf.Repeat(now * 0.45f + i / 9f, 1); puffs[i].localPosition = new Vector3(FX - 3.6f + i % 3 * 2.4f + Mathf.Sin(now + i * 2) * 0.15f + u * 0.7f, 1.3f + u * 2.4f, FZ + 0.1f); puffs[i].localScale = Vector3.one * (0.25f + 1.1f * u) * Mathf.Clamp01((1 - u) * 3); } for (int i = 0; i < 2; i++) Man(9011 + i, FX - 2.4f + i * 2.4f, FZ + 0.35f, 0, 180, MiniCrowd.Act.Wave); }
             if (festOn == 2) for (int i = 0; i < 3; i++) Man(8903 + i, FX - 1.5f + i * 1.5f, FZ - 0.1f, 0.57f + Mathf.Abs(Mathf.Sin(now * 4 + i * 1.3f)) * 0.8f, 180 + 40 * Mathf.Sin(now + i * 2), MiniCrowd.Act.Cheer);
             if (festOn == 3) for (int i = 0; i < 4; i++) Man(8910 + i, FX - 2.4f + i * 1.6f, FZ + 0.95f, 0, 180, MiniCrowd.Act.Cheer);
-            if (festOn == 4) { Man(8921, FX - 0.5f, FZ - 0.35f, 0.54f, 180, MiniCrowd.Act.Wave); Man(9014, FX - 1.6f, FZ + 0.05f, 0.54f + 0.12f * Mathf.Abs(Mathf.Sin(now * 5)), 165, MiniCrowd.Act.Angry); Man(9015, FX + 1.0f, FZ + 0.45f, 0.54f, 180, MiniCrowd.Act.Cheer); for (int i = 0; i < 5; i++) { float p = Mathf.Max(0, Mathf.Sin(now * 6 + i * 1.7f)); var c = Color.HSVToRGB(Mathf.Repeat(now * 0.1f + i * 0.2f, 1), 0.65f, 1) * (0.6f + 3.4f * p); c.a = 1; lamps[i].color = c; } }
+            if (festOn == 4) { float bt = beat >= 0 ? beat : now * 1.9f, hop = Mathf.Abs(Mathf.Sin(bt * Mathf.PI)); Man(8921, FX - 0.5f, FZ - 0.35f, 0.54f + 0.10f * hop, 180, MiniCrowd.Act.Wave); Man(9014, FX - 1.6f, FZ + 0.05f, 0.54f + 0.16f * hop, 165, MiniCrowd.Act.Angry); Man(9015, FX + 1.0f, FZ + 0.45f, 0.54f, 180, MiniCrowd.Act.Cheer); for (int i = 0; i < 5; i++) { float p = (i + (int)bt) % 2 == 0 ? Mathf.Exp(-3.2f * Mathf.Repeat(bt, 1)) : 0; var c = Color.HSVToRGB(Mathf.Repeat((int)bt * 0.13f + i * 0.2f, 1), 0.65f, 1) * (0.6f + 3.4f * p); c.a = 1; lamps[i].color = c; } }
             if (festOn == 5 && life.funLeft > 8 && (shell -= dt) <= 0) { shell = 6.5f; var h = new GameObject("sky"); h.transform.SetParent(transform, false); h.transform.localPosition = new Vector3(0, -1, -33); h.transform.localScale = Vector3.one * 1.7f; Destroy(h, 12); Fireworks.Burst(h.transform, bang, 0.5f, 1.8f); }
         }
         /// Học trò tập cạnh huấn luyện viên; tập xong buổi thì đứng nghỉ.
-        void Pupil(float now) { if (pupil) crowd.Add(8950, new MiniCrowd.Pose { at = new Vector3(15.1f, 0, 9.9f), yaw = pupilBusy ? -20 : 180, act = pupilBusy ? MiniCrowd.Act.Play : MiniCrowd.Act.Stand, swing = Mathf.Repeat(now, 1.6f) }); }
+        void Pupil(float now) { if (pupil) crowd.Add(MiniCrowd.PupilId + pupilName, new MiniCrowd.Pose { at = new Vector3(15.1f, 0, 9.9f), yaw = pupilBusy ? -20 : 180, act = pupilBusy ? MiniCrowd.Act.Play : MiniCrowd.Act.Stand, swing = Mathf.Repeat(now, 1.6f) }); }
         public void Ad(Club c) { if (!ad) ad = SponsorSign.Create(transform); ad.gameObject.SetActive(c.deal != null); if (c.deal != null) ad.Set(Club.Sponsors[c.deal.who]); }
     }
 

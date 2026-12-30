@@ -112,7 +112,7 @@ namespace Pickle
             for (int i = 0; i < 4; i++)
             {
                 if (rigs[i]) { foreach (var m in rigs[i].GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in rigs[i].GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); rigs[i].gameObject.SetActive(false); Destroy(rigs[i].gameObject); }
-                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (air.sky == Sky.Snow) look = Wardrobe.Warm(look, fest.kind); if (sp == Sp.Crew && !demo && i < 2) look = Wardrobe.Uniform(cast[i], Decor.Paint[3][prog.decor[3]], out face, out edge); else if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, Worn, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
+                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (air.sky == Sky.Snow) look = Wardrobe.Warm(look, fest.kind); if ((sp == Sp.Crew && i < 2 || sp == Sp.Grad && i == 1) && !demo) look = Wardrobe.Uniform(cast[i], Decor.Paint[3][prog.decor[3]], out face, out edge); else if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, Worn, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
             }
             string N(int i) => NameOf(i);
             bool solo = one && !demo; for (int i = 0; i < 4; i++) hud.Tags(i, solo && i % 2 == 1 ? null : N(i), i == 0 && !watch); opening = true;
@@ -316,7 +316,7 @@ namespace Pickle
 
         readonly bool[] star = new bool[4];
         /// Điệu ăn mừng: bạn theo món đã chọn, người khác mỗi người một điệu quen.
-        int MoveOf(int i) => i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
+        int MoveOf(int i) => i == 1 && sp == Sp.Grad && !demo ? 3 : i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
         readonly float[] fiveT = new float[2];
         /// Thắng trận: hai đồng đội chạy lại đập tay rồi quay ra khán giả ăn mừng.
         bool Meet(int i, Agent a, HumanRig r, float dt)
@@ -346,14 +346,14 @@ namespace Pickle
                 bool serverIdle = sim.phase == Phase.ServePrep && a == sim.Server; r.holdBall = serverIdle; if (!serverIdle) r.inHand = null; float baseYaw = a.team == 0 ? 0 : 180;
                 r.carry = Mathf.MoveTowards(r.carry, serverIdle && !RaiseBall(a) ? 1 : 0, dt * (serverIdle ? 3.2f : 8f));
                 if (serverIdle) { ServeBall(a, r); if (!a.swinging) r.lookAt = Vector3.Lerp(ballNow, new Vector3(r.pos.x * 0.5f, 1.3f, -r.pos.y), r.dribble >= 0 ? 0 : Mathf.Max(r.carry, 0.35f)); } var d = sim.ballPos - new Vector3(a.pos.x, 0, a.pos.y); float to = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; float off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, to), -34, 34) * 0.7f;
-                if (sim.phase == Phase.PointOver) { off = 0; if (sim.disputing && sim.phaseTime < MatchSim.Verdict + 0.4f) { var q = rigs[sim.speaker[1 - a.team]].pos - r.pos; off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, Mathf.Atan2(q.x, q.y) * Mathf.Rad2Deg), -60, 60); } } bool gone = Meet(i, a, r, dt) || WalkOff(i, a, r, dt); if (!gone) r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
+                if (sim.phase == Phase.PointOver) { off = 0; if (sim.disputing && sim.phaseTime < MatchSim.Verdict + 0.4f) { var q = rigs[sim.speaker[1 - a.team]].pos - r.pos; off = Mathf.Clamp(Mathf.DeltaAngle(baseYaw, Mathf.Atan2(q.x, q.y) * Mathf.Rad2Deg), -60, 60); } } bool proud = Proud(a); bool gone = Meet(i, a, r, dt) || !proud && WalkOff(i, a, r, dt); if (proud && !gone) { off = 180; r.lookAt = new Vector3(r.pos.x, 1.6f, -12); } if (!gone) r.yaw = Mathf.SmoothDampAngle(r.yaw, Facing(i, a, r, baseYaw, off, dt), ref yawV[i], turned[i] ? 0.13f : 0.16f, 620, Mathf.Max(dt, 0.0001f));
                 var foe = sim.agents[(1 - a.team) * 2].swinging ? sim.agents[(1 - a.team) * 2] : sim.agents[(1 - a.team) * 2 + 1]; if (foe.swinging && foe.contactIn < 0.12f) r.SplitStep();
                 r.wary = sim.phase == Phase.Rally && (foe.swinging && foe.shot == Shot.Smash || sim.rules.lastTeam == 1 - a.team && smashBall && !sim.beaten); if (stabIn[i] > 0 && (stabIn[i] -= dt) <= 0 && !a.swinging) r.Stab(stabAt[i], stabFor[i]);
                 r.guard = a.volley && a.swinging && a.outFor > 0 || a.momentum > 0 ? Court.SideSign(a.team) : 0; r.glance = sim.phase == Phase.Rally;
                 bool won = sim.phase == Phase.MatchOver ? sim.drill || sim.rules.Winner == a.team : lastWinner == a.team;
                 r.mood = sim.phase == Phase.PointOver || sim.phase == Phase.MatchOver ? (sim.phaseTime < 0.35f || heldResult != null ? Mood.Ready : won ? (sim.phase == Phase.MatchOver || i % 2 == 0 ? Mood.Happy : Mood.Idle) : (i % 2 == 0 ? Mood.Sad : Mood.Idle)) : Mood.Ready;
                 if (r.mood == Mood.Ready) r.gesture = (sim.rules.score[0] + sim.rules.score[1] * 2 + i) % 3; if (sim.phase == Phase.MatchOver) { r.gesture = won ? (fiveT[a.team] > 0.62f ? 0 : 4) : gone ? 0 : i % 2; if (!won && sim.phaseTime >= 0.35f) r.mood = Mood.Sad; } else if (won && i % 2 == 0 && r.gesture == 0) r.gesture = 1;
-                if (r.mood == Mood.Ready) star[i] = false; else if (won && !sim.disputing) { bool end = sim.phase == Phase.MatchOver && !sim.drill; if (end ? fiveT[a.team] > 0.62f : lastHitter == i && lastFault == "WINNER" && sim.phase == Phase.PointOver) star[i] = true; if (star[i]) { r.mood = Mood.Happy; r.gesture = HumanRig.Cheers + MoveOf(i); } }
+                if (r.mood == Mood.Ready) star[i] = false; else if (won && !sim.disputing) { bool end = sim.phase == Phase.MatchOver && !sim.drill; if (end ? fiveT[a.team] > 0.62f : lastHitter == i && lastFault == "WINNER" && sim.phase == Phase.PointOver) star[i] = true; if (star[i]) { r.mood = Mood.Happy; r.gesture = HumanRig.Cheers + MoveOf(i); } } if (proud) { r.mood = Mood.Happy; r.gesture = i == 1 ? HumanRig.Cheers + MoveOf(1) : 1; }
                 if (sim.disputing && sim.phase == Phase.PointOver && sim.phaseTime > 0.35f && sim.phaseTime < MatchSim.Verdict + 0.4f)
                 {   // nhìn đối phương khi cãi, người ở chỗ bóng rơi thì cúi chỉ xuống sân
                     bool rep = sim.speaker[a.team] == i, at = !rep && a.team != sim.disputeHitter; r.mood = Mood.Argue; r.spot = sim.disputeSpot; r.pointing = at; var foeAt = rigs[sim.speaker[1 - a.team]].pos; r.lookAt = at && Mathf.Repeat(sim.phaseTime, 1.6f) < 1f ? sim.disputeSpot : new Vector3(foeAt.x, 1.5f, foeAt.y);
@@ -396,7 +396,7 @@ namespace Pickle
                 float k = Mathf.SmoothStep(0, 1, closeUp), far = cam.aspect < 1 ? 1.35f : 1; var spot = sim.disputeSpot; float x = Mathf.Clamp(spot.x * 0.45f, -1.4f, 1.4f);
                 var c = new Vector3(x * 0.8f, 3.1f * far, -6.4f * far); var q = Quaternion.LookRotation(new Vector3(x, 1.25f, 0.2f) - c).eulerAngles; p = Vector3.Lerp(p, c, k); py = Mathf.LerpAngle(py, q.x, k); yw = Mathf.LerpAngle(yw, q.y, k);
             }
-            if (aspectFit > 0) cam.fieldOfView = fitFov - shake * 1.6f;
+            Honor(dt, ref p, ref py, ref yw); if (aspectFit > 0) cam.fieldOfView = fitFov - shake * 1.6f;
             cam.transform.SetPositionAndRotation(p + (Vector3)Random.insideUnitCircle * shake * 0.075f, Quaternion.Euler(py, yw, 0));
         }
 

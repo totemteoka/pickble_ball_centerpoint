@@ -211,11 +211,23 @@ namespace Pickle.Tests
             Assert.IsTrue(c.Sign(0, p)); c.day = c.dealEnd; Assert.IsFalse(c.DealLapsed(p)); c.day++; Assert.IsTrue(c.DealLapsed(p)); Assert.IsNull(c.deal);
             float[] mean = new float[2]; var tops = new int[3]; for (int g = 0; g < 60; g++)
             {
-                Assert.AreEqual(3, c.Kids().Select(x => x.name).Distinct().Count()); Assert.IsTrue(c.Adopt(g % 3, p)); int day = 1000 + g * 10; bool even = g % 2 == 0; for (int s = 0; s < Club.Course; s++) { if (s % 3 == 0) { day++; Assert.AreEqual(3, c.KidLeft(day)); } Assert.AreEqual(-1, c.Graduate(p, out int no) == 0 ? no : 9); c.Teach(even ? s % 4 : s % 2, day); if (s % 3 == 2) Assert.AreEqual(0, c.Teach(0, day)); }
-                mean[g % 2] += c.KidScore / 30f; Assert.AreEqual(p.Pack(), Progress.Unpack(p.Pack()).Pack()); Assert.Greater(c.Graduate(p, out int m), 0); if (even) tops[m]++;
+                Assert.AreEqual(3, c.Kids().Select(x => x.name).Distinct().Count()); Assert.IsTrue(c.Adopt(g % 3, p)); int day = 1000 + g * 10; bool even = g % 2 == 0; for (int s = 0; s < Club.Course; s++) { if (s % 3 == 0) { day++; Assert.AreEqual(3, c.KidLeft(day)); } Assert.AreEqual(-1, c.Graduate(p, true, out int no) == 0 ? no : 9); c.Teach(even ? s % 4 : s % 2, day); if (s % 3 == 2) Assert.AreEqual(0, c.Teach(0, day)); }
+                mean[g % 2] += c.KidScore / 30f; Assert.AreEqual(p.Pack(), Progress.Unpack(p.Pack()).Pack()); Assert.Greater(c.Graduate(p, g % 4 < 2, out int m), 0); if (even) tops[m]++;
             }
             Assert.Greater(mean[0], mean[1] + 5); Assert.AreEqual(60, c.grads); Debug.Log($"[STATS] học trò: tập đều {mean[0]:0.0}, dồn {mean[1]:0.0}, huy chương {string.Join("/", tops)}"); foreach (int t in tops) Assert.Greater(t, 0);
             var f2 = p.Pack().Split('|'); f2[15] = string.Join(",", f2[15].Split(',').Take(33)); var old = Progress.Unpack(string.Join("|", f2)); Assert.AreEqual(c.lv, old.club.lv); Assert.AreEqual(c.logo, old.club.logo); Assert.IsNull(old.club.kid); Assert.AreEqual(0, old.club.HeartSum);
+        }
+        /// Học trò tập đủ đánh tốt hơn hẳn học trò chưa tập, và trận tốt nghiệp với bạn cùng lứa vừa sức.
+        [Test] public void PupilFinalIsFair()
+        {
+            int Wins(int lv) { int w = 0; for (int s = 0; s < 40; s++) { var c = new Club { grads = s, kid = new Club.Kid { name = s % 14, done = Club.Course, skill = new[] { lv, lv, lv, lv } } }; var f = c.Rivals(); Assert.IsTrue(f.All(x => x.name != c.kid.name) && f[0].name != f[1].name); var m = new MatchSim(7, Level.Normal, false, 900 + s, new[] { new Skill(), c.kid.Play, f[0].Play, f[1].Play }); for (int i = 0; i < 120 * 60 * 30 && m.phase != Phase.MatchOver; i++) m.Step(HumanInput.None); if (m.rules.score[0] > m.rules.score[1]) w++; } return w; }
+            int raw = Wins(1), good = Wins(9); Debug.Log($"[STATS] tốt nghiệp: chưa tập thắng {raw}/40, tập đủ {good}/40"); Assert.Greater(good, raw + 3); Assert.That(good, Is.InRange(16, 34));
+        }
+        /// Nhạc hoạt động: không vỡ tiếng, đủ to, chỗ nối vòng lặp không bị khựng.
+        [Test] public void BandSongsAreClean([Values(0, 1)] int s)
+        {
+            var d = new float[Pickle.View.Bands.Length(s) * 2]; foreach (var _ in Pickle.View.Bands.Render(s, d)) { } var raw = new byte[d.Length * 4]; System.Buffer.BlockCopy(d, 0, raw, 0, raw.Length); System.IO.File.WriteAllBytes("Logs/band" + s + ".raw", raw); float top = 0, sum = 0, jump = 0; for (int i = 0; i < d.Length; i++) { Assert.IsFalse(float.IsNaN(d[i])); top = Mathf.Max(top, Mathf.Abs(d[i])); sum += d[i] * d[i]; if (i > 1) jump = Mathf.Max(jump, Mathf.Abs(d[i] - d[i - 2])); }
+            Debug.Log($"[STATS] nhạc {s}: {d.Length / 2f / Pickle.View.Bands.SR:0.0}s đỉnh {top:0.00} đều {Mathf.Sqrt(sum / d.Length):0.000}"); Assert.LessOrEqual(top, 0.83f); Assert.Greater(Mathf.Sqrt(sum / d.Length), 0.07f); Assert.Less(Mathf.Abs(d[0] - d[d.Length - 2]), jump);
         }
         /// Mua đất: đúng cấp, có thêm hai sân mỗi lô, sân nào cũng có người đánh; tên và logo lưu lại được.
         [Test] public void ClubLandNameAndLogo([Values(1, 5)] int seed)
