@@ -47,7 +47,7 @@ namespace Pickle.View
             var g = new GameObject(name); g.transform.SetParent(parent, false);
             var r = g.AddComponent<HumanRig>();
             r.smr = HB.Build(look, g.transform, out r.b);
-            r.fem = look.skirt ? 1 : 0;
+            r.fem = look.skirt ? 1 : 0; if (look.skirt) r.smr.quality = SkinQuality.Bone4;
             r.seed = name.GetHashCode() % 97 * 0.37f;
             if (paddleFace >= 0) r.paddle = HB.Paddle(r.b[HB.HaR], paddleFace, paddleEdge, look.art).transform;
             return r;
@@ -242,7 +242,7 @@ namespace Pickle.View
             wl = Clear(wl, b[HB.UaL].position, q, -1);
             Limb(b[HB.UaL], b[HB.FaL], wl, q * Elbow(ref elbL, inv * (wl - b[HB.UaL].position), inv * FallElbow(q * poleL, -1), dt), 0.28f * H, 0.255f * H, false);
             b[HB.HaL].rotation = b[HB.FaL].rotation * Quaternion.Euler(-4 - 24 * fem * (1 - (holdBall ? 1 : 0)), 0, -8 * fem);
-            FallPalm(); Pony(dt); if (fem > 0.5f) SkirtSwing(dt, inv, lv, la, speed); if (aLift != 0) b[0].position += Vector3.up * aLift; if (aSpin != 0) b[0].rotation = Quaternion.AngleAxis(aSpin, Vector3.up) * b[0].rotation; if (inHand) inHand.position = Palm;
+            FallPalm(); Pony(dt); if (fem > 0.5f) { SkirtSwing(dt, inv, lv, la, speed); Drape(dt); } if (aLift != 0) b[0].position += Vector3.up * aLift; if (aSpin != 0) b[0].rotation = Quaternion.AngleAxis(aSpin, Vector3.up) * b[0].rotation; if (inHand) inHand.position = Palm;
         }
 
         /// Đích của tay theo hệ người (x phải, y lên, z trước).
@@ -586,6 +586,40 @@ namespace Pickle.View
             b[HB.Skirt].localRotation = Quaternion.Euler(skA); b[HB.Skirt].localScale = new Vector3(flare, 2 - flare < 0.8f ? 0.8f : 1 - (flare - 1) * 0.5f, flare);
         }
 
+        readonly float[] lift = new float[HB.Panels], need = new float[HB.Panels];
+        /// Vải phủ lên đùi: mỗi mảnh váy mở ra vừa đủ để nằm ngoài cả hai đùi, hết vướng thì rủ xuống; hai đùi cùng gập ra xa hoặc người nằm sấp thì rủ sát vào.
+        void Drape(float dt)
+        {
+            var S = b[HB.Skirt]; Vector3 a0 = S.InverseTransformPoint(b[HB.ThL].position), k0 = S.InverseTransformPoint(b[HB.ShL].position), a1 = S.InverseTransformPoint(b[HB.ThR].position), k1 = S.InverseTransformPoint(b[HB.ShR].position), g = S.InverseTransformDirection(Vector3.down);
+            for (int k = 0; k < HB.Panels; k++)
+            {
+                var u = HB.Around(k); float dl = Vector3.Dot((k0 - a0).normalized, u), dr = Vector3.Dot((k1 - a1).normalized, u); bool l = dl > 0.12f, r = dr > 0.12f;
+                need[k] = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(Mathf.Min(Mathf.Max(dl, dr), Vector3.Dot(g, u)), -1, 0)) * Mathf.Rad2Deg * 0.45f, -15, 0); if (!l && !r) continue;
+                for (float a = 126; a >= 0; a -= 14)
+                {   // dò từ trên xuống để đùi đang ở phía trên mảnh váy vẫn được tính là phải phủ qua
+                    if (!(l && Poke(k, u, a, a0, k0) || r && Poke(k, u, a, a1, k1))) continue;
+                    float lo = a, hi = a + 14; for (int i = 0; i < 4; i++) { float m = (lo + hi) * 0.5f; if (l && Poke(k, u, m, a0, k0) || r && Poke(k, u, m, a1, k1)) lo = m; else hi = m; } need[k] = hi; break;
+                }
+            }
+            for (int k = 0; k < HB.Panels; k++)
+            {
+                float n = Mathf.Max(need[(k + 1) % HB.Panels], need[(k + HB.Panels - 1) % HB.Panels]), w = n > 0 ? Mathf.Max(need[k], 0.55f * n) : need[k]; lift[k] = w > lift[k] ? w : Mathf.Lerp(lift[k], w, 1 - Mathf.Exp(-16 * dt));
+                b[HB.Panel + k].localRotation = Quaternion.LookRotation(HB.Around(k)) * Quaternion.Euler(-lift[k], 0, 0); float up = Mathf.InverseLerp(28, 80, lift[k]);   // co gối cao thì cạp váy cũng bị đùi đội lên
+                b[HB.Panel + k].localPosition = HB.Hinge(k) - HB.Bind[HB.Skirt] + (Vector3.up * 0.050f + HB.Around(k) * 0.020f) * up;
+            }
+        }
+        /// Mảnh váy k mở góc a có chạm đùi (từ hông A tới gối K) không.
+        static bool Poke(int k, Vector3 u, float a, Vector3 A, Vector3 K)
+        {
+            var piv = HB.Hinge(k) - HB.Bind[HB.Skirt]; float s = Mathf.Sin(a * Mathf.Deg2Rad), c = Mathf.Cos(a * Mathf.Deg2Rad), r0 = new Vector2(piv.x, piv.z).magnitude; var ax = K - A; float L2 = Mathf.Max(ax.sqrMagnitude, 1e-5f);
+            for (int j = 0; j < 3; j++)
+            {
+                float y = 0.120f + 0.050f * j, o = new Vector2(u.x * (0.190f + 0.015f * j), u.z * (0.162f + 0.015f * j)).magnitude - r0; var q = piv + u * (o * c + y * s) + Vector3.up * (o * s - y * c);
+                for (int i = -1; i <= 1; i++) { var p = q + new Vector3(-u.z, 0, u.x) * (0.045f * i) - A; float h = Mathf.Clamp01(Vector3.Dot(p, ax) / L2), R = Mathf.Lerp(0.084f, 0.066f, h); if ((p - ax * h).sqrMagnitude < R * R) return true; }
+            }
+            return false;
+        }
+
         void Pony(float dt)
         {
             var anchor = b[HB.Po1].position; var rest = anchor + b[HB.Head].rotation * new Vector3(0, -0.23f, -0.06f);
@@ -613,6 +647,7 @@ namespace Pickle.View
             if (sit) { hl = new Vector3(-0.15f, hy + 0.12f, 0.36f); hr = new Vector3(0.15f, hy + 0.12f, 0.36f); if (variant % 3 == 0) { hl = new Vector3(-0.04f, hy + 0.42f, 0.32f); hr = new Vector3(0.04f, hy + 0.42f, 0.32f); } }
             else { hl = new Vector3(-0.24f, 0.86f, 0.05f); hr = new Vector3(0.24f, 0.86f, 0.05f); if (variant % 3 == 1) { hl = new Vector3(-0.05f, 1.18f, 0.28f); hr = new Vector3(0.05f, 1.18f, 0.28f); } if (variant % 3 == 2) hr = new Vector3(0.36f, 1.72f, 0.18f); }
             Limb(b[HB.UaL], b[HB.FaL], hl, new Vector3(-0.6f, -0.6f, -0.4f), 0.28f * H, 0.255f * H, false); Limb(b[HB.UaR], b[HB.FaR], hr, new Vector3(0.6f, -0.6f, -0.4f), 0.28f * H, 0.255f * H, false);
+            if (fem > 0.5f) Drape(1);
             var m = new Mesh { name = "crowd" }; smr.BakeMesh(m, true);
             var go = new GameObject("fan", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false); go.transform.localPosition = at; go.transform.localRotation = Quaternion.Euler(0, yawDeg, 0); go.transform.localScale = Vector3.one * H;

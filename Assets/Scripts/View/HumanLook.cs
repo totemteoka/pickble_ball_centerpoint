@@ -26,13 +26,16 @@ namespace Pickle.View
             new Vector3(0.092f, 0.91f, 0), new Vector3(0.092f, 0.495f, 0), new Vector3(0.092f, 0.085f, 0),
             new Vector3(0, 1.69f, -0.105f), new Vector3(0, 1.57f, -0.15f), new Vector3(0, 1.0f, 0),
         };
+        /// Váy chia thành các mảnh quanh hông, mỗi mảnh một xương bản lề ở cạp để đùi nhấc tới đâu vải phủ lên tới đó.
+        public const int Panel = 20, Panels = 12; public static Vector3 Around(int k) => new Vector3(Mathf.Cos(k * Mathf.PI * 2 / Panels), 0, Mathf.Sin(k * Mathf.PI * 2 / Panels));
+        public static Vector3 Hinge(int k) { var u = Around(k); return new Vector3(u.x * 0.142f, 0.985f, u.z * 0.117f); }
         const float FemHead = 0.038f, FemShoulder = 0.152f, FemSize = 1.07f, ManSize = 1.11f, ManHead = 0.020f, ManShoulder = 0.196f;   // vai nữ hẹp, vai nam rộng và cổ ngắn, dày hơn
         static readonly int[] Parent = { -1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15, 4, 17, 0 };
 
         public static SkinnedMeshRenderer Build(Look L, Transform root, out Transform[] bones)
         {
-            bones = new Transform[Bind.Length];
-            for (int i = 0; i < bones.Length; i++)
+            bones = new Transform[Bind.Length + (L.skirt ? Panels : 0)];
+            for (int i = 0; i < Bind.Length; i++)
             {
                 bones[i] = new GameObject("b" + i).transform;
                 bones[i].SetParent(Parent[i] < 0 ? root : bones[Parent[i]], false);
@@ -40,6 +43,7 @@ namespace Pickle.View
                 bones[i].position = root.TransformPoint(at);
                 bones[i].rotation = root.rotation;
             }
+            for (int i = Bind.Length; i < bones.Length; i++) { bones[i] = new GameObject("b" + i).transform; bones[i].SetParent(bones[Skirt], false); bones[i].position = root.TransformPoint(Hinge(i - Panel)); bones[i].rotation = root.rotation * Quaternion.LookRotation(Around(i - Panel)); }
             var k = new MeshKit();
             Color32 skin = MeshKit.Hex(L.skin), sh = MeshKit.Hex(L.shirt), sh2 = MeshKit.Hex(L.shirt2), pa = MeshKit.Hex(L.pants), hair = MeshKit.Hex(L.hair);
             Color32 skinD = Color32.Lerp(skin, MeshKit.Hex(0x6A3420), 0.22f), paD = Color32.Lerp(pa, Color.black, 0.25f);
@@ -166,9 +170,10 @@ namespace Pickle.View
             }
 
             // --- hông + quần/váy
+            var tight = Color32.Lerp(pa, MeshKit.Hex(0x1C2029), 0.82f);   // quần đùi thể thao tối màu mặc trong váy
             if (fem) k.Loft(new[]
             {
-                new Ring(P(0,1.02f,0), 0.110f, 0.092f, paD, O(Hips)), new Ring(P(0,0.95f,0), 0.146f, 0.112f, paD, O(Hips)), new Ring(P(0,0.88f,-0.006f), 0.160f, 0.122f, paD, O(Hips)), new Ring(P(0,0.81f,0), 0.120f, 0.090f, paD, O(Hips)), new Ring(P(0,0.79f,0), 0.04f, 0.04f, paD, O(Hips)),
+                new Ring(P(0,1.02f,0), 0.110f, 0.092f, tight, O(Hips)), new Ring(P(0,0.95f,0), 0.142f, 0.104f, tight, O(Hips)), new Ring(P(0,0.88f,-0.006f), 0.154f, 0.104f, tight, O(Hips)), new Ring(P(0,0.81f,0), 0.120f, 0.090f, tight, O(Hips)), new Ring(P(0,0.79f,0), 0.04f, 0.04f, tight, O(Hips)),
             }, 18);
             else k.Loft(new[]
             {
@@ -186,9 +191,9 @@ namespace Pickle.View
                     new Ring(P(0,0.768f,0), 0.232f,0.204f, paD, O(Skirt)){pleat=0.062f}, new Ring(P(0,0.88f,0), 0.175f,0.138f, paD, O(Hips)),
                 }, 48, false, false);
                 for (int i = sk0; i < k.v.Count; i++)
-                {   // vạt váy vừa đung đưa vừa được đùi nâng lên khi nhấc chân
-                    var p = k.v[i]; if (p.y > 0.90f) continue; float d = Mathf.InverseLerp(0.90f, 0.77f, p.y);
-                    k.w[i] = M(Skirt, p.x < 0 ? ThL : ThR, Mathf.Clamp01(Mathf.Abs(p.x) / 0.10f) * (p.z > -0.05f ? 0.62f : 0.35f) * Mathf.Lerp(0.6f, 1f, d));
+                {   // mỗi đỉnh bám hai mảnh váy kề nhau, sát cạp thì bám dần vào hông
+                    float d = Mathf.InverseLerp(1.01f, 0.93f, k.v[i].y); if (d <= 0) continue; float a = (i - sk0) % 48 * Panels / 48f, u = a % 1; int n = (int)a;
+                    k.w[i] = u < 0.5f ? new BoneWeight { boneIndex0 = Panel + n, weight0 = d * (1 - u), boneIndex1 = Panel + (n + 1) % Panels, weight1 = d * u, boneIndex2 = Hips, weight2 = 1 - d } : new BoneWeight { boneIndex0 = Panel + (n + 1) % Panels, weight0 = d * u, boneIndex1 = Panel + n, weight1 = d * (1 - u), boneIndex2 = Hips, weight2 = 1 - d };
                 }
             }
             for (int side = -1; side <= 1; side += 2)
@@ -203,6 +208,11 @@ namespace Pickle.View
                     new Ring(P(x,0.31f,-0.012f), 0.049f*r,0.053f*r, skin, O(shn)), new Ring(P(x,0.20f,-0.003f), 0.034f*r,0.037f*r, skin, O(shn)),
                     new Ring(P(x,0.12f,0), 0.031f*r,0.035f*r, skin, O(shn)), new Ring(P(x,0.06f,0), 0.034f*r,0.038f*r, skin, M(shn,ft,0.6f)),
                 }, 14, false, false);
+                if (L.skirt) k.Loft(new[]
+                {
+                    new Ring(P(x,0.86f,0), 0.058f,0.066f, tight, O(th)), new Ring(P(x,0.82f,0), 0.067f,0.075f, tight, O(th)), new Ring(P(x,0.77f,0), 0.0725f,0.0800f, tight, O(th)),
+                    new Ring(P(x,0.725f,0.001f), 0.0700f,0.0775f, tight, O(th)), new Ring(P(x,0.727f,0.001f), 0.062f,0.070f, tight, O(th)),
+                }, 16, false, false);
                 if (!L.skirt)
                 {
                     float hem = L.longPants ? 0.11f : 0.535f;
