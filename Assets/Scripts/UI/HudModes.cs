@@ -132,7 +132,7 @@ namespace Pickle.UI
         }
         public void ShowDecor(Progress p, bool on)
         {
-            decorBox.SetActive(on); if (on) brandBox.SetActive(false); dcTabT.text = Lang.T(on ? "Upgrades" : "Decorate"); if (!on) { tryKind = -1; return; } Coins(p.coins); for (int k = 0; k < Decor.Kinds; k++) for (int s = 0; s < Decor.Styles; s++) { dcL[k][s].enabled = s == (k == tryKind ? tryStyle : p.decor[k]); dcLock[k][s].SetActive(!p.Has(k, s)); }
+            TownOff(); decorBox.SetActive(on); if (on) brandBox.SetActive(false); dcTabT.text = Lang.T(on ? "Upgrades" : "Decorate"); if (!on) { tryKind = -1; return; } Coins(p.coins); for (int k = 0; k < Decor.Kinds; k++) for (int s = 0; s < Decor.Styles; s++) { dcL[k][s].enabled = s == (k == tryKind ? tryStyle : p.decor[k]); dcLock[k][s].SetActive(!p.Has(k, s)); }
             bool want = tryKind >= 0 && !p.Has(tryKind, tryStyle); int c = want ? Decor.Cost(tryStyle) : 0; bool can = want && p.coins >= c; dcBtn.color = can ? Gold : Faint; dcBuy.color = can ? Ink : Color.white; dcBuy.text = !want ? Lang.T("Pick a style to try it") : can ? Lang.T("Buy") + " · " + c + " " + Lang.T("coins") : string.Format(Lang.T("Need {0} more coins"), c - p.coins);
         }
 

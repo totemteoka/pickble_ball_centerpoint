@@ -9,12 +9,12 @@ namespace Pickle
     public class ClubLife
     {
         public enum St { Walk, Wait, Play, Sit, Browse, Watch, Lesson, Angry, Relax }
-        public enum Goal { Queue, Turned, Court, Cafe, Shop, Lesson, Stand, Exit, Pass, Area }
-        public class Guest { public int id, seat = -1, area; public bool vip; public Vector2 pos, home, face; public float yaw, speed, t, swing = 9, lane, cor, h; public St st; public Goal goal; public Party party; public readonly List<Vector2> path = new List<Vector2>(); }
-        public class Party { public readonly List<Guest> g = new List<Guest>(); public int court = -1, line; public float wait; public bool vip, greeted; }
+        public enum Goal { Queue, Turned, Court, Cafe, Shop, Lesson, Stand, Exit, Pass, Area, Fest }
+        public class Guest { public int id, seat = -1, area, who = -1; public bool vip; public Vector2 pos, home, face; public float yaw, speed, t, swing = 9, lane, cor, h; public St st; public Goal goal; public Party party; public readonly List<Vector2> path = new List<Vector2>(); }
+        public class Party { public readonly List<Guest> g = new List<Guest>(); public int court = -1, line, who = -1; public bool hello; public float wait; public bool vip, greeted; }
         public class Rally { public Party p; public bool on; public float left, rest, t, dur = 1, pause; public Vector3 from, to; public float arc; public int side = 1; public Guest hitter; public Vector3 Ball { get { float k = Mathf.Clamp01(t / dur); var b = Vector3.Lerp(from, to, k); b.y += arc * 4 * k * (1 - k); return b; } } }
         public class Coin { public Vector2 pos; public float t; }
-        public enum Ev { Pay, Tip, Angry, Swing, Cup, NewDay, Vip }
+        public enum Ev { Pay, Tip, Angry, Swing, Cup, NewDay, Vip, Fun }
         public struct Happen { public Ev kind; public Vector2 pos; public int n; }
 
         public const float Front = -7.9f, Mid = 0.5f, Back = 8.9f, Walkway = -11.3f, GateZ = -9.9f, Game = 22, Far = 15.9f; 
@@ -41,12 +41,12 @@ namespace Pickle
             mute = true; for (int i = 0; i < 1500 + 240 * club.land; i++) Step(1 / 30f); mute = false; hour = 9; coins.Clear(); events.Clear(); pending = null; cupAsked = false; rate = c.rating;   // vào là thấy sân đang đông sẵn
         }
 
-        public bool Open => hour < club.Close; public int Inside { get { int n = 0; foreach (var g in guests) if (g.goal != Goal.Pass) n++; return n; } }
+        public bool Open => hour < club.Close; public int Inside { get { int n = 0; foreach (var g in guests) if (g.goal != Goal.Pass && g.goal != Goal.Fest) n++; return n; } }
         public int Waiting { get { int n = 0; foreach (var l in lines) if (l != null) n += l.g.Count; return n; } }
         void Say(Ev k, Vector2 at, int n = 0) { if (!mute) events.Add(new Happen { kind = k, pos = at, n = n }); }
         void Pay(float amount, Vector2 at)
         {
-            if (mute) return; carry += amount; int n = (int)carry; if (n <= 0) return; carry -= n; prog.coins += n; club.earned += n; Say(Ev.Pay, at, n);
+            if (mute) return; carry += amount * (fun >= 0 ? Club.Funs[fun].spend : 1); int n = (int)carry; if (n <= 0) return; carry -= n; prog.coins += n; club.earned += n; Say(Ev.Pay, at, n);
         }
         /// Người nhặt bóng: tự chạy tới đồng xu nằm lâu nhất rồi nhặt.
         public Vector2 kid = new Vector2(-4, -8.6f); public bool kidRuns; public float kidYaw = 180;
@@ -58,18 +58,31 @@ namespace Pickle
         /// Nhóm VIP đang đợi mà bạn chưa ra đón.
         public Party VipWaiting { get { foreach (var l in lines) if (l != null && l.vip && !l.greeted && l.g.TrueForAll(g => g.st == St.Wait)) return l; return null; } }
         public bool Greet() { var v = VipWaiting; if (v == null) return false; v.greeted = true; Rate(1); return true; }
+        /// Khách quen đang đợi sân mà bạn chưa chào.
+        public Party Regular { get { foreach (var l in lines) if (l != null && l.who >= 0 && !l.hello && l.g[0].st == St.Wait) return l; return null; } }
+        public int Hello() { var r = Regular; if (r == null) return -1; r.hello = true; club.Warm(r.who, 1); return r.who; }
+        /// Hoạt động đang diễn ra (-1 là không có) và số giây còn lại.
+        public int fun = -1; public float funLeft; int funCost;
+        public bool Host(int i) { if (fun >= 0 || !Open || !club.CanHost(i, prog)) return false; funCost = club.FunCost(i); prog.coins -= funCost; club.funDay[i] = club.day + Club.FunRest; fun = i; funLeft = Club.FunTime; nextParty = Mathf.Min(nextParty, 0.5f); return true; }
+        /// Kết thúc buổi: tiền vé, đánh giá, và khách quen thích trò này thì quý bạn hơn.
+        public int EndFun()
+        {
+            if (fun < 0) return 0; var f = Club.Funs[fun]; int n = club.FunPay(funCost); prog.coins += n; club.earned += n; club.funs++; Rate(f.rate); for (int i = 0; i < Crew.Size; i++) if (Club.Known(i, prog)) club.Warm(i, f.warm + (Club.Loves[i] == fun ? 2 : 0)); Say(Ev.Fun, new Vector2(fun, 0), n); fun = -1; funLeft = 0; return n;
+        }
         void Rate(float d) { if (mute) return; rate = Mathf.Clamp(rate + d, 5, 100); club.rating = Mathf.RoundToInt(rate); }
 
         public void Step(float dt)
         {
             clock += dt; float slow = Open || Inside > 1 ? 1 : 4; hour += dt * 0.16f * slow; if (hour >= 24) { hour = 8; cupAsked = false; if (!mute) { club.day++; Say(Ev.NewDay, Vector2.zero, club.day); } }
+            if (fun >= 0 && (funLeft -= dt) <= 0) EndFun();
             if (boostT > 0 && (boostT -= dt) <= 0) boost = 1;
             if (Open && (nextParty -= dt) <= 0)
             {
-                int n = rng.NextDouble() < 0.5 ? 4 : 2; nextParty = n * 60 / (club.Arrivals * boost) * R(0.75f, 1.25f); if (guests.Count + n <= MaxGuests) Arrive(n);
+                int n = rng.NextDouble() < 0.5 ? 4 : 2; nextParty = n * 60 / (club.Arrivals * boost * (fun >= 0 ? Club.Funs[fun].crowd : 1)) * R(0.75f, 1.25f); if (guests.Count + n <= MaxGuests && (fun < 0 || Array.IndexOf(lines, null, 0, Lines) >= 0)) Arrive(n);   // đang có hoạt động mà hết chỗ xếp hàng thì họ đứng xem
             }
             if (!mute && Open && prog.Level >= Club.VipLevel && (nextVip -= dt) <= 0) { if (Array.IndexOf(lines, null, 0, Lines) < 0 || guests.Count + 2 > MaxGuests) nextVip = 3; else { nextVip = R(75, 120); Arrive(2, true); } } Kid(dt);
             if ((nextPass -= dt) <= 0) { nextPass = R(2.5f, 6f) * (Open ? 1 : 2); if (guests.Count < MaxGuests) Passer(); }
+            if (fun >= 0 && funLeft > 6 && (nextFan -= dt) <= 0) { nextFan = R(0.6f, 1.4f); int s = FreeSeat(Goal.Fest, Fans); if (s >= 0) { var g = Spawn(); g.goal = Goal.Fest; g.seat = s; g.path.Add(FestAt(s)); } }
             if (club.lv[4] > 0 && Open && (nextLesson -= dt) <= 0 && guests.Count < MaxGuests && !guests.Exists(g => g.goal == Goal.Lesson)) { var g = Spawn(); g.goal = Goal.Lesson; Enter(g); Route(g, LessonAt, Back); }
             if (!mute && pending == null && Open)
             {
@@ -88,13 +101,18 @@ namespace Pickle
         void Arrive(int n, bool vip = false)
         {
             var p = new Party { line = -1, vip = vip }; for (int i = 0; i < Lines; i++) if (lines[i] == null) { p.line = i; break; }
-            float s = rng.Next(2) == 0 ? -1 : 1; if (p.line >= 0) lines[p.line] = p;
+            if (!mute && !vip && p.line >= 0 && rng.NextDouble() < 0.34) p.who = Someone(); float s = rng.Next(2) == 0 ? -1 : 1; if (p.line >= 0) lines[p.line] = p;
             for (int i = 0; i < n; i++)
             {
-                var g = Spawn(); g.pos = new Vector2(s * (Edge + i * 0.9f), Walkway + (i % 2 - 0.5f) * 0.5f); g.yaw = -s * 90; g.speed = 2.9f; g.vip = vip; g.party = p; p.g.Add(g); g.st = St.Walk; g.path.Add(new Vector2(g.lane, Walkway)); g.face = Vector2.up;
+                var g = Spawn(); if (i == 0 && p.who >= 0) g.who = p.who; g.pos = new Vector2(s * (Edge + i * 0.9f), Walkway + (i % 2 - 0.5f) * 0.5f); g.yaw = -s * 90; g.speed = 2.9f; g.vip = vip; g.party = p; p.g.Add(g); g.st = St.Walk; g.path.Add(new Vector2(g.lane, Walkway)); g.face = Vector2.up;
                 if (p.line < 0) { g.goal = Goal.Turned; g.path.Add(new Vector2(g.lane - i * 0.5f, -9.2f)); } else { g.goal = Goal.Queue; g.path.Add(new Vector2(g.lane, -8.9f)); g.path.Add(QueueAt(p.line * 4 + i)); }
             }
         }
+        public const int RegularId = 8000;   // số dùng để vẽ khách quen: lần nào tới cũng cùng một dáng
+        /// Chọn một khách quen đang không có mặt; ai ít thân hơn thì hay ghé hơn một chút.
+        int Someone() { int best = -1; double top = -1; for (int i = 0; i < Crew.Size; i++) { if (!Club.Known(i, prog) || guests.Exists(g => g.who == i)) continue; double x = rng.NextDouble() + (Club.Hearts - club.Heart(i)) * 0.06; if (x > top) { top = x; best = i; } } return best; }
+        /// Người tới xem hoạt động đứng thành hai hàng trên vỉa hè.
+        public const int Fans = 14; float nextFan; public static Vector2 FestAt(int i) => new Vector2(8.4f + i % 7 * 1.05f + i / 7 * 0.5f, -10.95f - i / 7 * 0.85f);
         void Passer()
         {
             var g = Spawn(); bool far = rng.Next(3) == 0; g.goal = Goal.Pass; g.speed = R(1.6f, 2.6f); if (far) g.pos.y = -17.2f; else g.pos.y += 0.35f * Mathf.Sign(g.pos.x) - 0.5f; g.path.Add(new Vector2(-g.pos.x, g.pos.y));
@@ -149,7 +167,7 @@ namespace Pickle
                 case St.Sit: Pay(club.DrinkPay, g.pos); Leave(g); break;
                 case St.Browse: Pay(Club.ShopPay, g.pos); Leave(g); break;
                 case St.Lesson: Pay(1, g.pos); nextLesson = club.LessonGap; Leave(g); break;
-                case St.Watch: Leave(g); break;
+                case St.Watch: if (g.goal == Goal.Fest) { g.goal = Goal.Exit; g.st = St.Walk; g.seat = -1; g.path.Add(new Vector2((g.id % 2 == 0 ? -1 : 1) * Edge, g.pos.y)); } else Leave(g); break;
             }
             return true;
         }
@@ -162,6 +180,7 @@ namespace Pickle
                 case Goal.Queue: g.st = St.Wait; g.face = Vector2.up; break;
                 case Goal.Turned: g.st = St.Angry; g.t = 1.2f; g.face = Vector2.up; if (g.party != null && g.party.g[0] == g) { Rate(-0.7f); Say(Ev.Angry, g.pos); } break;
                 case Goal.Court: g.st = St.Play; break;
+                case Goal.Fest: g.st = St.Watch; g.t = Mathf.Max(0, funLeft) + R(0.3f, 4); g.face = Vector2.up; break;
                 case Goal.Cafe: g.st = St.Sit; g.t = R(7, 11); g.face = new Vector2(g.seat % 2 == 0 ? 1 : -1, 0); break;
                 case Goal.Area: g.st = St.Relax; g.t = R(8, 13); g.face = Vector2.down; break;
                 case Goal.Shop: g.st = St.Browse; g.t = R(4, 6); g.face = Vector2.up; break;
@@ -212,7 +231,7 @@ namespace Pickle
                 double x = rng.NextDouble(); int ar = -1, seat; for (int a = 0; a < club.area.Length && ar < 0; a++) { if (x >= 0 && x < club.AreaOdds(a) && (seat = FreeSpot(a)) >= 0) { ar = a; g.goal = Goal.Area; g.area = a; g.seat = seat; Route(g, SpotAt(a, seat), Far); } x -= club.AreaOdds(a); }
                 if (ar < 0) After(g);
             }
-            r.p = null; r.on = false; r.hitter = null; r.rest = clock;
+            if (!mute && r.p.who >= 0) club.Warm(r.p.who, 1); r.p = null; r.on = false; r.hitter = null; r.rest = clock;
         }
 
         // ---------- Bạn can thiệp ----------

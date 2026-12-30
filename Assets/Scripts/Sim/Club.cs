@@ -48,7 +48,7 @@ namespace Pickle
         public float CafeOdds => 0.09f * lv[2]; public float ShopOdds => 0.07f * lv[3]; public float LessonGap => 20 - 3 * lv[4];
         public float Close => 19 + 0.8f * lv[1];
         /// Số khách muốn tới mỗi phút.
-        public float Arrivals => (5 + rating * 0.07f + Sum * 0.75f + land * 5) * new[] { 1.3f, 1f, 0.7f }[price];
+        public float Arrivals => (5 + rating * 0.07f + Sum * 0.75f + land * 5 + HeartSum * 0.03f) * new[] { 1.3f, 1f, 0.7f }[price];
         public int Goal => Math.Max(20, Math.Min(100, 50 + 2 * Sum + 4 * staff[2] + new[] { 8, 0, -14 }[price]));
         /// Xu mỗi phút khi sân đang mở.
         public float Rate => Math.Min(Arrivals, lv[0] * PerCourt) * (Fee + CafeOdds * DrinkPay + ShopOdds * ShopPay + AreaRate) + (lv[4] > 0 ? 60 / (LessonGap + 28) : 0);
@@ -60,12 +60,12 @@ namespace Pickle
         public float Scale => 1 + 0.25f * (Math.Min(BaseCourts, lv[0]) - 1) + 0.08f * Math.Max(0, lv[0] - BaseCourts);
         public int CupPrize => 10 + 9 * lv[5] + rating * 15 / 100;
 
-        public int[] Save() => new[] { day, rating, price, seen, spare, earned }.Concat(lv).Concat(SaveMore()).ToArray();
+        public int[] Save() => new[] { day, rating, price, seen, spare, earned }.Concat(lv).Concat(SaveMore()).Concat(SaveTown()).ToArray();
         public static Club Load(int[] a)
         {
-            var c = new Club { day = Math.Max(1, a[0]), rating = Math.Max(5, Math.Min(100, a[1])), price = Math.Max(0, Math.Min(2, a[2])), land = Math.Max(0, Math.Min(Lots, a[28])), seen = a[3], spare = a[4], earned = a[5] }; for (int i = 0; i < 6; i++) c.lv[i] = Math.Max(i == 0 ? 1 : 0, Math.Min(c.Max(i), a[6 + i])); c.LoadMore(a, 12); return c;
+            var c = new Club { day = Math.Max(1, a[0]), rating = Math.Max(5, Math.Min(100, a[1])), price = Math.Max(0, Math.Min(2, a[2])), land = Math.Max(0, Math.Min(Lots, a[28])), seen = a[3], spare = a[4], earned = a[5] }; for (int i = 0; i < 6; i++) c.lv[i] = Math.Max(i == 0 ? 1 : 0, Math.Min(c.Max(i), a[6 + i])); c.LoadMore(a, 12); c.LoadTown(a, 33); return c;
         }
-        public const int Fields = 33, OldFields = 12;
+        public const int Fields = 33 + TownFields, OldFields = 12;
     }
 
     /// Nâng cấp bản thân: mỗi bậc chỉ nhỉnh hơn một chút, áp dụng cho nhân vật bạn đang điều khiển.

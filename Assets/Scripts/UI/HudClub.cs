@@ -38,7 +38,7 @@ namespace Pickle.UI
             RectTransform Pop(string n, float h, out GameObject o) { var v = Fill(n, b); v.offsetMin = Vector2.one * -900; v.offsetMax = Vector2.one * 900; Img(v, null, new Color(0, 0.02f, 0.05f, 0.45f), true); var c = R("c", v, Mid, Vector2.zero, new Vector2(450, h)); Img(c, "round", new Color32(16, 58, 98, 255), true); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.45f)); o = v.gameObject; o.SetActive(false); return c; }
             var e = Pop("event", 250, out evBox); evT = Tx(e, "", 27, Color.white, Mid, new Vector2(0, 70), new Vector2(400, 74), shadow: false); Wrap(evT, 27); evA = Tx(Icon(e, "", new Vector2(0, -12), new Vector2(390, 60), null, Teal, () => Do("cluba")), "", 24, Color.white, Mid, Vector2.zero, new Vector2(366, 36), shadow: false); evB = Tx(Icon(e, " ", new Vector2(0, -80), new Vector2(390, 60), null, Plum, () => Do("clubb")), "", 24, Color.white, Mid, Vector2.zero, new Vector2(366, 36), shadow: false);
             var a = Pop("away", 250, out awayBox); awayT = Tx(a, "", 28, Color.white, Mid, new Vector2(0, 82), new Vector2(410, 40), shadow: false); Img(R("i", a, Mid, new Vector2(-70, 14), Vector2.one * 56), "coin", Gold); awayN = Tx(a, "", 48, Gold, Mid, new Vector2(36, 14), new Vector2(170, 60), shadow: false); Icon(a, "Claim", new Vector2(0, -76), new Vector2(300, 62), null, Gold, () => awayBox.SetActive(false), 27);
-            BuildBrand(b); BuildDecor(b); evBox.transform.SetAsLastSibling(); awayBox.transform.SetAsLastSibling();
+            BuildBrand(b); BuildDecor(b); BuildTown(b); evBox.transform.SetAsLastSibling(); awayBox.transform.SetAsLastSibling();
         }
         public void ShowClub(Progress p)
         {
@@ -60,7 +60,7 @@ namespace Pickle.UI
         /// Cập nhật đồng hồ, đánh giá, chuông báo chuyện phát sinh.
         public void ClubNow(Club c, ClubLife life, Vector3 bell)
         {
-            clubClock.text = string.Format(Lang.T("Day {0}"), c.day) + "  ·  " + (int)life.hour + ":" + (int)(life.hour * 6) % 6 + "0"; clubDayBar.rectTransform.sizeDelta = new Vector2(180 * Mathf.InverseLerp(8, 24, life.hour), 4); clubRate.text = (c.rating / 20f).ToString("0.0"); clubPace.text = c.Rate.ToString("0.0");
+            clubClock.text = string.Format(Lang.T("Day {0}"), c.day) + "  ·  " + (int)life.hour + ":" + (int)(life.hour * 6) % 6 + "0"; bool fun = life.fun >= 0; if (fun) clubClock.text = Lang.T(Club.Funs[life.fun].name) + "  ·  " + Mathf.CeilToInt(life.funLeft) + "s"; clubDayBar.color = fun ? Rose : Gold; clubDayBar.rectTransform.sizeDelta = new Vector2(180 * (fun ? life.funLeft / Club.FunTime : Mathf.InverseLerp(8, 24, life.hour)), 4); clubRate.text = (c.rating / 20f).ToString("0.0"); clubPace.text = c.Rate.ToString("0.0");
             bool on = bell.z > 0; clubBell.gameObject.SetActive(on); if (!on) return; bool cup = life.pending == Club.Cup; bellIcon.gameObject.SetActive(cup); clubBell.Find("!")?.gameObject.SetActive(!cup); Place(clubBell, new Vector2(Mathf.Clamp(bell.x, 0.08f, 0.92f), bell.y)); float s = PopScale * (1 + 0.09f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4))); clubBell.localScale = Vector3.one * s; clubBell.localRotation = Quaternion.Euler(0, 0, 7 * Mathf.Sin(Time.unscaledTime * 9));
         }
         /// Ngôi sao trên đầu khách VIP đang đợi: chạm để ra đón.

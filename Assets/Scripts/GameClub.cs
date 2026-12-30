@@ -16,6 +16,9 @@ namespace Pickle
             bool Buy() { if (!c.BuyLand(prog)) return false; clubGo = c.land % 2 == 1 ? 1.4f : -1.4f; return true; }   // đưa máy quay sang lô vừa mua
             if (a.StartsWith("logo:")) { var q = a.Split(':'); c.Pick(int.Parse(q[1]), int.Parse(q[2])); sfx.Tick(); Named(); return true; }
             if (a.StartsWith("clubtab:")) { hud.clubTab = int.Parse(a.Substring(8)); sfx.Tick(); hud.ShowClub(prog); return true; }
+            if (a.StartsWith("towntab:")) { hud.townTab = int.Parse(a.Substring(8)); sfx.Tick(); Town(); return true; }
+            if (a.StartsWith("townface:")) { hud.folkAt = int.Parse(a.Substring(9)); sfx.Tick(); Town(); return true; }
+            if (a.StartsWith("townrow:")) { TownRow(int.Parse(a.Substring(8))); return true; }
             if (a.StartsWith("train:")) { if (Training.Train(prog, int.Parse(a.Substring(6)))) { sfx.Chime(); Keep(); } hud.ShowSelf(prog); return true; }
             if (a.StartsWith("point:")) { if (prog.Raise(int.Parse(a.Substring(6)))) { sfx.Chime(); Keep(); } hud.ShowSelf(prog); return true; }
             switch (a)
@@ -25,6 +28,9 @@ namespace Pickle
                     hud.ShowClub(prog); Go("club"); return true;
                 case "self": hud.ShowSelf(prog); Go("self"); return true;
                 case "brand": if (!clubOn) return true; hud.ShowDecor(prog, false); hud.ShowBrand(c, !hud.Branding); return true;
+                case "town": if (!clubOn) return true; if (hud.Towning) { hud.TownOff(); return true; } hud.ShowDecor(prog, false); hud.ShowBrand(c, false); clubV.Paint(prog.decor); clubV.Show(c, false, c.Annex(prog)); GuestFaces(); Town(); return true;
+                case "towngift": { int n = c.ClaimBond(hud.folkAt, prog); if (n > 0) { sfx.Clap(0.4f); hud.ClubPop(new Vector3(0.5f, 0.6f, 1), n, true); Keep(); } hud.ShowClub(prog); Town(); return true; }
+                case "clubhi": { var g = life?.Regular; if (g == null) return true; var at = cam.WorldToViewportPoint(clubV.World(g.g[0].pos, 2.4f)); int w = life.Hello(); sfx.Chime(); hud.HeartPop(at); hud.Toast(Lang.T(Crew.Guests[w].name) + "  ·  " + Lang.T(Club.Bio[w]), 2.4f); return true; }
                 case "clubname": c.Call(hud.TypedName); Named(); return true;
                 case "clubidea": { var o = System.Array.IndexOf(Club.Ideas, c.name); c.Call(Club.Ideas[o < 0 ? Random.Range(0, Club.Ideas.Length) : (o + 1) % Club.Ideas.Length]); sfx.Tick(); Named(); return true; }
                 case "clubprice": c.price = (c.price + 1) % 3; Keep(); hud.ShowClub(prog); return true;
@@ -35,17 +41,29 @@ namespace Pickle
             return false;
         }
 
+        float townT;
+        void Town() => hud.ShowTown(prog, guestFaces, life, Today);
+        /// Nút ở hàng thứ i trong bảng Cộng đồng: mở hoạt động, ký hoặc nhận tiền tài trợ, nhận và dạy học trò.
+        void TownRow(int i)
+        {
+            var c = prog.club; if (hud.townTab == 1) { if (life != null && life.Host(i)) { sfx.Clap(0.7f); hud.TownOff(); hud.Toast(Lang.T(Club.Funs[i].name) + "!", 2); Keep(); hud.ShowClub(prog); return; } if (life != null && !life.Open) hud.Toast(Lang.T("The club is closed for the night."), 2); sfx.Tick(); }
+            else if (hud.townTab == 2) { if (c.deal == null) { if (c.Sign(i, prog)) { sfx.Chime(); clubV.Ad(c); Keep(); } } else { int n = c.ClaimDeal(prog); if (n > 0) { sfx.Clap(0.6f); hud.ClubPop(new Vector3(0.5f, 0.6f, 1), n, true); clubV.Ad(c); Keep(); } else sfx.Tick(); } }
+            else if (c.kid == null) { if (c.Adopt(i, prog)) { sfx.Chime(); Keep(); } }
+            else if (c.kid.done >= Club.Course) { var who = Lang.T(Persona.Names[c.kid.name]); int n = c.Graduate(prog, out int m); sfx.Clap(0.8f); hud.ClubBox(who + ": " + Lang.T(Club.Medal[m]), n); Keep(); }
+            else if (i < 4) { int n = c.Teach(i, Today); if (n > 0) { sfx.Chime(); hud.Toast(Lang.T(Training.Kinds[i].name) + " +" + n); Keep(); } else sfx.Tick(); }
+            hud.ShowClub(prog); Town();
+        }
         void Named() { clubV.Brand(prog.club); hud.ShowClub(prog); hud.ShowBrand(prog.club, true); Keep(); }
         void ClubScene(bool on)
         {
-            clubOn = on; foreach (var r in rigs) if (r) r.gameObject.SetActive(!on); if (!on) { prog.club.seen = Minute; Keep(); life = null; if (clubV) clubV.gameObject.SetActive(false); world.Restore(court, tod); return; }
-            int gift = prog.club.Away(Minute, prog); Keep(); if (!clubV) clubV = ClubView.Create(); clubV.gameObject.SetActive(true); clubV.Paint(prog.decor); hud.ShowDecor(prog, false); hud.ShowBrand(prog.club, false); clubV.Show(prog.club, false, prog.club.Annex(prog)); hud.clubTab = 0; life = new ClubLife(prog.club, prog, System.Environment.TickCount); clubPan = clubSlide = Vector2.zero; clubGo = 0; clubKeep = 0; hud.ClubShut(); hud.ShowClub(prog); if (gift > 0) hud.ClubBox("While you were away", gift);
+            clubOn = on; foreach (var r in rigs) if (r) r.gameObject.SetActive(!on); if (!on) { life?.EndFun(); prog.club.seen = Minute; Keep(); life = null; if (clubV) clubV.gameObject.SetActive(false); world.Restore(court, tod); return; }
+            int gift = prog.club.Away(Minute, prog); Keep(); if (!clubV) clubV = ClubView.Create(); clubV.gameObject.SetActive(true); clubV.bang = () => sfx.Net(); clubV.Paint(prog.decor); hud.ShowDecor(prog, false); hud.ShowBrand(prog.club, false); clubV.Show(prog.club, false, prog.club.Annex(prog)); hud.clubTab = 0; life = new ClubLife(prog.club, prog, System.Environment.TickCount); clubPan = clubSlide = Vector2.zero; clubGo = 0; clubKeep = 0; hud.ClubShut(); hud.ShowClub(prog); if (gift > 0) hud.ClubBox("While you were away", gift);
         }
-        void ClubPause(bool pause) { if (!clubOn || prog == null) return; if (pause) { prog.club.seen = Minute; Keep(); } else { int g = prog.club.Away(Minute, prog); if (g > 0) { hud.ShowClub(prog); hud.ClubBox("While you were away", g); } } }
+        void ClubPause(bool pause) { if (!clubOn || prog == null) return; if (pause) { life?.EndFun(); prog.club.seen = Minute; Keep(); } else { int g = prog.club.Away(Minute, prog); if (g > 0) { hud.ShowClub(prog); hud.ClubBox("While you were away", g); } } }
 
         void ClubPresent(float dt)
         {
-            Time.timeScale = 1; int had = prog.coins; life.Step(dt); clubV.Tick(life, dt); world.Clock(life.hour, prog.club.lv[1] / 5f, clubV.World(new Vector2(0, 1.5f))); ClubCam(dt);
+            Time.timeScale = 1; int had = prog.coins; life.Step(dt); clubV.Tick(life, dt); clubV.pupil = prog.club.kid != null; clubV.pupilBusy = prog.club.KidLeft(Today) > 0; world.Clock(clubV.Sky(life, dt), prog.club.lv[1] / 5f, clubV.World(new Vector2(0, 1.5f))); ClubCam(dt);
             foreach (var e in life.events)
             {
                 var at = cam.WorldToViewportPoint(clubV.World(e.pos, 2.1f)); switch (e.kind)
@@ -54,11 +72,14 @@ namespace Pickle
                     case ClubLife.Ev.Vip: sfx.Clap(0.4f); hud.ClubPop(at, e.n, true); break;
                     case ClubLife.Ev.Angry: hud.ClubPop(at, 0); break;
                     case ClubLife.Ev.Swing: if (Random.value < 0.35f) sfx.Hit(Shot.Soft, 0.12f); break;
+                    case ClubLife.Ev.Fun: sfx.Clap(0.7f); hud.ClubBox(Club.Funs[(int)e.pos.x].name, e.n); Keep(); break;
+                    case ClubLife.Ev.NewDay: if (prog.club.DealLapsed(prog)) { clubV.Ad(prog.club); hud.Toast(Lang.T("The sponsor deal ran out of time."), 3); Keep(); } break;
                     case ClubLife.Ev.Cup: sfx.Chime(); hud.ClubBox("Tournament complete!", e.n); Keep(); break;
                 }
             }
             life.events.Clear(); if (prog.coins != had) hud.ShowClub(prog); hud.ClubNow(prog.club, life, life.pending != null ? cam.WorldToViewportPoint(clubV.World(new Vector2(6.6f, -9.2f), 1.2f)) : Vector3.zero);
             var vip = life.VipWaiting; hud.ClubVip(vip != null ? cam.WorldToViewportPoint(clubV.World(vip.g[0].pos, 2.4f)) : Vector3.zero);
+            var pal = life.Regular; bool hot = false; for (int i = 0; i < 4; i++) hot |= prog.club.TownHot(i, prog, Today); hud.ClubFriends(hot, pal != null ? cam.WorldToViewportPoint(clubV.World(pal.g[0].pos, 2.4f)) : Vector3.zero); if (hud.Towning && (townT += dt) > 0.4f) { townT = 0; Town(); }
             if ((clubKeep += dt) > 15) { clubKeep = 0; prog.club.seen = Minute; Keep(); }
         }
 

@@ -808,3 +808,69 @@ Restore purchases|購入を復元
 All gear included|装備もすべて付属
 You already have part of this|一部はすでに持っています
 Buy once and keep it forever. You can also unlock these skills for free as you level up.|一度買えばずっと使えます。 レベルを上げれば無料でも手に入ります。
+Community|コミュニティ
+Regulars|常連さん
+Events|イベント
+Sponsors|スポンサー
+Student|教え子
+Loves|好きなもの
+Best friends|大親友
+Visits after {0} guests|来客{0}人で登場
+Talent|得意
+Choose|選ぶ
+Medal|メダル
+Free trial day|無料体験デー
+Barbecue night|バーベキューナイト
+Family day|ファミリーデー
+Regulars' party|常連さんパーティー
+Music night|音楽ナイト
+Fireworks show|花火大会
+Brings in many new faces|新しいお客さんが増える
+Hungry guests spend more|お腹がすくと売上アップ
+Bouncy castle for the kids|子ども向けエアー遊具
+All regulars like you more|常連さんともっと仲良く
+A live band on stage|ステージで生演奏
+The whole town comes|町中の人がやって来る
+Always first through the gate.|いつも一番乗り。
+Plays a game before work every day.|毎日、仕事の前に1ゲーム。
+Smashes first, says sorry later.|まずスマッシュ、 謝るのはその後。
+Runs here from across town.|町の反対側から走ってくる。
+Brings snacks for everyone.|みんなにおやつを持ってくる。
+Has the softest hands in the club.|クラブで一番やわらかいタッチ。
+Talks to the ball. It listens.|ボールに話しかけると、 通じるらしい。
+Teaches dance, and moves like it too.|ダンスの先生。 動きもそのまま。
+Keeps score for every court.|全コートのスコアを覚えている。
+Collects paddles of every color.|全色のパドルを集めている。
+Retired, but not from pickleball.|仕事は引退、 ピックルボールは現役。
+Won a cup once and never brags.|優勝経験者。 でも自慢はしない。
+Serve {0} guests|{0}人を接客
+Host {0} events|イベントを{0}回開催
+Win {0} team matches|チーム戦で{0}勝
+{0} days|{0}日
+Goal reached. Collect your pay!|目標達成！報酬を受け取ろう
+Their banner hangs on your fence while you work together.|契約中はフェンスに看板がかかります。
+Choose one sponsor. Reach the goal in time and they pay you.|スポンサーを1つ選ぼう。 期限内に目標を達成すると報酬がもらえます。
+Sponsor deals done|達成した契約
+The sponsor deal ran out of time.|スポンサー契約の期限が切れました。
+The club is closed for the night.|今日の営業は終わりました。
+Build Coaching first.|先にレッスン場を建てよう。
+Pick a student and train them three times a day.|教え子を1人選び、 1日3回練習しよう。
+Students graduated|卒業した教え子
+Ready for the final match|最終試合の準備OK
+Play!|試合！
+All lessons are done. A balanced player gets a better medal.|練習はすべて終了。 バランスよく育てるほど良いメダルに。
+Lesson {0}|練習 {0}
+Lessons left today: {0}|今日の残り練習：{0}
+Done for today. Come back tomorrow!|今日はここまで。また明日！
+Bronze medal|銅メダル
+Silver medal|銀メダル
+Gold medal|金メダル
+Friendly face|おなじみの顔
+Everyone's friend|みんなの友だち
+Hearts from regulars|常連さんのハート
+Mentor|名コーチ
+Star maker|スター育成
+Good partner|頼れるパートナー
+Big business|大きな商売
+Earn {0} coins|{0}コインを稼ぐ
+1 day|1日

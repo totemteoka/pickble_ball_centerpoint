@@ -91,22 +91,22 @@ namespace Pickle.View
     public class Fireworks : MonoBehaviour
     {
         const int Shells = 9, Each = 64, N = Shells * Each; readonly Vector3[] p = new Vector3[N], vel = new Vector3[N], v = new Vector3[N * 4]; readonly Color[] c = new Color[N * 4], tint = new Color[Shells]; readonly float[] at = new float[Shells]; Mesh m; float t; System.Action bang;
-        public static void Burst(Transform parent, System.Action bang)
+        float fat = 1; public static void Burst(Transform parent, System.Action bang, float glow = 1, float fat = 1)
         {
-            var f = new GameObject("Fireworks", typeof(MeshFilter), typeof(MeshRenderer)).AddComponent<Fireworks>(); f.transform.SetParent(parent, false); f.bang = bang; Color[] col = { new Color(3, 1.1f, 0.5f), new Color(0.7f, 1.8f, 3), new Color(3, 0.6f, 1.4f), new Color(2.8f, 2.4f, 1), new Color(0.8f, 2.8f, 1.2f) };
-            for (int s = 0; s < Shells; s++) { f.at[s] = 0.3f + s * 0.75f; f.tint[s] = col[s % 5]; var o = new Vector3(Random.Range(-15f, 15f), Random.Range(5.5f, 9.5f), Random.Range(20f, 28f)); for (int i = 0; i < Each; i++) { f.p[s * Each + i] = o; f.vel[s * Each + i] = Random.onUnitSphere * Random.Range(5.5f, 7.5f); } }
+            var f = new GameObject("Fireworks", typeof(MeshFilter), typeof(MeshRenderer)).AddComponent<Fireworks>(); f.transform.SetParent(parent, false); f.bang = bang; f.fat = fat; Color[] col = { new Color(3, 1.1f, 0.5f), new Color(0.7f, 1.8f, 3), new Color(3, 0.6f, 1.4f), new Color(2.8f, 2.4f, 1), new Color(0.8f, 2.8f, 1.2f) };
+            for (int s = 0; s < Shells; s++) { f.at[s] = 0.3f + s * 0.75f; f.tint[s] = col[s % 5] * glow; var o = new Vector3(Random.Range(-15f, 15f), Random.Range(5.5f, 9.5f), Random.Range(20f, 28f)); for (int i = 0; i < Each; i++) { f.p[s * Each + i] = o; f.vel[s * Each + i] = Random.onUnitSphere * Random.Range(5.5f, 7.5f); } }
             var u = new Vector2[N * 4]; var q = new int[N * 6]; for (int i = 0; i < N; i++) { int o = i * 4; for (int j = 0; j < 4; j++) u[o + j] = new Vector2(j >> 1, j & 1); q[i * 6] = o; q[i * 6 + 1] = o + 1; q[i * 6 + 2] = o + 3; q[i * 6 + 3] = o; q[i * 6 + 4] = o + 3; q[i * 6 + 5] = o + 2; }
             f.m = new Mesh { name = "sparks", vertices = f.v, uv = u, triangles = q, bounds = new Bounds(Vector3.zero, Vector3.one * 200) }; f.m.MarkDynamic(); f.GetComponent<MeshFilter>().sharedMesh = f.m; var r = f.GetComponent<MeshRenderer>(); r.sharedMaterial = Mats.Fx(2, Color.white, true); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         void Update()
         {
-            float dt = Time.deltaTime, was = t; t += dt; if (t > Shells * 0.75f + 2.6f) { Destroy(m); Destroy(GetComponent<MeshRenderer>().sharedMaterial); Destroy(gameObject); return; } var cam = Camera.main; if (!cam) return; var eye = cam.transform.position;
+            float dt = Time.deltaTime, was = t; t += dt; if (t > Shells * 0.75f + 2.6f) { Destroy(m); Destroy(GetComponent<MeshRenderer>().sharedMaterial); Destroy(gameObject); return; } var cam = Camera.main; if (!cam) return; var eye = transform.InverseTransformPoint(cam.transform.position);
             for (int s = 0; s < Shells; s++)
             {
                 float a = t - at[s]; if (was < at[s] && a >= 0) bang?.Invoke(); bool on = a > 0 && a < 2.2f; float fade = Mathf.Clamp01(1 - a / 2.2f);
                 for (int i = s * Each; i < (s + 1) * Each; i++)
                 {
-                    int o = i * 4; if (!on) { v[o] = v[o + 1] = v[o + 2] = v[o + 3] = Vector3.zero; continue; } vel[i] += (Vector3.down * 2.2f - vel[i] * 0.9f) * dt; p[i] += vel[i] * dt; var tail = vel[i] * 0.10f; var side = Vector3.Cross(vel[i], eye - p[i]).normalized * 0.07f;
+                    int o = i * 4; if (!on) { v[o] = v[o + 1] = v[o + 2] = v[o + 3] = Vector3.zero; continue; } vel[i] += (Vector3.down * 2.2f - vel[i] * 0.9f) * dt; p[i] += vel[i] * dt; var tail = vel[i] * 0.10f * fat; var side = Vector3.Cross(vel[i], eye - p[i]).normalized * 0.07f * fat;
                     v[o] = p[i] - tail - side; v[o + 1] = p[i] - tail + side; v[o + 2] = p[i] + side * -1; v[o + 3] = p[i] + side; var k = tint[s]; k.a = fade * (i % 3 == 0 && a > 0.9f ? Mathf.PerlinNoise(i, t * 14) * 1.6f : 1); c[o] = c[o + 1] = c[o + 2] = c[o + 3] = k;
                 }
             }

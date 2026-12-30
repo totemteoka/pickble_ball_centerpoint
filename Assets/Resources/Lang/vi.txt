@@ -808,3 +808,69 @@ Restore purchases|Khôi phục giao dịch
 All gear included|Kèm đủ đồ
 You already have part of this|Bạn đã có một phần gói này
 Buy once and keep it forever. You can also unlock these skills for free as you level up.|Mua một lần, dùng mãi mãi. Bạn cũng có thể mở các kỹ năng này miễn phí khi lên cấp.
+Community|Cộng đồng
+Regulars|Khách quen
+Events|Hoạt động
+Sponsors|Tài trợ
+Student|Học trò
+Loves|Thích
+Best friends|Bạn thân
+Visits after {0} guests|Ghé sân sau {0} khách
+Talent|Năng khiếu
+Choose|Chọn
+Medal|Huy chương
+Free trial day|Ngày chơi thử
+Barbecue night|Tiệc nướng
+Family day|Ngày gia đình
+Regulars' party|Tiệc khách quen
+Music night|Đêm nhạc
+Fireworks show|Bắn pháo hoa
+Brings in many new faces|Kéo nhiều khách mới tới
+Hungry guests spend more|Khách đói tiêu nhiều hơn
+Bouncy castle for the kids|Lâu đài hơi cho trẻ em
+All regulars like you more|Khách quen đều quý bạn hơn
+A live band on stage|Ban nhạc chơi trên sân khấu
+The whole town comes|Cả thành phố kéo tới
+Always first through the gate.|Luôn là người vào cổng đầu tiên.
+Plays a game before work every day.|Sáng nào cũng chơi một ván rồi mới đi làm.
+Smashes first, says sorry later.|Đập bóng trước, xin lỗi sau.
+Runs here from across town.|Chạy bộ từ bên kia thành phố tới đây.
+Brings snacks for everyone.|Mang đồ ăn vặt cho cả sân.
+Has the softest hands in the club.|Chạm bóng êm nhất câu lạc bộ.
+Talks to the ball. It listens.|Hay nói chuyện với quả bóng. Bóng nghe thật.
+Teaches dance, and moves like it too.|Dạy nhảy, đánh bóng cũng như đang nhảy.
+Keeps score for every court.|Nhớ điểm của mọi sân.
+Collects paddles of every color.|Sưu tầm vợt đủ mọi màu.
+Retired, but not from pickleball.|Nghỉ hưu rồi, nhưng chưa nghỉ pickleball.
+Won a cup once and never brags.|Từng vô địch mà chẳng khoe bao giờ.
+Serve {0} guests|Phục vụ {0} khách
+Host {0} events|Tổ chức {0} hoạt động
+Win {0} team matches|Thắng {0} trận đội
+{0} days|{0} ngày
+Goal reached. Collect your pay!|Đạt rồi. Nhận tiền tài trợ thôi!
+Their banner hangs on your fence while you work together.|Biển của họ treo trên hàng rào sân trong lúc hợp tác.
+Choose one sponsor. Reach the goal in time and they pay you.|Chọn một nhà tài trợ. Đạt yêu cầu đúng hạn thì được trả tiền.
+Sponsor deals done|Hợp đồng đã xong
+The sponsor deal ran out of time.|Hợp đồng tài trợ đã hết hạn.
+The club is closed for the night.|Sân đã đóng cửa buổi tối.
+Build Coaching first.|Hãy xây Lớp dạy trước.
+Pick a student and train them three times a day.|Nhận một học trò và tập ba buổi mỗi ngày.
+Students graduated|Học trò đã tốt nghiệp
+Ready for the final match|Sẵn sàng đánh trận cuối
+Play!|Đấu!
+All lessons are done. A balanced player gets a better medal.|Đã xong mọi buổi tập. Tập đều các môn thì huy chương cao hơn.
+Lesson {0}|Buổi {0}
+Lessons left today: {0}|Hôm nay còn {0} buổi
+Done for today. Come back tomorrow!|Hôm nay tập đủ rồi. Mai quay lại nhé!
+Bronze medal|Huy chương đồng
+Silver medal|Huy chương bạc
+Gold medal|Huy chương vàng
+Friendly face|Gương mặt thân quen
+Everyone's friend|Bạn của mọi người
+Hearts from regulars|Tim từ khách quen
+Mentor|Người dìu dắt
+Star maker|Người tạo ngôi sao
+Good partner|Đối tác tốt
+Big business|Làm ăn lớn
+Earn {0} coins|Thu {0} xu
+1 day|1 ngày

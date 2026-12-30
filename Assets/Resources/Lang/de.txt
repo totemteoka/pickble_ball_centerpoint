@@ -808,3 +808,69 @@ Restore purchases|Käufe wiederherstellen
 All gear included|Ausrüstung inklusive
 You already have part of this|Du hast schon einen Teil davon
 Buy once and keep it forever. You can also unlock these skills for free as you level up.|Einmal kaufen, für immer behalten. Du kannst diese Skills auch gratis freischalten, wenn du aufsteigst.
+Community|Gemeinschaft
+Regulars|Stammgäste
+Events|Events
+Sponsors|Sponsoren
+Student|Schüler
+Loves|Mag am liebsten
+Best friends|Beste Freunde
+Visits after {0} guests|Kommt nach {0} Gästen
+Talent|Talent
+Choose|Wählen
+Medal|Medaille
+Free trial day|Gratis-Schnuppertag
+Barbecue night|Grillabend
+Family day|Familientag
+Regulars' party|Stammgästeparty
+Music night|Musikabend
+Fireworks show|Feuerwerk
+Brings in many new faces|Lockt viele neue Gesichter an
+Hungry guests spend more|Hungrige Gäste geben mehr aus
+Bouncy castle for the kids|Hüpfburg für die Kinder
+All regulars like you more|Alle Stammgäste mögen dich mehr
+A live band on stage|Eine Band live auf der Bühne
+The whole town comes|Die ganze Stadt kommt
+Always first through the gate.|Steht immer als Erstes am Tor.
+Plays a game before work every day.|Spielt jeden Tag eine Partie vor der Arbeit.
+Smashes first, says sorry later.|Erst schmettern, dann entschuldigen.
+Runs here from across town.|Joggt quer durch die Stadt hierher.
+Brings snacks for everyone.|Bringt Snacks für alle mit.
+Has the softest hands in the club.|Hat das feinste Händchen im Club.
+Talks to the ball. It listens.|Redet mit dem Ball. Der hört zu.
+Teaches dance, and moves like it too.|Gibt Tanzkurse und spielt auch so.
+Keeps score for every court.|Zählt auf jedem Platz die Punkte.
+Collects paddles of every color.|Sammelt Schläger in allen Farben.
+Retired, but not from pickleball.|In Rente, aber nicht vom Pickleball.
+Won a cup once and never brags.|Hat mal einen Pokal gewonnen und prahlt nie.
+Serve {0} guests|{0} Gäste bedienen
+Host {0} events|{0} Events veranstalten
+Win {0} team matches|{0} Teamspiele gewinnen
+{0} days|{0} Tage
+Goal reached. Collect your pay!|Ziel erreicht. Hol dir dein Geld!
+Their banner hangs on your fence while you work together.|Ihr Banner hängt während der Partnerschaft an deinem Zaun.
+Choose one sponsor. Reach the goal in time and they pay you.|Wähle einen Sponsor. Schaffst du das Ziel rechtzeitig, zahlt er.
+Sponsor deals done|Erfüllte Verträge
+The sponsor deal ran out of time.|Der Sponsorenvertrag ist abgelaufen.
+The club is closed for the night.|Der Club hat für heute geschlossen.
+Build Coaching first.|Baue zuerst das Training aus.
+Pick a student and train them three times a day.|Wähle einen Schützling und trainiere ihn dreimal am Tag.
+Students graduated|Absolventen
+Ready for the final match|Bereit für das Abschlussspiel
+Play!|Los!
+All lessons are done. A balanced player gets a better medal.|Alle Stunden sind geschafft. Ausgewogenes Können bringt die bessere Medaille.
+Lesson {0}|Stunde {0}
+Lessons left today: {0}|Stunden heute übrig: {0}
+Done for today. Come back tomorrow!|Fertig für heute. Bis morgen!
+Bronze medal|Bronzemedaille
+Silver medal|Silbermedaille
+Gold medal|Goldmedaille
+Friendly face|Bekanntes Gesicht
+Everyone's friend|Aller Freund
+Hearts from regulars|Herzen von Stammgästen
+Mentor|Mentor
+Star maker|Sternemacher
+Good partner|Guter Partner
+Big business|Großes Geschäft
+Earn {0} coins|{0} Münzen verdienen
+1 day|1 Tag

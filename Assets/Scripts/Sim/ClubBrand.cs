@@ -35,7 +35,7 @@ namespace Pickle
         IEnumerable<int> SaveBrand() => new[] { land }.Concat(logo);
         void LoadBrand(int[] a, int k)
         {
-            land = Math.Max(0, Math.Min(Lots, a[k])); if (a.Skip(k + 1).All(x => x == 0)) return; for (int i = 0; i < 4; i++) logo[i] = Math.Max(0, Math.Min(Choices(i) - 1, a[k + 1 + i])); if (logo[2] == logo[3]) logo[3] = logo[2] == 4 ? 10 : 4;   // bản cũ chưa có logo
+            land = Math.Max(0, Math.Min(Lots, a[k])); if (a.Skip(k + 1).Take(4).All(x => x == 0)) return; for (int i = 0; i < 4; i++) logo[i] = Math.Max(0, Math.Min(Choices(i) - 1, a[k + 1 + i])); if (logo[2] == logo[3]) logo[3] = logo[2] == 4 ? 10 : 4;   // bản cũ chưa có logo
         }
     }
 }

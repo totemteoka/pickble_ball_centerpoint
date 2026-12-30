@@ -808,3 +808,69 @@ Restore purchases|Pulihkan pembelian
 All gear included|Termasuk perlengkapan
 You already have part of this|Kamu sudah punya sebagian
 Buy once and keep it forever. You can also unlock these skills for free as you level up.|Beli sekali, milikmu selamanya. Jurus ini juga bisa dibuka gratis dengan naik level.
+Community|Komunitas
+Regulars|Langganan
+Events|Acara
+Sponsors|Sponsor
+Student|Murid
+Loves|Suka
+Best friends|Sahabat
+Visits after {0} guests|Datang setelah {0} tamu
+Talent|Bakat
+Choose|Pilih
+Medal|Medali
+Free trial day|Hari coba gratis
+Barbecue night|Malam barbeku
+Family day|Hari keluarga
+Regulars' party|Pesta langganan
+Music night|Malam musik
+Fireworks show|Pesta kembang api
+Brings in many new faces|Menarik banyak wajah baru
+Hungry guests spend more|Tamu lapar belanja lebih
+Bouncy castle for the kids|Istana balon untuk anak
+All regulars like you more|Semua langganan makin suka
+A live band on stage|Band tampil di panggung
+The whole town comes|Seluruh kota datang
+Always first through the gate.|Selalu masuk gerbang paling pertama.
+Plays a game before work every day.|Main satu gim sebelum kerja tiap hari.
+Smashes first, says sorry later.|Smash dulu, minta maaf belakangan.
+Runs here from across town.|Lari ke sini dari seberang kota.
+Brings snacks for everyone.|Membawa camilan untuk semua orang.
+Has the softest hands in the club.|Sentuhannya paling halus di klub.
+Talks to the ball. It listens.|Suka bicara dengan bola. Bolanya menurut.
+Teaches dance, and moves like it too.|Guru tari, geraknya juga begitu.
+Keeps score for every court.|Mencatat skor di semua lapangan.
+Collects paddles of every color.|Mengoleksi paddle segala warna.
+Retired, but not from pickleball.|Sudah pensiun, tapi bukan dari pickleball.
+Won a cup once and never brags.|Pernah juara dan tak pernah pamer.
+Serve {0} guests|Layani {0} tamu
+Host {0} events|Adakan {0} acara
+Win {0} team matches|Menangi {0} laga tim
+{0} days|{0} hari
+Goal reached. Collect your pay!|Target tercapai. Ambil bayaranmu!
+Their banner hangs on your fence while you work together.|Spanduk mereka dipasang di pagarmu selama kerja sama.
+Choose one sponsor. Reach the goal in time and they pay you.|Pilih satu sponsor. Capai target tepat waktu dan mereka membayar.
+Sponsor deals done|Kontrak selesai
+The sponsor deal ran out of time.|Waktu kontrak sponsor sudah habis.
+The club is closed for the night.|Klub sudah tutup malam ini.
+Build Coaching first.|Bangun Pelatihan dulu.
+Pick a student and train them three times a day.|Pilih murid dan latih tiga kali sehari.
+Students graduated|Murid yang lulus
+Ready for the final match|Siap untuk laga terakhir
+Play!|Main!
+All lessons are done. A balanced player gets a better medal.|Semua latihan selesai. Kemampuan seimbang memberi medali lebih baik.
+Lesson {0}|Latihan {0}
+Lessons left today: {0}|Sisa latihan hari ini: {0}
+Done for today. Come back tomorrow!|Cukup untuk hari ini. Kembali besok!
+Bronze medal|Medali perunggu
+Silver medal|Medali perak
+Gold medal|Medali emas
+Friendly face|Wajah akrab
+Everyone's friend|Teman semua orang
+Hearts from regulars|Hati dari langganan
+Mentor|Mentor
+Star maker|Pencetak bintang
+Good partner|Mitra baik
+Big business|Bisnis besar
+Earn {0} coins|Raih {0} koin
+1 day|1 hari

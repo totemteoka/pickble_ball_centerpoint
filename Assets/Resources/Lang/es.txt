@@ -808,3 +808,69 @@ Restore purchases|Restaurar compras
 All gear included|Equipo incluido
 You already have part of this|Ya tienes parte de este pack
 Buy once and keep it forever. You can also unlock these skills for free as you level up.|Compra una vez y es tuyo para siempre. También puedes desbloquear estos poderes gratis al subir de nivel.
+Community|Comunidad
+Regulars|Habituales
+Events|Eventos
+Sponsors|Patrocinio
+Student|Alumno
+Loves|Le encanta
+Best friends|Mejores amigos
+Visits after {0} guests|Vendrá tras {0} visitas
+Talent|Talento
+Choose|Elegir
+Medal|Medalla
+Free trial day|Día de prueba gratis
+Barbecue night|Noche de barbacoa
+Family day|Día en familia
+Regulars' party|Fiesta de habituales
+Music night|Noche de música
+Fireworks show|Fuegos artificiales
+Brings in many new faces|Atrae muchas caras nuevas
+Hungry guests spend more|Con hambre se gasta más
+Bouncy castle for the kids|Castillo inflable para niños
+All regulars like you more|Caes mejor a los habituales
+A live band on stage|Una banda en vivo
+The whole town comes|Viene toda la ciudad
+Always first through the gate.|Siempre es la primera persona en entrar.
+Plays a game before work every day.|Juega un partido antes del trabajo cada día.
+Smashes first, says sorry later.|Primero remata, luego pide perdón.
+Runs here from across town.|Viene corriendo desde el otro lado de la ciudad.
+Brings snacks for everyone.|Trae algo de picar para todos.
+Has the softest hands in the club.|Tiene el toque más suave del club.
+Talks to the ball. It listens.|Le habla a la pelota. Y le hace caso.
+Teaches dance, and moves like it too.|Da clases de baile y se mueve igual.
+Keeps score for every court.|Lleva la cuenta de todas las pistas.
+Collects paddles of every color.|Colecciona palas de todos los colores.
+Retired, but not from pickleball.|Se jubiló, pero no del pickleball.
+Won a cup once and never brags.|Ganó una copa y nunca presume.
+Serve {0} guests|Atiende a {0} visitantes
+Host {0} events|Organiza {0} eventos
+Win {0} team matches|Gana {0} partidos de equipo
+{0} days|{0} días
+Goal reached. Collect your pay!|Meta lograda. ¡Cobra tu pago!
+Their banner hangs on your fence while you work together.|Su cartel cuelga de tu valla mientras trabajáis juntos.
+Choose one sponsor. Reach the goal in time and they pay you.|Elige un patrocinador. Cumple la meta a tiempo y te pagará.
+Sponsor deals done|Contratos cumplidos
+The sponsor deal ran out of time.|El contrato de patrocinio venció.
+The club is closed for the night.|El club ya cerró por hoy.
+Build Coaching first.|Construye primero las clases.
+Pick a student and train them three times a day.|Elige un alumno y entrénalo tres veces al día.
+Students graduated|Alumnos graduados
+Ready for the final match|Todo listo para el partido final
+Play!|¡Jugar!
+All lessons are done. A balanced player gets a better medal.|Clases terminadas. Un juego equilibrado da mejor medalla.
+Lesson {0}|Clase {0}
+Lessons left today: {0}|Clases que quedan hoy: {0}
+Done for today. Come back tomorrow!|Listo por hoy. ¡Vuelve mañana!
+Bronze medal|Medalla de bronce
+Silver medal|Medalla de plata
+Gold medal|Medalla de oro
+Friendly face|Cara amiga
+Everyone's friend|Amistad de todos
+Hearts from regulars|Corazones de habituales
+Mentor|Mentor
+Star maker|Fábrica de estrellas
+Good partner|Buen socio
+Big business|Gran negocio
+Earn {0} coins|Gana {0} monedas
+1 day|1 día

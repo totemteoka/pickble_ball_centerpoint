@@ -808,3 +808,69 @@ Restore purchases|구매 복원
 All gear included|장비 모두 포함
 You already have part of this|이미 일부를 가지고 있어요
 Buy once and keep it forever. You can also unlock these skills for free as you level up.|한 번 사면 계속 쓸 수 있어요. 레벨을 올리면 무료로도 열 수 있어요.
+Community|커뮤니티
+Regulars|단골손님
+Events|이벤트
+Sponsors|스폰서
+Student|제자
+Loves|좋아하는 것
+Best friends|단짝 친구
+Visits after {0} guests|손님 {0}명 후 방문
+Talent|재능
+Choose|선택
+Medal|메달
+Free trial day|무료 체험의 날
+Barbecue night|바비큐의 밤
+Family day|가족의 날
+Regulars' party|단골 파티
+Music night|음악의 밤
+Fireworks show|불꽃놀이
+Brings in many new faces|새 손님이 많이 와요
+Hungry guests spend more|배고픈 손님은 더 써요
+Bouncy castle for the kids|아이들을 위한 에어바운스
+All regulars like you more|단골들과 더 친해져요
+A live band on stage|무대 위 라이브 밴드
+The whole town comes|온 동네가 찾아와요
+Always first through the gate.|언제나 가장 먼저 문을 들어와요.
+Plays a game before work every day.|매일 출근 전에 한 게임 해요.
+Smashes first, says sorry later.|스매시 먼저, 사과는 나중에.
+Runs here from across town.|동네 반대편에서 뛰어와요.
+Brings snacks for everyone.|모두에게 간식을 나눠 줘요.
+Has the softest hands in the club.|클럽에서 가장 부드러운 손길.
+Talks to the ball. It listens.|공에게 말을 걸면 공이 들어줘요.
+Teaches dance, and moves like it too.|춤 선생님이라 움직임도 춤 같아요.
+Keeps score for every court.|모든 코트의 점수를 기억해요.
+Collects paddles of every color.|온갖 색의 패들을 모아요.
+Retired, but not from pickleball.|일은 은퇴, 피클볼은 현역이에요.
+Won a cup once and never brags.|우승한 적 있지만 자랑은 안 해요.
+Serve {0} guests|손님 {0}명 맞이하기
+Host {0} events|이벤트 {0}번 열기
+Win {0} team matches|팀 경기 {0}승
+{0} days|{0}일
+Goal reached. Collect your pay!|목표 달성! 후원금을 받으세요
+Their banner hangs on your fence while you work together.|함께하는 동안 울타리에 광고판이 걸려요.
+Choose one sponsor. Reach the goal in time and they pay you.|스폰서를 하나 고르세요. 기한 안에 목표를 이루면 후원금을 줘요.
+Sponsor deals done|완료한 계약
+The sponsor deal ran out of time.|스폰서 계약 기한이 지났어요.
+The club is closed for the night.|오늘 영업은 끝났어요.
+Build Coaching first.|먼저 레슨장을 지으세요.
+Pick a student and train them three times a day.|제자를 골라 하루 세 번 훈련하세요.
+Students graduated|졸업한 제자
+Ready for the final match|마지막 경기 준비 완료
+Play!|경기!
+All lessons are done. A balanced player gets a better medal.|모든 훈련이 끝났어요. 고르게 키울수록 좋은 메달을 받아요.
+Lesson {0}|훈련 {0}
+Lessons left today: {0}|오늘 남은 훈련: {0}
+Done for today. Come back tomorrow!|오늘은 여기까지. 내일 또 만나요!
+Bronze medal|동메달
+Silver medal|은메달
+Gold medal|금메달
+Friendly face|반가운 얼굴
+Everyone's friend|모두의 친구
+Hearts from regulars|단골에게 받은 하트
+Mentor|멘토
+Star maker|스타 제조기
+Good partner|좋은 파트너
+Big business|큰 사업
+Earn {0} coins|코인 {0}개 벌기
+1 day|1일

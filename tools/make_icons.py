@@ -40,10 +40,11 @@ for n, f in dict(star=star, coin=coin, lock=lock, gear=gear, gift=gift, bag=bag,
 def share(d):   # ba chấm nối nhau
     for a, b in (((130, 256), (380, 116)), ((130, 256), (380, 396))): d.line((a, b), fill=W, width=36)
     for x, y in ((130, 256), (380, 116), (380, 396)): d.ellipse((x - 78, y - 78, x + 78, y + 78), fill=W)
+def heart(d): d.ellipse((36, 76, 276, 316), fill=W); d.ellipse((236, 76, 476, 316), fill=W); d.polygon([(66, 270), (446, 270), (256, 470)], fill=W); d.polygon([(60, 260), (256, 180), (452, 260), (256, 470)], fill=W)
 def flake(d):
     import math
     for i in range(6):
         a = math.pi / 3 * i + math.pi / 6; X = lambda r, o=0: (256 + math.cos(a + o) * r, 256 + math.sin(a + o) * r); d.line((256, 256, *X(226)), fill=W, width=34)
         for s in (-1, 1): d.line((*X(130), *X(212, s * 0.42)), fill=W, width=30)
 def cloud(d): d.ellipse((60, 130, 260, 330), fill=W); d.ellipse((170, 60, 390, 280), fill=W); d.ellipse((300, 150, 470, 320), fill=W); d.rounded_rectangle((90, 220, 440, 330), 50, fill=W); [d.line((x, 370, x - 34, 460), fill=W, width=34) for x in (170, 270, 370)]
-for n, f in dict(share=share, flake=flake, cloud=cloud).items(): save(n, f)
+for n, f in dict(share=share, flake=flake, cloud=cloud, heart=heart).items(): save(n, f)

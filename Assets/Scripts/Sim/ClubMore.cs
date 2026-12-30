@@ -47,7 +47,7 @@ namespace Pickle
             return tab == 2 && Enumerable.Range(0, Areas.Length).Any(i => area[i] == 0 && p.Level >= Areas[i].level && p.coins >= AreaCost(i)) || tab == 2 && land < Lots && p.Level >= NextLot && p.coins >= LandCost;
         }
         /// Tên những thứ ở sân vừa mở khi lên cấp.
-        public static string[] OpenAt(int from, int to) => Staff.Concat(Areas).Append(X("VIP guests", "", VipLevel, 0)).Concat(LotLevel.Select(l => X("More land", "", l, 0))).Where(x => x.level > from && x.level <= to).Select(x => x.name).ToArray();
+        public static string[] OpenAt(int from, int to) => Staff.Concat(Areas).Append(X("VIP guests", "", VipLevel, 0)).Append(X("Sponsors", "", DealLevel, 0)).Append(X("Student", "", KidLevel, 0)).Concat(LotLevel.Select(l => X("More land", "", l, 0))).Where(x => x.level > from && x.level <= to).Select(x => x.name).ToArray();
 
         int[] SaveMore() => staff.Concat(area).Concat(goal).Concat(new[] { cups, vips }).Concat(SaveBrand()).ToArray();
         void LoadMore(int[] a, int k)
