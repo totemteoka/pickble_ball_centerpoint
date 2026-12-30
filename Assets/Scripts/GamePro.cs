@@ -37,7 +37,7 @@ namespace Pickle
         void FinishPro(bool win)
         {
             var d = sim.pro; bool sv = sim.Seven; int n = sv ? sim.rules.score[0] : sim.drillScore, st = sv ? ProDrill.SevenStars(n, sim.rules.score[1]) : d.StarsFor(n); bool fresh = n > prog.proBest[proAt] && !sv; int extra = Mathf.Min(25, sv ? n * 2 : 5 + 10 * n / d.goals[1]), pay = prog.Drilled(proAt, n, st) + extra; prog.coins += extra; if (fresh || st == 3) Confetti.Burst(transform, 7);
-            prog.Track(Task.Drill, n); Keep(); hud.Result(win, 0, 0, 0, 0, 0, 0, 0); hud.ProResult(d, sv ? n + " – " + sim.rules.score[1] : n.ToString(), prog.proBest[proAt], sim.longestRally, st, fresh, win); hud.Prize("+" + pay + " " + Lang.T("coins")); StartCoroutine(ResultSoon());
+            prog.Track(Task.Drill, n); Keep(); hud.Result(win, 0, 0, 0, 0, 0, 0, 0); hud.ProResult(d, sv ? n + " – " + sim.rules.score[1] : n.ToString(), prog.proBest[proAt], sim.longestRally, st, fresh, win); hud.Prize("+" + pay + " " + Lang.T("coins") + (n > 0 ? DrillExp(st) : "")); StartCoroutine(ResultSoon());
         }
         void ProPresent(float dt)
         {

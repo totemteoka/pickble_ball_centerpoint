@@ -11,7 +11,8 @@ Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline
 - Mùa giải theo tháng, có lên xuống hạng và bộ đồ thưởng; thử thách mỗi ngày; 24 danh hiệu
 - Hai người chung một máy: đối mặt (máy dọc ngồi đối diện, máy ngang ngồi cạnh nhau) hoặc cùng đội; bàn phím A S D và J K L (`GameModes.cs`)
 - Quay chậm cú ăn điểm đẹp từ góc máy khác (`GameReplay.cs`)
-- Tự tạo nhân vật (dáng, da, tóc, chiều cao, lối chơi) và 8 kỹ năng mua, nâng bậc bằng xu; đánh hay thì nút kỹ năng đầy, chạm để dùng (`Sim/Supers.cs`, `UI/HudMe.cs`, `GameMe.cs`)
+- Tự tạo nhân vật (dáng, da, tóc, chiều cao, lối chơi) và 16 kỹ năng mua, nâng bậc bằng xu; đánh hay thì năng lượng đầy, chạm để dùng; 8 kỹ năng phối đồ chỉ chạy khi mặc đúng hai món (`Sim/Supers.cs`, `UI/HudMe.cs`, `GameMe.cs`)
+- Kinh nghiệm và 30 cấp cho nhân vật tự tạo: mỗi cấp một điểm cộng, xu tặng, mở dần kỹ năng và đồ hiếm; giày, mũ, áo, phụ kiện đều có chỉ số (`Sim/Growth.cs`)
 - Nâng cấp nhân vật bằng xu: di chuyển, sức mạnh, cảm giác bóng, tầm với
 - Thời tiết: gió đẩy bóng lệch (có mũi tên), mưa và tuyết làm bóng nảy thấp hơn; tự đổi theo mùa hoặc tự chọn (`Sim/Weather.cs`, `View/Skies.cs`)
 - Sự kiện theo lịch: mùa đông, Tết, hè, Giáng sinh, mỗi dịp có đồ trang trí và bộ đồ riêng

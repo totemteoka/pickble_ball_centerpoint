@@ -14,6 +14,7 @@ namespace Pickle
         {
             var c = prog.club; if (a.StartsWith("up:")) { if (c.Upgrade(int.Parse(a.Substring(3)), prog)) { sfx.Chime(); clubV.Show(c, true); Keep(); } hud.ShowClub(prog); return true; }
             if (a.StartsWith("train:")) { if (Training.Train(prog, int.Parse(a.Substring(6)))) { sfx.Chime(); Keep(); } hud.ShowSelf(prog); return true; }
+            if (a.StartsWith("point:")) { if (prog.Raise(int.Parse(a.Substring(6)))) { sfx.Chime(); Keep(); } hud.ShowSelf(prog); return true; }
             switch (a)
             {
                 case "club": hud.ShowClub(prog); Go("club"); return true;

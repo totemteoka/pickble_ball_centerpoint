@@ -646,7 +646,7 @@ Moves|Jubel
 In use|Aktiv
 My player|Mein Spieler
 Character|Figur
-Skills|Fähigkeiten
+Skills|Skills
 Training|Training
 Random look|Zufallslook
 Play as this character|Mit dieser Figur spielen
@@ -690,3 +690,66 @@ Dive for balls that are far away.|Hechte nach weit entfernten Bällen.
 Lightning hands: steady shots for a while.|Blitzhände: eine Weile sichere Schläge.
 Your next hit falls deep from high in the sky.|Dein nächster Schlag fällt tief aus dem Himmel.
 Upgrade|Verbessern
+Moon bounce|Mondsprung
+Sticky honey|Klebriger Honig
+Ghost ball|Geisterball
+Zigzag ball|Zickzackball
+Ice shot|Eisschlag
+Dragon fire|Drachenfeuer
+Copycat balls|Doppelgänger
+Magnet paddle|Magnetschläger
+Your next ball bounces way over their heads.|Dein nächster Ball springt weit über ihre Köpfe.
+Honey on their court slows them down for a while.|Honig auf ihrem Feld bremst sie eine Weile.
+Your next ball fades away in the air.|Dein nächster Ball verschwindet in der Luft.
+Your next ball snakes left and right.|Dein nächster Ball schlängelt sich hin und her.
+Whoever returns your next ball freezes for a moment.|Wer deinen nächsten Ball annimmt, friert kurz ein.
+Your next hit burns: too hot to control.|Dein nächster Schlag brennt: kaum zu halten.
+Three balls fly over, but only one is real.|Drei Bälle fliegen, nur einer ist echt.
+The ball is pulled to your paddle for a while.|Der Ball wird eine Weile zu deinem Schläger gezogen.
+Energy|Energie
+Focus|Fokus
+Start with 30% energy|Start mit 30 % Energie
+Points won give more energy|Gewonnene Punkte geben mehr Energie
+Smashes give more energy|Schmetterbälle geben mehr Energie
+Long skills last 3 seconds more|Lange Skills: 3 Sekunden mehr
+10% more EXP|10 % mehr EXP
+For the skill|Für den Skill
+How was it?|Wie war es?
+Back to skills|Zu den Skills
+off|aus
+ready to use|bereit
+Wear {0} to use this skill.|Trage {0}, um diesen Skill zu nutzen.
+Wear them and play|Anziehen und spielen
+See skills|Skills ansehen
+Play without it|Ohne spielen
+Level {0}!|Level {0}!
+Level {0}|Level {0}
+Lv {0}|Lv {0}
+skill points|Skillpunkte
+Now open|Neu offen
+Use points|Punkte nutzen
+Reach level {0} to unlock|Ab Level {0} verfügbar
+First win today: double EXP|Erster Sieg heute: doppelte EXP
+Play as your own character to earn EXP|Spiele deine eigene Figur für EXP
+Skill points to use: {0}|Freie Skillpunkte: {0}
+Play and train as your own character to level up and get points.|Spiele und trainiere mit deiner Figur, um aufzusteigen und Punkte zu bekommen.
+Points|Punkte
+How it works|So geht's
+Try this skill|Skill testen
+How skills work|So gehen Skills
+Combo skills|Outfit-Skills
+Basic skills|Basis-Skills
+Needs gear|Outfit fehlt
+Any outfit|Jedes Outfit
+Fill the energy|Energie füllen
+Let it go|Loslegen
+Level up|Aufsteigen
+Match the gear|Passendes Outfit
+Gear numbers|Werte der Sachen
+Try first|Erst testen
+Every good shot fills the ring. Smashes fill it twice as fast.|Jeder gute Schlag füllt den Ring. Schmetterbälle füllen ihn doppelt so schnell.
+When the button glows, tap it. Your next shot or the next few seconds become special.|Wenn der Knopf leuchtet, tippe ihn an. Der nächste Schlag oder die nächsten Sekunden werden besonders.
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Spiele und trainiere mit deiner Figur für EXP. Level öffnen Skills und Sachen und geben Punkte.
+Combo skills only work while you wear both items shown. Without them the skill is off.|Outfit-Skills gehen nur, wenn du beide gezeigten Teile trägst. Sonst ist der Skill aus.
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Schuhe: Tempo. Mützen: Fokus. Outfits: Energie. Extras: Reichweite. Seltene Teile können mehr.
+Tap Try this skill for a short match with any skill, even a locked one.|Tippe auf Skill testen für ein kurzes Match mit jedem Skill, auch einem gesperrten.

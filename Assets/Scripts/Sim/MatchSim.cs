@@ -139,10 +139,10 @@ namespace Pickle
         float Gauss() => (R + R + R + R - 2f) * 0.87f;
         void Emit(SimEvent e) => onEvent?.Invoke(e);
         /// 0 = rất chuẩn, càng lớn càng dễ hỏng.
-        float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy * (Under(a, Super.Wall) ? 0.4f : Under(a, Super.Dive) ? 0.7f : Under(a, Super.Wind) ? 0.55f : 1);
+        float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy * (Under(a, Super.Wall) ? 0.4f : Under(a, Super.Dive) ? 0.7f : Under(a, Super.Wind) ? 0.55f : Under(a, Super.Magnet) ? 0.45f : a.team == 1 && superFor > 0 && On(Super.Honey) ? 1.8f : 1);
         bool Mate(Agent a) => a.team == 0 && !showcase && !singles;
         float Eager(Agent a) => a.human ? 1f : Mate(a) ? 0.95f : (level == Level.Easy ? 0.35f : level == Level.Normal ? 0.5f : 0.75f) + 0.2f * a.skill.edge;
-        float ReachOf(Agent a) => Reach + a.skill.reach + (Under(a, Super.Dive) ? 0.55f : Under(a, Super.Wall) ? 0.2f : 0);
+        float ReachOf(Agent a) => Reach + a.skill.reach + (Under(a, Super.Dive) ? 0.55f : Under(a, Super.Wall) ? 0.2f : Under(a, Super.Magnet) ? 0.45f : 0);
         float BaseSloppy(Agent a) => a.human ? 0.24f : Mate(a) ? (level == Level.Pro ? 0.34f : 0.44f)
             : (level == Level.Easy ? 0.60f : level == Level.Normal ? 0.43f : 0.30f) * (singles ? GameConfig.SoloShake[(int)level] : 1);
         float Pace(Agent a) => Mathf.Lerp(BasePace(a), Mathf.Max(BasePace(a), a.team == 1 && level == Level.Easy ? 0.84f : 0.97f), a.skill.edge) * a.skill.pace;
@@ -417,7 +417,7 @@ namespace Pickle
             int servedBy = rules.servingTeam;
             longestRally = Mathf.Max(longestRally, rules.hitCount);
             Emit(new SimEvent { kind = EvKind.Fault, agent = by, team = 1 - winner, fault = f, pos = ballPos });
-            if (winner == 0) Charge(1); var res = rules.EndRally(winner);
+            if (winner == 0) Charge(Worn(Trait.Point) ? 3 : 1); var res = rules.EndRally(winner);
             phase = Phase.PointOver; phaseTime = 0; hasLanding = false; responder = -1; foreach (var p in pads) p.armedFor = 0;
             foreach (var a in agents) { a.swinging = false; a.home = a.pos; }
             Dispute(f); Emit(new SimEvent { kind = EvKind.Result, team = winner, result = res, agent = servedBy, fault = f });
@@ -576,7 +576,7 @@ namespace Pickle
                 pull = Mathf.Clamp01((Mathf.Abs(a.pos.x - a.from.x) - 0.5f) / 1.3f); e *= GameConfig.DuelShake * (1 + GameConfig.DuelPull * pull); duelPop = R < 0.10f + 0.30f * pull; pull = 0;
             }
             e *= 1 + (singles ? GameConfig.SoloPull[(int)level] : GameConfig.PullGain) * pull; byHuman = a.human;
-            var (speed, margin) = Speeds(a.shot, a.power); float top = 0; Infuse(a, ref target, ref speed, ref margin, ref e, ref top); if (a.id == 0) Charge(a.shot == Shot.Smash ? 2 : 1);
+            var (speed, margin) = Speeds(a.shot, a.power); float top = 0; Infuse(a, ref target, ref speed, ref margin, ref e, ref top); if (a.id == 0) Charge(a.shot == Shot.Smash ? Worn(Trait.Smash) ? 4 : 2 : 1);
             target += new Vector3(Gauss() * e * 1.5f * (a.human && a.hasAim ? GameConfig.AimSteady : 1), 0, Gauss() * e * 2.0f);
             if (lastShot == Shot.Smash) e *= 1.4f - 0.4f * a.skill.edge;   // đỡ cú đập rất khó
             bool net = showcase && GameConfig.NetPush > 0 && rules.hitCount > 2 && Mathf.Abs(ballPos.z) < 3.8f && (a.shot == Shot.Soft || a.shot == Shot.Drive);
@@ -656,7 +656,7 @@ namespace Pickle
                 foreach (var smp in path) if (smp.mark == BallMark.Bounce) { target.x -= (smp.pos.x - target.x) * Weather.Correct; break; }
                 v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push); BallPath.Compute(from, v, path, 5, air.Push, air.Bounce * dead);
             }
-            spinOn = (shot == Shot.Smash ? 0 : a.skill.spin) + trick; float late = trick * 0.07f; trick = 0; dead = 1; bend = Vector3.zero;
+            spinOn = (shot == Shot.Smash ? 0 : a.skill.spin) + trick; float late = trick * 0.07f + chill; trick = chill = 0; Snake(); dead = 1; bend = Vector3.zero;
             idx = 0; bounced = false; ballPos = from; ballVel = v; lastShot = shot;
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
             if (fault != Fault.None) { End(1 - a.team, fault, a.id); return; }

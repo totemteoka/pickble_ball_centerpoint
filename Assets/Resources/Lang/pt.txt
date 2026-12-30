@@ -690,3 +690,66 @@ Dive for balls that are far away.|Mergulhe para pegar bolas distantes.
 Lightning hands: steady shots for a while.|Mãos de raio: golpes firmes por um tempo.
 Your next hit falls deep from high in the sky.|Seu próximo golpe cai no fundo, vindo do céu.
 Upgrade|Melhorar
+Moon bounce|Quique lunar
+Sticky honey|Mel grudento
+Ghost ball|Bola fantasma
+Zigzag ball|Bola zigue-zague
+Ice shot|Golpe de gelo
+Dragon fire|Fogo de dragão
+Copycat balls|Bolas clones
+Magnet paddle|Raquete ímã
+Your next ball bounces way over their heads.|Sua próxima bola quica bem acima deles.
+Honey on their court slows them down for a while.|Mel na quadra deles os deixa lentos por um tempo.
+Your next ball fades away in the air.|Sua próxima bola some no ar.
+Your next ball snakes left and right.|Sua próxima bola serpenteia para os lados.
+Whoever returns your next ball freezes for a moment.|Quem devolver sua próxima bola congela por um instante.
+Your next hit burns: too hot to control.|Seu próximo golpe queima: ninguém controla.
+Three balls fly over, but only one is real.|Três bolas passam, mas só uma é real.
+The ball is pulled to your paddle for a while.|A bola é puxada para sua raquete por um tempo.
+Energy|Energia
+Focus|Foco
+Start with 30% energy|Começa com 30% de energia
+Points won give more energy|Pontos ganhos dão mais energia
+Smashes give more energy|Smashes dão mais energia
+Long skills last 3 seconds more|Habilidades longas: mais 3 segundos
+10% more EXP|10% mais EXP
+For the skill|Para a habilidade
+How was it?|O que achou?
+Back to skills|Voltar às habilidades
+off|desligada
+ready to use|pronta para usar
+Wear {0} to use this skill.|Use {0} para ter esta habilidade.
+Wear them and play|Vestir e jogar
+See skills|Ver habilidades
+Play without it|Jogar sem ela
+Level {0}!|Nível {0}!
+Level {0}|Nível {0}
+Lv {0}|Nv {0}
+skill points|pontos de habilidade
+Now open|Abriu
+Use points|Usar pontos
+Reach level {0} to unlock|Chegue ao nível {0} para abrir
+First win today: double EXP|Primeira vitória do dia: EXP em dobro
+Play as your own character to earn EXP|Jogue com seu personagem para ganhar EXP
+Skill points to use: {0}|Pontos de habilidade livres: {0}
+Play and train as your own character to level up and get points.|Jogue e treine com seu personagem para subir de nível e ganhar pontos.
+Points|Pontos
+How it works|Como funciona
+Try this skill|Testar habilidade
+How skills work|Como usar habilidades
+Combo skills|De conjunto
+Basic skills|Básicas
+Needs gear|Falta item
+Any outfit|Qualquer roupa
+Fill the energy|Encha a energia
+Let it go|Solte
+Level up|Suba de nível
+Match the gear|Combine os itens
+Gear numbers|Números dos itens
+Try first|Teste antes
+Every good shot fills the ring. Smashes fill it twice as fast.|Cada bom golpe enche o anel. Smashes enchem duas vezes mais.
+When the button glows, tap it. Your next shot or the next few seconds become special.|Quando o botão brilhar, toque. Seu próximo golpe ou os próximos segundos ficam especiais.
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Jogue e treine com seu personagem para ganhar EXP. Níveis abrem habilidades e itens e dão pontos.
+Combo skills only work while you wear both items shown. Without them the skill is off.|Estas habilidades só funcionam com os dois itens mostrados. Sem eles, ficam desligadas.
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Tênis dão velocidade, chapéus foco, roupas energia e extras alcance. Itens raros dão mais.
+Tap Try this skill for a short match with any skill, even a locked one.|Toque em Testar habilidade para um jogo curto com qualquer uma, até bloqueada.

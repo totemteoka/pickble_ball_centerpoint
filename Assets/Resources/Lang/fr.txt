@@ -646,7 +646,7 @@ Moves|Gestes
 In use|Utilisé
 My player|Mon joueur
 Character|Personnage
-Skills|Talents
+Skills|Compétences
 Training|Entraînement
 Random look|Look au hasard
 Play as this character|Jouer ce personnage
@@ -690,3 +690,66 @@ Dive for balls that are far away.|Plongez sur les balles lointaines.
 Lightning hands: steady shots for a while.|Mains éclair : des coups sûrs un moment.
 Your next hit falls deep from high in the sky.|Votre prochain coup tombe au fond depuis le ciel.
 Upgrade|Améliorer
+Moon bounce|Rebond lunaire
+Sticky honey|Miel collant
+Ghost ball|Balle fantôme
+Zigzag ball|Balle zigzag
+Ice shot|Coup de glace
+Dragon fire|Feu du dragon
+Copycat balls|Balles copies
+Magnet paddle|Raquette aimant
+Your next ball bounces way over their heads.|Votre prochaine balle rebondit bien au-dessus d'eux.
+Honey on their court slows them down for a while.|Du miel sur leur terrain les ralentit un moment.
+Your next ball fades away in the air.|Votre prochaine balle s'efface en l'air.
+Your next ball snakes left and right.|Votre prochaine balle serpente à gauche et à droite.
+Whoever returns your next ball freezes for a moment.|Qui renvoie votre prochaine balle gèle un instant.
+Your next hit burns: too hot to control.|Votre prochain coup brûle : trop chaud à contrôler.
+Three balls fly over, but only one is real.|Trois balles passent, une seule est vraie.
+The ball is pulled to your paddle for a while.|La balle est attirée par votre raquette un moment.
+Energy|Énergie
+Focus|Concentration
+Start with 30% energy|Départ avec 30 % d'énergie
+Points won give more energy|Les points gagnés donnent plus d'énergie
+Smashes give more energy|Les smashs donnent plus d'énergie
+Long skills last 3 seconds more|Effets longs : 3 secondes de plus
+10% more EXP|10 % d'EXP en plus
+For the skill|Pour la compétence
+How was it?|Alors ?
+Back to skills|Retour aux compétences
+off|inactive
+ready to use|prête
+Wear {0} to use this skill.|Portez {0} pour utiliser cette compétence.
+Wear them and play|Les porter et jouer
+See skills|Voir les compétences
+Play without it|Jouer sans
+Level {0}!|Niveau {0} !
+Level {0}|Niveau {0}
+Lv {0}|Niv. {0}
+skill points|points de compétence
+Now open|Débloqué
+Use points|Utiliser les points
+Reach level {0} to unlock|Atteignez le niveau {0} pour débloquer
+First win today: double EXP|1re victoire du jour : EXP doublée
+Play as your own character to earn EXP|Jouez votre personnage pour gagner de l'EXP
+Skill points to use: {0}|Points de compétence à utiliser : {0}
+Play and train as your own character to level up and get points.|Jouez et entraînez votre personnage pour monter de niveau et gagner des points.
+Points|Points
+How it works|Aide
+Try this skill|Essayer
+How skills work|Les compétences
+Combo skills|Avec tenue
+Basic skills|De base
+Needs gear|Tenue requise
+Any outfit|Toute tenue
+Fill the energy|Remplir l'énergie
+Let it go|Lâchez-vous
+Level up|Monter de niveau
+Match the gear|La bonne tenue
+Gear numbers|Effets des objets
+Try first|Essayez d'abord
+Every good shot fills the ring. Smashes fill it twice as fast.|Chaque bon coup remplit l'anneau. Les smashs le remplissent deux fois plus vite.
+When the button glows, tap it. Your next shot or the next few seconds become special.|Quand le bouton brille, touchez-le. Le prochain coup ou les prochaines secondes deviennent spéciaux.
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Jouez et entraînez votre personnage pour gagner de l'EXP. Les niveaux ouvrent compétences et objets et donnent des points.
+Combo skills only work while you wear both items shown. Without them the skill is off.|Ces compétences marchent seulement avec les deux objets indiqués. Sinon, elles sont inactives.
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Chaussures : vitesse. Chapeaux : concentration. Tenues : énergie. Extras : portée. Les objets rares font plus.
+Tap Try this skill for a short match with any skill, even a locked one.|Touchez Essayer pour un court match avec n'importe quelle compétence, même bloquée.

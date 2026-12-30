@@ -17,7 +17,15 @@ namespace Pickle.UI
         {
             string[] n = { "Character", "Skills", "Training" }, a = { "me", "supers", "self" };
             for (int i = 0; i < 3; i++) { int k = i; var r = Icon(b, n[i], new Vector2((i - 1) * 204, 134), new Vector2(196, 44), null, i == on ? Teal : Panel, () => Do(a[k]), 23); Tall(r, (i - 1) * 151, 332, 1, 145, 46); }
+            var lp = R("level", b, Mid, new Vector2(-388, 134), new Vector2(150, 44)); Img(lp, "round", new Color(0.02f, 0.08f, 0.14f, 0.9f)); lvT.Add(Tx(lp, "", 20, Gold, Mid, new Vector2(0, 6), new Vector2(138, 26), shadow: false)); lvBar.Add(Bar(lp, new Vector2(0, -13), new Vector2(126, 7))); Tall(lp, 0, 440, 1, 150, 44);
         }
+        readonly List<Text> lvT = new List<Text>(); readonly List<RectTransform> lvBar = new List<RectTransform>();
+        /// Thanh ngang; trả về phần đầy bên trong.
+        RectTransform Bar(Transform p, Vector2 at, Vector2 size) { var r = R("bar", p, Mid, at, size); Img(r, null, new Color(1, 1, 1, 0.22f)); var v = R("v", r, new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, size.y)); Img(v, null, Gold); return v; }
+        static void Fill01(RectTransform bar, float k) => bar.sizeDelta = new Vector2(((RectTransform)bar.parent).sizeDelta.x * Mathf.Clamp01(k), bar.sizeDelta.y);
+        static float LevelPart(Progress p) => p.Level >= Growth.Max ? 1 : (p.exp - Growth.Total(p.Level)) / (float)Growth.Need(p.Level);
+        static string LevelLine(Progress p) => string.Format(Lang.T("Level {0}"), p.Level) + (p.Level >= Growth.Max ? "" : "  ·  " + (p.exp - Growth.Total(p.Level)) + "/" + Growth.Need(p.Level) + " EXP");
+        void Levels(Progress p) { foreach (var t in lvT) t.text = LevelLine(p); foreach (var b in lvBar) Fill01(b, LevelPart(p)); }
 
         // ---------- Tự tạo nhân vật ----------
         readonly Text[] partT = new Text[Persona.Fields]; readonly Image[] partC = new Image[Persona.Fields]; RawImage meFit; Image meGo; Text meGoT;
@@ -37,48 +45,68 @@ namespace Pickle.UI
         }
         public void ShowMe(Progress p, bool playing, Texture t)
         {
-            Coins(p.coins); meFit.texture = t; var v = p.me.v; string[][] w = { Persona.Bodies, null, null, null, null, Persona.Heights, Persona.Builds, Persona.Styles };
+            Coins(p.coins); Levels(p); meFit.texture = t; var v = p.me.v; string[][] w = { Persona.Bodies, null, null, null, null, Persona.Heights, Persona.Builds, Persona.Styles };
             for (int i = 0; i < Persona.Fields; i++) { bool col = i == 2 || i == 4; partC[i].enabled = col; if (col) partC[i].color = View.MeshKit.Hex((i == 2 ? Persona.Skins : Persona.Hairs)[v[i]]); partT[i].text = col ? "" : i == 1 ? Persona.Names[v[1]] : i == 3 ? v[3] + 1 + "/" + p.me.Options(3) : Lang.T(w[i][v[i]]); }
             meGo.color = playing ? Teal : Gold; meGoT.color = playing ? Color.white : Ink; meGoT.text = Lang.T(playing ? "You play as this character" : "Play as this character");
         }
 
         // ---------- Kỹ năng ----------
-        class Sk { public Image bg, line, icon; public Text state; public Image coin; public readonly Image[] pip = new Image[Supers.Max]; }
-        readonly Sk[] sks = new Sk[Supers.Count]; int skAt; Text skName, skWhat, skBuyT; Image skBuy; public int SkillAt => skAt;
+        class Sk { public Image bg, line, icon, coin, shut; public Text name, state; public readonly Image[] pip = new Image[Supers.Max]; }
+        const int SkPage = 8; readonly Sk[] sks = new Sk[SkPage]; int skAt, skPage; Text skName, skWhat, skBuyT, skPageT; Image skBuy; public int SkillAt => skAt;
+        readonly GameObject[] reqG = new GameObject[3]; readonly Image[] needI = new Image[3]; readonly Text[] needT = new Text[3]; static readonly Color Good = new Color(0.45f, 0.95f, 0.55f), Bad = new Color(1f, 0.62f, 0.50f);
         void BuildSupers()
         {
             var b = PageBox("supers", "My player"); CoinPill(b, new Vector2(324, 190)); HubTabs(b, 1);
-            for (int i = 0; i < Supers.Count; i++)
+            var pg = Icon(b, "page", new Vector2(388, 134), new Vector2(150, 44), null, Coral, () => { skPage ^= 1; skAt = skPage * SkPage; Do("tick"); ShowSupers(prog); }, 20); skPageT = pg.GetComponentInChildren<Text>(); Tall(pg, 114, 284, 1, 220, 44);
+            Tall(Icon(b, "How it works", new Vector2(190, 190), new Vector2(130, 40), null, new Color(1, 1, 1, 0.18f), () => Do("skillhelp"), 19), -114, 284, 1, 220, 44);
+            for (int i = 0; i < SkPage; i++)
             {
-                int k = i; var s = sks[i] = new Sk(); var r = R("sk" + i, b, Mid, new Vector2((i % 4 - 1.5f) * 230, i < 4 ? 46 : -68), new Vector2(222, 106)); s.bg = Img(r, "round", Panel, true); s.line = Img(Fill("l", r), "round_line", Gold); s.icon = Img(R("i", r, Mid, new Vector2(-70, 4), Vector2.one * 58), Supers.Info[i].icon, Gold);
-                Tx(r, Supers.Info[i].name, 22, Color.white, Mid, new Vector2(36, 28), new Vector2(136, 30), shadow: false); for (int n = 0; n < Supers.Max; n++) s.pip[n] = Img(R("p" + n, r, Mid, new Vector2(10 + n * 26, 0), Vector2.one * 18), "disc", Gold);
-                s.coin = Img(R("c", r, Mid, new Vector2(-6, -30), Vector2.one * 20), "coin", Gold); s.state = Tx(r, "", 20, Gold, Mid, new Vector2(36, -30), new Vector2(136, 26), shadow: false); r.gameObject.AddComponent<Button>().onClick.AddListener(() => { skAt = k; Do("superpick"); });
-                Tall(r, i % 2 == 0 ? -117 : 117, 244 - i / 2 * 114);
+                int k = i; var s = sks[i] = new Sk(); var r = R("sk" + i, b, Mid, new Vector2((i % 4 - 1.5f) * 235, i < 4 ? 57 : -45), new Vector2(226, 96)); s.bg = Img(r, "round", Panel, true); s.line = Img(Fill("l", r), "round_line", Gold); s.icon = Img(R("i", r, Mid, new Vector2(-72, 0), Vector2.one * 56), "s_bolt", Gold); s.shut = Img(R("shut", r, Mid, new Vector2(-52, -20), Vector2.one * 30), "lock", Color.white);
+                s.name = Tx(r, "", 21, Color.white, Mid, new Vector2(36, 26), new Vector2(140, 30), shadow: false); for (int n = 0; n < Supers.Max; n++) s.pip[n] = Img(R("p" + n, r, Mid, new Vector2(10 + n * 26, 0), Vector2.one * 16), "disc", Gold);
+                s.coin = Img(R("c", r, Mid, new Vector2(-14, -27), Vector2.one * 20), "coin", Gold); s.state = Tx(r, "", 19, Gold, Mid, new Vector2(36, -27), new Vector2(136, 26), shadow: false); r.gameObject.AddComponent<Button>().onClick.AddListener(() => { skAt = skPage * SkPage + k; Do("superpick"); });
+                Tall(r, i % 2 == 0 ? -117 : 117, 204 - i / 2 * 102);
             }
-            var box = R("info", b, Mid, new Vector2(-150, -176), new Vector2(608, 80)); Img(box, "round", new Color(0.02f, 0.08f, 0.14f, 0.85f)); skName = Tx(box, "", 24, Gold, Mid, new Vector2(0, 19), new Vector2(580, 32), shadow: false); skWhat = Tx(box, "", 20, Color.white, Mid, new Vector2(0, -15), new Vector2(580, 30), shadow: false); Tall(box, 0, -218, 0.78f);
-            var y = Icon(b, "Buy", new Vector2(306, -176), new Vector2(292, 80), null, Gold, () => Do("superbuy"), 26); skBuy = y.GetComponent<Image>(); skBuyT = y.GetComponentInChildren<Text>(); Tall(y, 0, -304, 1, 460, 66);
-            var how = Tx(b, "Good shots fill the skill button. When it glows, tap it.", 19, Pale, Mid, new Vector2(0, -400), new Vector2(460, 28), shadow: false); how.gameObject.SetActive(false); Tall(how, 0, -368); skHow = how.gameObject;
+            var box = R("info", b, Mid, new Vector2(-150, -158), new Vector2(618, 118)); Img(box, "round", new Color(0.02f, 0.08f, 0.14f, 0.85f)); skName = Tx(box, "", 24, Gold, Mid, new Vector2(0, 39), new Vector2(590, 32), shadow: false); skWhat = Tx(box, "", 19, Color.white, Mid, new Vector2(0, 10), new Vector2(590, 28), shadow: false); Wrap(skWhat, 19); Tall(box, 0, -226, 1, 460, 138); Tall(skName, 0, 48, 0.76f); Tall(skWhat, 0, 14, 1, 440, 44);
+            for (int i = 0; i < 3; i++) { int k = i; var q = R("need" + i, box, Mid, new Vector2((i - 1) * 202, -30), new Vector2(196, 44)); Img(q, "round", new Color(1, 1, 1, 0.10f), true); reqG[i] = q.gameObject; needI[i] = Img(R("i", q, Mid, new Vector2(-80, 0), Vector2.one * 24), "check", Good); needT[i] = Tx(q, "", 19, Color.white, Mid, new Vector2(12, 0), new Vector2(154, 28), shadow: false); if (k > 0) q.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("gear" + (k - 1))); Tall(q, (i - 1) * 150, -40, 0.74f); }
+            var y = Icon(b, "Buy", new Vector2(314, -128), new Vector2(296, 58), null, Gold, () => Do("superbuy"), 24); skBuy = y.GetComponent<Image>(); skBuyT = y.GetComponentInChildren<Text>(); Tall(y, 0, -330, 1, 460, 56); Tall(Icon(b, "Try this skill", new Vector2(314, -190), new Vector2(296, 54), null, Teal, () => Do("supertry"), 24), 0, -394, 1, 460, 56);
+            BuildSkillHelp();
         }
-        GameObject skHow;
-        public void ShowSupers(Progress p, bool open = false)
+        static readonly string[] SkillHelp =
         {
-            if (open) skAt = p.using_; Coins(p.coins); skHow.SetActive(Screen.height > Screen.width);
-            for (int i = 0; i < Supers.Count; i++) { var s = sks[i]; int lv = p.skill[i]; bool own = lv > 0, on = own && p.using_ == i; s.line.enabled = i == skAt; s.bg.color = on ? Teal : Panel; s.icon.color = own ? Gold : new Color(1, 1, 1, 0.45f); for (int n = 0; n < Supers.Max; n++) s.pip[n].color = n < lv ? Gold : new Color(1, 1, 1, 0.2f); s.coin.enabled = !own; s.state.text = own ? Lang.T(on ? "In use" : "Owned") : Supers.Cost(i, 0).ToString(); }
-            int c = Supers.Cost(skAt, p.skill[skAt]); skName.text = Lang.T(Supers.Info[skAt].name); skWhat.text = Lang.T(Supers.Info[skAt].what); bool can = c > 0 && p.coins >= c; skBuy.color = c == 0 ? Teal : can ? Gold : new Color(1, 1, 1, 0.25f); skBuyT.color = can ? Ink : Color.white;
-            skBuyT.text = c == 0 ? Lang.T("Full") : can ? Lang.T(p.skill[skAt] == 0 ? "Buy" : "Upgrade") + " · " + c + " " + Lang.T("coins") : string.Format(Lang.T("Need {0} more coins"), c - p.coins);
+            "Fill the energy", "Every good shot fills the ring. Smashes fill it twice as fast.", "Let it go", "When the button glows, tap it. Your next shot or the next few seconds become special.", "Level up", "Play and train as your own character to earn EXP. Levels open skills and gear and give points.",
+            "Match the gear", "Combo skills only work while you wear both items shown. Without them the skill is off.", "Gear numbers", "Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.", "Try first", "Tap Try this skill for a short match with any skill, even a locked one.",
+        };
+        void BuildSkillHelp()
+        {
+            var b = PageBox("skillhelp", "How skills work", "supers"); for (int i = 0; i < 6; i++) { var r = R("h" + i, b, Mid, new Vector2((i % 3 - 1) * 308, 66 - i / 3 * 172), new Vector2(298, 162)); Img(r, "round", i == 3 ? Coral : i == 2 ? Teal : Panel); var a = Tx(r, SkillHelp[i * 2], 26, Gold, Mid, new Vector2(0, 52), new Vector2(276, 36), shadow: false); var c = Tx(r, SkillHelp[i * 2 + 1], 20, Color.white, Mid, new Vector2(0, -20), new Vector2(270, 100), shadow: false); Wrap(c, 20); Tall(r, 0, 288 - i * 128, 1, 452, 120); Tall(a, 0, 38); Tall(c, 0, -18, 1, 424, 66); }
+        }
+        void Need(int i, string text, bool ok, bool show) { reqG[i].SetActive(show); if (!show) return; needI[i].sprite = Sp(ok ? "check" : "lock"); needI[i].color = ok ? Good : Bad; needT[i].color = ok ? Color.white : Bad; needT[i].text = text; }
+        /// at: mở trang ở đúng kỹ năng này khi chụp hình kiểm tra.
+        public void ShowSupers(Progress p, bool open = false, int at = -1)
+        {
+            prog = p; if (open) skAt = p.using_; if (at >= 0) skAt = at; skPage = skAt / SkPage; Coins(p.coins); Levels(p); skPageT.text = Lang.T(skPage == 0 ? "Combo skills" : "Basic skills") + "  >";
+            for (int i = 0; i < SkPage; i++)
+            {
+                int k = skPage * SkPage + i; var s = sks[i]; int lv = p.skill[k]; bool own = lv > 0, on = own && p.using_ == k, shut = p.Locked(k), off = own && p.Off(k); s.icon.sprite = Sp(Supers.Info[k].icon); s.name.text = Lang.T(Supers.Info[k].name); s.line.enabled = k == skAt; s.bg.color = on ? off ? Coral : Teal : Panel; s.icon.color = own ? Gold : new Color(1, 1, 1, shut ? 0.28f : 0.6f); s.shut.enabled = shut;
+                for (int n = 0; n < Supers.Max; n++) s.pip[n].color = n < lv ? Gold : new Color(1, 1, 1, 0.2f); s.coin.enabled = !own && !shut; s.state.color = shut || off ? Color.white : Gold; s.state.text = shut ? string.Format(Lang.T("Lv {0}"), Supers.LevelFor(k)) : off ? Lang.T("Needs gear") : own ? Lang.T(on ? "In use" : "Owned") : Supers.Cost(k, 0).ToString();
+            }
+            int c = Supers.Cost(skAt, p.skill[skAt]); bool closed = p.Locked(skAt), can = c > 0 && p.coins >= c && !closed; var g = Supers.GearFor(skAt); skName.text = Lang.T(Supers.Info[skAt].name); skWhat.text = Lang.T(Supers.Info[skAt].what);
+            Need(0, string.Format(Lang.T("Level {0}"), Supers.LevelFor(skAt)), !closed, true); for (int i = 0; i < 2; i++) Need(1 + i, g.Length > i ? Lang.T(g[i].name) : "", g.Length > i && p.Wearing(g[i]), g.Length > i); if (g.Length == 0) Need(1, Lang.T("Any outfit"), true, true);
+            skBuy.color = c == 0 ? Teal : can ? Gold : new Color(1, 1, 1, 0.25f); skBuyT.color = can ? Ink : Color.white; skBuyT.text = closed ? string.Format(Lang.T("Reach level {0} to unlock"), Supers.LevelFor(skAt)) : c == 0 ? Lang.T("Full") : can ? Lang.T(p.skill[skAt] == 0 ? "Buy" : "Upgrade") + " · " + c + " " + Lang.T("coins") : string.Format(Lang.T("Need {0} more coins"), c - p.coins);
         }
 
         // ---------- Nút kỹ năng trong trận ----------
-        RectTransform superR; Image superFill, superBg, superIcon, superRim; int superKind = -2; static readonly Color Dim = new Color(0.03f, 0.09f, 0.15f, 0.72f);
+        RectTransform superR; Image superFill, superBg, superIcon, superRim; int superKind = -2; bool superOff; Text superT; static readonly Color Dim = new Color(0.03f, 0.09f, 0.15f, 0.72f);
         void BuildSuper(Transform p)
         {
             superR = R("Super", p, new Vector2(1, 0), new Vector2(-70, 272), Vector2.one * 78, Mid); superBg = Img(superR, "disc", Dim, true); superRim = Img(Fill("r", superR), "ring", new Color(1, 1, 1, 0.8f)); superFill = Img(Fill("f", superR, -5), "ring_thick", Gold); superFill.type = Image.Type.Filled; superFill.fillMethod = Image.FillMethod.Radial360; superFill.fillOrigin = 2;
-            superIcon = Img(R("i", superR, Mid, Vector2.zero, Vector2.one * 48), "s_bolt", Color.white); superR.gameObject.AddComponent<TapDown>().act = () => onAction?.Invoke("super"); superR.gameObject.SetActive(false);
+            superIcon = Img(R("i", superR, Mid, Vector2.zero, Vector2.one * 48), "s_bolt", Color.white); superT = Tx(superR, "", 15, Color.white, new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(56, 18)); superR.gameObject.AddComponent<TapDown>().act = () => onAction?.Invoke("super"); superR.gameObject.SetActive(false);
         }
-        /// fill: đã nạp bao nhiêu hoặc còn hiệu lực bao lâu; live: đang có tác dụng.
-        public void SuperState(int kind, float fill, bool ready, bool live)
+        /// off: kỹ năng tắt vì chưa mặc đủ đồ. fill: đã nạp bao nhiêu hoặc còn hiệu lực bao lâu; live: đang có tác dụng.
+        public void SuperState(int kind, float fill, bool ready, bool live, bool off = false)
         {
-            if (kind != superKind) { superKind = kind; superR.gameObject.SetActive(kind >= 0); if (kind >= 0) superIcon.sprite = Sp(Supers.Info[kind].icon); } if (kind < 0) return;
+            if (kind != superKind || off != superOff) { superKind = kind; superOff = off; superR.gameObject.SetActive(kind >= 0); if (kind >= 0) superIcon.sprite = Sp(off ? "lock" : Supers.Info[kind].icon); } if (kind < 0) return;
+            string pc = off ? Lang.T("off") : ready || live ? "" : Mathf.FloorToInt(fill * 100) + "%"; if (superT.text != pc) { superT.text = pc; superIcon.rectTransform.anchoredPosition = new Vector2(0, pc == "" ? 0 : 7); superIcon.rectTransform.sizeDelta = Vector2.one * (pc == "" ? 48 : 38); }
             superFill.fillAmount = fill; superFill.color = live ? new Color(0.35f, 0.95f, 1f) : Gold; superBg.color = ready ? (Color)Gold : live ? new Color(0.05f, 0.45f, 0.60f, 0.9f) : Dim; superIcon.color = ready ? (Color)Ink : new Color(1, 1, 1, live ? 1 : 0.7f + 0.3f * fill); superR.localScale = Vector3.one * (ready ? 1.06f + 0.07f * Mathf.Sin(Time.unscaledTime * 7) : 1);
         }
     }

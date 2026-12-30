@@ -690,3 +690,66 @@ Dive for balls that are far away.|Bay người cứu những quả bóng ở xa.
 Lightning hands: steady shots for a while.|Tay nhanh như chớp, đánh chắc trong một lúc.
 Your next hit falls deep from high in the sky.|Cú kế tiếp rơi sâu từ tít trên trời.
 Upgrade|Nâng cấp
+Moon bounce|Nảy cung trăng
+Sticky honey|Mật ong dính
+Ghost ball|Bóng ma
+Zigzag ball|Bóng zíc zắc
+Ice shot|Cú đánh băng
+Dragon fire|Lửa rồng
+Copycat balls|Bóng phân thân
+Magnet paddle|Vợt nam châm
+Your next ball bounces way over their heads.|Quả tới nảy vọt qua đầu đối thủ.
+Honey on their court slows them down for a while.|Mật ong dính đầy sân họ, họ chạy chậm một lúc.
+Your next ball fades away in the air.|Quả tới mờ dần rồi biến mất giữa đường bay.
+Your next ball snakes left and right.|Quả tới lượn trái lượn phải như rắn.
+Whoever returns your next ball freezes for a moment.|Ai đỡ quả tới sẽ bị đông cứng một thoáng.
+Your next hit burns: too hot to control.|Cú tới bốc lửa: nóng quá khó giữ.
+Three balls fly over, but only one is real.|Ba quả cùng bay sang, chỉ một quả là thật.
+The ball is pulled to your paddle for a while.|Bóng bị hút về vợt bạn trong một lúc.
+Energy|Năng lượng
+Focus|Tập trung
+Start with 30% energy|Vào trận có sẵn 30% năng lượng
+Points won give more energy|Thắng điểm được thêm năng lượng
+Smashes give more energy|Đập bóng được thêm năng lượng
+Long skills last 3 seconds more|Kỹ năng kéo dài thêm 3 giây
+10% more EXP|Thêm 10% EXP
+For the skill|Cho kỹ năng
+How was it?|Bạn thấy sao?
+Back to skills|Về kỹ năng
+off|đang tắt
+ready to use|dùng được rồi
+Wear {0} to use this skill.|Mặc {0} mới dùng được kỹ năng này.
+Wear them and play|Mặc vào rồi đánh
+See skills|Xem kỹ năng
+Play without it|Đánh không cần
+Level {0}!|Lên cấp {0}!
+Level {0}|Cấp {0}
+Lv {0}|Cấp {0}
+skill points|điểm kỹ năng
+Now open|Vừa mở
+Use points|Dùng điểm
+Reach level {0} to unlock|Đạt cấp {0} để mở
+First win today: double EXP|Thắng đầu ngày: EXP gấp đôi
+Play as your own character to earn EXP|Chơi nhân vật của bạn để nhận EXP
+Skill points to use: {0}|Điểm kỹ năng chưa dùng: {0}
+Play and train as your own character to level up and get points.|Chơi và tập bằng nhân vật của bạn để lên cấp và nhận điểm.
+Points|Điểm
+How it works|Cách dùng
+Try this skill|Thử kỹ năng này
+How skills work|Kỹ năng dùng thế nào
+Combo skills|Kỹ năng phối đồ
+Basic skills|Kỹ năng cơ bản
+Needs gear|Thiếu đồ
+Any outfit|Đồ nào cũng được
+Fill the energy|Nạp năng lượng
+Let it go|Tung chiêu
+Level up|Lên cấp
+Match the gear|Phối đúng đồ
+Gear numbers|Chỉ số của đồ
+Try first|Thử trước đã
+Every good shot fills the ring. Smashes fill it twice as fast.|Mỗi cú đánh tốt nạp thêm vòng tròn. Đập bóng nạp nhanh gấp đôi.
+When the button glows, tap it. Your next shot or the next few seconds become special.|Nút sáng lên thì chạm vào. Cú tới hoặc vài giây tới sẽ thật đặc biệt.
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Chơi và tập bằng nhân vật của bạn để nhận EXP. Lên cấp mở kỹ năng, đồ mới và được cộng điểm.
+Combo skills only work while you wear both items shown. Without them the skill is off.|Kỹ năng phối đồ chỉ dùng được khi mặc đủ hai món ghi ở đó. Thiếu một món là kỹ năng tắt.
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Giày thêm tốc độ, mũ thêm tập trung, áo thêm năng lượng, phụ kiện thêm tầm với. Vài món hiếm còn hơn thế.
+Tap Try this skill for a short match with any skill, even a locked one.|Bấm Thử kỹ năng này để đánh một trận ngắn, kể cả kỹ năng còn khóa.

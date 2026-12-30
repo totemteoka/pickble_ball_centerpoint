@@ -30,6 +30,10 @@ namespace Pickle.UI
         }
 
         readonly Text[] statV = new Text[4], statL = new Text[4]; static readonly string[] Mine = { "Your smashes", "Your winners" }, All = { "Smashes", "Winners" }; GameObject bAgain, bNext, bNewCup, bChange, bBracket; Text record;
+        GameObject resExp; Text resExpT; RectTransform resBar;
+        /// Thanh kinh nghiệm dưới bảng kết quả.
+        public void ExpNote(Progress p, bool first) { resExp.SetActive(true); resBar.parent.gameObject.SetActive(true); resExpT.color = Color.white; resExpT.text = (first ? Lang.T("First win today: double EXP") + "  ·  " : "") + LevelLine(p); Fill01(resBar, LevelPart(p)); }
+        public void ExpHint() { resExp.SetActive(true); resBar.parent.gameObject.SetActive(false); resExpT.color = Gold; resExpT.text = Lang.T("Play as your own character to earn EXP"); }
         void BuildResult()
         {
             var c = Card("Result", out result, 640); resTitle = Tx(c, "", 42, Gold, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(380, 56), w: true); resScore = Tx(c, "", 76, Color.white, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(380, 90));
@@ -38,13 +42,13 @@ namespace Pickle.UI
             var big1 = new Vector2(0, -78); var sz = new Vector2(310, 64); var two = new Vector2(0, -156); var s2 = new Vector2(310, 56);
             bAgain = Pill(c, "Play again", "play", big1, sz, true).gameObject; bNext = Pill(c, "Next round", "cupopen", big1, sz, true).gameObject; bNewCup = Pill(c, "New cup", "cupnew", big1, sz, true).gameObject;
             bChange = Pill(c, "Change players", "pick", two, s2, false).gameObject; bBracket = Pill(c, "Bracket", "cupopen", two, s2, false).gameObject; Pill(c, "Menu", "menu", new Vector2(0, -226), s2, false);
-            BuildShareButton(c); prize = Tx(c, "", 25, Gold, new Vector2(0.5f, 1), new Vector2(0, -318), new Vector2(380, 34)); bStage = Pill(c, "Next stage", "careernext", big1, sz, true).gameObject; bMap = Pill(c, "Journey", "career", two, s2, false).gameObject;
+            BuildShareButton(c); { var x = R("exp", c, Mid, new Vector2(0, -284), new Vector2(340, 50)); resExp = x.gameObject; resExpT = Tx(x, "", 19, Color.white, Mid, new Vector2(0, 11), new Vector2(340, 26), shadow: false); resBar = Bar(x, new Vector2(0, -12), new Vector2(320, 9)); } prize = Tx(c, "", 25, Gold, new Vector2(0.5f, 1), new Vector2(0, -318), new Vector2(380, 34)); bStage = Pill(c, "Next stage", "careernext", big1, sz, true).gameObject; bMap = Pill(c, "Journey", "career", two, s2, false).gameObject;
             bLesson = Pill(c, "Next lesson", "coachnext", big1, sz, true).gameObject; bRedo = Pill(c, "Try again", "redo", big1, sz, true).gameObject; bLessons = Pill(c, "All lessons", "learnlist", two, s2, false).gameObject; BuildAfter(c, big1, sz, two, s2);
         }
         /// mode: 0 trận thường, 1 thua ở giải, 2 qua vòng, 3 vô địch, 4 xem máy đấu (champs = đội thắng).
         public void Result(bool win, int a, int b, int mode, int smashes, int winners, float kmh, int rally, string champs = null)
         {
-            prize.text = ""; bOne.SetActive(false); bTwo.SetActive(false); bLesson.SetActive(false); bRedo.SetActive(false); bLessons.SetActive(false); bStage.SetActive(false); bMap.SetActive(false); foreach (var v in statV) v.color = Color.white; statL[2].text = Lang.T("Fastest shot"); statL[3].text = Lang.T("Longest rally");
+            prize.text = ""; resExp.SetActive(false); bOne.SetActive(false); bTwo.SetActive(false); bLesson.SetActive(false); bRedo.SetActive(false); bLessons.SetActive(false); bStage.SetActive(false); bMap.SetActive(false); foreach (var v in statV) v.color = Color.white; statL[2].text = Lang.T("Fastest shot"); statL[3].text = Lang.T("Longest rally");
             for (int i = 0; i < 2; i++) statL[i].text = Lang.T((mode == 4 ? All : Mine)[i]); resTitle.fontSize = mode == 4 ? 30 : 42;
             resTitle.text = mode == 4 ? champs : Lang.T(mode == 3 ? "CHAMPIONS!" : win ? "You win!" : "You lose"); resScore.text = a + " – " + b;
             statV[0].text = smashes.ToString(); statV[1].text = winners.ToString(); statV[2].text = Mathf.RoundToInt(kmh) + " km/h"; statV[3].text = rally + " " + Lang.T("shots");

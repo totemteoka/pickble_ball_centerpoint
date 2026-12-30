@@ -690,3 +690,66 @@ Dive for balls that are far away.|Terbang menjangkau bola yang jauh.
 Lightning hands: steady shots for a while.|Tangan kilat: pukulan mantap untuk sementara.
 Your next hit falls deep from high in the sky.|Pukulan berikutnya jatuh jauh dari langit.
 Upgrade|Tingkatkan
+Moon bounce|Pantulan bulan
+Sticky honey|Madu lengket
+Ghost ball|Bola hantu
+Zigzag ball|Bola zigzag
+Ice shot|Pukulan es
+Dragon fire|Api naga
+Copycat balls|Bola kembar
+Magnet paddle|Raket magnet
+Your next ball bounces way over their heads.|Bola berikutnya memantul jauh di atas kepala mereka.
+Honey on their court slows them down for a while.|Madu di lapangan mereka membuat mereka lambat sebentar.
+Your next ball fades away in the air.|Bola berikutnya memudar di udara.
+Your next ball snakes left and right.|Bola berikutnya meliuk ke kiri dan kanan.
+Whoever returns your next ball freezes for a moment.|Siapa pun yang membalas bola berikutnya membeku sesaat.
+Your next hit burns: too hot to control.|Pukulan berikutnya membara: sulit dikendalikan.
+Three balls fly over, but only one is real.|Tiga bola terbang, tetapi hanya satu yang asli.
+The ball is pulled to your paddle for a while.|Bola tertarik ke raketmu untuk sementara.
+Energy|Energi
+Focus|Fokus
+Start with 30% energy|Mulai dengan energi 30%
+Points won give more energy|Menang poin menambah energi
+Smashes give more energy|Smash menambah energi
+Long skills last 3 seconds more|Skill panjang bertahan 3 detik lagi
+10% more EXP|EXP lebih 10%
+For the skill|Untuk skill
+How was it?|Bagaimana rasanya?
+Back to skills|Kembali ke skill
+off|mati
+ready to use|siap dipakai
+Wear {0} to use this skill.|Pakai {0} untuk memakai skill ini.
+Wear them and play|Pakai lalu main
+See skills|Lihat skill
+Play without it|Main tanpanya
+Level {0}!|Level {0}!
+Level {0}|Level {0}
+Lv {0}|Lv {0}
+skill points|poin skill
+Now open|Terbuka
+Use points|Pakai poin
+Reach level {0} to unlock|Capai level {0} untuk membuka
+First win today: double EXP|Menang pertama hari ini: EXP ganda
+Play as your own character to earn EXP|Main dengan karaktermu untuk dapat EXP
+Skill points to use: {0}|Poin skill tersisa: {0}
+Play and train as your own character to level up and get points.|Main dan berlatih dengan karaktermu untuk naik level dan dapat poin.
+Points|Poin
+How it works|Cara kerja
+Try this skill|Coba skill ini
+How skills work|Cara kerja skill
+Combo skills|Skill kombo
+Basic skills|Skill dasar
+Needs gear|Kurang item
+Any outfit|Baju apa saja
+Fill the energy|Isi energi
+Let it go|Lepaskan
+Level up|Naik level
+Match the gear|Padukan item
+Gear numbers|Angka item
+Try first|Coba dulu
+Every good shot fills the ring. Smashes fill it twice as fast.|Setiap pukulan bagus mengisi cincin. Smash mengisi dua kali lebih cepat.
+When the button glows, tap it. Your next shot or the next few seconds become special.|Saat tombol menyala, ketuk. Pukulan berikutnya atau beberapa detik ke depan jadi istimewa.
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|Main dan berlatih dengan karaktermu untuk dapat EXP. Level membuka skill dan item serta memberi poin.
+Combo skills only work while you wear both items shown. Without them the skill is off.|Skill kombo hanya aktif saat kamu memakai kedua item itu. Tanpa keduanya skill mati.
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|Sepatu memberi kecepatan, topi fokus, baju energi, dan ekstra jangkauan. Item langka lebih hebat.
+Tap Try this skill for a short match with any skill, even a locked one.|Ketuk Coba skill ini untuk main singkat dengan skill apa pun, bahkan yang terkunci.

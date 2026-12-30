@@ -38,9 +38,9 @@ namespace Pickle
                 case "drill0": case "drill1": watch = inCup = false; stage = -1; drill = a[5] - '0'; NewMatch(false); Go("play"); return true;
                 case "tasks": prog.Today(Today); hud.ShowTasks(prog, Today); Go("tasks"); return true;
                 case "gift": if (prog.TakeGift(Today) > 0) Paid(); return true;
-                case "claim0": case "claim1": case "claim2": if (prog.Claim(a[5] - '0') > 0) Paid(); return true;
+                case "claim0": case "claim1": case "claim2": if (prog.Claim(a[5] - '0') > 0) { hud.Toast(TaskExp()); Paid(); LevelNews(); } return true;
                 case "shop": hud.ShowShop(prog); Go("shop"); return true;
-                case "buy": if (prog.Buy(hud.Chosen)) { prog.wear[(int)hud.Chosen.kind] = -1; sfx.Chime(); } if (prog.Use(hud.Chosen)) Keep(); hud.ShowShop(prog); return true;
+                case "buy": if (prog.Buy(hud.Chosen)) { prog.wear[(int)hud.Chosen.kind] = -1; sfx.Chime(); } if (prog.Use(hud.Chosen)) { Keep(); GearNews(); } hud.ShowShop(prog); return true;
                 case "medals": hud.ShowMedals(prog); Go("medals"); return true;
                 case "help": Go("help"); return true;
                 case "privacy": Application.OpenURL(GameConfig.PrivacyUrl); return true;
@@ -55,7 +55,7 @@ namespace Pickle
         void FinishDrill()
         {
             int n = sim.drillScore, pay = Mathf.Min(40, n / 3); bool fresh = n > prog.best[drill]; if (fresh) { prog.best[drill] = n; Confetti.Burst(transform, 7); } prog.coins += pay; prog.Track(Task.Drill, n); Keep();
-            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.DrillResult(n, prog.best[drill], fresh); hud.Prize("+" + pay + " " + Lang.T("coins")); StartCoroutine(ResultSoon());
+            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.DrillResult(n, prog.best[drill], fresh); hud.Prize("+" + pay + " " + Lang.T("coins") + DrillExp(Mathf.Min(3, n / 30))); StartCoroutine(ResultSoon());
         }
 
         HumanRig fitRig; Camera fitCam; Wear fitKind; float fitT; const int FitLayer = 31;

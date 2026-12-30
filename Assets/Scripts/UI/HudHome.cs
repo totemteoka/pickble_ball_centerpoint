@@ -45,7 +45,7 @@ namespace Pickle.UI
         void Do(string a) => onAction?.Invoke(a);
 
         // ---------- Menu ----------
-        Text goSub; GameObject dot, dot2, dot3; Text dotT;
+        Text goSub; GameObject dot, dot2, dot3, dot4; Text dotT, lvTile;
         void BuildMenu()
         {
             var b = PageBox("menu", null); menu = pages["menu"]; pages.Remove("menu");
@@ -56,10 +56,11 @@ namespace Pickle.UI
             for (int i = 0; i < 8; i++) { int k = i; tile[i] = Icon(b, n[i], new Vector2(72 + i % 4 * 112, i < 4 ? 66 : -60), sz, ic[i], bg[i], () => Do(ac[k]), 18); Tall(tile[i], (i % 4 - 1.5f) * 113, i < 4 ? -84 : -216, 1.05f); }
             var t = tile[4]; string[] m = { "Watch AI", "Medals", "Settings" }, ma = { "watch", "medals", "settings" }; for (int i = 0; i < 3; i++) { int k = i; var q = Icon(b, m[i], new Vector2(90 + i * 150, -146), new Vector2(140, 44), null, new Color(0.02f, 0.08f, 0.14f, 0.8f), () => Do(ma[k]), 20); Tall(q, (i - 1) * 151, -322, 1.05f); }
             var d3 = R("dot3", tile[3], Vector2.one, new Vector2(4, 4), Vector2.one * 24); Img(d3, "disc", new Color32(230, 50, 50, 255)); dot3 = d3.gameObject;
+            { var d4 = R("dot4", tile[6], Vector2.one, new Vector2(4, 4), Vector2.one * 24); Img(d4, "disc", new Color32(230, 50, 50, 255)); dot4 = d4.gameObject; var lp = R("lv", tile[6], new Vector2(0, 1), new Vector2(5, -5), new Vector2(46, 22)); Img(lp, "round", Gold); lvTile = Tx(lp, "", 15, Ink, Mid, Vector2.zero, new Vector2(42, 20), shadow: false); }
             var d = R("dot", t, Vector2.one, new Vector2(6, 6), Vector2.one * 32); Img(d, "disc", new Color32(230, 50, 50, 255)); dotT = Tx(d, "", 20, Color.white, Mid, Vector2.zero, Vector2.one * 32, shadow: false); dot = d.gameObject; var d2 = R("dot2", b, Mid, new Vector2(306, -128), Vector2.one * 24); Img(d2, "disc", new Color32(230, 50, 50, 255)); dot2 = d2.gameObject;
             BuildFestButton(b); CoinPill(b, new Vector2(320, 158)); Tall(lg, 0, 320, 1.05f); Tall(record, 0, 232); Tall(go, 0, 152, 1.08f); Tall(b, "Quick match", -151, 40, 1.05f); Tall(b, "1 vs 1", 0, 40, 1.05f); Tall(b, "Cup", 151, 40, 1.05f); Tall(d2, 68, -302);
         }
-        public void Home(Progress p, int today) { int n = p.GiftReady(today) ? 1 : 0; for (int i = 0; i < 3; i++) if (p.Ready(i)) n++; dot.SetActive(n > 0); bool md = false; for (int i = 0; i < Progress.Medals.Length; i++) md |= p.MedalReady(i); dot2.SetActive(md); dot3.SetActive(!p.DailyDone(today)); dotT.text = n.ToString(); goSub.text = Lang.T("Stage") + " " + (p.Unlocked + 1) + "/" + Career.Count + "   ·   " + p.StarSum + "/" + Career.Count * 3 + " " + Lang.T("stars"); Coins(p.coins); }
+        public void Home(Progress p, int today) { int n = p.GiftReady(today) ? 1 : 0; for (int i = 0; i < 3; i++) if (p.Ready(i)) n++; dot.SetActive(n > 0); bool md = false; for (int i = 0; i < Progress.Medals.Length; i++) md |= p.MedalReady(i); dot2.SetActive(md); dot3.SetActive(!p.DailyDone(today)); dot4.SetActive(p.Points > 0); lvTile.text = string.Format(Lang.T("Lv {0}"), p.Level); dotT.text = n.ToString(); goSub.text = Lang.T("Stage") + " " + (p.Unlocked + 1) + "/" + Career.Count + "   ·   " + p.StarSum + "/" + Career.Count * 3 + " " + Lang.T("stars"); Coins(p.coins); }
 
         void BuildSettings()
         {
@@ -189,6 +190,7 @@ namespace Pickle.UI
         static Item[][] Shelves() { var order = new[] { Wear.Outfit, Wear.Paddle, Wear.Shoes, Wear.Hat, Wear.Extra, Wear.Move }; var s = new Item[Tabs][]; for (int i = 0; i < order.Length; i++) { var k = order[i]; s[i] = Array.FindAll(Progress.Shop, x => x.kind == k); } s[Tabs - 1] = Progress.Prizes; return s; }
         int Pages => (shelf[tab].Length + PerPage - 1) / PerPage; void Flip(int t, int p) { tab = t; page = p; pickAt = 0; Do("tick"); ShowShop(prog); }
         /// Mở thẳng một mục, dùng khi chụp hình kiểm tra.
+        public void ShopTo(Item it, Progress p) { prog = p; for (int t = 0; t < Tabs; t++) { int i = Array.IndexOf(shelf[t], it); if (i >= 0) { ShopAt(t, i / PerPage, i % PerPage); return; } } }
         public void ShopAt(int t, int p, int i) { tab = t; page = p; pickAt = i; ShowShop(prog); } public Func<Item, (int, int)> itemColors; public Func<Item, Texture> tryOn;
         void BuildShop()
         {
@@ -206,9 +208,9 @@ namespace Pickle.UI
             prog = p; Coins(p.coins); for (int i = 0; i < Tabs; i++) tabBg[i].color = i == tab ? Teal : Panel; pager.SetActive(Pages > 1); pagerT.text = (page + 1) + "/" + Pages + "  >"; var bar = buyBg.rectTransform; var fitBox = bar.GetComponentInParent<BoxFit>(true); fitBox.after = tall => { bar.sizeDelta = new Vector2((tall ? 440 : 650) - (Pages > 1 ? 104 : 0), bar.sizeDelta.y); bar.anchoredPosition = new Vector2((tall ? 0 : 144) - (Pages > 1 ? 52 : 0), bar.anchoredPosition.y); }; fitBox.after(fitBox.Up);
             for (int i = 0; i < 8; i++)
             {
-                var it = At(i); var c = cells[i]; c.line.transform.parent.gameObject.SetActive(it != null); if (it == null) continue; bool sold = it.price > 0, own = p.owned.Contains(it.Key), on = own && p.wear[(int)it.kind] == it.id; var (x, z) = itemColors(it); c.a.color = View.MeshKit.Hex(x); c.b.color = View.MeshKit.Hex(z); c.name.text = Lang.T(it.name); c.line.enabled = i == pickAt; c.tick.SetActive(on); c.coin.enabled = !own && sold; c.price.text = own ? Lang.T(on ? (it.kind == Wear.Move ? "In use" : "Wearing") : "Owned") : sold ? it.price.ToString() : Lang.T(it.id > 11 ? "Event prize" : "League prize"); c.price.rectTransform.anchoredPosition = new Vector2(own || !sold ? 0 : 12, -38);
+                var it = At(i); var c = cells[i]; c.line.transform.parent.gameObject.SetActive(it != null); if (it == null) continue; bool sold = it.price > 0, own = p.owned.Contains(it.Key), on = own && p.wear[(int)it.kind] == it.id; var (x, z) = itemColors(it); c.a.color = View.MeshKit.Hex(x); c.b.color = View.MeshKit.Hex(z); c.name.text = Lang.T(it.name); c.line.enabled = i == pickAt; c.tick.SetActive(on); c.coin.enabled = !own && sold; bool shut = !own && sold && p.Level < Growth.Open(it); c.coin.sprite = Sp(shut ? "lock" : "coin"); c.coin.rectTransform.sizeDelta = Vector2.one * (shut ? 26 : 20); c.coin.rectTransform.anchoredPosition = new Vector2(shut ? -36 : -24, shut ? -36 : -38); c.price.color = shut ? Color.white : Gold; if (shut) { var fade = new Color(1, 1, 1, 0.35f); c.a.color *= fade; c.b.color *= fade; } c.price.text = shut ? string.Format(Lang.T("Lv {0}"), Growth.Open(it)) : own ? Lang.T(on ? (it.kind == Wear.Move ? "In use" : "Wearing") : "Owned") : sold ? it.price.ToString() : Lang.T(it.id > 11 ? "Event prize" : "League prize"); c.price.rectTransform.anchoredPosition = new Vector2(own || !sold ? 0 : 12, -38);
             }
-            var s = Chosen; bool has = p.owned.Contains(s.Key), can = has || s.price > 0 && p.coins >= s.price; buyBg.color = can ? Gold : new Color(1, 1, 1, 0.25f); buyT.color = can ? Ink : Color.white; buyT.text = has ? Lang.T(p.wear[(int)s.kind] == s.id ? "Take off" : "Use") : s.price == 0 ? Lang.T(s.id > 11 ? "Win it in a holiday event" : "Finish in the top two of the league") : can ? Lang.T("Buy") + " · " + s.price + " " + Lang.T("coins") : string.Format(Lang.T("Need {0} more coins"), s.price - p.coins); fit.texture = tryOn(s); PaddleStats(s);
+            var s = Chosen; bool has = p.owned.Contains(s.Key), low = p.Level < Growth.Open(s), can = has || s.price > 0 && p.coins >= s.price && !low; buyBg.color = can ? Gold : new Color(1, 1, 1, 0.25f); buyT.color = can ? Ink : Color.white; buyT.text = has ? Lang.T(p.wear[(int)s.kind] == s.id ? "Take off" : "Use") : s.price == 0 ? Lang.T(s.id > 11 ? "Win it in a holiday event" : "Finish in the top two of the league") : low ? string.Format(Lang.T("Reach level {0} to unlock"), Growth.Open(s)) : can ? Lang.T("Buy") + " · " + s.price + " " + Lang.T("coins") : string.Format(Lang.T("Need {0} more coins"), s.price - p.coins); fit.texture = tryOn(s); PaddleStats(s);
         }
 
         // ---------- Trong bài tập và sau trận ----------

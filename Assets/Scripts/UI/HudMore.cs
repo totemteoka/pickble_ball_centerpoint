@@ -51,15 +51,15 @@ namespace Pickle.UI
         }
 
         // ---------- Hộp hỏi ----------
-        GameObject ask; Text askA, askB, askY, askN; GameObject askNo; Action askYes; RectTransform askYesR;
+        GameObject ask; Text askA, askB, askY, askN; GameObject askNo; Action askYes, askElse; RectTransform askYesR;
         void BuildAsk()
         {
             var c = Card("Ask", out ask, 300); askA = Tx(c, "", 31, Gold, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(360, 44), w: true); askB = Tx(c, "", 23, Color.white, new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(350, 84), shadow: false); Wrap(askB, 23);
             RectTransform P(float y, float h, bool main, Action act, out Text t) { var r = R("b", c, Mid, new Vector2(0, y), new Vector2(330, h)); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); t = Tx(r, "", main ? 28 : 22, main ? Ink : Color.white, Mid, Vector2.zero, new Vector2(310, h), shadow: !main); r.gameObject.AddComponent<Button>().onClick.AddListener(() => { ask.SetActive(false); Do("tick"); act?.Invoke(); }); return r; }
-            askYesR = P(-46, 62, true, () => askYes?.Invoke(), out askY); askNo = P(-112, 48, false, null, out askN).gameObject; ask.SetActive(false);
+            askYesR = P(-46, 62, true, () => askYes?.Invoke(), out askY); askNo = P(-112, 48, false, () => askElse?.Invoke(), out askN).gameObject; ask.SetActive(false);
         }
         /// no rỗng: chỉ báo tin, một nút.
-        public void Ask(string title, string body, string yes, string no = null, Action act = null) { askA.text = title; askB.text = body; askY.text = Lang.T(yes); askYes = act; askNo.SetActive(no != null); if (no != null) askN.text = Lang.T(no); askYesR.anchoredPosition = new Vector2(0, no == null ? -84 : -46); ask.transform.SetAsLastSibling(); ask.SetActive(true); }
+        public void Ask(string title, string body, string yes, string no = null, Action act = null, Action other = null) { askElse = other; askA.text = title; askB.text = body; askY.text = Lang.T(yes); askYes = act; askNo.SetActive(no != null); if (no != null) askN.text = Lang.T(no); askYesR.anchoredPosition = new Vector2(0, no == null ? -84 : -46); ask.transform.SetAsLastSibling(); ask.SetActive(true); }
         public bool Asking => ask.activeSelf;
 
         // ---------- Gió ----------
@@ -69,13 +69,20 @@ namespace Pickle.UI
         public void Wind(float w, float angle) { bool on = Mathf.Abs(w) > 0.01f; if (windR.gameObject.activeSelf != on) windR.gameObject.SetActive(on); if (!on) return; windA.localRotation = Quaternion.Euler(0, 0, angle); windA.localScale = Vector3.one * (0.75f + 0.18f * Mathf.Abs(w)); string s = Mathf.RoundToInt(Mathf.Abs(w) * 12) + " km/h"; if (windT.text != s) windT.text = s; }
 
         // ---------- Chỉ số vợt ----------
-        GameObject statBox; readonly Image[][] statPip = new Image[3][];
+        GameObject statBox; readonly Image[][] statPip = new Image[3][]; readonly Text[] statL2 = new Text[3]; Text statNote;
         void BuildPaddleStats()
         {
             var r = R("stats", fit.transform, new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(240, 100)); Img(r, "round", new Color(0.02f, 0.08f, 0.14f, 0.86f)); statBox = r.gameObject;
-            for (int i = 0; i < 3; i++) { Tx(r, Paddles.Names[i], 20, Color.white, new Vector2(0, 1), new Vector2(14, -8 - i * 28), new Vector2(98, 28), TextAnchor.MiddleLeft, shadow: false); statPip[i] = new Image[Paddles.Max]; for (int s = 0; s < Paddles.Max; s++) statPip[i][s] = Img(R("p", r, new Vector2(0, 1), new Vector2(120 + s * 22, -13 - i * 28), Vector2.one * 17), "disc", Gold); }
+            for (int i = 0; i < 3; i++) { statL2[i] = Tx(r, "", 20, Color.white, new Vector2(0, 1), new Vector2(14, -8 - i * 28), new Vector2(98, 28), TextAnchor.MiddleLeft, shadow: false); statPip[i] = new Image[Paddles.Max]; for (int s = 0; s < Paddles.Max; s++) statPip[i][s] = Img(R("p", r, new Vector2(0, 1), new Vector2(120 + s * 22, -13 - i * 28), Vector2.one * 17), "disc", Gold); }
+            statNote = Tx(r, "", 17, Gold, new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(226, 44), shadow: false); Wrap(statNote, 17);
         }
-        void PaddleStats(Item it) { statBox.SetActive(it.kind == Wear.Paddle); if (it.kind != Wear.Paddle) return; var v = Paddles.Of(it.id); for (int i = 0; i < 3; i++) for (int s = 0; s < Paddles.Max; s++) statPip[i][s].color = s < v[i] ? Gold : new Color(1, 1, 1, 0.2f); }
+        /// Chỉ số của món đang xem, tác dụng riêng và kỹ năng cần tới món này.
+        void PaddleStats(Item it)
+        {
+            bool pad = it.kind == Wear.Paddle; string one = Kit.StatName(it.kind); statBox.SetActive(pad || one != null); if (!pad && one == null) return; int rows = pad ? 3 : 1; var v = pad ? Paddles.Of(it.id) : new[] { Kit.Pips(it.kind, it.id) };
+            int k = Supers.UsedBy(it); var tr = Kit.TraitOf(it.kind, it.id); string note = tr == Trait.None ? "" : Lang.T(Kit.TraitText[(int)tr]); if (k >= 0) note += (note == "" ? "" : "\n") + Lang.T("For the skill") + ": " + Lang.T(Supers.Info[k].name); statNote.text = note; ((RectTransform)statBox.transform).sizeDelta = new Vector2(240, 16 + 28 * rows + (note == "" ? 0 : 46));
+            for (int i = 0; i < 3; i++) { statL2[i].text = i < rows ? Lang.T(pad ? Paddles.Names[i] : one) : ""; for (int s = 0; s < Paddles.Max; s++) { statPip[i][s].enabled = i < rows; if (i < rows) statPip[i][s].color = s < v[i] ? Gold : new Color(1, 1, 1, 0.2f); } }
+        }
 
         // ---------- Ảnh chia sẻ ----------
         GameObject shareP; Text shTitle, shScore, shWho, shLine; Button shareBtn;

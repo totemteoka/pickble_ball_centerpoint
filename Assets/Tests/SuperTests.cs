@@ -19,21 +19,21 @@ namespace Pickle.Tests
 
         [Test] public void EverySuperHelpsALittleAndNeverDecidesTheMatch()
         {
-            const int N = 160; const float Clumsy = 0.24f; var win = new int[9]; var pts = new int[9]; var used = new int[9]; var fired = new int[9]; var gained = new int[9]; var gate = new object();
-            System.Threading.Tasks.Parallel.For(0, 9 * N, j =>
+            const int N = 160; const float Clumsy = 0.24f; const int K = Supers.Count + 1; var win = new int[K]; var pts = new int[K]; var used = new int[K]; var fired = new int[K]; var gained = new int[K]; var gate = new object();
+            System.Threading.Tasks.Parallel.For(0, K * N, j =>
             {
                 int k = j / N - 1, seed = j % N + 900; var m = New(seed, k, 2); m.agents[0].skill.sloppy *= 2.2f; m.agents[0].maxSpeed *= 0.9f; var b = new Bot(seed); var lazy = new System.Random(seed); int rally = -1; bool skip = false; int u = 0, f = 0, g = 0, open = -1;
                 m.onEvent = e => { if (e.kind == EvKind.Super) { if (e.strength > 0) { f++; open = m.rules.score[0] + m.rules.score[1]; } else u++; } if (e.kind == EvKind.Result) { if (open >= 0 && e.team == 0) g++; open = -1; } };
                 for (int i = 0; i < 120 * 60 * 25 && m.phase != Phase.MatchOver; i++) { if (m.phase == Phase.ServePrep || m.phase == Phase.Rally && m.responder == 0) m.UseSuper(); if (m.rules.hitCount != rally) { rally = m.rules.hitCount; skip = lazy.NextDouble() < Clumsy; } var inp = b.Play(m); m.Step(skip && m.phase == Phase.Rally ? HumanInput.None : inp); }
                 Assert.AreEqual(Phase.MatchOver, m.phase); lock (gate) { if (m.rules.Winner == 0) win[k + 1]++; pts[k + 1] += m.rules.score[0] - m.rules.score[1]; used[k + 1] += u; fired[k + 1] += f; gained[k + 1] += g; }
             });
-            Debug.Log("[STATS] supers: " + string.Join(" | ", Enumerable.Range(0, 9).Select(i => $"{(i == 0 ? "none" : ((Super)(i - 1)).ToString())} win {win[i] * 100 / N}% diff {pts[i] / (float)N:0.0} used {used[i] / (float)N:0.0} shot {fired[i] / (float)N:0.0} won {100 * gained[i] / Mathf.Max(1, fired[i])}%")));
-            for (int i = 1; i < 9; i++) { Assert.Greater(used[i], N, ((Super)(i - 1)).ToString()); Assert.GreaterOrEqual(pts[i], pts[0] - N * 0.6f, ((Super)(i - 1)).ToString()); Assert.LessOrEqual((win[i] - win[0]) * 100f / N, 24, ((Super)(i - 1)).ToString()); }
+            Debug.Log("[STATS] supers: " + string.Join(" | ", Enumerable.Range(0, K).Select(i => $"{(i == 0 ? "none" : ((Super)(i - 1)).ToString())} win {win[i] * 100 / N}% diff {pts[i] / (float)N:0.0} used {used[i] / (float)N:0.0} shot {fired[i] / (float)N:0.0} won {100 * gained[i] / Mathf.Max(1, fired[i])}%")));
+            for (int i = 1; i < K; i++) { Assert.Greater(used[i], N, ((Super)(i - 1)).ToString()); Assert.GreaterOrEqual(pts[i], pts[0] - N * 0.6f, ((Super)(i - 1)).ToString()); Assert.LessOrEqual((win[i] - win[0]) * 100f / N, 24, ((Super)(i - 1)).ToString()); }
         }
 
         [Test] public void TrickShotsLandIn()
         {
-            foreach (var k in new[] { Super.Thunder, Super.Curve, Super.Drop, Super.Rocket, Super.Sky })
+            foreach (var k in new[] { Super.Thunder, Super.Curve, Super.Drop, Super.Rocket, Super.Sky, Super.Moon, Super.Ghost, Super.Zigzag, Super.Ice, Super.Fire, Super.Copy })
             {
                 int shots = 0, good = 0; float top = 0, fast = 0; for (int seed = 0; seed < 24; seed++) { var m = New(seed, (int)k, 3); var b = new Bot(seed); m.onEvent = e => { if (e.kind == EvKind.Super && e.strength > 0) shots++; };
                     for (int i = 0; i < 120 * 60 * 4 && m.phase != Phase.MatchOver; i++) { int was = shots; m.UseSuper(); m.Step(b.Play(m)); if (shots > was) { if (m.landingIn) good++; top = Mathf.Max(top, m.path.TakeWhile(p => p.bounces == 0).Max(p => p.pos.y)); fast = Mathf.Max(fast, m.ballVel.magnitude); } } }
@@ -48,7 +48,7 @@ namespace Pickle.Tests
 
         [Test] public void SaveKeepsCharacterAndSkills()
         {
-            var p = new Progress { coins = 1000 }; Assert.AreEqual(1, p.skill[0]); Assert.IsFalse(p.Equip(3)); Assert.IsTrue(p.Learn(3)); Assert.AreEqual(3, p.using_); Assert.AreEqual(800, p.coins); Assert.IsTrue(p.Learn(3)); Assert.IsTrue(p.Equip(0));
+            var p = new Progress { coins = 1000, exp = Growth.Total(2) }; Assert.AreEqual(1, p.skill[0]); Assert.IsFalse(p.Equip(3)); Assert.IsTrue(p.Learn(3)); Assert.AreEqual(3, p.using_); Assert.AreEqual(800, p.coins); Assert.IsTrue(p.Learn(3)); Assert.IsTrue(p.Equip(0));
             var r = new System.Random(2); p.me.made = true; p.me.Shuffle(r); p.me.Turn(1, -1); p.me.Turn(7, 2); var q = Progress.Unpack(p.Pack()); Assert.AreEqual(p.Pack(), q.Pack()); Assert.AreEqual(p.me.Who.name, q.me.Who.name); Assert.IsTrue(q.me.made);
             var old = string.Join("|", p.Pack().Split('|').Take(22)); q = Progress.Unpack(old); Assert.AreEqual(p.coins, q.coins); Assert.IsFalse(q.me.made); Assert.AreEqual(1, q.skill[0]); Assert.AreEqual(0, q.skill[3]);
             var f = p.Pack().Split('|'); f[3] = "-1,-1,-1"; q = Progress.Unpack(string.Join("|", f)); Assert.AreEqual(p.coins, q.coins); Assert.AreEqual(6, q.wear.Length); Assert.IsTrue(q.wear.All(w => w == -1));

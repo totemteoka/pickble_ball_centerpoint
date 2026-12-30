@@ -690,3 +690,66 @@ Dive for balls that are far away.|멀리 있는 공에 몸을 던져요.
 Lightning hands: steady shots for a while.|번개 같은 손: 잠시 안정적으로 쳐요.
 Your next hit falls deep from high in the sky.|다음 샷이 하늘 높이서 깊숙이 떨어져요.
 Upgrade|강화
+Moon bounce|달 바운드
+Sticky honey|끈적 꿀
+Ghost ball|유령 볼
+Zigzag ball|지그재그 볼
+Ice shot|얼음 샷
+Dragon fire|드래곤 파이어
+Copycat balls|가짜 볼
+Magnet paddle|자석 패들
+Your next ball bounces way over their heads.|다음 공이 상대 머리 위로 높이 튀어요.
+Honey on their court slows them down for a while.|상대 코트의 꿀이 잠시 발을 느리게 해요.
+Your next ball fades away in the air.|다음 공이 공중에서 사라져요.
+Your next ball snakes left and right.|다음 공이 좌우로 구불구불 날아가요.
+Whoever returns your next ball freezes for a moment.|다음 공을 받는 상대가 잠깐 얼어요.
+Your next hit burns: too hot to control.|다음 샷이 불타올라 다루기 힘들어요.
+Three balls fly over, but only one is real.|공 세 개가 날아가지만 진짜는 하나예요.
+The ball is pulled to your paddle for a while.|잠시 공이 패들로 끌려와요.
+Energy|에너지
+Focus|집중
+Start with 30% energy|에너지 30%로 시작
+Points won give more energy|득점하면 에너지 추가
+Smashes give more energy|스매시하면 에너지 추가
+Long skills last 3 seconds more|지속 스킬 3초 연장
+10% more EXP|EXP 10% 추가
+For the skill|연결 스킬
+How was it?|어땠나요?
+Back to skills|스킬로 돌아가기
+off|꺼짐
+ready to use|사용 가능
+Wear {0} to use this skill.|{0} 착용 시 쓸 수 있어요.
+Wear them and play|착용하고 플레이
+See skills|스킬 보기
+Play without it|없이 플레이
+Level {0}!|레벨 {0}!
+Level {0}|레벨 {0}
+Lv {0}|Lv {0}
+skill points|스킬 포인트
+Now open|새로 열림
+Use points|포인트 사용
+Reach level {0} to unlock|레벨 {0}에 열려요
+First win today: double EXP|오늘 첫 승: EXP 두 배
+Play as your own character to earn EXP|내 캐릭터로 플레이하면 EXP를 얻어요
+Skill points to use: {0}|남은 스킬 포인트: {0}
+Play and train as your own character to level up and get points.|내 캐릭터로 경기하고 훈련해서 레벨과 포인트를 올리세요.
+Points|포인트
+How it works|사용 방법
+Try this skill|이 스킬 써 보기
+How skills work|스킬 사용 방법
+Combo skills|콤보 스킬
+Basic skills|기본 스킬
+Needs gear|장비 필요
+Any outfit|아무 옷이나
+Fill the energy|에너지 채우기
+Let it go|발동하기
+Level up|레벨 올리기
+Match the gear|장비 맞추기
+Gear numbers|장비 능력치
+Try first|먼저 써 보기
+Every good shot fills the ring. Smashes fill it twice as fast.|좋은 샷마다 고리가 채워져요. 스매시는 두 배로 빨라요.
+When the button glows, tap it. Your next shot or the next few seconds become special.|버튼이 빛나면 누르세요. 다음 샷이나 몇 초 동안 특별해져요.
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|내 캐릭터로 경기하고 훈련하면 EXP를 얻어요. 레벨이 오르면 스킬과 장비가 열리고 포인트를 받아요.
+Combo skills only work while you wear both items shown. Without them the skill is off.|콤보 스킬은 표시된 두 아이템을 착용해야만 작동해요. 없으면 꺼져요.
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|신발은 속도, 모자는 집중, 옷은 에너지, 소품은 범위. 희귀 아이템은 더 특별해요.
+Tap Try this skill for a short match with any skill, even a locked one.|이 스킬 써 보기를 누르면 잠긴 스킬도 짧은 경기로 써 볼 수 있어요.

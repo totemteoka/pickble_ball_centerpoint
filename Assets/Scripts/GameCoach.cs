@@ -46,7 +46,7 @@ namespace Pickle
         void FinishCoach()
         {
             int k = lessonAt; bool test = sim.coachTest; int st = Lesson.Stars(test, sim.coachGood, sim.coachTries), pay = prog.Learned(k, st); if (st == 3) Confetti.Burst(transform, 7); if (sim.coachGood > 0) prog.Track(Task.Drill, sim.coachGood * 5); Keep();
-            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.CoachResult(test, sim.coachGood, sim.coachTries, st); hud.Prize(pay > 0 ? "+" + pay + " " + Lang.T("coins") : ""); StartCoroutine(ResultSoon());
+            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.CoachResult(test, sim.coachGood, sim.coachTries, st); hud.Prize((pay > 0 ? "+" + pay + " " + Lang.T("coins") : "") + (sim.coachGood > 0 ? DrillExp(st) : "")); StartCoroutine(ResultSoon());
         }
         LineRenderer Path3(string n, Color c)
         {

@@ -690,3 +690,66 @@ Dive for balls that are far away.|遠いボールに飛び込みます。
 Lightning hands: steady shots for a while.|しばらく稲妻の手で確実に打てます。
 Your next hit falls deep from high in the sky.|次のショットが空高くから奥に落ちます。
 Upgrade|強化
+Moon bounce|ムーンバウンド
+Sticky honey|ねばねばハニー
+Ghost ball|ゴーストボール
+Zigzag ball|ジグザグボール
+Ice shot|アイスショット
+Dragon fire|ドラゴンファイア
+Copycat balls|ニセモノボール
+Magnet paddle|マグネットパドル
+Your next ball bounces way over their heads.|次の球が相手の頭上高くはねる。
+Honey on their court slows them down for a while.|相手コートのハチミツで、 しばらく動きが遅くなる。
+Your next ball fades away in the air.|次の球が空中で消えていく。
+Your next ball snakes left and right.|次の球が左右にくねくね曲がる。
+Whoever returns your next ball freezes for a moment.|次の球を返した相手が一瞬こおる。
+Your next hit burns: too hot to control.|次のショットは熱すぎて扱えない。
+Three balls fly over, but only one is real.|3つ飛ぶが本物は1つだけ。
+The ball is pulled to your paddle for a while.|しばらく球がパドルに引き寄せられる。
+Energy|エネルギー
+Focus|集中
+Start with 30% energy|エネルギー30%でスタート
+Points won give more energy|得点でエネルギーが多くたまる
+Smashes give more energy|スマッシュでエネルギーが多くたまる
+Long skills last 3 seconds more|長いスキルが3秒のびる
+10% more EXP|EXP 10%アップ
+For the skill|対応スキル
+How was it?|どうだった？
+Back to skills|スキルに戻る
+off|オフ
+ready to use|使えます
+Wear {0} to use this skill.|{0}を着けると使えます。
+Wear them and play|着けてプレイ
+See skills|スキルを見る
+Play without it|なしでプレイ
+Level {0}!|レベル{0}！
+Level {0}|レベル{0}
+Lv {0}|Lv {0}
+skill points|スキルポイント
+Now open|解放
+Use points|ポイントを使う
+Reach level {0} to unlock|レベル{0}で解放
+First win today: double EXP|今日の初勝利：EXP 2倍
+Play as your own character to earn EXP|自分のキャラで遊ぶとEXPがもらえます
+Skill points to use: {0}|使えるスキルポイント：{0}
+Play and train as your own character to level up and get points.|自分のキャラで試合や練習をして、 レベルとポイントを上げよう。
+Points|ポイント
+How it works|使い方
+Try this skill|試してみる
+How skills work|スキルの使い方
+Combo skills|コンボスキル
+Basic skills|基本スキル
+Needs gear|装備が必要
+Any outfit|どの服でもOK
+Fill the energy|エネルギーをためる
+Let it go|発動する
+Level up|レベルを上げる
+Match the gear|装備をそろえる
+Gear numbers|装備の数値
+Try first|まず試す
+Every good shot fills the ring. Smashes fill it twice as fast.|良いショットでリングがたまる。 スマッシュなら2倍の速さ。
+When the button glows, tap it. Your next shot or the next few seconds become special.|ボタンが光ったらタップ。 次のショットや数秒間が特別になる。
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|自分のキャラで試合や練習をするとEXPがもらえる。 レベルでスキルと装備が開き、 ポイントも増える。
+Combo skills only work while you wear both items shown. Without them the skill is off.|コンボスキルは、 表示の2つを着けている間だけ使える。 足りないとオフになる。
+Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|くつはスピード、 帽子は集中、 服はエネルギー、 小物はリーチ。 レア装備には特別な効果も。
+Tap Try this skill for a short match with any skill, even a locked one.|「試してみる」で、 ロック中のスキルも短い試合で試せる。

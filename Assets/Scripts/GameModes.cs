@@ -8,7 +8,7 @@ namespace Pickle
     /// Thử thách ngày, mùa giải, đội câu lạc bộ, trang trí sân và hai người chơi chung một máy.
     public partial class Game
     {
-        enum Sp { None, Daily, League, Crew, Duo, First, Fest }
+        enum Sp { None, Daily, League, Crew, Duo, First, Fest, Try }
         Sp sp; bool duoTeam; Daily daily; RenderTexture[] guestFaces; bool Versus => sp == Sp.Duo && !duoTeam && !demo; bool Both => watch || sp == Sp.Duo;
         /// Mã người từ 100 trở lên là khách của câu lạc bộ.
         const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Of(c) : Crew.Guests[c - Guest];
@@ -55,8 +55,8 @@ namespace Pickle
             if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Skill.Of(Who(cast[seat]), one && !isDemo);
             var w = prog.crew; int id = cast[seat] - Guest; return Skill.Of(seat < 2 ? w.Of(id) : Crew.At(id, w.FoeLevel));
         }
-        int TargetOf(int usual) => sp == Sp.First ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
-        Level LevelOf(Level usual) => sp == Sp.First ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
+        int TargetOf(int usual) => sp == Sp.First || sp == Sp.Try ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : usual;
+        Level LevelOf(Level usual) => sp == Sp.First || sp == Sp.Try ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus ? Level.Normal : usual;
         (int, int) VenueOf() => sp == Sp.Fest ? fest.kind == Fest.NewYear ? (2, 2) : fest.kind == Fest.Tet ? (3, 0) : fest.kind == Fest.Summer ? (0, 0) : (2, 1) : sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : (court, tod);
         void BeginMode(bool isDemo)
         {
@@ -92,6 +92,7 @@ namespace Pickle
         void FinishMode(bool win)
         {
             int a = sim.rules.score[0], b = sim.rules.score[1], pay, kmh = Mathf.RoundToInt(fastest * 3.6f); string coins = " " + Lang.T("coins"); Confetti.Burst(transform, 7); StartCoroutine(ResultSoon());
+            if (sp == Sp.Try) { hud.Result(win, a, b, 0, smashes, winners, fastest * 3.6f, sim.longestRally); hud.After(Lang.T("How was it?"), "Back to skills", "supers", "Try again", "supertry"); return; }
             if (sp == Sp.Duo)
             {
                 prog.coins += pay = 10; prog.Track(Task.Play, 1); Keep(); hud.Result(win, a, b, duoTeam ? 0 : 4, smashes, winners, fastest * 3.6f, sim.longestRally, Versus ? string.Format(Lang.T("Player {0} wins!"), win ? 1 : 2) : null); hud.After(null, "Play again", "play", "Change players", "pick"); hud.Prize("+" + pay + coins); return;
@@ -111,7 +112,7 @@ namespace Pickle
                 prog.coins += pay = win ? 20 : 8; var s = prog.season; int bonus = prog.PlaySeason(win, a - b, out bool fresh); pay += bonus; hud.After(null, "League table", "league", s.Over ? null : "Next match", "leagueplay");
                 if (s.Over) { hud.After(string.Format(Lang.T("Season place: {0}"), s.rank), "League table", "league"); if (fresh) hud.Stat2(Lang.T("New outfit"), Lang.T(Progress.Prizes[s.Outfit].name)); }
             }
-            Keep(); hud.Prize("+" + pay + coins);
+            string more = sp == Sp.First || watch ? "" : MatchExp(win); Keep(); hud.Prize("+" + pay + coins + more);
         }
     }
 }

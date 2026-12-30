@@ -69,18 +69,26 @@ namespace Pickle.UI
 
         // ---------- Nâng cấp bản thân ----------
         readonly Image[][] selfPip = new Image[4][]; readonly Text[] selfCost = new Text[4]; readonly Image[] selfBtn = new Image[4];
+        Text selfNote; readonly Image[] ptBtn = new Image[4]; readonly Text[] ptT = new Text[4];
         void BuildSelf()
         {
             var b = PageBox("self", "My player"); CoinPill(b, new Vector2(324, 190)); HubTabs(b, 2); string[] ic = { "up", "ball", "target", "paddle" };
+            selfNote = Tx(b, "", 20, Gold, Mid, new Vector2(0, 86), new Vector2(900, 30), shadow: false); Wrap(selfNote, 20); Tall(selfNote, 0, 284, 1, 440, 46);
+            RectTransform B(RectTransform r, float y, float h, string act, out Image i, out Text t) { var q = R("b", r, Mid, new Vector2(0, y), new Vector2(204, h)); i = Img(q, "round", Gold, true); t = Tx(q, "", 22, Ink, Mid, Vector2.zero, new Vector2(188, 34), shadow: false); q.gameObject.AddComponent<Button>().onClick.AddListener(() => Do(act)); return q; }
             for (int i = 0; i < 4; i++)
             {
-                int k = i; var r = R("k" + i, b, Mid, new Vector2(i * 235 - 352.5f, -58), new Vector2(226, 292)); Img(r, "round", i % 2 == 0 ? Panel : Teal); Img(R("i", r, Mid, new Vector2(0, 98), Vector2.one * 74), ic[i], Gold); Tx(r, Training.Kinds[i].name, 27, Color.white, Mid, new Vector2(0, 36), new Vector2(206, 38), shadow: false); Tx(r, Training.Kinds[i].what, 19, Pale, Mid, new Vector2(0, 4), new Vector2(206, 28), shadow: false);
-                selfPip[i] = new Image[Training.Max]; for (int s = 0; s < Training.Max; s++) selfPip[i][s] = Img(R("p" + s, r, Mid, new Vector2((s - 2) * 32, -42), Vector2.one * 24), "disc", Gold); var bt = R("b", r, Mid, new Vector2(0, -108), new Vector2(190, 60)); selfBtn[i] = Img(bt, "round", Gold, true); selfCost[i] = Tx(bt, "", 25, Ink, Mid, Vector2.zero, new Vector2(170, 38), shadow: false); bt.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("train:" + k)); Tall(r, i % 2 == 0 ? -117 : 117, i < 2 ? 148 : -160);
+                var r = R("k" + i, b, Mid, new Vector2(i * 235 - 352.5f, -76), new Vector2(226, 280)); Img(r, "round", i % 2 == 0 ? Panel : Teal); Img(R("i", r, Mid, new Vector2(0, 104), Vector2.one * 58), ic[i], Gold); Tx(r, Training.Kinds[i].name, 26, Color.white, Mid, new Vector2(0, 54), new Vector2(206, 36), shadow: false); Tx(r, Training.Kinds[i].what, 19, Pale, Mid, new Vector2(0, 26), new Vector2(206, 28), shadow: false);
+                selfPip[i] = new Image[Training.Max]; for (int s = 0; s < Training.Max; s++) selfPip[i][s] = Img(R("p" + s, r, Mid, new Vector2((s - 2) * 32, -6), Vector2.one * 22), "disc", Gold); B(r, -52, 50, "train:" + i, out selfBtn[i], out selfCost[i]); B(r, -108, 50, "point:" + i, out ptBtn[i], out ptT[i]); Tall(r, i % 2 == 0 ? -117 : 117, i < 2 ? 118 : -174);
             }
         }
         public void ShowSelf(Progress p)
         {
-            Coins(p.coins); for (int i = 0; i < 4; i++) { int c = Training.Cost(p.self[i]); selfCost[i].text = c == 0 ? Lang.T("Full") : c + " " + Lang.T("coins"); selfBtn[i].color = c == 0 ? Teal : p.coins >= c ? Gold : new Color(0.55f, 0.58f, 0.62f, 1); selfCost[i].color = c == 0 ? Color.white : Ink; for (int s = 0; s < Training.Max; s++) selfPip[i][s].color = s < p.self[i] ? Gold : new Color(1, 1, 1, 0.2f); }
+            Coins(p.coins); Levels(p); int left = p.Points; selfNote.text = left > 0 ? string.Format(Lang.T("Skill points to use: {0}"), left) : Lang.T("Play and train as your own character to level up and get points.");
+            for (int i = 0; i < 4; i++)
+            {
+                int c = Training.Cost(p.self[i]); selfCost[i].text = c == 0 ? Lang.T("Full") : c + " " + Lang.T("coins"); selfBtn[i].color = c == 0 ? new Color(0, 0, 0, 0.25f) : p.coins >= c ? Gold : new Color(0.55f, 0.58f, 0.62f, 1); selfCost[i].color = c == 0 ? Color.white : Ink; for (int s = 0; s < Training.Max; s++) selfPip[i][s].color = s < p.self[i] ? Gold : new Color(1, 1, 1, 0.2f);
+                bool can = left > 0 && p.up[i] < Growth.StatMax; ptBtn[i].color = can ? Gold : new Color(0, 0, 0, 0.25f); ptT[i].color = can ? Ink : Color.white; ptT[i].text = Lang.T("Points") + " " + p.up[i] + "/" + Growth.StatMax + (can ? "   +1" : "");
+            }
         }
     }
 }

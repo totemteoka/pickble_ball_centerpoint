@@ -43,7 +43,30 @@ ui('s_sky',sky)
 def user(d):
     disc(d,42,30,17); d.pieslice(p(12,50,72,110),180,360,fill=W); d.rectangle(p(0,82,96,96),fill=O); d.rectangle(p(74,18,81,44),fill=W); d.rectangle(p(64,28,91,35),fill=W)
 ui('user',user)
-im=Image.new('RGB',(9*N,N),(20,60,100))
-for i,n in enumerate('s_bolt s_curve s_drop s_rocket s_wind s_dive s_wall s_sky user'.split()): q=Image.open('Assets/Resources/UI/'+n+'.png'); im.paste(q,(i*N,0),q)
+def moon(d):
+    disc(d,62,26,18); disc(d,70,20,16,O); line(d,[(10,84)]+arc(30,84,16,180,360)[1:]+arc(62,84,16,180,280)[1:],0.1); line(d,arc(24,86,14,180,360),6); line(d,[(38,86),(50,50)],6); head(d,53,42,-72,14); disc(d,24,60,8)
+ui('s_moon',moon)
+def honey(d):
+    def hexa(x,y,r,f=W): poly(d,[(x+r*math.cos(math.radians(60*i+30)),y+r*math.sin(math.radians(60*i+30))) for i in range(6)],f)
+    for x,y in ((32,30),(64,30),(48,57)): hexa(x,y,17)
+    hexa(64,30,9,O); line(d,[(48,70),(48,84)],7); disc(d,48,86,6)
+ui('s_honey',honey)
+def ghost(d):
+    d.pieslice(p(20,10,76,66),180,360,fill=W); d.rectangle(p(20,38,76,74),fill=W)
+    for x in (29,48,67): disc(d,x,74,9.4)
+    disc(d,38,40,6,O); disc(d,58,40,6,O)
+ui('s_ghost',ghost)
+def zig(d):
+    line(d,[(14,80),(36,58),(28,42),(56,34),(50,20)],7); disc(d,70,20,13); line(d,[(50,20),(62,20)],7)
+ui('s_zigzag',zig)
+def copy(d):
+    disc(d,48,30,19); disc(d,24,66,16); disc(d,24,66,10,O); disc(d,72,66,16); disc(d,72,66,10,O)
+ui('s_copy',copy)
+def magnet(d):
+    line(d,[(24,20),(24,48)]+arc(48,48,24,180,0)+[(72,20)],16); d.rectangle(p(12,26,84,31),fill=O)
+    line(d,[(48,14),(48,34)],5)
+ui('s_magnet',magnet)
+im=Image.new('RGB',(15*N,N),(20,60,100))
+for i,n in enumerate('s_bolt s_curve s_drop s_rocket s_wind s_dive s_wall s_sky user s_moon s_honey s_ghost s_zigzag s_copy s_magnet'.split()): q=Image.open('Assets/Resources/UI/'+n+'.png'); im.paste(q,(i*N,0),q)
 import sys
 if len(sys.argv)>1: im.save(sys.argv[1])
