@@ -23,7 +23,7 @@ bóng,vợt,thể thao,đánh đôi,tennis,cầu lông,đập bóng,giải đấ
 ## Promotional text (App Store)
 
 ```
-Chọn nhân vật và đồng đội, đi qua 20 chặng trên bốn sân rồi giành cúp. Không cần mạng.
+Tạo nhân vật riêng, học 16 kĩ năng, quản lý sân của mình và giành cúp. Đánh đôi, 1 vs 1 hoặc hai người chung một máy. Không cần mạng.
 ```
 
 ## Short description (Google Play)
@@ -46,18 +46,34 @@ DỄ CHƠI
 NHIỀU THỨ ĐỂ CHƠI
 • Hành trình: 20 chặng, mỗi chặng ba mục tiêu
 • 1 vs 1: đánh đơn ba mức Dễ, Bình thường, Khó
-• Cúp Center Point: giải đấu loại trực tiếp
-• Đánh nhanh: tự chọn người, sân, độ khó và số điểm
-• Tập luyện: tập ngắm và tập đập bóng
-• Tự giao lưu: ngồi xem bốn cao thủ đấu với nhau
-• Nhiệm vụ mỗi ngày và 12 danh hiệu
+• Hai người chơi chung một máy, cùng đội hoặc đấu nhau
+• Cúp Center Point, mùa giải mỗi tháng và thử thách mới mỗi ngày
+• Thầy dạy: 9 bài chỉ rõ nên đánh cú nào và nhắm vào đâu
+• 14 bài tập kiểu pro, có tường tập và cú thả bóng thứ ba
+• Quản lý sân: khách ra vào, chơi và tiêu tiền, bạn mở rộng từng sân một
+• Nhiệm vụ mỗi ngày và 24 danh hiệu
 
 THEO Ý BẠN
-• 8 nhân vật, mỗi người một tốc độ, sức mạnh và độ chuẩn
-• 4 sân: Center Point, bãi biển, nhà thi đấu và làng quê
-• Đấu buổi sáng, hoàng hôn và buổi tối
-• 24 bộ đồ, vợt và mũ, mua bằng xu kiếm được khi chơi
+• Tạo nhân vật của riêng bạn, lên cấp và học 16 kĩ năng đặc biệt
+• Thêm 8 nhân vật, mỗi người một tốc độ, sức mạnh và độ chuẩn
+• 4 sân với nắng, gió, mưa và tuyết
+• Hàng chục bộ đồ, vợt, mũ và giày, mua bằng xu kiếm được khi chơi
 
 Không quảng cáo, không mua hàng trong game, không cần tài khoản. Chơi mọi nơi, không cần mạng.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+Bản cập nhật lớn!
+• Tạo nhân vật riêng, lên cấp và học 16 kĩ năng
+• Quản lý sân: khách, nhân viên, hoạt động và mở thêm sân
+• 1 vs 1 và hai người chung một máy
+• Mùa giải mỗi tháng, thử thách mỗi ngày
+• Thầy dạy và 14 bài tập kiểu pro
+• Gió, mưa và tuyết
+• Thêm đồ mới, nhân vật di chuyển mượt hơn
+• Dẫn đường cho người mới chơi
+• Chạy tốt hơn trên máy cũ
 ```
 

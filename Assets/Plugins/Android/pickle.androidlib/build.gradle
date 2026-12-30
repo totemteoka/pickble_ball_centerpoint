@@ -5,3 +5,4 @@ android {
     defaultConfig { minSdk 26; consumerProguardFiles "keep.pro" }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+dependencies { implementation "com.google.android.play:review:2.0.2" }

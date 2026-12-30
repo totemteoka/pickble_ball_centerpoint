@@ -23,7 +23,7 @@ pickleball,raquete,tênis,esporte,saque,smash,quadra,torneio,copa,offline,beach 
 ## Promotional text (App Store)
 
 ```
-Escolha seu jogador e parceiro, passe por 20 etapas em quatro quadras e vença a copa. Não precisa de internet.
+Crie seu jogador, aprenda 16 habilidades, cuide do seu clube e vença a copa. Duplas, 1 vs 1 ou dois jogadores em um celular. Sem internet.
 ```
 
 ## Short description (Google Play)
@@ -46,18 +46,34 @@ FÁCIL DE JOGAR
 MUITO PARA FAZER
 • Jornada: 20 etapas com três metas cada
 • 1 vs 1: partidas de simples no Fácil, Normal ou Pro
-• Copa Center Point: torneio mata-mata
-• Partida rápida: escolha jogadores, quadra, dificuldade e pontos
-• Treino: mira e smash
-• Modo assistir: veja quatro craques em ação
-• Tarefas diárias e 12 medalhas
+• Dois jogadores em um celular, juntos ou como rivais
+• Copa Center Point, liga mensal e um desafio novo por dia
+• Treinador: 9 aulas sobre qual golpe usar e onde mirar
+• 14 exercícios no estilo profissional, com paredão
+• Meu clube: visitantes chegam, jogam e gastam, e você faz crescer
+• Tarefas diárias e 24 medalhas
 
 DO SEU JEITO
-• 8 jogadores com velocidade, força e controle próprios
-• 4 quadras: Center Point, praia, ginásio e vila
-• Partidas de manhã, ao pôr do sol e à noite
-• 24 roupas, raquetes e chapéus comprados com moedas ganhas jogando
+• Crie seu próprio jogador, suba de nível e aprenda 16 habilidades
+• Mais 8 jogadores com velocidade, força e controle próprios
+• 4 quadras com sol, vento, chuva e neve
+• Dezenas de roupas, raquetes, chapéus e tênis comprados com moedas ganhas jogando
 
 Sem anúncios, sem compras no app e sem conta. Jogue offline em qualquer lugar.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+Uma grande atualização!
+• Crie seu jogador, suba de nível e aprenda 16 habilidades
+• Cuide do seu clube: visitantes, equipe, eventos e novas quadras
+• 1 vs 1 e dois jogadores em um celular
+• Liga mensal e desafio diário
+• Aulas e 14 exercícios no estilo profissional
+• Vento, chuva e neve
+• Novos itens e movimentos mais suaves
+• Guia para novos jogadores
+• Roda melhor em celulares antigos
 ```
 

@@ -23,7 +23,7 @@ pickleball,raquette,tennis,sport,smash,service,filet,terrain,tournoi,coupe,écha
 ## Promotional text (App Store)
 
 ```
-Choisissez joueur et partenaire, parcourez 20 étapes sur quatre terrains et gagnez la coupe. Sans connexion.
+Créez votre joueur, apprenez 16 talents, gérez votre club et gagnez la coupe. Double, 1 vs 1 ou deux joueurs sur un téléphone. Hors ligne.
 ```
 
 ## Short description (Google Play)
@@ -46,18 +46,34 @@ FACILE À JOUER
 BEAUCOUP À FAIRE
 • Parcours : 20 étapes avec trois objectifs chacune
 • 1 vs 1 : matchs en simple, Facile, Normal ou Pro
-• Coupe Center Point : un tournoi à élimination directe
-• Match rapide : joueurs, terrain, difficulté et points au choix
-• Entraînement : visée et smash
-• Mode spectateur : regardez quatre champions s'affronter
-• Tâches du jour et 12 médailles
+• Deux joueurs sur un téléphone, ensemble ou face à face
+• Coupe Center Point, ligue mensuelle et un nouveau défi chaque jour
+• Coach : 9 leçons pour savoir quel coup jouer et où viser
+• 14 exercices de style pro, avec un mur d'entraînement
+• Mon club : les visiteurs arrivent, jouent et dépensent, et vous l'agrandissez
+• Tâches du jour et 24 médailles
 
 À VOTRE GOÛT
-• 8 joueurs avec leur vitesse, leur puissance et leur contrôle
-• 4 terrains : Center Point, plage, salle et village
-• Matchs le matin, au coucher du soleil et la nuit
-• 24 tenues, raquettes et chapeaux, payés avec les pièces gagnées en jouant
+• Créez votre joueur, montez de niveau et apprenez 16 talents
+• 8 autres joueurs avec leur vitesse, leur puissance et leur contrôle
+• 4 terrains avec soleil, vent, pluie et neige
+• Des dizaines de tenues, raquettes, chapeaux et chaussures, payés avec les pièces gagnées en jouant
 
 Sans pub, sans achat intégré et sans compte. Jouez hors ligne, partout.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+Une grande mise à jour !
+• Créez votre joueur, montez de niveau et apprenez 16 talents
+• Gérez votre club : visiteurs, personnel, événements, nouveaux terrains
+• 1 vs 1 et deux joueurs sur un téléphone
+• Ligue mensuelle et défi du jour
+• Leçons et 14 exercices de style pro
+• Vent, pluie et neige
+• Nouvel équipement, mouvements plus fluides
+• Un guide pour les débutants
+• Plus fluide sur les anciens téléphones
 ```
 

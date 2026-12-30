@@ -117,7 +117,7 @@ namespace Pickle
                 prog.Count(win, smashes, winners, sim.longestRally, kmh, false); prog.Track(Task.Play, 1); if (win) prog.Track(Task.Win, 1); prog.Track(Task.Smash, smashes); prog.Track(Task.Winner, winners); prog.Track(Task.Rally, sim.longestRally);
             }
             hud.Result(win, a, b, 0, smashes, winners, fastest * 3.6f, sim.longestRally);
-            if (sp == Sp.First) { prog.coins += pay = 100; hud.After(Lang.T("Well played!"), "Continue", "menu"); }
+            if (sp == Sp.First) { prog.coins += pay = 100; hud.After(Lang.T("Well played!"), prog.me.made ? "Continue" : "Create your player", prog.me.made ? "menu" : "me"); }
             else if (sp == Sp.Fest) { prog.coins += pay = win ? 20 : 8; hud.After(null, "Event", "fest", "Play again", "festplay"); hud.Stat2(Lang.T(Festival.Names[(int)fest.kind]), prog.festPts + "/" + Festival.Need[2]); }
             else if (sp == Sp.Crew) { pay = prog.PlayCrew(win); hud.After(null, "Continue", "team", win ? "Next match" : "Play again", watch ? "crewwatch" : "crewplay"); }
             else if (sp == Sp.Grad)

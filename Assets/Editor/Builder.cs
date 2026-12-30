@@ -12,7 +12,7 @@ namespace Pickle.EditorTools
     /// Cấu hình project và build bằng dòng lệnh (tools/unity.sh).
     public static class Builder
     {
-        const string Scene = "Assets/Scenes/Game.unity", Id = "com.nicepeople.pickleball.center.point", Version = "1.0.0"; const int BuildNo = 2;   // mỗi lần nộp lên store phải tăng BuildNo
+        const string Scene = "Assets/Scenes/Game.unity", Id = "com.nicepeople.pickleball.center.point", Version = "1.1.0"; const int BuildNo = 3;   // mỗi lần nộp lên store phải tăng BuildNo
 
         [MenuItem("Pickle/Setup project")]
         public static void setup()

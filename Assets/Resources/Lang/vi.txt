@@ -876,3 +876,17 @@ Earn {0} coins|Thu {0} xu
 1 day|1 ngày
 {0} is on your side today!|Hôm nay {0} chung sân với bạn!
 Play the final side by side. A win helps the medal!|Vào trận cuối cùng học trò. Thắng thì huy chương dễ cao hơn!
+Win the first stage|Thắng chặng đầu tiên
+Take a lesson with the coach|Học một bài với thầy
+Get your first gear|Sắm món đồ đầu tiên
+Reach level {0}|Lên cấp {0}
+Open your own club|Mở sân của riêng bạn
+You know the whole club now!|Bạn đã biết hết mọi góc rồi!
+Graphics|Hình ảnh
+Light|Nhẹ
+Your student is waiting for a lesson.|Học trò đang chờ buổi tập.
+Your next step is waiting, with a prize.|Bước tiếp theo đang chờ, có quà.
+Keep your challenge streak going!|Giữ chuỗi thử thách nhé!
+Your league team needs you.|Đội của bạn đang cần bạn ở mùa giải.
+Fancy a quick match?|Làm một trận nhanh không?
+Create your player|Tạo nhân vật của bạn

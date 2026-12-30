@@ -23,15 +23,15 @@ namespace Pickle
             prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); GameConfig.Mine = prog.me; prog.Today(Today); tips = PlayerPrefs.GetInt("tips", 0); if (prog.total[0] == 0 && PlayerPrefs.GetInt("games", 0) > 0) { prog.total[0] = PlayerPrefs.GetInt("games", 0); prog.total[1] = PlayerPrefs.GetInt("wins", 0); prog.total[6] = PlayerPrefs.GetInt("cups", 0); } mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, prog.me.made ? Persona.Id : 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
             hud = Hud.Create(); hud.itemColors = Wardrobe.Colors; hud.tryOn = TryOn; hud.optionValue = Opt; hud.levelOf = () => (int)level; hud.onAction = Act; MakeFaces();
             var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
-            MoreStart(); NewMatch(true); Go(si < 0 && Newcomer ? "welcome" : "menu");
+            MoreStart(); GfxStart(); NewMatch(true); Go(si < 0 && Newcomer ? "welcome" : "menu");
             if (si >= 0) StartCoroutine(Shots(args[si + 1]));
         }
 
-        string Opt(string k) => k == "level" ? Lang.T(level.ToString()) : k == "points" ? points.ToString() : k == "time" ? Lang.T(court == 1 ? "Indoor" : BeachWorld.Times[tod]) : k == "court" ? Lang.T(BeachWorld.Venues[court]) : k == "auto" ? Lang.T(autoRun ? "On" : "Off") : k == "sound" ? Lang.T(sound ? "On" : "Off") : k == "weather" ? Lang.T(court == 1 ? "Indoor" : SkyNames[skyOpt]) : k == "remind" ? Lang.T(PlayerPrefs.GetInt("remind", 0) == 1 ? "On" : "Off") : Lang.Name;
+        string Opt(string k) => k == "level" ? Lang.T(level.ToString()) : k == "points" ? points.ToString() : k == "time" ? Lang.T(court == 1 ? "Indoor" : BeachWorld.Times[tod]) : k == "court" ? Lang.T(BeachWorld.Venues[court]) : k == "auto" ? Lang.T(autoRun ? "On" : "Off") : k == "sound" ? Lang.T(sound ? "On" : "Off") : k == "weather" ? Lang.T(court == 1 ? "Indoor" : SkyNames[skyOpt]) : k == "gfx" ? Lang.T(GfxNames[gfxOpt]) : k == "remind" ? Lang.T(PlayerPrefs.GetInt("remind", 0) == 1 ? "On" : "Off") : Lang.Name;
         void Act(string a)
         {
             sfx.Tick();
-            if (screen == "menu" || a == "watch" || a == "cup" || a == "cupnew" || a == "pick" || a == "menu") { stage = -1; drill = -1; } if (screen == "menu" || a == "menu" || a == "watch" || a.StartsWith("cup") || a.StartsWith("career") || a == "practice") { one = false; sp = Sp.None; } if (Warn(a)) return; if (MoreAct(a) || ModeAct(a) || Extra(a)) return;
+            if (screen == "menu" || a == "watch" || a == "cup" || a == "cupnew" || a == "pick" || a == "menu") { stage = -1; drill = -1; } if (screen == "menu" || a == "menu" || a == "watch" || a.StartsWith("cup") || a.StartsWith("career") || a == "practice") { one = false; sp = Sp.None; } if (Warn(a)) return; if (GfxAct(a) || GuideAct(a) || MoreAct(a) || ModeAct(a) || Extra(a)) return;
             switch (a)
             {
                 case "watch": inCup = false; watch = true; NewMatch(true); Faces(); hud.BeginPick(4, true); Go("pick"); break;
@@ -96,7 +96,7 @@ namespace Pickle
             cam = Camera.main; if (!cam) { cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>(); cam.tag = "MainCamera"; }
             cam.clearFlags = CameraClearFlags.Skybox; cam.nearClipPlane = 0.3f; cam.farClipPlane = 1500; cam.allowHDR = true;
             var d = cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.antialiasing = AntialiasingMode.None; d.renderShadows = true;
-            var v = new GameObject("Post").AddComponent<Volume>(); v.isGlobal = true; var p = ScriptableObject.CreateInstance<VolumeProfile>(); v.profile = p;
+            var v = new GameObject("Post").AddComponent<Volume>(); v.isGlobal = true; var p = ScriptableObject.CreateInstance<VolumeProfile>(); v.profile = p; post = v.profile;
             var tm = p.Add<Tonemapping>(); tm.mode.Override(TonemappingMode.ACES);
             var bl = p.Add<Bloom>(); bl.threshold.Override(1.05f); bl.intensity.Override(0.30f); bl.scatter.Override(0.62f);
             var ca = p.Add<ColorAdjustments>(); ca.postExposure.Override(0.42f); ca.contrast.Override(4f); ca.saturation.Override(4f);
@@ -230,7 +230,7 @@ namespace Pickle
         {
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
-            FitTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
+            FitTick(); GfxTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
             if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; sim.autoRun = autoRun || two || Showing; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp, inp2); if (s != sim) break; Record(); inp.released = inp2.released = -1; }
             Present(); ShowWind(); Tips(inp);

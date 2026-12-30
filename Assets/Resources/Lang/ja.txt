@@ -876,3 +876,17 @@ Earn {0} coins|{0}コインを稼ぐ
 1 day|1日
 {0} is on your side today!|今日は{0}がペアです!
 Play the final side by side. A win helps the medal!|最終試合は一緒に出場。 勝つとメダルに有利!
+Win the first stage|最初のステージに勝つ
+Take a lesson with the coach|コーチのレッスンを受ける
+Get your first gear|最初の装備を手に入れる
+Reach level {0}|レベル{0}に到達する
+Open your own club|自分のクラブを開く
+You know the whole club now!|これで全部わかりました！
+Graphics|グラフィック
+Light|軽い
+Your student is waiting for a lesson.|生徒がレッスンを待っています。
+Your next step is waiting, with a prize.|次のステップがごほうび付きで待っています。
+Keep your challenge streak going!|チャレンジの連続記録を続けよう！
+Your league team needs you.|リーグのチームが待っています。
+Fancy a quick match?|サクッと一試合しませんか？
+Create your player|自分の選手を作る

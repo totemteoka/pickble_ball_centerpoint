@@ -876,3 +876,17 @@ Earn {0} coins|Raih {0} koin
 1 day|1 hari
 {0} is on your side today!|{0} setim denganmu hari ini!
 Play the final side by side. A win helps the medal!|Main di final bersama. Menang membantu medalinya!
+Win the first stage|Menangkan babak pertama
+Take a lesson with the coach|Ikuti pelajaran dengan pelatih
+Get your first gear|Dapatkan perlengkapan pertamamu
+Reach level {0}|Capai level {0}
+Open your own club|Buka klubmu sendiri
+You know the whole club now!|Kamu sudah kenal semuanya!
+Graphics|Grafis
+Light|Ringan
+Your student is waiting for a lesson.|Muridmu menunggu latihan.
+Your next step is waiting, with a prize.|Langkah berikutnya menunggu, ada hadiah.
+Keep your challenge streak going!|Jaga rentetan tantanganmu!
+Your league team needs you.|Tim ligamu membutuhkanmu.
+Fancy a quick match?|Mau main cepat?
+Create your player|Buat pemainmu

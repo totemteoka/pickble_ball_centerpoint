@@ -1,8 +1,8 @@
 # Pickble Ball Center Point: thông tin nộp App Store và Google Play
 
 - Mã app (cả hai store): `com.nicepeople.pickleball.center.point`. Sau lần nộp đầu không đổi được.
-- Phiên bản **1.0.0**, build **1**. Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
-- Bản đầu **không có quảng cáo, không có mua hàng trong game**. Đừng khai hay tạo gói nào.
+- Bản đang chuẩn bị: **1.1.0**, build **3** (bản đã nộp lên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
+- Bản này vẫn **không có quảng cáo, không có mua hàng trong game**. Đừng khai hay tạo gói nào.
 - Chơi dọc và ngang, iPhone, iPad, Android 8.0 trở lên. 9 thứ tiếng, mặc định tiếng Anh.
 
 > Phần trong khung là chữ dán vào store. Chữ ngoài khung là hướng dẫn cho bạn.
@@ -24,11 +24,9 @@ Mỗi tiếng một file trong `docs/store/`, đủ tên, phụ đề, từ kho�
 
 Muốn sửa thì sửa `tools/make_listing.py` rồi chạy lại, chương trình báo ngay nếu có dòng quá dài.
 
-What's New (bản đầu, App Store không hỏi; Google Play dán vào Release notes):
+What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `docs/store/`, đủ 9 tiếng, dưới 500 ký tự nên dùng được cho cả hai store.
 
-```
-First release. Play doubles or 1 vs 1 pickleball on four courts, with three difficulty levels.
-```
+**Khi bản 1.0 còn đang chờ duyệt thì đừng sửa chữ hay ảnh của nó.** Đợi duyệt xong, tạo phiên bản 1.1.0 trong App Store Connect rồi mới dán chữ và ảnh mới.
 
 ## 3. Các ô chung
 
@@ -74,6 +72,7 @@ Reminders are optional local notifications. They are off until the player turns 
 To start quickly: tap Quick match, tap Random, then tap Start match.
 Hold the Drive button and let go to serve. Your player runs to the ball automatically.
 The game supports both portrait and landscape.
+The rating request uses the system rating dialog and never blocks play.
 ```
 
 Tài khoản demo: không cần, bỏ chọn Sign-in required.
@@ -114,7 +113,7 @@ Tài khoản Play cá nhân mở sau tháng 11/2023 phải chạy closed testing
 
 ## 8. Ảnh
 
-Trong `store_screenshots/`, chụp từ chính game, giao diện tiếng Anh.
+Trong `store_screenshots/`, chụp từ chính game bản 1.1, giao diện tiếng Anh. Mỗi cỡ 9 ảnh, riêng Google Play 8 ảnh vì đó là mức tối đa. Thứ tự: trận đấu, sân tuyết, quản lý sân, nhân vật, kĩ năng, mùa giải, thầy dạy, hành trình, cửa hàng (Google Play bỏ ảnh hành trình).
 
 | Thư mục | Cỡ | Dùng cho |
 |---|---|---|

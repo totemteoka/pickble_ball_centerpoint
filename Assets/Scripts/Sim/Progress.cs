@@ -80,13 +80,13 @@ namespace Pickle
         public string Pack()
         {
             string J(IEnumerable<int> a) => string.Join(",", a);
-            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal), J(lesson), J(pro), J(proBest), J(club.Save()), J(self), J(crew.Save()), J(season.Save()), dailyDay + "," + dailyRun, J(decor.Concat(decorOwn)), festId + "," + festPts + "," + festGot, SaveMe(), SaveGrowth(), club.name);
+            return string.Join("|", "1", coins, J(stars), J(wear), J(best), string.Join(",", owned.OrderBy(x => x)), day + "," + giftDay + "," + giftRun, J(task), J(got), J(paid), J(total), J(medal), J(lesson), J(pro), J(proBest), J(club.Save()), J(self), J(crew.Save()), J(season.Save()), dailyDay + "," + dailyRun, J(decor.Concat(decorOwn)), festId + "," + festPts + "," + festGot, SaveMe(), SaveGrowth(), club.name, guide);
         }
         /// Bản lưu cũ chỉ có ba ô đồ: ô thiếu là chưa mặc gì.
         static int[] Worn(int[] w, string raw) { for (int k = raw.Split(',').Length; k < w.Length; k++) w[k] = -1; return w; }
         public static Progress Unpack(string s)
         {
-            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 && f.Length != 17 && f.Length != 21 && f.Length != 22 && f.Length != 23 && f.Length != 24 && f.Length != 25 || f[0] != "1") return p;
+            var p = new Progress(); var f = (s ?? "").Split('|'); if (f.Length != 10 && f.Length != 12 && f.Length != 17 && f.Length != 21 && f.Length != 22 && f.Length != 23 && f.Length != 24 && f.Length != 25 && f.Length != 26 || f[0] != "1") return p;
             try
             {
                 int[] A(string x, int n, int old = 0) { var a = x.Split(',').Select(int.Parse).ToArray(); if (a.Length > n || a.Length < (old > 0 ? old : n)) throw new FormatException(); Array.Resize(ref a, n); return a; }   // old: số mục của bản đầu tiên, thiếu thì coi như 0
@@ -97,7 +97,7 @@ namespace Pickle
                 foreach (var o in f[5].Split(',')) if (Shop.Any(i => i.Key == o) || Prizes.Any(i => i.Key == o)) q.owned.Add(o);
                 for (int k = 0; k < q.wear.Length; k++) if (!q.owned.Contains(k + "." + q.wear[k])) q.wear[k] = -1;
                 if (q.task.Any(t => t < 0 || t >= Pool.Length)) q.day = 0;
-                if (q.day == 0) q.task = new int[3];
+                if (q.day == 0) q.task = new int[3]; q.guide = f.Length >= 26 ? Math.Max(0, Math.Min(Guide.Count, A(f[25], 1)[0])) : q.Seasoned ? Guide.Count : 0;
                 return q;
             }
             catch (Exception e) when (e is FormatException || e is OverflowException) { return p; }

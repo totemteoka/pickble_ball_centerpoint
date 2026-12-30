@@ -149,7 +149,7 @@ namespace Pickle.UI
         /// Màn ngang: khung mách nước nằm giữa bảng tỉ số và nút tạm dừng, không đè lên bên nào.
         void PlaceTip()
         {
-            var r = ((RectTransform)play.transform).rect; if (r.width <= r.height * 1.2f) { tipR.localScale = toastR.localScale = Vector3.one; tipR.anchoredPosition = new Vector2(0, -190); toastR.anchoredPosition = new Vector2(0, -206); return; }
+            var r = ((RectTransform)play.transform).rect; if (r.width <= r.height * 1.2f) { float up = Mathf.Clamp((r.width - 40) / 520, 1, 1.4f); tipR.localScale = Vector3.one * up; toastR.localScale = Vector3.one * Mathf.Min(up, 1.2f); tipR.anchoredPosition = new Vector2(0, -190); toastR.anchoredPosition = new Vector2(0, -206); return; }
             float left = 32 + scoreBox.sizeDelta.x + 12, k = Mathf.Clamp((r.width - left - 96) / 520, 0.5f, 1); tipR.localScale = Vector3.one * k; tipR.anchoredPosition = new Vector2(Mathf.Max(0, left + 260 * k - r.width / 2), -14); toastR.localScale = tipR.localScale; toastR.anchoredPosition = tipR.anchoredPosition + new Vector2(0, -16);
         }
         void ApplyNames()
@@ -175,7 +175,7 @@ namespace Pickle.UI
         }
         Text shotL;
         public void Shots(int n) { if (n == lastShots) return; lastShots = n; shots.text = n.ToString(); if (n > 0) shotPop = 1; }
-        public void Message(string b, string s, Color c, float time = 1.7f, bool low = false) { ((RectTransform)msg.transform).anchoredPosition = new Vector2(0, low ? -138 : 26); big.text = Lang.T(b); small.text = Lang.T(s); big.color = c; msgT = time; }
+        public void Message(string b, string s, Color c, float time = 1.7f, bool low = false) { ((RectTransform)msg.transform).anchoredPosition = new Vector2(0, low ? -138 : Screen.height > Screen.width * 1.1f ? 78 : 26); big.text = Lang.T(b); small.text = Lang.T(s); big.color = c; msgT = time; }
         public void HideMessage() => msgT = 0;
         /// Mode xem: giấu cần chạy và nút đánh, chỉ còn bảng điểm.
         public void Watching(bool on) { shotL.text = Lang.T("shots"); stick.gameObject.SetActive(!on); hint.gameObject.SetActive(!on); foreach (var b in btn) b.gameObject.SetActive(!on); watchTag.gameObject.SetActive(on); if (on) watchTag.text = Lang.T("Masters exhibition"); }

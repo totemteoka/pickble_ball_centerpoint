@@ -51,6 +51,12 @@ namespace Pickle
             }
             return false;
         }
+        /// Dải "bước tiếp theo" ở menu: xong thì nhận thưởng, chưa xong thì đưa tới đúng chỗ.
+        bool GuideAct(string a)
+        {
+            if (a != "step") return false; int c = prog.TakeStep(); if (c == 0) { if (prog.Next != null) Act(prog.Next.go); return true; }
+            sfx.Chime(); Confetti.Burst(transform, 5); Keep(); hud.Home(prog, Today); hud.Toast("+" + c + " " + Lang.T("coins") + (prog.Next == null ? "  ·  " + Lang.T("You know the whole club now!") : ""), 2.5f); return true;
+        }
         void Greeted() { PlayerPrefs.SetInt("welcome", 1); PlayerPrefs.Save(); }
         bool Newcomer => !PlayerPrefs.HasKey("welcome") && prog.total[0] == 0 && tips == 0 && prog.StarSum == 0;
 
@@ -74,7 +80,7 @@ namespace Pickle
         /// Rời game thì hẹn nhắc lúc 19 giờ các ngày 1, 3, 7 sau đó; quay lại là huỷ hết nên không bao giờ quá một lần một ngày.
         void Bells(bool leaving)
         {
-            if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; int[] days = { 1, 3, 7 }; string[] say = { "Today's challenge is ready.", prog.ClubOpen ? "Your club has money waiting for you." : "Today's challenge is ready.", "Your partner is waiting on the court." }; var now = System.DateTime.Now;
+            if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; int[] days = Nudge.Days; var say = Nudge.Say(prog, Today); var now = System.DateTime.Now;
             for (int i = 0; i < Phone.Bells; i++) Phone.Remind(i, (int)(now.Date.AddDays(days[i]).AddHours(19) - now).TotalSeconds, "Pickble Ball Center Point", Lang.T(say[i]));
         }
 
@@ -86,7 +92,7 @@ namespace Pickle
         {
             int games = PlayerPrefs.GetInt("games", 0); yield return new WaitForSeconds(1.2f); if (screen != "result" || hud.Asking) yield break;
             if (Phone.CanRemind && games >= 3 && !PlayerPrefs.HasKey("remind")) { PlayerPrefs.SetInt("remind", 0); hud.Ask(Lang.T("Daily reminder?"), Lang.T("One message in the evening when a new challenge is ready. You can turn it off in Settings."), "Remind me", "No thanks", () => SetRemind(true)); yield break; }
-            int asked = PlayerPrefs.GetInt("rates", 0); if (!Phone.CanRate || !happy || games < 6 || asked >= 3 || Today - PlayerPrefs.GetInt("rateDay", -999) < 45 || PlayerPrefs.GetInt("streak", 0) < 2 && !bigWin) yield break;
+            int asked = PlayerPrefs.GetInt("rates", 0); if (!Phone.CanRate || !happy || games < 5 || asked >= 3 || Today - PlayerPrefs.GetInt("rateDay", -999) < 45 || PlayerPrefs.GetInt("streak", 0) < 2 && !bigWin) yield break;
             PlayerPrefs.SetInt("rates", asked + 1); PlayerPrefs.SetInt("rateDay", Today); PlayerPrefs.Save(); if (!Phone.AskFirst) { Phone.Rate(); yield break; }
             hud.Ask(Lang.T("Enjoying the game?"), Lang.T("A rating helps other players find it."), "Rate the game", "Not now", () => { PlayerPrefs.SetInt("rates", 3); PlayerPrefs.Save(); Phone.Rate(); });
         }

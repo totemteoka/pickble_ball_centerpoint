@@ -876,3 +876,17 @@ Earn {0} coins|Ganhe {0} moedas
 1 day|1 dia
 {0} is on your side today!|{0} joga ao seu lado hoje!
 Play the final side by side. A win helps the medal!|Jogue a final em dupla. Vencer ajuda na medalha!
+Win the first stage|Vença a primeira etapa
+Take a lesson with the coach|Faça uma aula com o treinador
+Get your first gear|Consiga seu primeiro item
+Reach level {0}|Chegue ao nível {0}
+Open your own club|Abra seu próprio clube
+You know the whole club now!|Agora você conhece tudo!
+Graphics|Gráficos
+Light|Leve
+Your student is waiting for a lesson.|Seu aluno espera pela aula.
+Your next step is waiting, with a prize.|Seu próximo passo espera, com prêmio.
+Keep your challenge streak going!|Mantenha sua sequência de desafios!
+Your league team needs you.|Seu time da liga precisa de você.
+Fancy a quick match?|Que tal uma partida rápida?
+Create your player|Crie seu jogador

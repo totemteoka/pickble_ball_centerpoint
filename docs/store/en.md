@@ -23,7 +23,7 @@ pickleball,paddle,tennis,sport,smash,serve,rally,kitchen,3d,match,cup,net,racket
 ## Promotional text (App Store)
 
 ```
-Pick your player and partner, travel through 20 stages on four courts, and win the cup. No internet needed.
+Create your own player, learn 16 skills, run your own club and win the cup. Doubles, 1 vs 1 or two players on one phone. No internet needed.
 ```
 
 ## Short description (Google Play)
@@ -46,22 +46,34 @@ EASY TO PLAY
 LOTS TO DO
 • Journey: 20 stages with three goals each
 • 1 vs 1: singles matches on Easy, Normal or Pro
-• Center Point Cup: a knockout tournament
-• Quick match: choose players, court, difficulty and points
-• Coach: 9 lessons that show which shot to play, where to aim and how to hold the paddle
-• 14 pro-style drills, with a practice wall, third shot drops, fast hands and the 7–11 game
-• My club: watch guests stroll in, play and spend, host tournaments and grow from one court to six
-• Aim and smash training
-• Watch mode: sit back while four top players battle it out
-• Daily tasks and 12 medals to earn
+• Two players on one phone, together or against each other
+• Center Point Cup, a monthly league and a new challenge every day
+• Coach: 9 lessons that show which shot to play and where to aim
+• 14 pro-style drills, with a practice wall and third shot drops
+• My club: guests stroll in, play and spend, and you grow it court by court
+• Daily tasks and 24 medals to earn
 
 MAKE IT YOURS
-• 8 players, each with their own speed, power and control
-• 4 courts: Center Point, beach, indoor arena and village
-• Morning, sunset and night matches
-• 24 outfits, paddles and hats, bought with coins you earn by playing
-• Train your player: footwork, power, touch and reach
+• Create your own player, level up and learn 16 special skills
+• 8 more players, each with their own speed, power and control
+• 4 courts with sun, wind, rain and snow
+• Dozens of outfits, paddles, hats and shoes, bought with coins you earn by playing
 
 No ads, no in-app purchases and no account. Play offline, anywhere.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+A big update!
+• Create your own player, level up and learn 16 skills
+• Run your own club: guests, staff, events and new courts
+• 1 vs 1 and two players on one phone
+• Monthly league and daily challenge
+• Coach lessons and 14 pro-style drills
+• Wind, rain and snow
+• New gear and smoother player movement
+• Next steps guide for new players
+• Runs better on older phones
 ```
 

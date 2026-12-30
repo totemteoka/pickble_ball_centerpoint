@@ -23,7 +23,7 @@ pickleball,raket,tenis,olahraga,smash,servis,lapangan,turnamen,piala,offline,bul
 ## Promotional text (App Store)
 
 ```
-Pilih pemain dan rekan, lewati 20 babak di empat lapangan, lalu rebut piala. Tanpa internet.
+Buat pemainmu, pelajari 16 jurus, kelola klubmu, dan rebut piala. Ganda, 1 vs 1, atau berdua di satu ponsel. Tanpa internet.
 ```
 
 ## Short description (Google Play)
@@ -46,18 +46,34 @@ MUDAH DIMAINKAN
 BANYAK YANG BISA DILAKUKAN
 • Perjalanan: 20 babak dengan tiga target
 • 1 vs 1: laga tunggal tingkat Mudah, Normal, atau Pro
-• Piala Center Point: turnamen sistem gugur
-• Laga cepat: pilih pemain, lapangan, kesulitan, dan poin
-• Latihan: membidik dan smash
-• Mode tonton: lihat empat jagoan bertanding
-• Tugas harian dan 12 medali
+• Berdua di satu ponsel, satu tim atau saling lawan
+• Piala Center Point, liga bulanan, dan tantangan baru tiap hari
+• Pelatih: 9 pelajaran tentang pukulan yang tepat dan arah bidikan
+• 14 latihan bergaya pro, dengan tembok latihan
+• Klubku: tamu datang, bermain, dan belanja, lalu kamu memperluasnya
+• Tugas harian dan 24 medali
 
 SESUAI GAYAMU
-• 8 pemain dengan kecepatan, tenaga, dan kontrol berbeda
-• 4 lapangan: Center Point, pantai, arena, dan desa
-• Laga pagi, senja, dan malam
-• 24 pakaian, raket, dan topi, dibeli dengan koin hasil bermain
+• Buat pemainmu sendiri, naik level, dan pelajari 16 jurus
+• 8 pemain lain dengan kecepatan, tenaga, dan kontrol berbeda
+• 4 lapangan dengan cerah, angin, hujan, dan salju
+• Puluhan pakaian, raket, topi, dan sepatu, dibeli dengan koin hasil bermain
 
 Tanpa iklan, tanpa pembelian dalam aplikasi, tanpa akun. Main offline di mana saja.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+Pembaruan besar!
+• Buat pemainmu, naik level, dan pelajari 16 jurus
+• Kelola klubmu: tamu, staf, acara, dan lapangan baru
+• 1 vs 1 dan berdua di satu ponsel
+• Liga bulanan dan tantangan harian
+• Pelajaran dan 14 latihan bergaya pro
+• Angin, hujan, dan salju
+• Perlengkapan baru, gerakan lebih mulus
+• Panduan untuk pemain baru
+• Lebih lancar di ponsel lama
 ```
 

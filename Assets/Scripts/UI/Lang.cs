@@ -26,12 +26,12 @@ namespace Pickle.UI
     [RequireComponent(typeof(UnityEngine.UI.Text))]
     public class FitText : MonoBehaviour
     {
-        UnityEngine.UI.Text t; string seen; int size, put;
+        UnityEngine.UI.Text t; string seen; int size, put; float wide;
         void Awake() => t = GetComponent<UnityEngine.UI.Text>();
         void LateUpdate()
         {
             if (t.fontSize != put) { size = t.fontSize; seen = null; }
-            if (ReferenceEquals(seen, t.text) || seen == t.text) return; seen = t.text; t.fontSize = size; float w = t.rectTransform.rect.width, need = t.preferredWidth;
+            float w = t.rectTransform.rect.width; if (w == wide && (ReferenceEquals(seen, t.text) || seen == t.text)) return; wide = w; seen = t.text; t.fontSize = size; float need = t.preferredWidth;
             if (w > 1 && need > w) t.fontSize = Mathf.Max(8, Mathf.FloorToInt(size * w / need)); put = t.fontSize;
         }
     }

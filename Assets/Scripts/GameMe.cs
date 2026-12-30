@@ -17,7 +17,7 @@ namespace Pickle
             {
                 case "me": if (screen == "pick" || screen == "result") Leave(); Mine(false); Go("me"); return true;
                 case "meroll": prog.me.Shuffle(new System.Random()); Mine(); return true;
-                case "meplay": youAre = Persona.Id; PlayerPrefs.SetInt("you", youAre); sfx.Chime(); Mine(); return true;
+                case "meplay": youAre = Persona.Id; PlayerPrefs.SetInt("you", youAre); sfx.Chime(); Mine(); if (prog.guide == 0) Go("menu"); return true;
                 case "supers": tryAt = -1; if (screen == "result" || screen == "supershow") Leave(); hud.ShowSupers(prog, screen != "result" && screen != "supershow" && screen != "skillhelp"); if (PlayerPrefs.GetInt("skillHelp", 0) == 0 && !shooting) { PlayerPrefs.SetInt("skillHelp", 1); Go("skillhelp"); } else Go("supers"); return true;
                 case "skillhelp": Go("skillhelp"); return true;
                 case "supertry": { int k = tryAt >= 0 ? tryAt : hud.SkillAt; Leave(); Fresh(Sp.Try); tryAt = k; cast = new[] { youAre, mateOf, Coach(), Coach(1) }; NewMatch(false); Go("play"); return true; }
@@ -31,7 +31,7 @@ namespace Pickle
         /// Vẽ lại trang nhân vật; đã chỉnh gì là coi như đã tạo. Mũ mua sẵn bỏ ra cho thấy kiểu tóc.
         void Mine(bool changed = true)
         {
-            if (changed) { prog.me.made = true; Keep(); if (faces != null && faces.Length > Persona.Id && faces[Persona.Id]) faces[Persona.Id].Release(); }
+            if (changed) { if (!prog.me.made) { youAre = Persona.Id; PlayerPrefs.SetInt("you", youAre); } prog.me.made = true; Keep(); if (faces != null && faces.Length > Persona.Id && faces[Persona.Id]) faces[Persona.Id].Release(); }
             var w = (int[])prog.wear.Clone(); w[(int)Wear.Hat] = -1; hud.ShowMe(prog, youAre == Persona.Id, Model(Persona.Id, w, Wear.Outfit, 0));
         }
 

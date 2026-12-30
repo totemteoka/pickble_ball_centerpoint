@@ -23,7 +23,7 @@ pickleball,schläger,tennis,sport,schmettern,aufschlag,platz,turnier,pokal,netz,
 ## Promotional text (App Store)
 
 ```
-Wähle Spieler und Partner, reise durch 20 Etappen auf vier Plätzen und hol den Pokal. Ganz ohne Internet.
+Erstelle deinen Spieler, lerne 16 Fähigkeiten, führe deinen Club und hol den Pokal. Doppel, 1 vs 1 oder zu zweit an einem Handy. Offline.
 ```
 
 ## Short description (Google Play)
@@ -46,18 +46,34 @@ LEICHT ZU SPIELEN
 VIEL ZU TUN
 • Reise: 20 Etappen mit je drei Zielen
 • 1 vs 1: Einzel auf Leicht, Normal oder Profi
-• Center Point-Pokal: ein K.-o.-Turnier
-• Schnelles Spiel: Spieler, Platz, Schwierigkeit und Punkte wählen
-• Training: Zielen und Schmettern
-• Zuschauen: Vier Spitzenspieler treten gegeneinander an
-• Tagesaufgaben und 12 Medaillen
+• Zu zweit an einem Handy, im Team oder gegeneinander
+• Center Point-Pokal, Monatsliga und jeden Tag eine neue Aufgabe
+• Trainer: 9 Lektionen, welcher Schlag passt und wohin du zielst
+• 14 Übungen im Profistil, mit Übungswand
+• Mein Club: Gäste kommen, spielen und zahlen, und du baust ihn aus
+• Tagesaufgaben und 24 Medaillen
 
 GANZ DEIN STIL
-• 8 Spieler mit eigenem Tempo, eigener Kraft und Kontrolle
-• 4 Plätze: Center Point, Strand, Halle und Dorf
-• Spiele am Morgen, bei Sonnenuntergang und in der Nacht
-• 24 Outfits, Schläger und Hüte für Münzen, die du beim Spielen verdienst
+• Erstelle deinen Spieler, steige auf und lerne 16 Fähigkeiten
+• 8 weitere Spieler mit eigenem Tempo, eigener Kraft und Kontrolle
+• 4 Plätze mit Sonne, Wind, Regen und Schnee
+• Dutzende Outfits, Schläger, Hüte und Schuhe für Münzen, die du beim Spielen verdienst
 
 Keine Werbung, keine In-App-Käufe, kein Konto. Überall offline spielbar.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+Ein großes Update!
+• Erstelle deinen Spieler, steige auf und lerne 16 Fähigkeiten
+• Führe deinen Club: Gäste, Personal, Events und neue Plätze
+• 1 vs 1 und zu zweit an einem Handy
+• Monatsliga und Tagesaufgabe
+• Lektionen und 14 Übungen im Profistil
+• Wind, Regen und Schnee
+• Neue Ausrüstung, flüssigere Bewegungen
+• Hilfe für neue Spieler
+• Läuft besser auf älteren Handys
 ```
 

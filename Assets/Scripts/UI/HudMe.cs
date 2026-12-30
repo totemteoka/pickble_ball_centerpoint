@@ -40,7 +40,7 @@ namespace Pickle.UI
                 for (int s = -1; s <= 1; s += 2) { int by = s; var q = R("turn" + (s < 0 ? "L" : "R"), r, new Vector2(s < 0 ? 0 : 1, 0.5f), new Vector2(s * -4, 0), new Vector2(46, 49)); Img(q, "round", Teal, true); var ar = R("i", q, Mid, Vector2.zero, Vector2.one * 38); Img(ar, "up", Color.white); ar.localRotation = Quaternion.Euler(0, 0, s < 0 ? 90 : -90); q.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("part:" + k + (by < 0 ? "-" : "+"))); }
                 Tall(r, i % 2 == 0 ? -117 : 117, -32 - i / 2 * 68, 1, 228, 62);
             }
-            Tall(Icon(b, "Random look", new Vector2(-95, -186), new Vector2(200, 52), null, new Color(1, 1, 1, 0.18f), () => Do("meroll"), 23), -150, -316, 1, 160, 58);
+            { var rl = Icon(b, "Random look", new Vector2(-95, -186), new Vector2(200, 52), null, new Color(1, 1, 1, 0.18f), () => Do("meroll"), 23); Tall(rl, -150, -316, 1, 160, 58); Tall(rl.GetComponentInChildren<Text>(), 0, 0, 1, 146, 30); }
             var g = Icon(b, "Play as this character", new Vector2(234, -186), new Vector2(446, 52), null, Gold, () => Do("meplay"), 25); meGo = g.GetComponent<Image>(); meGoT = g.GetComponentInChildren<Text>(); Tall(g, 84, -316, 1, 296, 58);
         }
         public void ShowMe(Progress p, bool playing, Texture t)

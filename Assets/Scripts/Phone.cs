@@ -37,8 +37,9 @@ namespace Pickle
 #else
         static AndroidJavaObject Screen => new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
         static void Call(string f, params object[] a) { using (var c = new AndroidJavaClass("pickle.phone.Phone")) { var all = new object[a.Length + 1]; all[0] = Screen; a.CopyTo(all, 1); c.CallStatic(f, all); } }
-        public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => true;
-        public static void Rate() => Application.OpenURL("https://play.google.com/store/apps/details?id=" + Application.identifier); public static void AskRemind() => Call("ask"); public static void Remind(int id, int seconds, string title, string body) => Call("remind", id, seconds, title, body); public static void Quiet() => Call("quiet", Bells);
+        /// Google Play cũng tự hiện bảng chấm sao ngay trong game và tự giới hạn số lần, không được hỏi trước.
+        public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => false;
+        public static void Rate() => Call("rate"); public static void AskRemind() => Call("ask"); public static void Remind(int id, int seconds, string title, string body) => Call("remind", id, seconds, title, body); public static void Quiet() => Call("quiet", Bells);
         public static void Share(byte[] png, string text) { using (var d = Screen.Call<AndroidJavaObject>("getCacheDir")) File.WriteAllBytes(Path.Combine(d.Call<string>("getAbsolutePath"), "share.png"), png); Call("share", text); }
         public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
 #endif

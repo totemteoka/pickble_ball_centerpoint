@@ -876,3 +876,17 @@ Earn {0} coins|코인 {0}개 벌기
 1 day|1일
 {0} is on your side today!|오늘은 {0} 선수와 한 팀!
 Play the final side by side. A win helps the medal!|결승전을 함께 뛰세요. 이기면 메달에 유리해요!
+Win the first stage|첫 스테이지에서 승리하기
+Take a lesson with the coach|코치에게 수업 받기
+Get your first gear|첫 장비 얻기
+Reach level {0}|레벨 {0} 달성하기
+Open your own club|내 클럽 열기
+You know the whole club now!|이제 모두 알게 되었어요!
+Graphics|그래픽
+Light|가볍게
+Your student is waiting for a lesson.|제자가 수업을 기다리고 있어요.
+Your next step is waiting, with a prize.|다음 단계가 보상과 함께 기다려요.
+Keep your challenge streak going!|도전 연속 기록을 이어가세요!
+Your league team needs you.|리그 팀이 당신을 기다려요.
+Fancy a quick match?|가볍게 한 판 어때요?
+Create your player|내 선수 만들기

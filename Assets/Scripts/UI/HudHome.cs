@@ -49,7 +49,7 @@ namespace Pickle.UI
         void BuildMenu()
         {
             var b = PageBox("menu", null); menu = pages["menu"]; pages.Remove("menu");
-            var lg = R("logo", b, Mid, new Vector2(-235, 122), new Vector2(430, 119)); Img(lg, "logo_wide", Color.white); record = Tx(b, "", 19, Color.white, Mid, new Vector2(-235, 44), new Vector2(440, 28));
+            var lg = R("logo", b, Mid, new Vector2(-235, 122), new Vector2(430, 119)); Img(lg, "logo_wide", Color.white); record = Tx(b, "", 19, Color.white, Mid, new Vector2(-235, 44), new Vector2(440, 28)); BuildStep(b);
             var go = R("career", b, Mid, new Vector2(-235, -22), new Vector2(420, 84)); Img(go, "round", Gold, true); Img(R("i", go, Mid, new Vector2(-168, 0), Vector2.one * 50), "map", Ink); Tx(go, "Journey", 32, Ink, Mid, new Vector2(24, 13), new Vector2(300, 40), shadow: false); goSub = Tx(go, "", 20, new Color32(80, 60, 20, 255), Mid, new Vector2(24, -21), new Vector2(300, 28), shadow: false); Btn(go, "career");
             Icon(b, "Quick match", new Vector2(-377, -122), new Vector2(136, 92), "ball", Teal, () => Do("play"), 19); Icon(b, "1 vs 1", new Vector2(-235, -122), new Vector2(136, 92), "duel", Coral, () => Do("one"), 23); Icon(b, "Cup", new Vector2(-93, -122), new Vector2(136, 92), "trophy", Teal, () => Do("cup"), 19);
             var sz = new Vector2(104, 116); string[] n = { "Practice", "My club", "League", "Challenge", "Daily tasks", "Shop", "My player", "2 players" }, ic = { "target", "club", "league", "flame", "gift", "bag", "user", "duo" }, ac = { "practice", "club", "league", "daily", "tasks", "shop", "me", "duo" }; Color[] bg = { Panel, Teal, Plum, Coral, Coral, Panel, Teal, Plum }; var tile = new RectTransform[8];
@@ -61,16 +61,28 @@ namespace Pickle.UI
             var d = R("dot", t, Vector2.one, new Vector2(6, 6), Vector2.one * 32); Img(d, "disc", new Color32(230, 50, 50, 255)); dotT = Tx(d, "", 20, Color.white, Mid, Vector2.zero, Vector2.one * 32, shadow: false); dot = d.gameObject; var d2 = R("dot2", b, Mid, new Vector2(306, -128), Vector2.one * 24); Img(d2, "disc", new Color32(230, 50, 50, 255)); dot2 = d2.gameObject;
             BuildFestButton(b); CoinPill(b, new Vector2(320, 158)); Tall(lg, 0, 320, 1.05f); Tall(record, 0, 232); Tall(go, 0, 152, 1.08f); Tall(b, "Quick match", -151, 40, 1.05f); Tall(b, "1 vs 1", 0, 40, 1.05f); Tall(b, "Cup", 151, 40, 1.05f); Tall(d2, 68, -302);
         }
+        Image stepBg, stepC; Text stepT, stepN; GameObject stepGo;
+        void BuildStep(RectTransform b)
+        {
+            var r = R("step", b, Mid, new Vector2(-235, 43), new Vector2(420, 35)); stepGo = r.gameObject; stepBg = Img(r, "round", Panel, true); Img(Fill("l", r), "round_line", Gold); stepN = Tx(r, "", 18, Gold, Mid, new Vector2(-180, 0), new Vector2(44, 28), shadow: false); stepT = Tx(r, "", 20, Color.white, Mid, new Vector2(-22, 0), new Vector2(264, 30), shadow: false);
+            stepC = Img(R("i", r, Mid, new Vector2(132, 0), Vector2.one * 24), "coin", Gold); stepP = Tx(r, "", 20, Gold, Mid, new Vector2(174, 0), new Vector2(56, 30), shadow: false); Btn(r, "step"); Tall(r, 0, 232, 1.08f);
+        }
+        Text stepP;
+        void ShowStep(Progress p)
+        {
+            var s = p.Next; stepGo.SetActive(s != null); record.gameObject.SetActive(s == null); if (s == null) return; bool ok = p.NextReady; stepBg.color = ok ? Coral : new Color(0.02f, 0.08f, 0.14f, 0.92f);
+            stepN.text = p.guide + 1 + "/" + Guide.Count; stepT.text = (ok ? Lang.T("Claim") + ": " : "") + string.Format(Lang.T(s.text), s.num); stepP.text = "+" + s.coins; stepN.color = stepP.color = stepC.color = ok ? Color.white : Gold;
+        }
         GameObject dot5, clubLock; Image clubTile; Text clubLv;
-        public void Home(Progress p, int today) { int n = p.GiftReady(today) ? 1 : 0; for (int i = 0; i < 3; i++) if (p.Ready(i)) n++; dot.SetActive(n > 0); bool md = false; for (int i = 0; i < Progress.Medals.Length; i++) md |= p.MedalReady(i); dot2.SetActive(md); dot3.SetActive(!p.DailyDone(today)); dot4.SetActive(p.Points > 0); dot5.SetActive(p.ClubNew); clubLock.SetActive(!p.ClubOpen); clubTile.color = p.ClubOpen ? Teal : Color.Lerp(Teal, new Color(0.25f, 0.3f, 0.35f), 0.7f); clubLv.text = string.Format(Lang.T("Lv {0}"), Growth.Club); lvTile.text = string.Format(Lang.T("Lv {0}"), p.Level); dotT.text = n.ToString(); goSub.text = Lang.T("Stage") + " " + (p.Unlocked + 1) + "/" + Career.Count + "   ·   " + p.StarSum + "/" + Career.Count * 3 + " " + Lang.T("stars"); Coins(p.coins); }
+        public void Home(Progress p, int today) { int n = p.GiftReady(today) ? 1 : 0; for (int i = 0; i < 3; i++) if (p.Ready(i)) n++; dot.SetActive(n > 0); bool md = false; for (int i = 0; i < Progress.Medals.Length; i++) md |= p.MedalReady(i); dot2.SetActive(md); dot3.SetActive(!p.DailyDone(today)); dot4.SetActive(p.Points > 0); dot5.SetActive(p.ClubNew); clubLock.SetActive(!p.ClubOpen); clubTile.color = p.ClubOpen ? Teal : Color.Lerp(Teal, new Color(0.25f, 0.3f, 0.35f), 0.7f); clubLv.text = string.Format(Lang.T("Lv {0}"), Growth.Club); ShowStep(p); lvTile.text = string.Format(Lang.T("Lv {0}"), p.Level); dotT.text = n.ToString(); goSub.text = Lang.T("Stage") + " " + (p.Unlocked + 1) + "/" + Career.Count + "   ·   " + p.StarSum + "/" + Career.Count * 3 + " " + Lang.T("stars"); Coins(p.coins); }
 
         void BuildSettings()
         {
-            var b = PageBox("settings", "Settings"); string[] op = { "Difficulty", "level", "Points to win", "points", "Court", "court", "Time of day", "time", "Auto-run", "auto", "Sound", "sound", "Language", "lang", "Weather", "weather", "Reminders", "remind" }; int[] sl = { 0, 1, 2, 3, 5, 6, 7, 4, 8 }; int no = Phone.CanRemind ? 9 : 8;
+            var b = PageBox("settings", "Settings"); string[] op = { "Difficulty", "level", "Points to win", "points", "Court", "court", "Time of day", "time", "Auto-run", "auto", "Sound", "sound", "Language", "lang", "Weather", "weather", "Graphics", "gfx", "Reminders", "remind" }; int[] sl = { 0, 1, 2, 3, 5, 6, 7, 4, 8, 9 }, up = { 0, 1, 2, 3, 5, 6, 7, 4, 8, 9 }; int no = Phone.CanRemind ? 10 : 9;
             for (int i = 0; i < no; i++) Option(b, op[i * 2], op[i * 2 + 1], sl[i] < 5 ? -190 : 190, 118 - sl[i] % 5 * 57);
-            Icon(b, "How to play", new Vector2(190, no == 9 ? -110 : -53), new Vector2(364, 50), null, Teal, () => Do("help")); bool fb = GameConfig.FeedbackUrl != ""; float bw = fb ? 236 : 364, bx = fb ? 254 : 190; if (fb) { Icon(b, "Feedback", new Vector2(0, -178), new Vector2(bw, 46), null, Teal, () => Do("feedback")); }
-            Icon(b, "Backup", new Vector2(-bx, -178), new Vector2(bw, 46), null, new Color(1, 1, 1, 0.18f), () => Do("backup")); Icon(b, "Privacy policy", new Vector2(bx, -178), new Vector2(bw, 46), null, new Color(1, 1, 1, 0.18f), () => Do("privacy"));
-            for (int i = 0; i < no; i++) Tall(b, op[i * 2], 0, 318 - (i == 7 ? 4 : i > 3 && i < 7 ? i + 1 : i) * 63, 1.14f); Tall(b, "How to play", 0, -260, 1.14f); if (fb) Tall(b, "Feedback", 0, -330, 1, 140, 48); Tall(b, "Backup", fb ? -150 : -110, -330, 1, fb ? 140 : 210, 48); Tall(b, "Privacy policy", fb ? 150 : 110, -330, 1, fb ? 140 : 210, 48);
+            bool fb = GameConfig.FeedbackUrl != ""; string[] go = fb ? new[] { "How to play", "Feedback", "Backup", "Privacy policy" } : new[] { "How to play", "Backup", "Privacy policy" }, ga = fb ? new[] { "help", "feedback", "backup", "privacy" } : new[] { "help", "backup", "privacy" }; float gw = 744f / go.Length;
+            for (int i = 0; i < go.Length; i++) { int k = i; bool main = ga[i] == "help" || ga[i] == "feedback"; var g = Icon(b, go[i], new Vector2((i - (go.Length - 1) * 0.5f) * gw, -178), new Vector2(gw - 12, 46), null, main ? Teal : new Color(1, 1, 1, 0.18f), () => Do(ga[k])); if (fb) Tall(g, i % 2 == 0 ? -106 : 106, i < 2 ? -318 : -372, 1, 202, 46); else Tall(g, (i - 1) * 142, -330, 1, 134, 48); Tall(g.GetComponentInChildren<Text>(), 0, 0, 1, fb ? 186 : 120, 30); }
+            for (int i = 0; i < no; i++) Tall(b, op[i * 2], 0, 330 - up[i] * 62, 1.14f);
         }
 
         static readonly string[] HelpText =

@@ -23,7 +23,7 @@ pickleball,pala,tenis,deporte,remate,saque,pista,cancha,torneo,copa,raqueta,offl
 ## Promotional text (App Store)
 
 ```
-Elige jugador y pareja, recorre 20 etapas en cuatro canchas y gana la copa. Sin conexión a internet.
+Crea tu jugador, aprende 16 habilidades, dirige tu club y gana la copa. Dobles, 1 vs 1 o dos jugadores en un teléfono. Sin internet.
 ```
 
 ## Short description (Google Play)
@@ -46,18 +46,34 @@ FÁCIL DE JUGAR
 MUCHO POR HACER
 • Viaje: 20 etapas con tres objetivos cada una
 • 1 vs 1: individuales en Fácil, Normal o Pro
-• Copa Center Point: torneo eliminatorio
-• Partido rápido: elige jugadores, cancha, dificultad y puntos
-• Práctica: puntería y remates
-• Modo espectador: mira a cuatro grandes jugadores
-• Tareas diarias y 12 medallas
+• Dos jugadores en un teléfono, juntos o como rivales
+• Copa Center Point, liga mensual y un reto nuevo cada día
+• Entrenador: 9 lecciones sobre qué golpe usar y adónde apuntar
+• 14 ejercicios de estilo pro, con pared de práctica
+• Mi club: los visitantes llegan, juegan y gastan, y tú lo haces crecer
+• Tareas diarias y 24 medallas
 
 A TU GUSTO
-• 8 jugadores con distinta velocidad, fuerza y control
-• 4 canchas: Center Point, playa, pabellón y pueblo
-• Partidos de mañana, al atardecer y de noche
-• 24 trajes, palas y gorros que compras con monedas ganadas jugando
+• Crea tu propio jugador, sube de nivel y aprende 16 habilidades
+• 8 jugadores más con distinta velocidad, fuerza y control
+• 4 canchas con sol, viento, lluvia y nieve
+• Decenas de trajes, palas, gorros y zapatillas que compras con monedas ganadas jugando
 
 Sin anuncios, sin compras integradas y sin cuenta. Juega sin conexión donde quieras.
+```
+
+## Có gì mới, bản 1.1 (What's New và Release notes)
+
+```
+¡Gran actualización!
+• Crea tu jugador, sube de nivel y aprende 16 habilidades
+• Dirige tu club: visitantes, personal, eventos y nuevas canchas
+• 1 vs 1 y dos jugadores en un teléfono
+• Liga mensual y reto diario
+• Lecciones y 14 ejercicios de estilo pro
+• Viento, lluvia y nieve
+• Nuevo equipamiento y movimientos más fluidos
+• Guía para nuevos jugadores
+• Funciona mejor en teléfonos antiguos
 ```
 

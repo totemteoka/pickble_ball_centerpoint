@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 
 /** Chia sẻ ảnh và hẹn lời nhắc, gọi từ Phone.cs. */
 public class Phone {
@@ -20,6 +22,12 @@ public class Phone {
 
     public static void ask(Activity a) {
         if (Build.VERSION.SDK_INT >= 33 && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) a.requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 71);
+    }
+
+    /** Bảng chấm sao của Google ngay trong game; Google tự quyết có hiện hay không và không báo lại. */
+    public static void rate(Activity a) {
+        ReviewManager m = ReviewManagerFactory.create(a);
+        m.requestReviewFlow().addOnCompleteListener(t -> { if (t.isSuccessful() && !a.isFinishing()) m.launchReviewFlow(a, t.getResult()); });
     }
 
     static PendingIntent bell(Context c, int id, String title, String body) {
