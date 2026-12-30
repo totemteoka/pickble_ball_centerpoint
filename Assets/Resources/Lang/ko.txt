@@ -799,3 +799,12 @@ More land|땅 넓히기
 Space for 2 more courts|코트 2개를 더 지을 공간
 Buy land to build more|땅을 사면 더 지을 수 있어요
 Feedback|의견 보내기
+Skill packs|스킬 팩
+Ice and fire|얼음과 불
+Magic tricks|마술 묘기
+Complete set|풀 세트
+Coming soon|출시 예정
+Restore purchases|구매 복원
+All gear included|장비 모두 포함
+You already have part of this|이미 일부를 가지고 있어요
+Buy once and keep it forever. You can also unlock these skills for free as you level up.|한 번 사면 계속 쓸 수 있어요. 레벨을 올리면 무료로도 열 수 있어요.

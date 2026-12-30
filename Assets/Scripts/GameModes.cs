@@ -20,7 +20,7 @@ namespace Pickle
             if (sp == Sp.Duo && a == "pick") a = duoTeam ? "duoteam" : "duovs"; else if (a == "pick") sp = Sp.None;
             if (a.StartsWith("crewpick:")) { if (prog.crew.Pick(int.Parse(a.Substring(9)))) Keep(); hud.ShowTeam(prog, guestFaces); return true; }
             if (a.StartsWith("crew:")) { if (prog.crew.Pay(int.Parse(a.Substring(5)), prog)) { sfx.Chime(); Keep(); } hud.ShowTeam(prog, guestFaces); return true; }
-            if (ShowAct(a) || MeAct(a)) return true;
+            bool done = false; PackAct(a, ref done); if (done || ShowAct(a) || MeAct(a)) return true;
             switch (a)
             {
                 case "league": Leave(); teamFor = "cup"; if (prog.season.Sync(Season.Month(System.DateTime.Now))) Keep(); hud.ShowLeague(prog, youAre, mateOf, DaysLeft); Go("league"); return true;

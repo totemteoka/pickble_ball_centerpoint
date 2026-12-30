@@ -799,3 +799,12 @@ More land|Mua thêm đất
 Space for 2 more courts|Đủ chỗ cho 2 sân nữa
 Buy land to build more|Mua đất để xây thêm
 Feedback|Góp ý
+Skill packs|Gói kỹ năng
+Ice and fire|Băng và lửa
+Magic tricks|Trò ảo thuật
+Complete set|Trọn bộ
+Coming soon|Sắp có
+Restore purchases|Khôi phục giao dịch
+All gear included|Kèm đủ đồ
+You already have part of this|Bạn đã có một phần gói này
+Buy once and keep it forever. You can also unlock these skills for free as you level up.|Mua một lần, dùng mãi mãi. Bạn cũng có thể mở các kỹ năng này miễn phí khi lên cấp.

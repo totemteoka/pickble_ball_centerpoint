@@ -749,8 +749,8 @@ Gear numbers|装備の数値
 Try first|まず試す
 Every good shot fills the ring. Smashes fill it twice as fast.|良いショットでリングがたまる。 スマッシュなら2倍の速さ。
 When the button glows, tap it. Your next shot or the next few seconds become special.|ボタンが光ったらタップ。 次のショットや数秒間が特別になる。
-Play and train as your own character to earn EXP. Levels open skills and gear and give points.|自分のキャラで試合や練習をするとEXPがもらえる。 レベルでスキルと装備が開き、 ポイントも増える。
-Combo skills only work while you wear both items shown. Without them the skill is off.|コンボスキルは、 表示の2つを着けている間だけ使える。 足りないとオフになる。
+Play and train as your own character to earn EXP. Levels open skills and gear and give points.|自分のキャラで遊ぶと、 EXPがもらえる。 レベルが上がると、 スキルと装備が開き、 ポイントも増える。
+Combo skills only work while you wear both items shown. Without them the skill is off.|コンボスキルは、 表示の2つを、 着けると使える。 足りないとオフ。
 Shoes give speed, hats focus, outfits energy and extras reach. Some rare items do more.|くつはスピード、 帽子は集中、 服はエネルギー、 小物はリーチ。 レア装備には特別な効果も。
 Tap Preview to watch any skill, or Try it for a short match. Locked ones work too.|「プレビュー」で見る、 「試す」で短い試合。 ロック中のスキルでもOK。
 See it in action|動きを見る
@@ -799,3 +799,12 @@ More land|土地を増やす
 Space for 2 more courts|コート2面分の広さ
 Buy land to build more|土地を買うと増設できます
 Feedback|ご意見
+Skill packs|スキルパック
+Ice and fire|氷と炎
+Magic tricks|マジック
+Complete set|コンプリートセット
+Coming soon|近日公開
+Restore purchases|購入を復元
+All gear included|装備もすべて付属
+You already have part of this|一部はすでに持っています
+Buy once and keep it forever. You can also unlock these skills for free as you level up.|一度買えばずっと使えます。 レベルを上げれば無料でも手に入ります。

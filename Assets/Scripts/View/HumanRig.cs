@@ -34,10 +34,10 @@ namespace Pickle.View
         float jump, twist, crouch = 0.1f, leanX, leanZ, moodT;
         Vector2 lastVel; float legs, legsV; bool backing; int lunge = -1; bool lunged; float lungeW, lungeAmt; Vector3 lungeAt;   // hông và chân lệch khỏi hướng ngực bao nhiêu độ để bước xuôi theo đường chạy
         struct Foot { public Vector3 p, from, to; public float t, dur, h, yaw, yawFrom, pitch, pitchFrom; public bool moving; }
-        readonly Foot[] ft = new Foot[2];
+        readonly Foot[] ft = new Foot[2]; public bool Lifted(int i) => ft[i].moving;
         Vector3 ponyV, ponyP; bool init;
         public int gesture;               // kiểu ăn mừng / thất vọng
-        float sinceLift = 9, cycle = 0.6f, duty = 0.6f, brace, sway, drop, loco, splitT = 9, hipTwist, step; int lastFoot, lastLunge; Mood lastMood;
+        float side, sinceLift = 9, cycle = 0.6f, duty = 0.6f, brace, sway, drop, loco, splitT = 9, hipTwist, step; int lastFoot, lastLunge; Mood lastMood;
         Vector3 reachS, poleR = new Vector3(0.45f, -0.75f, -0.45f), poleL = new Vector3(-0.55f, -0.75f, -0.4f); Quaternion headQ = Quaternion.identity;
         /// Nhún tách chân đón bóng, gọi ngay trước lúc đối thủ chạm bóng.
         public void SplitStep() { if (splitT > 0.45f && !swinging && post > 0.4f && mood == Mood.Ready && vel.magnitude < 1.8f) splitT = 0; }
@@ -133,13 +133,13 @@ namespace Pickle.View
             // hai chân bắt chéo nhịp với hai tay: đo thẳng từ vị trí bàn chân nên luôn khớp
             float span = Mathf.Max(0.42f, speed * cycle * 0.42f), wantBeat = Mathf.Clamp((Quaternion.Inverse(ql) * (ft[0].p - ft[1].p)).z / span, -1, 1) * loco;
             beat = Mathf.Lerp(beat, wantBeat, 1 - Mathf.Exp(-22 * dt));
-            var hipXZ = Vector3.Lerp(root, mid, Mathf.Lerp(0.45f, 0.15f, loco)); hipXZ = Vector3.Lerp(hipXZ, root, diveK);
+            var hipXZ = Vector3.Lerp(root, mid, Mathf.Lerp(0.45f, Mathf.Lerp(0.16f, 0.38f, side), loco)); hipXZ = Vector3.Lerp(hipXZ, root, diveK);
             if (lungeW > 0.01f)
             {   // dồn trọng tâm sang chân vừa bước ra
                 int k = lunge >= 0 ? lunge : lastLunge; lastLunge = k; var w = ft[k].p * 0.62f + ft[1 - k].p * 0.38f; w.y = 0; hipXZ = Vector3.Lerp(hipXZ, root + Vector3.ClampMagnitude(w - root, 0.34f), lungeW);
             }
             float run = Mathf.InverseLerp(1.8f, 4.2f, speed), air = (1 - duty) * cycle - cycle * 0.5f, peak = air > 0 ? air * 0.5f : (1 - duty) * cycle * 0.5f;
-            float bob = Mathf.Cos((Mathf.Min(sinceLift, cycle * 0.5f) - peak) / (cycle * 0.5f) * 6.28318f) * Mathf.Lerp(0.010f, 0.026f - 0.006f * fem, run) * loco;
+            float bob = Mathf.Cos((Mathf.Min(sinceLift, cycle * 0.5f) - peak) / (cycle * 0.5f) * 6.28318f) * Mathf.Lerp(0.017f - 0.005f * fem, 0.036f - 0.012f * fem, Mathf.Max(run, side * 0.6f)) * loco;
             float hipY = (0.95f - crouch) * H + breathe * 0.004f + bob + Mathf.Sin(Time.time * 5.2f + seed * 2) * 0.008f * still + hop;
             // đập bóng: bật người khỏi mặt sân, chạm bóng ở đỉnh rồi rơi xuống
             float jh = shot == Shot.Smash ? Mathf.Clamp(lc.y - 2.12f * H, 0.08f, 0.45f) : 0;
@@ -154,8 +154,8 @@ namespace Pickle.View
             if (serving) reach = new Vector3(0.015f, 0, serveLoad);
             reachS = Vector3.Lerp(reachS, reach, 1 - Mathf.Exp(-(swinging || serving ? 30 : 11) * dt)); reach = reachS * (1 - diveK);
             float sideLean = -leanX * 0.5f * (1 - 0.7f * lungeW) * (1 - diveK) - reach.x * Mathf.Lerp(26f, 16f, lungeW), arch = shot != Shot.Smash ? 0 : swinging ? -24 * Mathf.Sin(Mathf.Clamp01(swingT / swingTotal) * Mathf.PI) : post < 0.55f ? 26 * Mathf.Sin(Mathf.Sqrt(post / 0.55f) * Mathf.PI) : 0; arch += aPitch; ShoulderTilt(dt);
-            float pitch = leanZ + crouch * 62f + reach.z * 50f + (mood == Mood.Argue && talking ? 9 + 3 * Mathf.Sin(moodT * 9f) : mood == Mood.Sad && gesture != 1 ? 12 : mood == Mood.Ready ? 5 * (1 - stride) * (1 - carry) : 0) + arch, gy = beat * (Mathf.Lerp(3.5f, 8, run) + 4f * fem), roll = sway * (0.5f + 3.6f * fem) * (1 - brace);
-            b[0].rotation = q * Quaternion.Euler(pitch * 0.35f, hipTwist + gy + legs * 0.72f, sideLean * 0.4f + roll + aRoll * 0.4f);
+            float pitch = leanZ + crouch * 62f + reach.z * 50f + (mood == Mood.Argue && talking ? 9 + 3 * Mathf.Sin(moodT * 9f) : mood == Mood.Sad && gesture != 1 ? 12 : mood == Mood.Ready ? ((13 - 7 * fem) * (1 - stride) + 5 * (1 - fem) * stride) * (1 - carry) + 3 * (1 - fem) * carry * loco : 0) + arch, gy = beat * (Mathf.Lerp(3.5f, 8, run) + 4f * fem), roll = sway * (0.5f + 3.6f * fem) * (1 - brace);
+            b[0].rotation = q * Quaternion.Euler(pitch * 0.35f, hipTwist + gy + legs * (0.60f + 0.12f * fem), sideLean * 0.4f + roll + aRoll * 0.4f);
             var pelvis = hipXZ + q * (reach + new Vector3(sway * (0.016f + 0.026f * fem), 0, -crouch * 0.38f)); pelvis.y = hipY;
             // bàn chân: gót nhấc dần khi người đã vượt qua, lăn quanh mũi chân
             float low = 0;
@@ -189,8 +189,8 @@ namespace Pickle.View
             }
             drop = Mathf.Lerp(drop, Mathf.Min(low, 0.20f), 1 - Mathf.Exp(-30 * dt)); pelvis.y -= drop;
             b[0].position = pelvis;
-            b[1].rotation = q * Quaternion.Euler(pitch * 0.62f, Mathf.Lerp(hipTwist, twist, 0.5f) - gy * 0.2f + legs * 0.34f, sideLean * 0.7f + tiltS * 0.4f + aRoll * 0.7f);
-            b[2].rotation = q * Quaternion.Euler(pitch * 0.85f + breathe * 0.5f, twist - gy * Mathf.Lerp(1.15f, 0.75f, fem), sideLean - roll * 0.4f + tiltS + aRoll);
+            b[1].rotation = q * Quaternion.Euler(pitch * 0.62f, Mathf.Lerp(hipTwist, twist, 0.5f) - gy * 0.2f + legs * (0.42f - 0.08f * fem), sideLean * 0.7f + tiltS * 0.4f + aRoll * 0.7f);
+            b[2].rotation = q * Quaternion.Euler(pitch * 0.85f + breathe * 0.5f, twist - gy * Mathf.Lerp(0.95f, 0.75f, fem) + legs * 0.26f * (1 - fem) * (1 - brace), sideLean - roll * 0.4f + tiltS + aRoll);
 
             // --- đầu nhìn bóng
             var toBall = inv * ((!swinging && post < 0.10f ? contact : lookAt) - b[4].position);
@@ -437,14 +437,15 @@ namespace Pickle.View
             loco = Mathf.MoveTowards(loco, go ? 1 : 0, dt * 6);
             float fwd = speed > 0.1f ? Mathf.Clamp01(lv.z / speed) : 0, sideways = speed > 0.1f ? Mathf.Abs(lv.x) / speed : 0;
             // bước/giây và tỉ lệ chạm đất: đi bộ ~2, chạy ~3.5; lướt ngang và lùi thì bước ngắn, dồn hơn
-            float cad = Mathf.Lerp(Mathf.Lerp(3.0f, 6.0f, Mathf.InverseLerp(0.6f, 3.2f, speed)), Mathf.Lerp(2.1f, 3.9f, Mathf.InverseLerp(1f, 4.4f, speed)), fwd * fwd);
-            cad *= (1 + 0.09f * fem) * (mood == Mood.Sad ? 0.84f : 1); cycle = 2 / cad; duty = Mathf.Lerp(Mathf.Lerp(0.60f, 0.48f, Mathf.InverseLerp(1f, 3.5f, speed)), Mathf.Lerp(0.62f, 0.37f, Mathf.InverseLerp(1.6f, 4.2f, speed)), fwd * fwd);
+            float cad = Mathf.Lerp(Mathf.Lerp(3.0f, 6.0f, Mathf.InverseLerp(0.6f, 3.2f, speed)), Mathf.Lerp(2.1f, 4.5f, Mathf.InverseLerp(1f, 4.4f, speed)), fwd * fwd);
+            cad *= (1 + 0.09f * fem) * (mood == Mood.Sad ? 0.84f : 1); cycle = 2 / cad; duty = Mathf.Lerp(Mathf.Lerp(0.62f, 0.54f, Mathf.InverseLerp(1f, 3.5f, speed)), Mathf.Lerp(0.63f, 0.45f, Mathf.InverseLerp(2.2f, 4.5f, speed)), fwd * fwd); if (swinging || post < 0.25f) duty = Mathf.Max(duty, 0.56f); side = Mathf.Lerp(side, go ? 1 - fwd * fwd : 0, 1 - Mathf.Exp(-9 * dt));
             // chân đặt đón trước để khi thân lướt tới vẫn nằm trên hai chân; ngang và lùi cần đón nhiều hơn
             float early = Mathf.Lerp(Mathf.Lerp(0.72f, 0.95f, sideways * sideways), 0.46f, fwd * fwd);
             float run = Mathf.InverseLerp(1.8f, 4.2f, speed), stanceT = duty * cycle; sinceLift += dt;
             if (lunge >= 0 && !lunged)
             {
-                lunged = true; int k = lunge; ft[k].from = ft[k].p; ft[k].yawFrom = ft[k].yaw; ft[k].pitchFrom = ft[k].pitch; ft[k].to = lungeAt; ft[k].t = 0; ft[k].dur = Mathf.Clamp(swingTotal - swingT, 0.14f, 0.27f); ft[k].h = 0.07f; ft[k].moving = true; lastFoot = k; sinceLift = 0;
+                lunged = true; int k = lunge; if (ft[1 - k].moving) ft[1 - k].dur = Mathf.Min(ft[1 - k].dur, ft[1 - k].t + 0.05f);   // chân trụ phải chạm sân đã rồi mới bước với
+                ft[k].from = ft[k].p; ft[k].yawFrom = ft[k].yaw; ft[k].pitchFrom = ft[k].pitch; ft[k].to = lungeAt; ft[k].t = 0; ft[k].dur = Mathf.Clamp(swingTotal - swingT, 0.14f, 0.27f); ft[k].h = 0.07f; ft[k].moving = true; lastFoot = k; sinceLift = 0;
             }
             for (int i = 0; i < 2; i++)
             {
@@ -494,6 +495,7 @@ namespace Pickle.View
             {   // thân đã trôi qua khỏi một chân: chân đó bước ngay sang bên thân nghiêng, không đợi nhịp
                 int m = Out(0) < Out(1) ? 0 : 1; if (lastFoot == m && Out(1 - m) > 0.42f) m = 1 - m; var o = ft[1 - m]; if (Mathf.Min(Out(0), Out(1)) < 0.02f && !ft[m].moving && (!o.moving || o.t > o.dur * 0.55f)) { w = m; quick = 0.13f; }
             }
+            if (w >= 0 && (swinging || post < 0.25f) && shot != Shot.Smash && ft[1 - w].moving && ft[1 - w].dur - ft[1 - w].t > 0.03f) w = -1;   // đang đánh thì luôn có một chân bám sân
             if (w < 0) return;
             float dur = cross ? 0.15f : quick > 0 ? quick : go ? (1 - duty) * cycle : 0.22f;
             ft[w].moving = true; ft[w].t = 0; ft[w].dur = dur; ft[w].from = ft[w].p; ft[w].yawFrom = ft[w].yaw; ft[w].pitchFrom = ft[w].pitch;

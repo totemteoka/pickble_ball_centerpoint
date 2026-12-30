@@ -799,3 +799,12 @@ More land|Mais terreno
 Space for 2 more courts|Espaço para mais 2 quadras
 Buy land to build more|Compre terreno para ampliar
 Feedback|Sugestões
+Skill packs|Pacotes de poderes
+Ice and fire|Gelo e fogo
+Magic tricks|Truques de mágica
+Complete set|Conjunto completo
+Coming soon|Em breve
+Restore purchases|Restaurar compras
+All gear included|Equipamento incluído
+You already have part of this|Você já tem parte deste pacote
+Buy once and keep it forever. You can also unlock these skills for free as you level up.|Compre uma vez e é seu para sempre. Você também pode liberar esses poderes de graça ao subir de nível.

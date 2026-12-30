@@ -799,3 +799,12 @@ More land|Tambah lahan
 Space for 2 more courts|Muat 2 lapangan lagi
 Buy land to build more|Beli lahan untuk membangun
 Feedback|Masukan
+Skill packs|Paket jurus
+Ice and fire|Es dan api
+Magic tricks|Trik sulap
+Complete set|Paket lengkap
+Coming soon|Segera hadir
+Restore purchases|Pulihkan pembelian
+All gear included|Termasuk perlengkapan
+You already have part of this|Kamu sudah punya sebagian
+Buy once and keep it forever. You can also unlock these skills for free as you level up.|Beli sekali, milikmu selamanya. Jurus ini juga bisa dibuka gratis dengan naik level.

@@ -9,6 +9,8 @@ namespace Pickle
         /// Đồ mặc trong trận sắp tới; lúc xem trước thì mượn đồ của kỹ năng đang xem.
         int[] Worn { get { if (sp != Sp.Show || tryAt < 0) return prog.wear; var w = (int[])prog.wear.Clone(); foreach (var g in Supers.GearFor(tryAt)) w[(int)g.kind] = g.id; return w; } }
 
+        /// Trang gói kỹ năng, chỉ có khi dựng với PACKS=1 (GamePacks.cs).
+        partial void PackAct(string a, ref bool done);
         bool ShowAct(string a)
         {
             switch (a)

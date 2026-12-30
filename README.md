@@ -34,3 +34,5 @@ WASD / mũi tên để chạy, giữ rồi thả J (Mạnh), K (Nhẹ), L (Bổn
 - Hồ sơ đưa lên App Store và Google Play: `docs/STORE_SUBMISSION.md`, ảnh ở `store_screenshots/`
 - Project Xcode đã xuất sẵn: nhánh `ios-xcode` (đẩy lại bằng `tools/ios_publish.sh`)
 - Ký bản Google Play: `tools/android_release.sh`; cập nhật đè app đã có: `tools/android_update.sh`; mất khoá thì tạo khoá mới: `tools/android_newkey.sh`
+
+Skill packs page (hidden, nothing is for sale yet): build with `PACKS=1 bash tools/unity.sh webgl` to see it. Normal builds leave it out.

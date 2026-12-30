@@ -58,7 +58,7 @@ namespace Pickle.UI
         {
             var b = PageBox("supers", "My player"); CoinPill(b, new Vector2(324, 190)); HubTabs(b, 1);
             var pg = Icon(b, "page", new Vector2(388, 134), new Vector2(150, 44), null, Coral, () => { skPage ^= 1; skAt = skPage * SkPage; Do("tick"); ShowSupers(prog); }, 20); skPageT = pg.GetComponentInChildren<Text>(); Tall(pg, 114, 284, 1, 220, 44);
-            Tall(Icon(b, "How it works", new Vector2(190, 190), new Vector2(130, 40), null, new Color(1, 1, 1, 0.18f), () => Do("skillhelp"), 19), -114, 284, 1, 220, 44);
+            Tall(Icon(b, "How it works", new Vector2(201, 190), new Vector2(108, 40), null, new Color(1, 1, 1, 0.18f), () => Do("skillhelp"), 19), -114, 284, 1, 220, 44);
             for (int i = 0; i < SkPage; i++)
             {
                 int k = i; var s = sks[i] = new Sk(); var r = R("sk" + i, b, Mid, new Vector2((i % 4 - 1.5f) * 235, i < 4 ? 57 : -45), new Vector2(226, 96)); s.bg = Img(r, "round", Panel, true); s.line = Img(Fill("l", r), "round_line", Gold); s.icon = Img(R("i", r, Mid, new Vector2(-72, 0), Vector2.one * 56), "s_bolt", Gold); s.shut = Img(R("shut", r, Mid, new Vector2(-52, -20), Vector2.one * 30), "lock", Color.white);
@@ -69,7 +69,7 @@ namespace Pickle.UI
             var box = R("info", b, Mid, new Vector2(-150, -158), new Vector2(618, 118)); Img(box, "round", new Color(0.02f, 0.08f, 0.14f, 0.85f)); skName = Tx(box, "", 24, Gold, Mid, new Vector2(0, 39), new Vector2(590, 32), shadow: false); skWhat = Tx(box, "", 19, Color.white, Mid, new Vector2(0, 10), new Vector2(590, 28), shadow: false); Wrap(skWhat, 19); Tall(box, 0, -226, 1, 460, 138); Tall(skName, 0, 48, 0.76f); Tall(skWhat, 0, 14, 1, 440, 44);
             for (int i = 0; i < 3; i++) { int k = i; var q = R("need" + i, box, Mid, new Vector2((i - 1) * 202, -30), new Vector2(196, 44)); Img(q, "round", new Color(1, 1, 1, 0.10f), true); reqG[i] = q.gameObject; needI[i] = Img(R("i", q, Mid, new Vector2(-80, 0), Vector2.one * 24), "check", Good); needT[i] = Tx(q, "", 19, Color.white, Mid, new Vector2(12, 0), new Vector2(154, 28), shadow: false); if (k > 0) q.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("gear" + (k - 1))); Tall(q, (i - 1) * 150, -40, 0.74f); }
             var y = Icon(b, "Buy", new Vector2(314, -128), new Vector2(296, 58), null, Gold, () => Do("superbuy"), 24); skBuy = y.GetComponent<Image>(); skBuyT = y.GetComponentInChildren<Text>(); Tall(y, 0, -330, 1, 460, 56); Tall(Icon(b, "Preview", new Vector2(239, -190), new Vector2(145, 54), null, Plum, () => Do("supershow"), 23), -117, -394, 1, 226, 56); Tall(Icon(b, "Try it", new Vector2(389, -190), new Vector2(145, 54), null, Teal, () => Do("supertry"), 23), 117, -394, 1, 226, 56);
-            BuildSkillHelp(); BuildPreview();
+            BuildSkillHelp(); BuildPreview(); BuildPacks();
         }
         static readonly string[] SkillHelp =
         {

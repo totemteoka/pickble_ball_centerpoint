@@ -282,7 +282,7 @@ namespace Pickle
             away[i] = sp > 1.1f && Mathf.Abs(d) > 40 ? away[i] + dt : 0;
             if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 1.25f && away[i] > 0.12f;
             r.stride = Mathf.MoveTowards(r.stride, turned[i] ? Mathf.Clamp01(sp / 2.5f) : 0, dt * 6);
-            bool free = !a.swinging && a.recover < 0.15f && hit > 0.40f && (sim.phase == Phase.Rally ? turned[i] || sp > 2.7f && left > 0.6f || r.arms > 0.5f && sp > 1.6f : sp > 1.0f && (left > 0.8f || r.arms > 0.5f && sp > 0.6f));   // trong pha bóng chỉ đánh tay khi chạy hẳn, còn lại giữ vợt trước người
+            bool free = !a.swinging && a.recover < 0.15f && hit > 0.40f && (sim.phase == Phase.Rally ? turned[i] && left > 1.7f || r.arms > 0.5f && sp > 1.6f && left > 0.5f : sp > 1.0f && (left > 0.8f || r.arms > 0.5f && sp > 0.6f));   // trong pha bóng chỉ đánh tay khi chạy hẳn, còn lại giữ vợt trước người
             r.arms = Mathf.MoveTowards(r.arms, free ? 1 : 0, dt * (free ? 5 : 8));
             return turned[i] ? baseYaw + d * Mathf.Lerp(0.6f, 1, Mathf.InverseLerp(40, 100, Mathf.Abs(d))) : baseYaw + off;
         }

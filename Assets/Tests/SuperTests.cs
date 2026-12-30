@@ -6,6 +6,13 @@ namespace Pickle.Tests
 {
     public class SuperTests
     {
+        /// Gói kỹ năng: nhận đủ kỹ năng và đồ, dùng được ngay dù chưa đủ cấp, nhận lại lần hai không mất gì, lưu lại được.
+        [Test] public void PacksGiveSkillsAndTheirGear([Values(0, 1, 2)] int k)
+        {
+            var p = new Progress(); int coins = p.coins; Assert.IsFalse(p.HasPack(k)); Assert.IsFalse(p.PartOfPack(k)); p.GivePack(k); Assert.IsTrue(p.HasPack(k)); Assert.AreEqual(coins, p.coins);
+            foreach (var x in Packs.All[k].skills) { int s = (int)x; Assert.IsTrue(Supers.Combo(s)); Assert.IsFalse(p.Locked(s)); Assert.IsTrue(p.Equip(s)); foreach (var g in Supers.GearFor(s)) if (!p.Wearing(g)) Assert.IsTrue(p.Use(g)); Assert.IsFalse(p.Off(s)); }
+            int one = (int)Packs.All[k].skills[0]; p.skill[one] = 3; var was = p.Pack(); p.GivePack(k); Assert.AreEqual(was, p.Pack()); Assert.AreEqual(3, p.skill[one]); Assert.IsTrue(Progress.Unpack(was).HasPack(k)); Assert.AreEqual(k < 2, p.PartOfPack(2));
+        }
         public static MatchSim New(int seed, int super, int lv = 1, Level level = Level.Normal, bool solo = false)
         {
             var c = new Character("", 6, 6, 6); var sk = Enumerable.Range(0, 4).Select(_ => Skill.Of(c, solo)).ToArray(); var m = new MatchSim(7, level, true, seed, sk, false, solo); if (super >= 0) m.GiveSuper(super, lv); return m;
