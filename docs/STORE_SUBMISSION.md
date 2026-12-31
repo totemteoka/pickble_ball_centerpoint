@@ -54,7 +54,7 @@ What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `d
 
 **App Store, Content Rights:** không chứa nội dung của bên thứ ba cần xin phép.
 
-**Google Play, Data safety:** app có thu thập hay chia sẻ dữ liệu người dùng không: **No**. Lời nhắc hẹn ngay trên máy và mã sao lưu do người chơi tự gửi, nên câu trả lời này vẫn đúng.
+**Google Play, Data safety:** app có thu thập hay chia sẻ dữ liệu người dùng không: **No**. Lời nhắc hẹn ngay trên máy và mã sao lưu do người chơi tự gửi, nên câu trả lời này vẫn đúng. Nút Góp ý chỉ mở một Google Form trong trình duyệt, không bắt buộc và không hỏi tên hay email; trang chính sách đã ghi rõ.
 
 **Google Play, Content rating (IARC):** nhóm Game, trả lời No ở mọi câu. Mua hàng kỹ thuật số: No.
 
