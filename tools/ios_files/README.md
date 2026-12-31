@@ -1,6 +1,6 @@
 # Pickble Ball Center Point: project Xcode
 
-Project do Unity 6000.6.6f1 xuất ra trên Windows. Mã app: `com.nicepeople.pickleball.center.point`, bản 1.0.0 (build 1).
+Project do Unity 6000.6.6f1 xuất ra trên Windows. Mã app: `com.nicepeople.pickleball.center.point`, bản 1.1.0 (build 3), có 3 gói mua một lần qua StoreKit 2 (`Store.swift`).
 
 ```
 git clone -b ios-xcode --single-branch --depth 1 https://github.com/totemteoka/pickble_ball_centerpoint.git pickble-ios

@@ -1,0 +1,25 @@
+fileFormatVersion: 2
+guid: e0f9ab6567394c3498a61d2d22fac9db
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 3
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+    Any:
+      enabled: 0
+      settings: {}
+    iOS:
+      enabled: 1
+      settings:
+        AddToEmbeddedBinaries: false
+        CompileFlags: 
+        FrameworkDependencies: StoreKit;
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

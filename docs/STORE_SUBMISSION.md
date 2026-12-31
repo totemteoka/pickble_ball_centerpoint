@@ -1,9 +1,9 @@
 # Pickble Ball Center Point: thông tin nộp App Store và Google Play
 
 - Mã app (cả hai store): `com.nicepeople.pickleball.center.point`. Sau lần nộp đầu không đổi được.
-- Bản đang chuẩn bị: **1.1.0**, build **3** (bản đã nộp lên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
-- **App Store:** không có quảng cáo, không có mua hàng. Đừng tạo gói nào.
-- **Google Play:** không có quảng cáo, **có** 3 gói kĩ năng mua một lần. Xem `docs/GOOGLE_PLAY_UPDATE.md` (chỉ có trên máy, không đưa lên git).
+- Bản đang chuẩn bị: **1.1.0**, build **3** (bản đang có trên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
+- **App Store:** không có quảng cáo. Từ 1.1 **có** 3 gói kĩ năng mua một lần, xem mục 9.
+- **Google Play:** không có quảng cáo, có cùng 3 gói đó. Xem `docs/GOOGLE_PLAY_UPDATE.md` (chỉ có trên máy, không đưa lên git).
 - Chơi dọc và ngang, iPhone, iPad, Android 8.0 trở lên. 9 thứ tiếng, mặc định tiếng Anh.
 
 > Phần trong khung là chữ dán vào store. Chữ ngoài khung là hướng dẫn cho bạn.
@@ -27,7 +27,7 @@ Muốn sửa thì sửa `tools/make_listing.py` rồi chạy lại, chương tr�
 
 What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `docs/store/`, đủ 9 tiếng, dưới 500 ký tự nên dùng được cho cả hai store.
 
-**Khi bản 1.0 còn đang chờ duyệt thì đừng sửa chữ hay ảnh của nó.** Đợi duyệt xong, tạo phiên bản 1.1.0 trong App Store Connect rồi mới dán chữ và ảnh mới.
+Bản 1.0 đã được duyệt. Tạo phiên bản 1.1.0 trong App Store Connect rồi dán chữ và ảnh mới. Nhớ thay cả mô tả: mô tả cũ ghi "no in-app purchases", không còn đúng.
 
 ## 3. Các ô chung
 
@@ -38,7 +38,7 @@ What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `d
 | Danh mục | Games: Sports, phụ: Casual | Sports |
 | Giá | Free | Free (đã để Free thì không đổi sang trả phí được) |
 | Quảng cáo | không | No, my app does not contain ads |
-| Mua trong app | không | có, 3 gói mua một lần  |
+| Mua trong app | có, 3 gói mua một lần (Non-Consumable) | có, 3 gói mua một lần |
 | SKU | `pickleball-center-point` | |
 | Copyright | `2026` + tên trên tài khoản developer | |
 | Privacy Policy | `https://totemteoka.github.io/pickble_ball_centerpoint/support.html#privacy` | như bên |
@@ -47,7 +47,7 @@ What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `d
 
 ## 4. Các bảng câu hỏi
 
-**App Store, App Privacy:** Data Not Collected.
+**App Store, App Privacy:** Data Not Collected. Có gói mua vẫn giữ nguyên: Apple xử lý thanh toán, game không gửi gì về cho bạn.
 
 **App Store, Age Rating:** trả lời No hoặc None ở mọi câu. Trong game không có bạo lực, cờ bạc, hộp quà ngẫu nhiên, chat hay nội dung người dùng đăng. Quà mỗi ngày là số xu cố định, hiện trước.
 
@@ -67,7 +67,11 @@ What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `d
 
 ```
 Pickble Ball Center Point is a fully offline pickleball game with doubles and 1 vs 1 singles modes.
-No account or login is needed. There are no ads and no in-app purchases.
+No account or login is needed. There are no ads.
+Three optional one-time packs (non-consumable) are sold with StoreKit 2: pack.icefire, pack.magic, pack.all.
+Where to find them: Home > My player > Skills (tap Back on the short help page the first time) > Skill packs. Restore purchases is on the same page.
+The Skill packs button appears once the App Store returns the prices, so please test with an internet connection.
+Every skill in the packs can also be unlocked for free by playing. There are no random items.
 Coins are earned only by playing and can be spent only on in-game items and upgrades.
 Reminders are optional local notifications. They are off until the player turns them on.
 To start quickly: tap Quick match, tap Random, then tap Start match.
@@ -94,7 +98,7 @@ open Unity-iPhone.xcodeproj
 
 Lần sau muốn cập nhật thì trên máy Windows chạy `bash tools/unity.sh ios` rồi `bash tools/ios_publish.sh`, và trên Mac kéo lại từ đầu.
 
-Project này được xuất trên Windows và **chưa được build thử trên Mac**.
+Project này được xuất trên Windows, nên lỗi biên dịch (nếu có) chỉ hiện ra khi Archive trên Mac.
 
 ## 7. Android: đóng file cho Google Play
 
@@ -128,3 +132,18 @@ Trong `store_screenshots/`, chụp từ chính game bản 1.1, giao diện tiế
 | `icon_1024.png` | 1024 x 1024, không trong suốt | App Store (đã nằm sẵn trong app) |
 | `icon_512.png` | 512 x 512 | Google Play |
 | `feature_1024x500.png` | 1024 x 500 | Google Play, Feature graphic |
+
+## 9. App Store: ba gói kĩ năng
+
+1. App Store Connect > **Business**: Paid Apps Agreement phải ở trạng thái **Active** (cần tài khoản ngân hàng và thuế). Chưa Active thì App Store không trả giá, và nút Gói kĩ năng không hiện.
+2. Vào app > **In-App Purchases** > dấu +, chọn **Non-Consumable**. Tạo 3 gói, Product ID gõ đúng từng chữ và không sửa được sau khi lưu:
+
+| Product ID | Reference Name | Giá gợi ý |
+|---|---|---|
+| `pack.icefire` | Ice and fire | 1.99 USD |
+| `pack.magic` | Magic tricks | 1.99 USD |
+| `pack.all` | Complete set | 2.99 USD |
+
+3. Mỗi gói điền: Availability (mọi nước), giá, Display Name và Description trong `docs/store/app_store_packs.md`, ảnh duyệt `store_screenshots/iap_review.png`. Không bật Family Sharing. Đủ thì gói chuyển sang **Ready to Submit**.
+4. Lần đầu bán gói thì phải nộp gói **cùng** phiên bản mới: thêm cả 3 gói và bản 1.1.0 vào một lần nộp, rồi mới bấm Submit for Review.
+5. Thử trước khi nộp: Users and Access > Sandbox, tạo tài khoản thử; cài bản TestFlight, mua một gói, xoá game, cài lại, bấm Khôi phục giao dịch.

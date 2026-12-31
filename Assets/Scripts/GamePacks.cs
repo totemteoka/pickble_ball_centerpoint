@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Pickle
 {
-    /// Trang gói kỹ năng. Nút dẫn vào chỉ hiện khi cửa hàng đã trả giá thật, nên chưa tạo gói trên Play Console thì người chơi không thấy gì.
+    /// Trang gói kỹ năng. Nút dẫn vào chỉ hiện khi cửa hàng đã trả giá thật, nên chưa tạo gói trên Play Console hay App Store Connect thì người chơi không thấy gì.
     public partial class Game
     {
         readonly string[] price = new string[Packs.All.Length]; float storeAt; bool storeOn;

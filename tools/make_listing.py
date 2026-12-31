@@ -112,7 +112,7 @@ V11={
 ['나만의 선수를 만들고 레벨을 올려 16가지 기술 배우기','속도, 힘, 컨트롤이 서로 다른 선수 8명도 함께','맑음, 바람, 비, 눈이 있는 코트 4곳','경기로 모은 코인으로 사는 수십 가지 의상, 패들, 모자, 신발'],
 '대규모 업데이트!\n• 나만의 선수를 만들고 레벨을 올려 16가지 기술 배우기\n• 클럽 운영: 손님, 직원, 행사, 새 코트\n• 1 vs 1, 휴대폰 한 대로 둘이서\n• 월간 리그와 일일 도전\n• 코치 수업과 프로 스타일 훈련 14가지\n• 바람, 비, 눈\n• 새 장비와 더 부드러운 움직임\n• 처음 하는 분을 위한 안내\n• 오래된 휴대폰에서도 더 원활하게'),
 }
-# Google Play có bán gói kĩ năng nên câu cuối và ghi chú khác với App Store.
+# Từ bản 1.1 cả hai store đều bán gói kĩ năng, câu cuối dùng chung.
 GEND={'en':'Free to play. Optional one-time skill packs are available, and every skill can also be unlocked by playing. No ads and no account. Play offline, anywhere.',
 'vi':'Chơi miễn phí. Có gói kĩ năng mua một lần nếu bạn thích, và mọi kĩ năng đều mở được khi chơi. Không quảng cáo, không cần tài khoản. Chơi mọi nơi, không cần mạng.',
 'es':'Gratis. Hay paquetes de habilidades opcionales de pago único, y todas las habilidades también se desbloquean jugando. Sin anuncios ni cuenta. Juega sin conexión.',
@@ -128,12 +128,25 @@ PACK=[('pack.icefire','Ice and fire','Ice shot and Dragon fire, with all the gea
 ('pack.all','Complete set','All four special skills: Ice shot, Dragon fire, Ghost ball and Copycat balls, with all the gear. Buy once, keep forever.')]
 for i,n,d in PACK: chk('*','tên gói',n,55); chk('*','mô tả gói',d,200)
 for k,(pr,todo,mine,news) in V11.items():
-    v=list(L[k]); v[6]=pr; v[8]=[v[8][0],(v[8][1][0],todo),(v[8][2][0],mine)]; L[k]=tuple(v); chk(k,'có gì mới',news,500)
+    v=list(L[k]); v[6]=pr; v[8]=[v[8][0],(v[8][1][0],todo),(v[8][2][0],mine)]; v[9]=GEND[k]; L[k]=tuple(v); chk(k,'có gì mới',news,500)
 os.makedirs('docs/store',exist_ok=True); chk('*','tên',NAME,30)
 for k,(lang,ios,gp,sub,kw,short,promo,intro,secs,end) in L.items():
     chk(k,'phụ đề',sub,30); chk(k,'từ khoá',kw,100); chk(k,'mô tả ngắn',short,80); chk(k,'quảng bá',promo,170)
     d=intro+'\n\n'+'\n\n'.join(h+'\n'+'\n'.join('• '+x for x in b) for h,b in secs)+'\n\n'+end; chk(k,'mô tả',d,4000); assert len(secs)==3
-    g=d[:-len(end)]+GEND[k]; chk(k,'mô tả Google Play',g,4000); f=lambda t,s:f'## {t}\n\n```\n{s}\n```\n\n'
-    open(f'docs/store/{k}.md','w',encoding='utf-8',newline='\n').write(f'# {lang}\n\nApp Store: {ios}. Google Play: {gp}.\n\n'+f('Tên (cả hai store)',NAME)+f('Subtitle (App Store)',sub)+f('Keywords (App Store)',kw)+f('Promotional text (App Store)',promo)+f('Short description (Google Play)',short)+f('Description (App Store)',d)+f('Full description (Google Play)',g)+f('Có gì mới, bản 1.1 (What\'s New và Release notes)',V11[k][3]))
+    f=lambda t,s:f'## {t}\n\n```\n{s}\n```\n\n'
+    open(f'docs/store/{k}.md','w',encoding='utf-8',newline='\n').write(f'# {lang}\n\nApp Store: {ios}. Google Play: {gp}.\n\n'+f('Tên (cả hai store)',NAME)+f('Subtitle (App Store)',sub)+f('Keywords (App Store)',kw)+f('Promotional text (App Store)',promo)+f('Short description (Google Play)',short)+f('Description (App Store) và Full description (Google Play)',d)+f('Có gì mới, bản 1.1 (What\'s New và Release notes)',V11[k][3]))
+# Gói trên App Store: tên <=30, mô tả <=45. Tên gói và kĩ năng lấy đúng chữ trong game.
+ALL4={'en':'All 4 special skills with all their gear','vi':'Đủ 4 kĩ năng đặc biệt, kèm đủ đồ','es':'Los 4 poderes especiales con todo el equipo','pt':'Os 4 poderes especiais com equipamento','fr':'Les 4 pouvoirs spéciaux avec équipement','de':'Alle 4 Spezialfähigkeiten mit Ausrüstung','id':'4 jurus spesial beserta perlengkapannya','ja':'特別なスキル4種と必要な装備のセット','ko':'특별한 기술 4가지와 필요한 장비 모두'}
+AND={'en':' and ','vi':' và ','es':' y ','pt':' e ','fr':' et ','de':' und ','id':' dan ','ja':'と','ko':', '}
+GEAR={'en':', gear included','vi':', kèm đủ đồ','es':', con equipo','pt':' + equipamento','fr':' + équipement','de':', mit Ausrüstung','id':', plus alat','ja':'(装備つき)','ko':', 장비 포함'}
+o='# Gói kĩ năng trên App Store\n\nLoại Non-Consumable. Dán tên vào Display Name (tối đa 30 ký tự), mô tả vào Description (tối đa 45). Chỉ bắt buộc English (U.S.), các tiếng khác thêm sau cũng được.\n'
+for i,n,a in (('pack.icefire','Ice and fire',('Ice shot','Dragon fire')),('pack.magic','Magic tricks',('Ghost ball','Copycat balls')),('pack.all','Complete set',None)):
+    o+=f'\n## {i}\n\n| Ngôn ngữ | Display Name | Description |\n|---|---|---|\n'
+    for k in L:
+        W=dict(x.split('|',1) for x in open(f'Assets/Resources/Lang/{k}.txt',encoding='utf-8').read().splitlines() if '|' in x) if k!='en' else {}
+        w=lambda s:W.get(s,s); d=ALL4[k] if a is None else w(a[0])+AND[k]+(w(a[1]) if k in('en','de','ja','ko') else w(a[1])[0].lower()+w(a[1])[1:])+GEAR[k]
+        if k=='en' and a: d=a[0]+' and '+a[1]+', gear included'
+        o+=f"| {L[k][0]} | {chk(k,'tên gói App Store',w(n),30)} | {chk(k,'mô tả gói App Store',d,45)} |\n"
+open('docs/store/app_store_packs.md','w',encoding='utf-8',newline='\n').write(o)
 print(len(L),'tiếng; quá dài:',bad)
 raise SystemExit(bool(bad))
