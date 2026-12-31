@@ -82,7 +82,7 @@ namespace Pickle
             hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); hud.Prize("+" + pay + " " + Lang.T("coins") + MatchExp(win)); StartCoroutine(ResultSoon());
         }
         void Go(string s) { if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { SyncFest(); hud.FestButton(fest, prog.FestReady(0) || prog.FestReady(1) || prog.FestReady(2)); Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; if (s == "result") { Tempt(); StartCoroutine(LevelSoon()); } else if (s != "play" && s != "pause") LevelNews(); }
-        void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (p && screen == "play" && !shooting) Go("pause"); }
+        void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (!p) PackBack(); if (p && screen == "play" && !shooting) Go("pause"); }
 
         void NewMatch(bool isDemo, int seed = 0)
         {
@@ -230,7 +230,7 @@ namespace Pickle
         {
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
-            FitTick(); GfxTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
+            FitTick(); GfxTick(); PackTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
             if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; sim.autoRun = autoRun || two || Showing; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp, inp2); if (s != sim) break; Record(); inp.released = inp2.released = -1; }
             Present(); ShowWind(); Tips(inp);

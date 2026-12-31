@@ -890,3 +890,8 @@ Keep your challenge streak going!|Gardez votre série de défis !
 Your league team needs you.|Votre équipe de ligue a besoin de vous.
 Fancy a quick match?|Un petit match rapide ?
 Create your player|Créez votre joueur
+Thank you! Your new skills are ready.|Merci ! Vos nouveaux talents sont prêts.
+Nothing to restore|Rien à restaurer
+Purchases restored|Achats restaurés
+Payment is pending. The pack arrives when it clears.|Paiement en attente. Le pack arrivera une fois confirmé.
+The purchase did not go through. Please try again.|L'achat n'a pas abouti. Veuillez réessayer.

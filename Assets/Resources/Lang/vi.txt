@@ -890,3 +890,8 @@ Keep your challenge streak going!|Giữ chuỗi thử thách nhé!
 Your league team needs you.|Đội của bạn đang cần bạn ở mùa giải.
 Fancy a quick match?|Làm một trận nhanh không?
 Create your player|Tạo nhân vật của bạn
+Thank you! Your new skills are ready.|Cảm ơn bạn! Kỹ năng mới đã sẵn sàng.
+Nothing to restore|Không có gì để khôi phục
+Purchases restored|Đã khôi phục giao dịch
+Payment is pending. The pack arrives when it clears.|Đang chờ thanh toán. Khi tiền về, gói sẽ được mở.
+The purchase did not go through. Please try again.|Giao dịch chưa thành công. Bạn thử lại nhé.

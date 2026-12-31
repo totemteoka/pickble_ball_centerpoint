@@ -10,7 +10,7 @@ namespace Pickle
         int[] Worn { get { if (sp != Sp.Show || tryAt < 0) return prog.wear; var w = (int[])prog.wear.Clone(); foreach (var g in Supers.GearFor(tryAt)) w[(int)g.kind] = g.id; return w; } }
 
         /// Trang gói kỹ năng, chỉ có khi dựng với PACKS=1 (GamePacks.cs).
-        partial void PackAct(string a, ref bool done);
+        partial void PackAct(string a, ref bool done); partial void PackTick(); partial void PackBack();
         bool ShowAct(string a)
         {
             switch (a)

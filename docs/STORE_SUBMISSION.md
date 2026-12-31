@@ -2,7 +2,8 @@
 
 - Mã app (cả hai store): `com.nicepeople.pickleball.center.point`. Sau lần nộp đầu không đổi được.
 - Bản đang chuẩn bị: **1.1.0**, build **3** (bản đã nộp lên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
-- Bản này vẫn **không có quảng cáo, không có mua hàng trong game**. Đừng khai hay tạo gói nào.
+- **App Store:** không có quảng cáo, không có mua hàng. Đừng tạo gói nào.
+- **Google Play:** không có quảng cáo, **có** 3 gói kĩ năng mua một lần. Xem `docs/GOOGLE_PLAY_UPDATE.md` (chỉ có trên máy, không đưa lên git).
 - Chơi dọc và ngang, iPhone, iPad, Android 8.0 trở lên. 9 thứ tiếng, mặc định tiếng Anh.
 
 > Phần trong khung là chữ dán vào store. Chữ ngoài khung là hướng dẫn cho bạn.
@@ -37,7 +38,7 @@ What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `d
 | Danh mục | Games: Sports, phụ: Casual | Sports |
 | Giá | Free | Free (đã để Free thì không đổi sang trả phí được) |
 | Quảng cáo | không | No, my app does not contain ads |
-| Mua trong app | không | không |
+| Mua trong app | không | có, 3 gói mua một lần  |
 | SKU | `pickleball-center-point` | |
 | Copyright | `2026` + tên trên tài khoản developer | |
 | Privacy Policy | `https://totemteoka.github.io/pickble_ball_centerpoint/support.html#privacy` | như bên |
@@ -56,7 +57,7 @@ What's New / Release notes của bản 1.1: lấy ở cuối mỗi file trong `d
 
 **Google Play, Data safety:** app có thu thập hay chia sẻ dữ liệu người dùng không: **No**. Lời nhắc hẹn ngay trên máy và mã sao lưu do người chơi tự gửi, nên câu trả lời này vẫn đúng. Nút Góp ý chỉ mở một Google Form trong trình duyệt, không bắt buộc và không hỏi tên hay email; trang chính sách đã ghi rõ.
 
-**Google Play, Content rating (IARC):** nhóm Game, trả lời No ở mọi câu. Mua hàng kỹ thuật số: No.
+**Google Play, Content rating (IARC):** nhóm Game, trả lời No ở mọi câu, **trừ** câu có bán hàng kỹ thuật số không: **Yes**. Không có vật phẩm ngẫu nhiên phải trả tiền.
 
 **Google Play, Target audience:** nên chọn 13 trở lên. Chọn cả trẻ dưới 13 tuổi thì phải theo thêm chính sách Families, phiền hơn khi sau này thêm quảng cáo.
 

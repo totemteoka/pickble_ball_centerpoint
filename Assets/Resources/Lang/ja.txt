@@ -890,3 +890,8 @@ Keep your challenge streak going!|チャレンジの連続記録を続けよう�
 Your league team needs you.|リーグのチームが待っています。
 Fancy a quick match?|サクッと一試合しませんか？
 Create your player|自分の選手を作る
+Thank you! Your new skills are ready.|ありがとうございます!新しいスキルが使えます。
+Nothing to restore|復元できる購入はありません
+Purchases restored|購入を復元しました
+Payment is pending. The pack arrives when it clears.|支払い待ちです。 確認後にパックが届きます。
+The purchase did not go through. Please try again.|購入できませんでした。 もう一度お試しください。

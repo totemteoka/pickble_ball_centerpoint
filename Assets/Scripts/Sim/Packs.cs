@@ -3,8 +3,8 @@ using System.Linq;
 
 namespace Pickle
 {
-    /// Gói kỹ năng mua một lần: ghi rõ có gì bên trong, kèm đủ đồ để dùng ngay. Phần thanh toán chưa có;
-    /// trang gói chỉ được biên dịch khi dựng với PACKS=1 (xem Builder), bản lên store không chứa nó.
+    /// Gói kỹ năng mua một lần: ghi rõ có gì bên trong, kèm đủ đồ để dùng ngay. Bán trên bản Android (Store.cs, Store.java);
+    /// bản iPhone và web không biên dịch trang gói (xem Builder).
     public static class Packs
     {
         public static readonly (string id, string name, Super[] skills)[] All =

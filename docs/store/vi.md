@@ -32,7 +32,7 @@ Tạo nhân vật riêng, học 16 kĩ năng, quản lý sân của mình và gi
 Pickleball đánh đôi 3D. Chơi không cần mạng, đập bóng và làm chủ khu bếp.
 ```
 
-## Description (cả hai store)
+## Description (App Store)
 
 ```
 Ra sân đánh đôi pickleball 3D, nhanh và vui. Chọn nhân vật, chọn đồng đội rồi chơi theo luật thật: luật hai lần nảy, khu bếp và chỉ đội giao bóng được ghi điểm.
@@ -60,6 +60,36 @@ THEO Ý BẠN
 • Hàng chục bộ đồ, vợt, mũ và giày, mua bằng xu kiếm được khi chơi
 
 Không quảng cáo, không mua hàng trong game, không cần tài khoản. Chơi mọi nơi, không cần mạng.
+```
+
+## Full description (Google Play)
+
+```
+Ra sân đánh đôi pickleball 3D, nhanh và vui. Chọn nhân vật, chọn đồng đội rồi chơi theo luật thật: luật hai lần nảy, khu bếp và chỉ đội giao bóng được ghi điểm.
+
+DỄ CHƠI
+• Ba nút: đánh mạnh, đánh nhẹ và lốp bóng
+• Giữ lâu hơn để đánh sâu hơn, đẩy cần để chọn hướng
+• Nhân vật tự chạy tới bóng, hoặc bạn tự điều khiển
+• Mẹo hiện đúng lúc cần trong những trận đầu
+
+NHIỀU THỨ ĐỂ CHƠI
+• Hành trình: 20 chặng, mỗi chặng ba mục tiêu
+• 1 vs 1: đánh đơn ba mức Dễ, Bình thường, Khó
+• Hai người chơi chung một máy, cùng đội hoặc đấu nhau
+• Cúp Center Point, mùa giải mỗi tháng và thử thách mới mỗi ngày
+• Thầy dạy: 9 bài chỉ rõ nên đánh cú nào và nhắm vào đâu
+• 14 bài tập kiểu pro, có tường tập và cú thả bóng thứ ba
+• Quản lý sân: khách ra vào, chơi và tiêu tiền, bạn mở rộng từng sân một
+• Nhiệm vụ mỗi ngày và 24 danh hiệu
+
+THEO Ý BẠN
+• Tạo nhân vật của riêng bạn, lên cấp và học 16 kĩ năng đặc biệt
+• Thêm 8 nhân vật, mỗi người một tốc độ, sức mạnh và độ chuẩn
+• 4 sân với nắng, gió, mưa và tuyết
+• Hàng chục bộ đồ, vợt, mũ và giày, mua bằng xu kiếm được khi chơi
+
+Chơi miễn phí. Có gói kĩ năng mua một lần nếu bạn thích, và mọi kĩ năng đều mở được khi chơi. Không quảng cáo, không cần tài khoản. Chơi mọi nơi, không cần mạng.
 ```
 
 ## Có gì mới, bản 1.1 (What's New và Release notes)

@@ -112,13 +112,28 @@ V11={
 ['나만의 선수를 만들고 레벨을 올려 16가지 기술 배우기','속도, 힘, 컨트롤이 서로 다른 선수 8명도 함께','맑음, 바람, 비, 눈이 있는 코트 4곳','경기로 모은 코인으로 사는 수십 가지 의상, 패들, 모자, 신발'],
 '대규모 업데이트!\n• 나만의 선수를 만들고 레벨을 올려 16가지 기술 배우기\n• 클럽 운영: 손님, 직원, 행사, 새 코트\n• 1 vs 1, 휴대폰 한 대로 둘이서\n• 월간 리그와 일일 도전\n• 코치 수업과 프로 스타일 훈련 14가지\n• 바람, 비, 눈\n• 새 장비와 더 부드러운 움직임\n• 처음 하는 분을 위한 안내\n• 오래된 휴대폰에서도 더 원활하게'),
 }
+# Google Play có bán gói kĩ năng nên câu cuối và ghi chú khác với App Store.
+GEND={'en':'Free to play. Optional one-time skill packs are available, and every skill can also be unlocked by playing. No ads and no account. Play offline, anywhere.',
+'vi':'Chơi miễn phí. Có gói kĩ năng mua một lần nếu bạn thích, và mọi kĩ năng đều mở được khi chơi. Không quảng cáo, không cần tài khoản. Chơi mọi nơi, không cần mạng.',
+'es':'Gratis. Hay paquetes de habilidades opcionales de pago único, y todas las habilidades también se desbloquean jugando. Sin anuncios ni cuenta. Juega sin conexión.',
+'pt':'Grátis. Há pacotes de habilidades opcionais de compra única, e todas as habilidades também são liberadas jogando. Sem anúncios e sem conta. Jogue offline.',
+'fr':'Gratuit. Des packs de talents optionnels sont proposés en achat unique, et chaque talent se débloque aussi en jouant. Sans publicité ni compte. Jouez hors ligne.',
+'de':'Kostenlos spielbar. Es gibt optionale Fähigkeitenpakete als Einmalkauf, und jede Fähigkeit lässt sich auch beim Spielen freischalten. Keine Werbung, kein Konto. Offline spielbar.',
+'id':'Gratis dimainkan. Tersedia paket jurus opsional sekali beli, dan semua jurus juga bisa dibuka dengan bermain. Tanpa iklan dan tanpa akun. Bisa dimainkan offline.',
+'ja':'基本プレイ無料。スキルパック(買い切り・任意)もありますが、すべてのスキルはプレイで解放できます。広告なし、アカウント不要。オフラインで遊べます。',
+'ko':'무료로 플레이할 수 있습니다. 한 번만 구매하는 기술 팩이 있지만 모든 기술은 플레이로도 열 수 있습니다. 광고와 계정이 없습니다. 오프라인으로 즐기세요.'}
+# mã gói: tên (<=55) và mô tả (<=200) dán vào Play Console
+PACK=[('pack.icefire','Ice and fire','Ice shot and Dragon fire, with all the gear needed to use them. Buy once, keep forever.'),
+('pack.magic','Magic tricks','Ghost ball and Copycat balls, with all the gear needed to use them. Buy once, keep forever.'),
+('pack.all','Complete set','All four special skills: Ice shot, Dragon fire, Ghost ball and Copycat balls, with all the gear. Buy once, keep forever.')]
+for i,n,d in PACK: chk('*','tên gói',n,55); chk('*','mô tả gói',d,200)
 for k,(pr,todo,mine,news) in V11.items():
     v=list(L[k]); v[6]=pr; v[8]=[v[8][0],(v[8][1][0],todo),(v[8][2][0],mine)]; L[k]=tuple(v); chk(k,'có gì mới',news,500)
 os.makedirs('docs/store',exist_ok=True); chk('*','tên',NAME,30)
 for k,(lang,ios,gp,sub,kw,short,promo,intro,secs,end) in L.items():
     chk(k,'phụ đề',sub,30); chk(k,'từ khoá',kw,100); chk(k,'mô tả ngắn',short,80); chk(k,'quảng bá',promo,170)
     d=intro+'\n\n'+'\n\n'.join(h+'\n'+'\n'.join('• '+x for x in b) for h,b in secs)+'\n\n'+end; chk(k,'mô tả',d,4000); assert len(secs)==3
-    f=lambda t,s:f'## {t}\n\n```\n{s}\n```\n\n'
-    open(f'docs/store/{k}.md','w',encoding='utf-8',newline='\n').write(f'# {lang}\n\nApp Store: {ios}. Google Play: {gp}.\n\n'+f('Tên (cả hai store)',NAME)+f('Subtitle (App Store)',sub)+f('Keywords (App Store)',kw)+f('Promotional text (App Store)',promo)+f('Short description (Google Play)',short)+f('Description (cả hai store)',d)+f('Có gì mới, bản 1.1 (What\'s New và Release notes)',V11[k][3]))
+    g=d[:-len(end)]+GEND[k]; chk(k,'mô tả Google Play',g,4000); f=lambda t,s:f'## {t}\n\n```\n{s}\n```\n\n'
+    open(f'docs/store/{k}.md','w',encoding='utf-8',newline='\n').write(f'# {lang}\n\nApp Store: {ios}. Google Play: {gp}.\n\n'+f('Tên (cả hai store)',NAME)+f('Subtitle (App Store)',sub)+f('Keywords (App Store)',kw)+f('Promotional text (App Store)',promo)+f('Short description (Google Play)',short)+f('Description (App Store)',d)+f('Full description (Google Play)',g)+f('Có gì mới, bản 1.1 (What\'s New và Release notes)',V11[k][3]))
 print(len(L),'tiếng; quá dài:',bad)
 raise SystemExit(bool(bad))

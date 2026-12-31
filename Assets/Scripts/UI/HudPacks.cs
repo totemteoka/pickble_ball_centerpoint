@@ -7,10 +7,10 @@ namespace Pickle.UI
     /// Trang gói kỹ năng: ba thẻ, chạm vào kỹ năng để xem trước.
     public partial class Hud
     {
-        readonly Text[] pkBuyT = new Text[3], pkNote = new Text[3]; readonly Image[] pkBuy = new Image[3]; RectTransform shPack;
+        readonly Text[] pkBuyT = new Text[3], pkNote = new Text[3]; readonly Image[] pkBuy = new Image[3]; RectTransform shPack, suPack; bool packsOn;
         partial void BuildPacks()
         {
-            var su = pages["supers"].GetComponentInChildren<BoxFit>(true).transform; Tall(Icon(su, "Skill packs", new Vector2(-222, 190), new Vector2(136, 40), null, Coral, () => Do("packs"), 19), 0, 284, 1, 145, 44); Tall(su.Find("page"), 151, 284, 1, 145, 44); Tall(su.Find("How it works"), -151, 284, 1, 145, 44);
+            var su = pages["supers"].GetComponentInChildren<BoxFit>(true).transform; Tall(suPack = Icon(su, "Skill packs", new Vector2(-222, 190), new Vector2(136, 40), null, Coral, () => Do("packs"), 19), 0, 284, 1, 145, 44); Tall(su.Find("page"), 151, 284, 1, 145, 44); Tall(su.Find("How it works"), -151, 284, 1, 145, 44);
             shPack = Icon(pages["supershow"].GetComponentInChildren<BoxFit>(true).transform, "Skill packs", new Vector2(362, -52), new Vector2(208, 58), null, Coral, () => Do("packs"), 22); Tall(shPack, 0, -226, 1, 226, 50);
             var b = PageBox("packs", "Skill packs", "supers");
             for (int i = 0; i < 3; i++)
@@ -29,12 +29,13 @@ namespace Pickle.UI
             }
             var note = Tx(b, "Buy once and keep it forever. You can also unlock these skills for free as you level up.", 18, Color.white, Mid, new Vector2(-110, -176), new Vector2(690, 44), shadow: false); Wrap(note, 18); Tall(note, 0, -312, 1, 450, 48); Tall(Icon(b, "Restore purchases", new Vector2(356, -176), new Vector2(212, 44), null, new Color(1, 1, 1, 0.18f), () => Do("packback"), 20), 0, -370, 1, 300, 48);
         }
-        /// Chưa có giá thật thì nút ghi "Sắp có"; đã có đủ đồ trong gói thì ghi "Đã có".
-        public void ShowPacks(Progress p)
+        public void PacksOpen(bool on) { packsOn = on; suPack.gameObject.SetActive(on); if (!on) shPack.gameObject.SetActive(false); }
+        /// Gói chưa có giá thật thì nút ghi "Sắp có"; đã có đủ đồ trong gói thì ghi "Đã có".
+        public void ShowPacks(Progress p, string[] price)
         {
-            for (int i = 0; i < 3; i++) { bool own = p.HasPack(i); pkBuy[i].color = own ? Teal : new Color(1, 1, 1, 0.25f); pkBuyT[i].color = Color.white; pkBuyT[i].text = Lang.T(own ? "Owned" : "Coming soon"); pkNote[i].text = Lang.T(p.PartOfPack(i) ? "You already have part of this" : "All gear included"); }
+            for (int i = 0; i < 3; i++) { bool own = p.HasPack(i); bool sell = !own && price[i] != null; pkBuy[i].color = own ? Teal : sell ? Gold : new Color(1, 1, 1, 0.25f); pkBuyT[i].color = sell ? Ink : Color.white; pkBuyT[i].text = sell ? price[i] : Lang.T(own ? "Owned" : "Coming soon"); pkNote[i].text = Lang.T(p.PartOfPack(i) ? "You already have part of this" : "All gear included"); }
         }
-        partial void PackHint(int skill) => shPack.gameObject.SetActive(Packs.Of(skill) >= 0);
+        partial void PackHint(int skill) => shPack.gameObject.SetActive(packsOn && Packs.Of(skill) >= 0);
     }
 }
 #endif

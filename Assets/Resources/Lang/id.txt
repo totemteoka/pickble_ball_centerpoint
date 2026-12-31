@@ -890,3 +890,8 @@ Keep your challenge streak going!|Jaga rentetan tantanganmu!
 Your league team needs you.|Tim ligamu membutuhkanmu.
 Fancy a quick match?|Mau main cepat?
 Create your player|Buat pemainmu
+Thank you! Your new skills are ready.|Terima kasih! Jurus barumu sudah siap.
+Nothing to restore|Tidak ada yang dipulihkan
+Purchases restored|Pembelian dipulihkan
+Payment is pending. The pack arrives when it clears.|Pembayaran tertunda. Paket tiba setelah dikonfirmasi.
+The purchase did not go through. Please try again.|Pembelian gagal. Silakan coba lagi.

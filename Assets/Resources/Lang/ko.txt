@@ -890,3 +890,8 @@ Keep your challenge streak going!|도전 연속 기록을 이어가세요!
 Your league team needs you.|리그 팀이 당신을 기다려요.
 Fancy a quick match?|가볍게 한 판 어때요?
 Create your player|내 선수 만들기
+Thank you! Your new skills are ready.|감사합니다! 새 기술이 준비되었습니다.
+Nothing to restore|복원할 구매가 없습니다
+Purchases restored|구매를 복원했습니다
+Payment is pending. The pack arrives when it clears.|결제 대기 중입니다. 확인되면 팩이 지급됩니다.
+The purchase did not go through. Please try again.|구매가 완료되지 않았습니다. 다시 시도해 주세요.

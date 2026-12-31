@@ -5,4 +5,7 @@ android {
     defaultConfig { minSdk 26; consumerProguardFiles "keep.pro" }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { implementation "com.google.android.play:review:2.0.2" }
+dependencies {
+    implementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")   // hai thư viện dưới kéo theo hai đời Kotlin trùng lớp
+    implementation "com.google.android.play:review:2.0.2"; implementation "com.android.billingclient:billing:9.2.1"
+}
