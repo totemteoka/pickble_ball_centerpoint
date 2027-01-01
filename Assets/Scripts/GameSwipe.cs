@@ -10,7 +10,7 @@ namespace Pickle
         bool swipes; bool SwipeNow => swipes && !demo && !watch && sp != Sp.Duo && !sim.coach && sim.pro == null;
         void SwipeStart()
         {
-            if (!PlayerPrefs.HasKey("swipe") && Newcomer) PlayerPrefs.SetInt("swipe", 1); swipes = PlayerPrefs.GetInt("swipe", 0) == 1;
+            hud.fingers = () => swipes; if (!PlayerPrefs.HasKey("swipe") && Newcomer) PlayerPrefs.SetInt("swipe", 1); swipes = PlayerPrefs.GetInt("swipe", 0) == 1;
             if (!PlayerPrefs.HasKey("allopen")) { PlayerPrefs.SetInt("allopen", Newcomer ? 0 : 1); PlayerPrefs.SetInt("menuseen", 1); }   // ai đã chơi từ bản trước thì giữ nguyên mọi nút
         }
         int MenuLevel => PlayerPrefs.GetInt("allopen", 0) == 1 ? MenuPlan.Top : MenuPlan.Level(prog);

@@ -33,7 +33,7 @@ namespace Pickle.UI
         void LateUpdate()
         {
             var b = t.rectTransform.rect.size; if (max == 0 || b == box && was == max && (ReferenceEquals(seen, t.text) || seen == t.text)) return; box = b; seen = t.text; was = max; if (b.x < 1 || b.y < 1) return;
-            int s = max, fit = 0; for (; s > 10; s--) { if (Tall(t, s, b.x) > b.y + 2) continue; if (fit == 0) fit = s; if (Clean(t)) break; if (s < fit * 0.72f) { s = fit; break; } } t.fontSize = s;
+            int s = max, fit = 0; for (; s > 10; s--) { if (Tall(t, s, b.x) > b.y) continue; if (fit == 0) fit = s; if (Clean(t)) break; if (s < fit * 0.72f) { s = fit; break; } } t.fontSize = s;
         }
         /// Không dòng nào mở đầu bằng dấu câu, cũng không rớt một hai chữ cuối xuống dòng riêng.
         static bool Clean(UnityEngine.UI.Text t)
