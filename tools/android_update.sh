@@ -4,8 +4,10 @@
 # versionCode phải lớn hơn số cao nhất từng tải lên. Tên khoá và mật khẩu gõ khi được hỏi, không lưu ở đâu cả.
 cd "$(dirname "$0")/.."; [ $# -ge 3 ] && [ -f "$3" ] || { sed -n 2,4p "$0"; [ -n "$3" ] && echo "Không thấy file: $3"; exit 1; }
 JK="/c/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Data/PlaybackEngines/AndroidPlayer/OpenJDK/bin"; K="$(cygpath -m "$(realpath "$3")")"
-read -rsp "Mật khẩu keystore: " PICKLE_STOREPASS; echo; export PICKLE_STOREPASS
-L="$("$JK/keytool" -list -keystore "$K" -storepass:env PICKLE_STOREPASS 2>/dev/null | grep PrivateKeyEntry | cut -d, -f1)"
+for i in 1 2 3 4 5; do
+  read -rsp "Mật khẩu keystore: " PICKLE_STOREPASS || exit 1; export PICKLE_STOREPASS; echo "(nhận ${#PICKLE_STOREPASS} ký tự)"
+  L="$("$JK/keytool" -list -keystore "$K" -storepass:env PICKLE_STOREPASS 2>/dev/null | grep PrivateKeyEntry | cut -d, -f1)"; [ -n "$L" ] && break; echo "Chưa đúng, gõ lại."
+done
 [ -n "$L" ] || { echo "Không mở được keystore: sai mật khẩu hoặc file không có khoá ký."; exit 1; }
 if [ "$(echo "$L" | wc -l)" = 1 ]; then PICKLE_KEYALIAS="$L"; else echo "Các khoá trong file:"; echo "$L"; read -rp "Gõ tên khoá cần dùng: " PICKLE_KEYALIAS; fi
 F="$("$JK/keytool" -list -v -keystore "$K" -alias "$PICKLE_KEYALIAS" -storepass:env PICKLE_STOREPASS 2>/dev/null | grep -E "SHA1:|SHA256:")"; [ -n "$F" ] || { echo "Không có khoá tên $PICKLE_KEYALIAS."; exit 1; }
