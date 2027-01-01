@@ -23,7 +23,7 @@ namespace Pickle
         public static void Start(string ids) => Pk_StoreStart(ids); public static void Buy(string id) => Pk_StoreBuy(id); public static void Restore() => Pk_StoreRestore(); public static string Next() => Pk_StoreNext() ?? "";
 #elif UNITY_EDITOR || UNITY_WEBGL
         static readonly Queue<string> q = new Queue<string>(); static readonly HashSet<string> got = new HashSet<string>();
-        public static void Start(string ids) { foreach (var i in ids.Split(',')) q.Enqueue("price|" + i + (i == "pack.all" ? "|$2.99" : "|$1.99")); }
+        public static void Start(string ids) { foreach (var i in ids.Split(',')) q.Enqueue("price|" + i + (i == "pack.all" ? "|$4.99" : i == Packs.NoAds ? "|$2.99" : "|$1.99")); }
         public static void Buy(string id) { got.Add(id); q.Enqueue("sold|" + id); }
         public static void Restore() { foreach (var i in got) q.Enqueue("own|" + i); q.Enqueue("back|" + got.Count); }
         public static string Next() => q.Count > 0 ? q.Dequeue() : "";

@@ -581,7 +581,6 @@ Cancel|Batal
 OK|Oke
 Reminders|Pengingat
 Daily reminder?|Pengingat harian?
-One message in the evening when a new challenge is ready. You can turn it off in Settings.|Satu pesan di malam hari saat ada tantangan baru. Bisa dimatikan di Pengaturan.
 Remind me|Ingatkan aku
 No thanks|Tidak, terima kasih
 Today's challenge is ready.|Tantangan hari ini sudah siap.
@@ -895,3 +894,21 @@ Nothing to restore|Tidak ada yang dipulihkan
 Purchases restored|Pembelian dipulihkan
 Payment is pending. The pack arrives when it clears.|Pembayaran tertunda. Paket tiba setelah dikonfirmasi.
 The purchase did not go through. Please try again.|Pembelian gagal. Silakan coba lagi.
+more coins|koin lagi
+Double coins|Koin dobel
+Double club coins!|Koin klub jadi dobel!
+Use in next match|Pakai di laga berikutnya
+Borrowed for this match|Dipinjam untuk laga ini
+{0} is yours for the next match!|{0} jadi milikmu di laga berikutnya!
+No video right now. Please try again later.|Belum ada video. Coba lagi nanti.
+Remove ads|Hapus iklan
+No more pop-up ads. Reward videos stay optional.|Tanpa iklan otomatis. Video berhadiah tetap pilihanmu.
+All gear included, no pop-up ads|Perlengkapan lengkap, tanpa iklan otomatis
+Thank you! No more pop-up ads.|Terima kasih! Tidak ada lagi iklan otomatis.
+Privacy|Privasi
+Change your ad choices or read the privacy policy.|Ubah pilihan iklan atau baca kebijakan privasi.
+Ad choices|Pilihan iklan
+{0} starts today. Win a new outfit!|{0} mulai hari ini. Menangkan kostum baru!
+Last day of {0}. Collect your prizes!|Hari terakhir {0}. Ambil hadiahmu!
+A new league season starts today.|Musim liga baru mulai hari ini.
+Evening messages about new challenges and events. You can turn them off in Settings.|Pesan malam tentang tantangan dan acara baru. Bisa dimatikan di Pengaturan.

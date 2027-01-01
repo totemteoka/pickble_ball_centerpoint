@@ -22,3 +22,7 @@ __pycache__/
 /Assets/Resources/PerformanceTestRun*
 *.jks
 *.keystore
+
+# cấu hình Firebase, chỉ để trên máy
+/firebase/
+/Assets/Plugins/Android/pickle.androidlib/src/main/res/values/firebase.xml

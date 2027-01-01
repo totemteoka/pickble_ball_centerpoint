@@ -1,5 +1,5 @@
 """Sinh docs/store/<tiếng>.md và kiểm tra giới hạn ký tự của App Store, Google Play. Chạy: python tools/make_listing.py"""
-import os
+import os, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 NAME='Pickleball: Center Point'
 # mã: (tên tiếng, mã App Store, mã Google Play, phụ đề<=30, từ khoá<=100, mô tả ngắn<=80, quảng bá<=170, mở đầu, [(đề mục,[gạch đầu dòng])], kết)
@@ -122,31 +122,46 @@ GEND={'en':'Free to play. Optional one-time skill packs are available, and every
 'id':'Gratis dimainkan. Tersedia paket jurus opsional sekali beli, dan semua jurus juga bisa dibuka dengan bermain. Tanpa iklan dan tanpa akun. Bisa dimainkan offline.',
 'ja':'基本プレイ無料。スキルパック(買い切り・任意)もありますが、すべてのスキルはプレイで解放できます。広告なし、アカウント不要。オフラインで遊べます。',
 'ko':'무료로 플레이할 수 있습니다. 한 번만 구매하는 기술 팩이 있지만 모든 기술은 플레이로도 열 수 있습니다. 광고와 계정이 없습니다. 오프라인으로 즐기세요.'}
+# Bản có quảng cáo (iOS 1.2, Android 2.3): chạy "python tools/make_listing.py next", ghi ra docs/store/next.
+NEXT='next' in sys.argv; DIR='docs/store/next' if NEXT else 'docs/store'
+if NEXT:
+    NOAD={'en':('No ads and no account.','Contains ads. A one-time purchase removes the pop-up ones. No account needed.'),'vi':('Không quảng cáo, không cần tài khoản.','Có quảng cáo, mua một lần là bỏ được quảng cáo tự hiện. Không cần tài khoản.'),
+    'es':('Sin anuncios ni cuenta.','Contiene anuncios; una compra única quita los emergentes. Sin cuenta.'),'pt':('Sem anúncios e sem conta.','Contém anúncios; uma compra única remove os automáticos. Sem conta.'),'fr':('Sans publicité ni compte.','Contient des publicités ; un achat unique supprime celles qui s\'affichent seules. Sans compte.'),
+    'de':('Keine Werbung, kein Konto.','Enthält Werbung; ein Einmalkauf entfernt die automatische. Kein Konto nötig.'),'id':('Tanpa iklan dan tanpa akun.','Berisi iklan; sekali beli menghapus iklan otomatis. Tanpa akun.'),'ja':('広告なし、アカウント不要。','広告あり(買い切りで自動表示の広告を消せます)。アカウント不要。'),'ko':('광고와 계정이 없습니다.','광고가 있으며, 한 번 구매하면 자동 광고가 사라집니다. 계정은 필요 없습니다.')}
+    for k,(a,b) in NOAD.items(): assert a in GEND[k],k; GEND[k]=GEND[k].replace(a,b)
+    WHATS={'en':'• Watch a video, if you like, to double your coins, try a special skill for a match or boost your club\n• Event reminders, so you never miss a new outfit\n• Smoother play and small fixes','vi':'• Tuỳ bạn: xem video để nhân đôi xu, mượn một kĩ năng đặc biệt cho một trận, hoặc tăng tiền câu lạc bộ\n• Nhắc khi có sự kiện để không lỡ bộ đồ mới\n• Chơi mượt hơn và sửa lỗi nhỏ',
+    'es':'• Si quieres, mira un video para duplicar monedas, probar un poder especial en un partido o impulsar tu club\n• Avisos de eventos para no perderte ningún traje\n• Juego más fluido y pequeños arreglos','pt':'• Se quiser, veja um vídeo para dobrar moedas, testar um poder especial em uma partida ou turbinar seu clube\n• Avisos de eventos para não perder trajes novos\n• Jogo mais fluido e pequenas correções',
+    'fr':'• Si vous le souhaitez, regardez une vidéo pour doubler vos pièces, essayer un pouvoir le temps d\'un match ou booster votre club\n• Rappels d\'événements pour ne rater aucune tenue\n• Jeu plus fluide et petites corrections','de':'• Auf Wunsch: Video ansehen und Münzen verdoppeln, eine Spezialfähigkeit für ein Spiel testen oder den Club ankurbeln\n• Erinnerungen an Events, damit du kein Outfit verpasst\n• Flüssigeres Spiel und kleine Korrekturen',
+    'id':'• Kalau mau, tonton video untuk menggandakan koin, mencoba jurus spesial di satu laga, atau memacu klubmu\n• Pengingat acara agar kostum baru tidak terlewat\n• Permainan lebih mulus dan perbaikan kecil','ja':'• 動画を見ると(任意)、コイン2倍、特別なスキルを1試合お試し、クラブの収入アップ\n• イベントのお知らせで新しい衣装を逃さない\n• より快適な動作と細かな修正','ko':'• 원하면 영상을 보고 코인 두 배, 특별한 기술 한 경기 체험, 클럽 수입 증가\n• 이벤트 알림으로 새 옷을 놓치지 마세요\n• 더 부드러운 플레이와 작은 수정'}
+    V11={k:(v[0],v[1],v[2],WHATS[k]) for k,v in V11.items()}
 # mã gói: tên (<=55) và mô tả (<=200) dán vào Play Console
 PACK=[('pack.icefire','Ice and fire','Ice shot and Dragon fire, with all the gear needed to use them. Buy once, keep forever.'),
 ('pack.magic','Magic tricks','Ghost ball and Copycat balls, with all the gear needed to use them. Buy once, keep forever.'),
 ('pack.all','Complete set','All four special skills: Ice shot, Dragon fire, Ghost ball and Copycat balls, with all the gear. Buy once, keep forever.')]
+if NEXT: PACK[2]=('pack.all','Complete set','All four special skills with all the gear, and no more pop-up ads. Reward videos stay optional. Buy once, keep forever.'); PACK+=[('pack.noads','Remove ads','No more pop-up ads. Reward videos stay optional. Buy once, keep forever.')]
 for i,n,d in PACK: chk('*','tên gói',n,55); chk('*','mô tả gói',d,200)
 for k,(pr,todo,mine,news) in V11.items():
     v=list(L[k]); v[6]=pr; v[8]=[v[8][0],(v[8][1][0],todo),(v[8][2][0],mine)]; v[9]=GEND[k]; L[k]=tuple(v); chk(k,'có gì mới',news,500)
-os.makedirs('docs/store',exist_ok=True); chk('*','tên',NAME,30)
+os.makedirs(DIR,exist_ok=True); chk('*','tên',NAME,30)
 for k,(lang,ios,gp,sub,kw,short,promo,intro,secs,end) in L.items():
     chk(k,'phụ đề',sub,30); chk(k,'từ khoá',kw,100); chk(k,'mô tả ngắn',short,80); chk(k,'quảng bá',promo,170)
     d=intro+'\n\n'+'\n\n'.join(h+'\n'+'\n'.join('• '+x for x in b) for h,b in secs)+'\n\n'+end; chk(k,'mô tả',d,4000); assert len(secs)==3
     f=lambda t,s:f'## {t}\n\n```\n{s}\n```\n\n'
-    open(f'docs/store/{k}.md','w',encoding='utf-8',newline='\n').write(f'# {lang}\n\nApp Store: {ios}. Google Play: {gp}.\n\n'+f('Tên (cả hai store)',NAME)+f('Subtitle (App Store)',sub)+f('Keywords (App Store)',kw)+f('Promotional text (App Store)',promo)+f('Short description (Google Play)',short)+f('Description (App Store) và Full description (Google Play)',d)+f('Có gì mới, bản 1.1 (What\'s New và Release notes)',V11[k][3]))
+    open(f'{DIR}/{k}.md','w',encoding='utf-8',newline='\n').write(f'# {lang}\n\nApp Store: {ios}. Google Play: {gp}.\n\n'+f('Tên (cả hai store)',NAME)+f('Subtitle (App Store)',sub)+f('Keywords (App Store)',kw)+f('Promotional text (App Store)',promo)+f('Short description (Google Play)',short)+f('Description (App Store) và Full description (Google Play)',d)+f('Có gì mới, bản '+('kế tiếp' if NEXT else '1.1')+' (What\'s New và Release notes)',V11[k][3]))
 # Gói trên App Store: tên <=30, mô tả <=45. Tên gói và kĩ năng lấy đúng chữ trong game.
 ALL4={'en':'All 4 special skills with all their gear','vi':'Đủ 4 kĩ năng đặc biệt, kèm đủ đồ','es':'Los 4 poderes especiales con todo el equipo','pt':'Os 4 poderes especiais com equipamento','fr':'Les 4 pouvoirs spéciaux avec équipement','de':'Alle 4 Spezialfähigkeiten mit Ausrüstung','id':'4 jurus spesial beserta perlengkapannya','ja':'特別なスキル4種と必要な装備のセット','ko':'특별한 기술 4가지와 필요한 장비 모두'}
+if NEXT: ALL4={'en':'4 special skills and gear, no pop-up ads','vi':'4 kĩ năng, đủ đồ, hết quảng cáo tự hiện','es':'4 poderes con equipo, sin anuncios solos','pt':'4 poderes, equipamento, sem anúncios auto','fr':'4 pouvoirs, équipement, sans pubs auto','de':'4 Fähigkeiten, Ausrüstung, ohne Autowerbung','id':'4 jurus, perlengkapan, tanpa iklan otomatis','ja':'スキル4種と装備、自動広告なし','ko':'기술 4가지와 장비, 자동 광고 없음'}
+NONE={'en':'No pop-up ads. Reward videos stay optional','vi':'Hết quảng cáo tự hiện, video thưởng tuỳ bạn','es':'Sin anuncios solos; videos con premio, aparte','pt':'Sem anúncios automáticos; vídeos opcionais','fr':'Plus de pubs auto ; vidéos bonus au choix','de':'Keine Autowerbung, Bonusvideos freiwillig','id':'Tanpa iklan otomatis; video hadiah opsional','ja':'自動で出る広告なし。ごほうび動画は任意','ko':'자동 광고 없음, 보상 영상은 선택'}
 AND={'en':' and ','vi':' và ','es':' y ','pt':' e ','fr':' et ','de':' und ','id':' dan ','ja':'と','ko':', '}
 GEAR={'en':', gear included','vi':', kèm đủ đồ','es':', con equipo','pt':' + equipamento','fr':' + équipement','de':', mit Ausrüstung','id':', plus alat','ja':'(装備つき)','ko':', 장비 포함'}
 o='# Gói kĩ năng trên App Store\n\nLoại Non-Consumable. Dán tên vào Display Name (tối đa 30 ký tự), mô tả vào Description (tối đa 45). Chỉ bắt buộc English (U.S.), các tiếng khác thêm sau cũng được.\n'
-for i,n,a in (('pack.icefire','Ice and fire',('Ice shot','Dragon fire')),('pack.magic','Magic tricks',('Ghost ball','Copycat balls')),('pack.all','Complete set',None)):
+for i,n,a in (('pack.icefire','Ice and fire',('Ice shot','Dragon fire')),('pack.magic','Magic tricks',('Ghost ball','Copycat balls')),('pack.all','Complete set',None))+((('pack.noads','Remove ads',None),) if NEXT else ()):
     o+=f'\n## {i}\n\n| Ngôn ngữ | Display Name | Description |\n|---|---|---|\n'
     for k in L:
         W=dict(x.split('|',1) for x in open(f'Assets/Resources/Lang/{k}.txt',encoding='utf-8').read().splitlines() if '|' in x) if k!='en' else {}
-        w=lambda s:W.get(s,s); d=ALL4[k] if a is None else w(a[0])+AND[k]+(w(a[1]) if k in('en','de','ja','ko') else w(a[1])[0].lower()+w(a[1])[1:])+GEAR[k]
+        w=lambda s:W.get(s,s); d=(NONE if i=='pack.noads' else ALL4)[k] if a is None else w(a[0])+AND[k]+(w(a[1]) if k in('en','de','ja','ko') else w(a[1])[0].lower()+w(a[1])[1:])+GEAR[k]
         if k=='en' and a: d=a[0]+' and '+a[1]+', gear included'
         o+=f"| {L[k][0]} | {chk(k,'tên gói App Store',w(n),30)} | {chk(k,'mô tả gói App Store',d,45)} |\n"
-open('docs/store/app_store_packs.md','w',encoding='utf-8',newline='\n').write(o)
+open(DIR+'/app_store_packs.md','w',encoding='utf-8',newline='\n').write(o)
 print(len(L),'tiếng; quá dài:',bad)
 raise SystemExit(bool(bad))

@@ -22,7 +22,7 @@ namespace Pickle
             if (sp == Sp.Duo && a == "pick") a = duoTeam ? "duoteam" : "duovs"; else if (a == "pick") sp = Sp.None;
             if (a.StartsWith("crewpick:")) { if (prog.crew.Pick(int.Parse(a.Substring(9)))) Keep(); hud.ShowTeam(prog, guestFaces); return true; }
             if (a.StartsWith("crew:")) { if (prog.crew.Pay(int.Parse(a.Substring(5)), prog)) { sfx.Chime(); Keep(); } hud.ShowTeam(prog, guestFaces); return true; }
-            bool done = false; PackAct(a, ref done); if (done || ShowAct(a) || MeAct(a)) return true;
+            bool done = false; PackAct(a, ref done); if (!done) AdAct(a, ref done); if (done || ShowAct(a) || MeAct(a)) return true;
             switch (a)
             {
                 case "league": Leave(); teamFor = "cup"; if (prog.season.Sync(Season.Month(System.DateTime.Now))) Keep(); hud.ShowLeague(prog, youAre, mateOf, DaysLeft); Go("league"); return true;
@@ -105,11 +105,11 @@ namespace Pickle
         // ---------- Hết trận ----------
         void FinishMode(bool win)
         {
-            int a = sim.rules.score[0], b = sim.rules.score[1], pay, kmh = Mathf.RoundToInt(fastest * 3.6f); string coins = " " + Lang.T("coins"); Confetti.Burst(transform, 7); StartCoroutine(ResultSoon());
+            int a = sim.rules.score[0], b = sim.rules.score[1], pay, kmh = Mathf.RoundToInt(fastest * 3.6f); Confetti.Burst(transform, 7); StartCoroutine(ResultSoon());
             if (sp == Sp.Try) { hud.Result(win, a, b, 0, smashes, winners, fastest * 3.6f, sim.longestRally); hud.After(Lang.T("How was it?"), "Back to skills", "supers", "Try again", "supertry"); return; }
             if (sp == Sp.Duo)
             {
-                prog.coins += pay = 10; prog.Track(Task.Play, 1); Keep(); hud.Result(win, a, b, duoTeam ? 0 : 4, smashes, winners, fastest * 3.6f, sim.longestRally, Versus ? string.Format(Lang.T("Player {0} wins!"), win ? 1 : 2) : null); hud.After(null, "Play again", "play", "Change players", "pick"); hud.Prize("+" + pay + coins); return;
+                prog.coins += pay = 10; prog.Track(Task.Play, 1); Keep(); hud.Result(win, a, b, duoTeam ? 0 : 4, smashes, winners, fastest * 3.6f, sim.longestRally, Versus ? string.Format(Lang.T("Player {0} wins!"), win ? 1 : 2) : null); hud.After(null, "Play again", "play", "Change players", "pick"); Prize(pay); return;
             }
             if (!watch)
             {
@@ -130,7 +130,7 @@ namespace Pickle
                 prog.coins += pay = win ? 20 : 8; var s = prog.season; int bonus = prog.PlaySeason(win, a - b, out bool fresh); pay += bonus; hud.After(null, "League table", "league", s.Over ? null : "Next match", "leagueplay");
                 if (s.Over) { hud.After(string.Format(Lang.T("Season place: {0}"), s.rank), "League table", "league"); if (fresh) hud.Stat2(Lang.T("New outfit"), Lang.T(Progress.Prizes[s.Outfit].name)); }
             }
-            string more = sp == Sp.First || watch ? "" : MatchExp(win); Keep(); hud.Prize("+" + pay + coins + more);
+            string more = sp == Sp.First || watch ? "" : MatchExp(win); Keep(); Prize(pay, more);
         }
     }
 }

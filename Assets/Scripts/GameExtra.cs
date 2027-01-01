@@ -26,7 +26,7 @@ namespace Pickle
         bool Extra(string a)
         {
             if (a.StartsWith("medal:")) { if (prog.TakeMedal(int.Parse(a.Substring(6))) > 0) { sfx.Chime(); Keep(); hud.ShowMedals(prog); } return true; }
-            if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); world.Speak(Lang.code == "vi"); Records(); hud.RefreshOptions(); return true; }
+            if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); Push(); world.Speak(Lang.code == "vi"); Records(); hud.RefreshOptions(); return true; }
             if (CoachAct(a) || ProAct(a) || ClubAct(a)) return true;
             switch (a)
             {
@@ -56,7 +56,7 @@ namespace Pickle
         void FinishDrill()
         {
             int n = sim.drillScore, pay = Mathf.Min(40, n / 3); bool fresh = n > prog.best[drill]; if (fresh) { prog.best[drill] = n; Confetti.Burst(transform, 7); } prog.coins += pay; prog.Track(Task.Drill, n); Keep();
-            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.DrillResult(n, prog.best[drill], fresh); hud.Prize("+" + pay + " " + Lang.T("coins") + DrillExp(Mathf.Min(3, n / 30))); StartCoroutine(ResultSoon());
+            hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.DrillResult(n, prog.best[drill], fresh); Prize(pay, DrillExp(Mathf.Min(3, n / 30))); StartCoroutine(ResultSoon());
         }
 
         HumanRig fitRig; Camera fitCam; Wear fitKind; float fitT; const int FitLayer = 31;

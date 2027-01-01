@@ -581,7 +581,6 @@ Cancel|Huỷ
 OK|Đồng ý
 Reminders|Nhắc chơi
 Daily reminder?|Nhắc mỗi ngày?
-One message in the evening when a new challenge is ready. You can turn it off in Settings.|Một tin nhắc vào buổi tối khi có thử thách mới. Tắt được trong Cài đặt.
 Remind me|Nhắc tôi
 No thanks|Không cần
 Today's challenge is ready.|Thử thách hôm nay đã sẵn sàng.
@@ -895,3 +894,21 @@ Nothing to restore|Không có gì để khôi phục
 Purchases restored|Đã khôi phục giao dịch
 Payment is pending. The pack arrives when it clears.|Đang chờ thanh toán. Khi tiền về, gói sẽ được mở.
 The purchase did not go through. Please try again.|Giao dịch chưa thành công. Bạn thử lại nhé.
+more coins|xu nữa
+Double coins|Gấp đôi xu
+Double club coins!|Câu lạc bộ nhận gấp đôi xu!
+Use in next match|Dùng cho trận tới
+Borrowed for this match|Mượn cho trận này
+{0} is yours for the next match!|Trận tới bạn được dùng {0}!
+No video right now. Please try again later.|Chưa có video nào. Bạn thử lại sau nhé.
+Remove ads|Bỏ quảng cáo
+No more pop-up ads. Reward videos stay optional.|Không còn quảng cáo tự hiện. Video nhận thưởng vẫn tuỳ bạn chọn.
+All gear included, no pop-up ads|Kèm đủ đồ, không quảng cáo tự hiện
+Thank you! No more pop-up ads.|Cảm ơn bạn! Không còn quảng cáo tự hiện nữa.
+Privacy|Quyền riêng tư
+Change your ad choices or read the privacy policy.|Đổi lựa chọn về quảng cáo hoặc đọc chính sách quyền riêng tư.
+Ad choices|Chọn quảng cáo
+{0} starts today. Win a new outfit!|{0} bắt đầu hôm nay. Thắng để nhận bộ đồ mới!
+Last day of {0}. Collect your prizes!|Ngày cuối của {0}. Nhớ nhận quà nhé!
+A new league season starts today.|Mùa giải mới bắt đầu hôm nay.
+Evening messages about new challenges and events. You can turn them off in Settings.|Nhắn buổi tối khi có thử thách hoặc sự kiện mới. Bạn tắt được trong Cài đặt.

@@ -32,7 +32,7 @@ namespace Pickle
 
         public readonly Club club; public readonly List<Guest> guests = new List<Guest>(); public readonly Rally[] courts = new Rally[Club.MostCourts]; public readonly List<Coin> coins = new List<Coin>(); public readonly List<Happen> events = new List<Happen>();
         public float hour = 9; public Club.Event pending; public float cupLeft; readonly Party[] lines = new Party[3 + Club.Lots]; readonly System.Random rng; readonly Progress prog;
-        int ids; float clock, carry, rate, nextParty = 0.5f, nextPass = 1, nextEvent = 35, nextLesson = 2, nextVip = 25, boostT, boost = 1; bool mute, cupAsked;
+        int ids; float clock, carry, rate, nextParty = 0.5f, nextPass = 1, nextEvent = 35, nextLesson = 2, nextVip = 25, boostT, boost = 1; bool mute, cupAsked; public float bonus = 1;   // bonus: nhân đôi tiền khi vừa xem video
         float R(float a, float b) => a + (b - a) * (float)rng.NextDouble();
 
         public ClubLife(Club c, Progress p, int seed, bool warm = true)
@@ -46,7 +46,7 @@ namespace Pickle
         void Say(Ev k, Vector2 at, int n = 0) { if (!mute) events.Add(new Happen { kind = k, pos = at, n = n }); }
         void Pay(float amount, Vector2 at)
         {
-            if (mute) return; carry += amount * (fun >= 0 ? Club.Funs[fun].spend : 1); int n = (int)carry; if (n <= 0) return; carry -= n; prog.coins += n; club.earned += n; Say(Ev.Pay, at, n);
+            if (mute) return; carry += bonus * amount * (fun >= 0 ? Club.Funs[fun].spend : 1); int n = (int)carry; if (n <= 0) return; carry -= n; prog.coins += n; club.earned += n; Say(Ev.Pay, at, n);
         }
         /// Người nhặt bóng: tự chạy tới đồng xu nằm lâu nhất rồi nhặt.
         public Vector2 kid = new Vector2(-4, -8.6f); public bool kidRuns; public float kidYaw = 180;

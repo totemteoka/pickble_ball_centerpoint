@@ -11,13 +11,15 @@ namespace Pickle
         {
             ("pack.icefire", "Ice and fire", new[] { Super.Ice, Super.Fire }), ("pack.magic", "Magic tricks", new[] { Super.Ghost, Super.Copy }), ("pack.all", "Complete set", new[] { Super.Ice, Super.Fire, Super.Ghost, Super.Copy }),
         };
+        /// Gói bỏ quảng cáo tự hiện, không kèm kỹ năng; gói trọn bộ cũng bỏ luôn.
+        public const string NoAds = "pack.noads";
         /// Gói lẻ có kỹ năng này, -1 là không gói nào.
         public static int Of(int skill) => Array.FindIndex(All, p => p.skills.Contains((Super)skill));
     }
 
     public partial class Progress
     {
-        bool HasPart(int skill) => this.skill[skill] > 0 && Supers.GearFor(skill).All(i => owned.Contains(i.Key));
+        public bool HasPart(int skill) => this.skill[skill] > 0 && Supers.GearFor(skill).All(i => owned.Contains(i.Key));
         /// Đã có trọn những thứ trong gói, dù mua gói hay tự chơi mà có: không bán lại nữa.
         public bool HasPack(int k) => Packs.All[k].skills.All(s => HasPart((int)s));
         public bool PartOfPack(int k) => !HasPack(k) && Packs.All[k].skills.Any(s => HasPart((int)s));

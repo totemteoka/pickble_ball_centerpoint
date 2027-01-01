@@ -581,7 +581,6 @@ Cancel|Cancelar
 OK|Certo
 Reminders|Lembretes
 Daily reminder?|Lembrete diário?
-One message in the evening when a new challenge is ready. You can turn it off in Settings.|Uma mensagem à noite quando houver um novo desafio. Você pode desativar nas Configurações.
 Remind me|Quero lembrete
 No thanks|Não, obrigado
 Today's challenge is ready.|O desafio de hoje está pronto.
@@ -895,3 +894,21 @@ Nothing to restore|Nada para restaurar
 Purchases restored|Compras restauradas
 Payment is pending. The pack arrives when it clears.|Pagamento pendente. O pacote chega quando for confirmado.
 The purchase did not go through. Please try again.|A compra não foi concluída. Tente de novo.
+more coins|moedas a mais
+Double coins|Moedas em dobro
+Double club coins!|Moedas em dobro no clube!
+Use in next match|Usar na próxima partida
+Borrowed for this match|Emprestado para esta partida
+{0} is yours for the next match!|{0} é seu na próxima partida!
+No video right now. Please try again later.|Nenhum vídeo agora. Tente mais tarde.
+Remove ads|Remover anúncios
+No more pop-up ads. Reward videos stay optional.|Sem anúncios automáticos. Vídeos com prêmio continuam opcionais.
+All gear included, no pop-up ads|Equipamento incluído, sem anúncios automáticos
+Thank you! No more pop-up ads.|Obrigado! Chega de anúncios automáticos.
+Privacy|Privacidade
+Change your ad choices or read the privacy policy.|Mude suas opções de anúncios ou leia a política de privacidade.
+Ad choices|Opções de anúncios
+{0} starts today. Win a new outfit!|{0} começa hoje. Ganhe um traje novo!
+Last day of {0}. Collect your prizes!|Último dia de {0}. Pegue seus prêmios!
+A new league season starts today.|Uma nova temporada da liga começa hoje.
+Evening messages about new challenges and events. You can turn them off in Settings.|Mensagens à noite sobre novos desafios e eventos. Você pode desativar nas Configurações.

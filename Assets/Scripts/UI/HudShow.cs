@@ -16,10 +16,10 @@ namespace Pickle.UI
             Tall(box, 0, -318, 1, 460, 118); Tall(shIcon, -190, 20, 1.1f); Tall(shName, 30, 38); Tall(shWhat, 30, 4, 1, 370, 40); Tall(shNeed, 30, -36, 1, 370, 26);
             var y = Icon(b, "Buy", new Vector2(362, 80), new Vector2(208, 58), null, Gold, () => Do("showbuy"), 22); shBuy = y.GetComponent<Image>(); shBuyT = y.GetComponentInChildren<Text>(); Tall(y, 116, -412, 1, 226, 58); Tall(Icon(b, "Try it", new Vector2(362, 14), new Vector2(208, 58), null, Teal, () => Do("supertry"), 24), -116, -412, 1, 226, 58);
         }
-        partial void BuildPacks(); partial void PackHint(int skill);
+        partial void BuildAds(); partial void BuildPacks(); partial void PackHint(int skill);
         public void ShowPreview(Progress p, int k)
         {
-            PackHint(k);             ShowSupers(p, at: k); var g = Supers.GearFor(k); shIcon.sprite = Sp(Supers.Info[k].icon); shName.text = Lang.T(Supers.Info[k].name); shWhat.text = Lang.T(Supers.Info[k].what);
+            PackHint(k); ShowSupers(p, at: k); var g = Supers.GearFor(k); shIcon.sprite = Sp(Supers.Info[k].icon); shName.text = Lang.T(Supers.Info[k].name); shWhat.text = Lang.T(Supers.Info[k].what);
             shNeed.text = string.Format(Lang.T("Level {0}"), Supers.LevelFor(k)) + (g.Length == 0 ? "" : " · " + Lang.T(g[0].name) + " + " + Lang.T(g[1].name)); shBuyT.text = skBuyT.text; shBuyT.color = skBuyT.color; shBuy.color = skBuy.color.a < 0.5f ? new Color(0.02f, 0.08f, 0.14f, 0.85f) : skBuy.color;
         }
 

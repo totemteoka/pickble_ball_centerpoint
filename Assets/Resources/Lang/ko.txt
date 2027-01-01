@@ -581,7 +581,6 @@ Cancel|취소
 OK|확인
 Reminders|알림
 Daily reminder?|매일 알려 드릴까요?
-One message in the evening when a new challenge is ready. You can turn it off in Settings.|새 도전이 준비되면 저녁에 한 번만 알려 드려요. 설정에서 끌 수 있어요.
 Remind me|알려 주세요
 No thanks|괜찮아요
 Today's challenge is ready.|오늘의 도전이 준비됐어요.
@@ -895,3 +894,21 @@ Nothing to restore|복원할 구매가 없습니다
 Purchases restored|구매를 복원했습니다
 Payment is pending. The pack arrives when it clears.|결제 대기 중입니다. 확인되면 팩이 지급됩니다.
 The purchase did not go through. Please try again.|구매가 완료되지 않았습니다. 다시 시도해 주세요.
+more coins|코인 추가
+Double coins|코인 두 배
+Double club coins!|클럽 코인이 두 배!
+Use in next match|다음 경기에서 쓰기
+Borrowed for this match|이번 경기에만 사용
+{0} is yours for the next match!|다음 경기에서 {0} 사용 가능!
+No video right now. Please try again later.|지금은 영상이 없어요. 나중에 다시 해 보세요.
+Remove ads|광고 제거
+No more pop-up ads. Reward videos stay optional.|자동 광고가 사라져요. 보상 영상은 원할 때만 봐요.
+All gear included, no pop-up ads|장비 포함, 자동 광고 없음
+Thank you! No more pop-up ads.|고마워요! 이제 자동 광고가 없어요.
+Privacy|개인정보
+Change your ad choices or read the privacy policy.|광고 설정을 바꾸거나 개인정보 처리방침을 읽어 보세요.
+Ad choices|광고 설정
+{0} starts today. Win a new outfit!|오늘 {0} 시작! 새 옷을 받아 보세요!
+Last day of {0}. Collect your prizes!|{0} 마지막 날이에요. 상품을 받으세요!
+A new league season starts today.|오늘 새 리그 시즌이 시작돼요.
+Evening messages about new challenges and events. You can turn them off in Settings.|새 도전과 이벤트를 저녁에 알려 드려요. 설정에서 끌 수 있어요.

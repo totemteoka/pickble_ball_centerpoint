@@ -581,7 +581,6 @@ Cancel|キャンセル
 OK|わかりました
 Reminders|お知らせ
 Daily reminder?|毎日お知らせしますか？
-One message in the evening when a new challenge is ready. You can turn it off in Settings.|新しいチャレンジがある日の夜に1通だけ届きます。 設定でいつでもオフにできます。
 Remind me|知らせて
 No thanks|いいえ
 Today's challenge is ready.|今日のチャレンジの準備ができました。
@@ -895,3 +894,21 @@ Nothing to restore|復元できる購入はありません
 Purchases restored|購入を復元しました
 Payment is pending. The pack arrives when it clears.|支払い待ちです。 確認後にパックが届きます。
 The purchase did not go through. Please try again.|購入できませんでした。 もう一度お試しください。
+more coins|コイン追加
+Double coins|コイン2倍
+Double club coins!|クラブのコインが2倍!
+Use in next match|次の試合で使う
+Borrowed for this match|この試合だけ使える
+{0} is yours for the next match!|次の試合で{0}が使えます!
+No video right now. Please try again later.|今は動画がありません。あとでもう一度お試しください。
+Remove ads|広告を消す
+No more pop-up ads. Reward videos stay optional.|自動で出る広告がなくなります。ごほうび動画は見るかどうか選べます。
+All gear included, no pop-up ads|装備つき、自動広告なし
+Thank you! No more pop-up ads.|ありがとう!自動で出る広告はもうありません。
+Privacy|プライバシー
+Change your ad choices or read the privacy policy.|広告の設定を変えるか、プライバシーポリシーを読めます。
+Ad choices|広告の設定
+{0} starts today. Win a new outfit!|今日から{0}。新しい衣装を手に入れよう!
+Last day of {0}. Collect your prizes!|{0}は今日が最終日。賞品を受け取ろう!
+A new league season starts today.|今日から新しいリーグシーズンです。
+Evening messages about new challenges and events. You can turn them off in Settings.|新しいチャレンジやイベントを夜にお知らせします。設定でオフにできます。

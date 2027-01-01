@@ -8,6 +8,11 @@ namespace Pickle.UI
     public partial class Hud
     {
         readonly Text[] pkBuyT = new Text[3], pkNote = new Text[3]; readonly Image[] pkBuy = new Image[3]; RectTransform shPack, suPack; bool packsOn;
+#if PICKLE_ADS
+        const bool Calm = true;
+#else
+        const bool Calm = false;
+#endif
         partial void BuildPacks()
         {
             var su = pages["supers"].GetComponentInChildren<BoxFit>(true).transform; Tall(suPack = Icon(su, "Skill packs", new Vector2(-222, 190), new Vector2(136, 40), null, Coral, () => Do("packs"), 19), 0, 284, 1, 145, 44); Tall(su.Find("page"), 151, 284, 1, 145, 44); Tall(su.Find("How it works"), -151, 284, 1, 145, 44);
@@ -27,13 +32,15 @@ namespace Pickle.UI
                 pkNote[i] = Tx(c, "", 15, Pale, Mid, new Vector2(0, -82), new Vector2(276, 20), shadow: false); pkNote[i].gameObject.SetActive(all); Tall(pkNote[i], 0, -26, 1, 440, 20);
                 var y = Icon(c, "Buy", new Vector2(0, -115), new Vector2(280, 44), null, Gold, () => Do("packbuy:" + k), 23); pkBuy[i] = y.GetComponent<Image>(); pkBuyT[i] = y.GetComponentInChildren<Text>(); Tall(y, 0, -66, 1, 444, 48);
             }
-            var note = Tx(b, "Buy once and keep it forever. You can also unlock these skills for free as you level up.", 18, Color.white, Mid, new Vector2(-110, -176), new Vector2(690, 44), shadow: false); Wrap(note, 18); Tall(note, 0, -312, 1, 450, 48); Tall(Icon(b, "Restore purchases", new Vector2(356, -176), new Vector2(212, 44), null, new Color(1, 1, 1, 0.18f), () => Do("packback"), 20), 0, -370, 1, 300, 48);
+            var note = Tx(b, "Buy once and keep it forever. You can also unlock these skills for free as you level up.", 18, Color.white, Mid, new Vector2(-110, -176), new Vector2(690, 44), shadow: false); Wrap(note, 18); Tall(note, 0, -312, 1, 450, 48); Tall(Icon(b, "Restore purchases", new Vector2(356, -176), new Vector2(212, 44), null, new Color(1, 1, 1, 0.18f), () => Do("packback"), 20), 0, -370, 1, 300, 48); BuildNoAds(b, note.rectTransform, (RectTransform)b.Find("Restore purchases"));
         }
+        partial void BuildNoAds(RectTransform b, RectTransform note, RectTransform back); partial void NoAds(bool own, string price);
+        public void ShowNoAds(bool own, string price) => NoAds(own, price);
         public void PacksOpen(bool on) { packsOn = on; suPack.gameObject.SetActive(on); if (!on) shPack.gameObject.SetActive(false); }
         /// Gói chưa có giá thật thì nút ghi "Sắp có"; đã có đủ đồ trong gói thì ghi "Đã có".
         public void ShowPacks(Progress p, string[] price)
         {
-            for (int i = 0; i < 3; i++) { bool own = p.HasPack(i); bool sell = !own && price[i] != null; pkBuy[i].color = own ? Teal : sell ? Gold : new Color(1, 1, 1, 0.25f); pkBuyT[i].color = sell ? Ink : Color.white; pkBuyT[i].text = sell ? price[i] : Lang.T(own ? "Owned" : "Coming soon"); pkNote[i].text = Lang.T(p.PartOfPack(i) ? "You already have part of this" : "All gear included"); }
+            for (int i = 0; i < 3; i++) { bool own = p.HasPack(i); bool sell = !own && price[i] != null; pkBuy[i].color = own ? Teal : sell ? Gold : new Color(1, 1, 1, 0.25f); pkBuyT[i].color = sell ? Ink : Color.white; pkBuyT[i].text = sell ? price[i] : Lang.T(own ? "Owned" : "Coming soon"); pkNote[i].text = Lang.T(p.PartOfPack(i) ? "You already have part of this" : i == 2 && Calm ? "All gear included, no pop-up ads" : "All gear included"); }
         }
         partial void PackHint(int skill) => shPack.gameObject.SetActive(packsOn && Packs.Of(skill) >= 0);
     }

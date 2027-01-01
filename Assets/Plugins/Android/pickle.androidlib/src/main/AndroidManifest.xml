@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application>
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1336792636417695~5585540458" />
+        <!-- thông báo đẩy: chỉ bật khi người chơi bật Lời nhắc -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/pickle_bell" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/pickle_gold" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="remind" />
         <provider android:name="pickle.phone.Picture" android:authorities="${applicationId}.pickle" android:exported="false" android:grantUriPermissions="true" />
         <receiver android:name="pickle.phone.Bell" android:exported="false" />
     </application>

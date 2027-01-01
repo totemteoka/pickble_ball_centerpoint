@@ -11,6 +11,10 @@ namespace Pickle
 
         /// Trang gói kỹ năng, chỉ có khi dựng với PACKS=1 (GamePacks.cs).
         partial void PackAct(string a, ref bool done); partial void PackTick(); partial void PackBack();
+        /// Quảng cáo, chỉ có khi dựng với ADS=1 (GameAds.cs). lend: kỹ năng mượn cho trận tới, lentOn: trận này đang dùng.
+        partial void AdLoad(); partial void AdAct(string a, ref bool done); partial void AdTick(); partial void AdBreak(bool real); partial void AdPay(int pay); bool adOn, noAds, lentOn; int lend = -1;
+        /// Dòng tiền thưởng trên bảng kết quả.
+        void Prize(int pay, string more = "") { hud.Prize("+" + pay + " " + UI.Lang.T("coins") + more); AdPay(pay); }
         bool ShowAct(string a)
         {
             switch (a)

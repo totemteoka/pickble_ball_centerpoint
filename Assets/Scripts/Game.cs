@@ -20,7 +20,7 @@ namespace Pickle
             Mats.Clear(); Application.targetFrameRate = Application.platform == RuntimePlatform.WebGLPlayer ? -1 : 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; Input.multiTouchEnabled = true;
             Lang.Load(); level = (Level)PlayerPrefs.GetInt("level", 0); points = PlayerPrefs.GetInt("points", 11); autoRun = PlayerPrefs.GetInt("auto", 1) == 1; sound = PlayerPrefs.GetInt("sound", 1) == 1; tod = PlayerPrefs.GetInt("time", 0); court = PlayerPrefs.GetInt("venue", PlayerPrefs.GetInt("court", 0) is int old && old > 0 ? old : GameConfig.DefaultCourt); cup = Cup.Unpack(PlayerPrefs.GetString("cup", "")); AudioListener.volume = sound ? 1 : 0;
             world = BeachWorld.Create(); world.Speak(Lang.code == "vi"); MakeCamera(); MakeBall(); sfx = Sfx.Create();
-            prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); GameConfig.Mine = prog.me; prog.Today(Today); tips = PlayerPrefs.GetInt("tips", 0); if (prog.total[0] == 0 && PlayerPrefs.GetInt("games", 0) > 0) { prog.total[0] = PlayerPrefs.GetInt("games", 0); prog.total[1] = PlayerPrefs.GetInt("wins", 0); prog.total[6] = PlayerPrefs.GetInt("cups", 0); } mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, prog.me.made ? Persona.Id : 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
+            prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); GameConfig.Mine = prog.me; AdLoad(); prog.Today(Today); tips = PlayerPrefs.GetInt("tips", 0); if (prog.total[0] == 0 && PlayerPrefs.GetInt("games", 0) > 0) { prog.total[0] = PlayerPrefs.GetInt("games", 0); prog.total[1] = PlayerPrefs.GetInt("wins", 0); prog.total[6] = PlayerPrefs.GetInt("cups", 0); } mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, prog.me.made ? Persona.Id : 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
             hud = Hud.Create(); hud.itemColors = Wardrobe.Colors; hud.tryOn = TryOn; hud.optionValue = Opt; hud.levelOf = () => (int)level; hud.onAction = Act; hud.needFaces = Faces; MakeFaces();
             var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
             MoreStart(); GfxStart(); NewMatch(true); Go(si < 0 && Newcomer ? "welcome" : "menu");
@@ -79,10 +79,10 @@ namespace Pickle
             var st = stage >= 0 ? Career.Get(stage, youAre, mateOf) : null; int mask = st?.Judge(win, a, b, smashes, winners, sim.longestRally) ?? 0, pay = (win ? 20 : 8) + (mode == 3 ? 100 : 0); prog.coins += pay; if (st != null) pay += prog.Finish(stage, mask);
             prog.Count(win, smashes, winners, sim.longestRally, Mathf.RoundToInt(fastest * 3.6f), mode == 3); prog.Track(Task.Play, 1); if (win) prog.Track(Task.Win, 1); prog.Track(Task.Smash, smashes); prog.Track(Task.Winner, winners); prog.Track(Task.Rally, sim.longestRally); Keep();
             PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
-            hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); hud.Prize("+" + pay + " " + Lang.T("coins") + MatchExp(win)); StartCoroutine(ResultSoon());
+            hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); Prize(pay, MatchExp(win)); StartCoroutine(ResultSoon());
         }
         void Go(string s) { if (s == "menu") HeroOn(); else HeroOff(); if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { SyncFest(); hud.FestButton(fest, prog.FestReady(0) || prog.FestReady(1) || prog.FestReady(2)); Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; if (s == "result") { Tempt(); StartCoroutine(LevelSoon()); } else if (s != "play" && s != "pause") LevelNews(); }
-        void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (!p) PackBack(); if (p && screen == "play" && !shooting) Go("pause"); }
+        void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (!p) PackBack(); if (p && screen == "play" && !shooting && !adOn) Go("pause"); }
 
         void NewMatch(bool isDemo, int seed = 0)
         {
@@ -199,7 +199,7 @@ namespace Pickle
         string lastFault = "";
         void NewMatchSoon() => StartCoroutine(Later());
         IEnumerator Later() { yield return new WaitForSeconds(3); if (demo) NewMatch(true); }
-        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(3.6f); if (sim == s && !demo)  Go("result"); StartCoroutine(Perk()); }
+        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(3.6f); if (sim == s && !demo) { AdBreak(!watch && drill < 0 && sp != Sp.Try && sp != Sp.First); while (adOn) yield return null; } if (sim == s && !demo) Go("result"); StartCoroutine(Perk()); }
         static void Haptic()
         {
 #if UNITY_IOS || UNITY_ANDROID
@@ -230,7 +230,7 @@ namespace Pickle
         {
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
-            FitTick(); GfxTick(); PackTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
+            FitTick(); GfxTick(); PackTick(); AdTick(); if (paused || adOn) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
             if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; FilmPads(ref inp, ref inp2); sim.autoRun = autoRun || two || Showing; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp, inp2); if (s != sim) break; Record(); inp.released = inp2.released = -1; }
             Present(); ShowWind(); Tips(inp);

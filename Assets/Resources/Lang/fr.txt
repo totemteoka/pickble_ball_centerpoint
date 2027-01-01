@@ -581,7 +581,6 @@ Cancel|Annuler
 OK|D'accord
 Reminders|Rappels
 Daily reminder?|Rappel quotidien ?
-One message in the evening when a new challenge is ready. You can turn it off in Settings.|Un message le soir quand un nouveau défi est prêt. Désactivable dans les Réglages.
 Remind me|Me le rappeler
 No thanks|Non merci
 Today's challenge is ready.|Le défi du jour est prêt.
@@ -895,3 +894,21 @@ Nothing to restore|Rien à restaurer
 Purchases restored|Achats restaurés
 Payment is pending. The pack arrives when it clears.|Paiement en attente. Le pack arrivera une fois confirmé.
 The purchase did not go through. Please try again.|L'achat n'a pas abouti. Veuillez réessayer.
+more coins|pièces en plus
+Double coins|Pièces doublées
+Double club coins!|Pièces doublées au club !
+Use in next match|Utiliser au prochain match
+Borrowed for this match|Prêté pour ce match
+{0} is yours for the next match!|{0} est à vous pour le prochain match !
+No video right now. Please try again later.|Pas de vidéo pour le moment. Réessayez plus tard.
+Remove ads|Supprimer les pubs
+No more pop-up ads. Reward videos stay optional.|Plus de pubs automatiques. Les vidéos à récompense restent au choix.
+All gear included, no pop-up ads|Équipement inclus, sans pubs automatiques
+Thank you! No more pop-up ads.|Merci ! Plus de pubs automatiques.
+Privacy|Confidentialité
+Change your ad choices or read the privacy policy.|Modifiez vos choix de publicité ou lisez la politique de confidentialité.
+Ad choices|Choix publicitaires
+{0} starts today. Win a new outfit!|{0} commence aujourd'hui. Gagnez une nouvelle tenue !
+Last day of {0}. Collect your prizes!|Dernier jour : {0}. Récupérez vos prix !
+A new league season starts today.|Une nouvelle saison de ligue commence aujourd'hui.
+Evening messages about new challenges and events. You can turn them off in Settings.|Des messages le soir pour les nouveaux défis et événements. Désactivables dans les Réglages.

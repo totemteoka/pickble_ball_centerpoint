@@ -36,13 +36,13 @@ namespace Pickle
         }
 
         // ---------- Kỹ năng ----------
-        void ArmSuper(bool isDemo) { trick = told = false; fx = -1; bool on = !isDemo && !watch && drill < 0 && sp != Sp.Duo && sp != Sp.First; if (on && (sp == Sp.Try || sp == Sp.Show) && tryAt >= 0) { off = false; sim.GiveSuper(tryAt, Mathf.Max(1, prog.skill[tryAt])); sim.FastCharge(); return; } off = on && prog.Off(prog.using_); sim.GiveSuper(on && !off ? prog.using_ : -1, prog.skill[prog.using_], new Kit(prog.wear)); }
+        void ArmSuper(bool isDemo) { trick = told = false; fx = -1; bool on = !isDemo && !watch && drill < 0 && sp != Sp.Duo && sp != Sp.First; if (on && (sp == Sp.Try || sp == Sp.Show) && tryAt >= 0) { off = false; sim.GiveSuper(tryAt, Mathf.Max(1, prog.skill[tryAt])); sim.FastCharge(); return; } lentOn = on && lend >= 0; if (lentOn) { off = false; sim.GiveSuper(lend, 1, new Kit(prog.wear)); hud.Toast(Lang.T("Borrowed for this match") + ": " + Lang.T(Supers.Info[lend].name), 3.5f); return; } off = on && prog.Off(prog.using_); sim.GiveSuper(on && !off ? prog.using_ : -1, prog.skill[prog.using_], new Kit(prog.wear)); }
         static string GearNames(int k) { var g = Supers.GearFor(k); return Lang.T(g[0].name) + " + " + Lang.T(g[1].name); }
         static readonly string[] Starts = { "start", "cupplay", "careerplay", "leagueplay", "dailyplay", "festplay" };
         /// Kỹ năng đang chọn thiếu đồ thì nhắc trước khi vào trận: mặc vào, ra cửa hàng hoặc cứ đánh.
         bool Warn(string a)
         {
-            int k = prog.using_; bool play = a == "play" && screen != "menu", go = play || System.Array.IndexOf(Starts, a) >= 0; if (!go || playAsIs || shooting || watch || sp == Sp.Duo || sp == Sp.First || sp == Sp.Try || !prog.Off(k)) return false;
+            int k = prog.using_; bool play = a == "play" && screen != "menu", go = play || System.Array.IndexOf(Starts, a) >= 0; if (!go || playAsIs || lend >= 0 || shooting || watch || sp == Sp.Duo || sp == Sp.First || sp == Sp.Try || !prog.Off(k)) return false;
             if (a == "start" && (hud.picks.Count < hud.need || hud.need == 2 && !one)) return false; var g = Supers.GearFor(k); bool own = prog.owned.Contains(g[0].Key) && prog.owned.Contains(g[1].Key);
             hud.Ask(Lang.T(Supers.Info[k].name) + ": " + Lang.T("off"), string.Format(Lang.T("Wear {0} to use this skill."), GearNames(k)), own ? "Wear them and play" : "See skills", "Play without it", () => { if (own) { foreach (var i in g) if (!prog.Wearing(i)) prog.Use(i); Keep(); Act(a); } else Act("supers"); }, () => { playAsIs = true; Act(a); }); return true;
         }

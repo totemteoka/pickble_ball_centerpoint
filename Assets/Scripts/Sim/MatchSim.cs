@@ -753,7 +753,7 @@ namespace Pickle
             else
             {
                 var d = a.home - a.pos;
-                float walk = phase == Phase.ServePrep ? 3.4f : phase == Phase.Rally ? (a.id == responder ? top : top * 0.8f) : disputing ? 3.6f : 0f;
+                float walk = phase == Phase.ServePrep ? 3.4f : phase == Phase.Rally ? (a.id == responder ? top : top * Mathf.Lerp(0.8f, 1, Mathf.InverseLerp(0.8f, 2f, d.magnitude))) : disputing ? 3.6f : 0f;
                 bool chase = phase == Phase.Rally && a.id == responder; float gap = d.magnitude;
                 a.settling = gap > (a.settling ? 0.07f : 0.30f);   // lệch chút ít thì đứng yên, đã đi thì đi hẳn tới nơi
                 want = Yield(a, chase ? Vector2.ClampMagnitude(d * 5f, walk) : a.settling ? Vector2.ClampMagnitude(d * 3.4f, walk) : Vector2.zero);
@@ -765,7 +765,7 @@ namespace Pickle
                 float far = gap.magnitude - 0.68f;
                 want = far > 0 ? gap.normalized * Mathf.Min(top, far / Mathf.Max(0.05f, a.contactIn)) : want * 0.35f;
             }
-            if (a.recover > 0.15f) want *= 0.45f;
+            if (a.recover > (Mathf.Abs(a.pos.y) > 5.6f ? 0.24f : 0.15f)) want *= 0.45f;   // vừa đánh ở cuối sân: lấy lại thăng bằng rồi chạy về ngay
             if (a.volley && a.swinging && Assisted(a) && Court.InKitchen(a.pos)) want.y = Court.SideSign(a.team) * top;   // lùi hẳn ra rồi mới vô-lê
             if (Assisted(a) && (a.volley && a.swinging || a.momentum > 0))
             {   // vô-lê gần vạch bếp: hãm dần trước vạch chứ không khựng lại

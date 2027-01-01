@@ -36,6 +36,21 @@ namespace Pickle
             var l = new List<string>(); if (p.club.kid != null) l.Add("Your student is waiting for a lesson."); if (p.club.seen > 0) l.Add("Your club has money waiting for you."); if (p.dailyDay == today && p.dailyRun > 1) l.Insert(0, "Keep your challenge streak going!");
             if (p.Next != null) l.Add("Your next step is waiting, with a prize."); if (p.season.round > 0 && !p.season.Over) l.Add("Your league team needs you."); l.Add("Today's challenge is ready."); l.Add("Your partner is waiting on the court."); l.Add("Fancy a quick match?"); return l.Take(Days.Length).ToArray();
         }
+
+        public const int Most = 7; const int Ahead = 45;   // đặt hẹn cho 45 ngày tới, nhiều nhất bảy lời nhắc
+        /// Lịch nhắc sau khi rời game: lời nhắc thường và ngày có sự kiện. Mỗi ngày một lời, sự kiện thay lời nhắc thường. what là tên sự kiện, rỗng nếu không có.
+        public static List<(int day, string say, string what)> Plan(Progress p, int today, DateTime now)
+        {
+            var say = Say(p, today); var d = new SortedDictionary<int, (string, string)>(); for (int i = 0; i < Days.Length; i++) d[Days[i]] = (say[i], "");
+            for (int i = 1; i <= Ahead && d.Count < Most; i++)
+            {
+                var t = now.Date.AddDays(i); Festival f = Festival.At(t), was = Festival.At(t.AddDays(-1)), next = Festival.At(t.AddDays(1));
+                if (f.kind != Fest.None && f.id != was.id) d[i] = ("{0} starts today. Win a new outfit!", Festival.Names[(int)f.kind]);
+                else if (f.kind != Fest.None && f.id != next.id && p.festId == f.id && p.festPts > 0 && p.festGot != 7) d[i] = ("Last day of {0}. Collect your prizes!", Festival.Names[(int)f.kind]);
+                else if (t.Day == 1) d[i] = ("A new league season starts today.", "");
+            }
+            return d.Select(x => (x.Key, x.Value.Item1, x.Value.Item2)).ToList();
+        }
     }
 
     /// Theo dõi độ mượt lúc đang đánh và hạ dần độ nặng của hình khi máy không theo kịp.

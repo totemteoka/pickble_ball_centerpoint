@@ -61,7 +61,7 @@ namespace Pickle
             clubOn = on; foreach (var r in rigs) if (r) r.gameObject.SetActive(!on); if (!on) { life?.EndFun(); sfx.Festive(-1); prog.club.seen = Minute; Keep(); life = null; if (clubV) clubV.gameObject.SetActive(false); world.Restore(court, tod); return; }
             int gift = prog.club.Away(Minute, prog); Keep(); if (!clubV) clubV = ClubView.Create(); clubV.gameObject.SetActive(true); clubV.bang = sfx.Boom; clubV.Paint(prog.decor); hud.ShowDecor(prog, false); hud.ShowBrand(prog.club, false); clubV.Show(prog.club, false, prog.club.Annex(prog)); hud.clubTab = 0; life = new ClubLife(prog.club, prog, System.Environment.TickCount); clubPan = clubSlide = Vector2.zero; clubGo = 0; clubKeep = 0; hud.ClubShut(); hud.ShowClub(prog); if (gift > 0) hud.ClubBox("While you were away", gift);
         }
-        void ClubPause(bool pause) { if (!clubOn || prog == null) return; if (pause) { life?.EndFun(); prog.club.seen = Minute; Keep(); } else { int g = prog.club.Away(Minute, prog); if (g > 0) { hud.ShowClub(prog); hud.ClubBox("While you were away", g); } } }
+        void ClubPause(bool pause) { if (adOn || !clubOn || prog == null) return; if (pause) { life?.EndFun(); prog.club.seen = Minute; Keep(); } else { int g = prog.club.Away(Minute, prog); if (g > 0) { hud.ShowClub(prog); hud.ClubBox("While you were away", g); } } }
 
         void ClubPresent(float dt)
         {

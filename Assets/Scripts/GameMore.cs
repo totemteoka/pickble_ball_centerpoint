@@ -13,7 +13,7 @@ namespace Pickle
         int skyOpt; Weather air; Festival fest; bool happy; static readonly string[] SkyNames = { "Auto", "Clear sky", "Wind", "Rain", "Snow" };
         void MoreStart()
         {
-            skyOpt = Mathf.Clamp(PlayerPrefs.GetInt("weather", 0), 0, 4); SyncFest(); if (Phone.CanRemind) Phone.Quiet();
+            skyOpt = Mathf.Clamp(PlayerPrefs.GetInt("weather", 0), 0, 4); SyncFest(); if (Phone.CanRemind) Phone.Quiet(); Push();
         }
         System.DateTime? when; void SyncFest() { fest = Festival.At(when ?? System.DateTime.Now); prog?.Join(fest); world.Festive(fest.kind); }
 
@@ -76,12 +76,18 @@ namespace Pickle
         }
 
         // ---------- Lời nhắc ----------
-        void SetRemind(bool on) { PlayerPrefs.SetInt("remind", on ? 1 : 0); PlayerPrefs.Save(); if (on) Phone.AskRemind(); else Phone.Quiet(); }
-        /// Rời game thì hẹn nhắc lúc 19 giờ các ngày 1, 3, 7 sau đó; quay lại là huỷ hết nên không bao giờ quá một lần một ngày.
+        void SetRemind(bool on) { PlayerPrefs.SetInt("remind", on ? 1 : 0); PlayerPrefs.Save(); if (on) Phone.AskRemind(); else Phone.Quiet(); Push(); }
+        /// Lời nhắc bật thì nhận cả thông báo đẩy, theo ngôn ngữ đang chọn; chưa từng bật thì không đụng tới Firebase.
+        void Push()
+        {
+            bool on = PlayerPrefs.GetInt("remind", 0) == 1; string old = PlayerPrefs.GetString("pushLang", ""); if (!Phone.CanRemind || !on && old == "") return;
+            Phone.Push(on, Lang.code, old); PlayerPrefs.SetString("pushLang", on ? Lang.code : ""); PlayerPrefs.Save();
+        }
+        /// Rời game thì hẹn nhắc lúc 19 giờ các ngày 1, 3, 7 sau đó và ngày có sự kiện (Nudge.Plan); quay lại là huỷ hết nên không bao giờ quá một lần một ngày.
         void Bells(bool leaving)
         {
-            if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; int[] days = Nudge.Days; var say = Nudge.Say(prog, Today); var now = System.DateTime.Now;
-            for (int i = 0; i < Phone.Bells; i++) Phone.Remind(i, (int)(now.Date.AddDays(days[i]).AddHours(19) - now).TotalSeconds, "Pickleball Center Point", Lang.T(say[i]));
+            if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; var now = System.DateTime.Now; var plan = Nudge.Plan(prog, Today, now);
+            for (int i = 0; i < plan.Count && i < Phone.Bells; i++) Phone.Remind(i, (int)(now.Date.AddDays(plan[i].day).AddHours(19) - now).TotalSeconds, "Pickleball Center Point", string.Format(Lang.T(plan[i].say), Lang.T(plan[i].what)));
         }
 
         // ---------- Sau trận ----------
@@ -91,7 +97,7 @@ namespace Pickle
         IEnumerator Perk()
         {
             int games = PlayerPrefs.GetInt("games", 0); yield return new WaitForSeconds(1.2f); if (screen != "result" || hud.Asking) yield break;
-            if (Phone.CanRemind && games >= 3 && !PlayerPrefs.HasKey("remind")) { PlayerPrefs.SetInt("remind", 0); hud.Ask(Lang.T("Daily reminder?"), Lang.T("One message in the evening when a new challenge is ready. You can turn it off in Settings."), "Remind me", "No thanks", () => SetRemind(true)); yield break; }
+            if (Phone.CanRemind && games >= 3 && !PlayerPrefs.HasKey("remind")) { PlayerPrefs.SetInt("remind", 0); hud.Ask(Lang.T("Daily reminder?"), Lang.T("Evening messages about new challenges and events. You can turn them off in Settings."), "Remind me", "No thanks", () => SetRemind(true)); yield break; }
             int asked = PlayerPrefs.GetInt("rates", 0); if (!Phone.CanRate || !happy || games < 5 || asked >= 3 || Today - PlayerPrefs.GetInt("rateDay", -999) < 45 || PlayerPrefs.GetInt("streak", 0) < 2 && !bigWin) yield break;
             PlayerPrefs.SetInt("rates", asked + 1); PlayerPrefs.SetInt("rateDay", Today); PlayerPrefs.Save(); if (!Phone.AskFirst) { Phone.Rate(); yield break; }
             hud.Ask(Lang.T("Enjoying the game?"), Lang.T("A rating helps other players find it."), "Rate the game", "Not now", () => { PlayerPrefs.SetInt("rates", 3); PlayerPrefs.Save(); Phone.Rate(); });

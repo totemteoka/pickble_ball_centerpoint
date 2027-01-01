@@ -9,10 +9,10 @@ namespace Pickle
     /// Những việc phải nhờ điện thoại hoặc trình duyệt: đánh giá, chia sẻ, lời nhắc, chép và dán mã.
     public static class Phone
     {
-        public const int Bells = 3;
+        public const int Bells = Nudge.Most;
 #if UNITY_EDITOR || !(UNITY_WEBGL || UNITY_IOS || UNITY_ANDROID)
         public static bool CanRemind => false; public static bool CanRate => false; public static bool AskFirst => true;
-        public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { }
+        public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { } public static void Push(bool on, string lang, string old) { }
         public static void Share(byte[] png, string text) => File.WriteAllBytes(Path.Combine(Application.temporaryCachePath, "share.png"), png);
         public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
 #elif UNITY_WEBGL
@@ -20,7 +20,7 @@ namespace Pickle
         [DllImport("__Internal")] static extern void Page_Copy(string s);
         [DllImport("__Internal")] static extern string Page_Ask(string title);
         public static bool CanRemind => false; public static bool CanRate => false; public static bool AskFirst => true;
-        public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { }
+        public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { } public static void Push(bool on, string lang, string old) { }
         public static void Share(byte[] png, string text) => Page_Share(png, png.Length, text);
         public static void Copy(string s) => Page_Copy(s); public static string Paste(string title) => Page_Ask(title);
 #elif UNITY_IOS
@@ -29,9 +29,10 @@ namespace Pickle
         [DllImport("__Internal")] static extern void Pk_Ask();
         [DllImport("__Internal")] static extern void Pk_Remind(int id, int seconds, string title, string body);
         [DllImport("__Internal")] static extern void Pk_Quiet();
+        [DllImport("__Internal")] static extern void Pk_Push(int on, string lang, string old);
         /// iPhone tự hiện bảng chấm sao của Apple và tự giới hạn số lần, không được hỏi trước.
         public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => false;
-        public static void Rate() => Pk_Review(); public static void AskRemind() => Pk_Ask(); public static void Remind(int id, int seconds, string title, string body) => Pk_Remind(id, seconds, title, body); public static void Quiet() => Pk_Quiet();
+        public static void Rate() => Pk_Review(); public static void AskRemind() => Pk_Ask(); public static void Remind(int id, int seconds, string title, string body) => Pk_Remind(id, seconds, title, body); public static void Quiet() => Pk_Quiet(); public static void Push(bool on, string lang, string old) => Pk_Push(on ? 1 : 0, lang, old);
         public static void Share(byte[] png, string text) { var f = Path.Combine(Application.temporaryCachePath, "share.png"); File.WriteAllBytes(f, png); Pk_Share(f, text); }
         public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
 #else
@@ -42,6 +43,7 @@ namespace Pickle
         public static void Rate() => Call("rate"); public static void AskRemind() => Call("ask"); public static void Remind(int id, int seconds, string title, string body) => Call("remind", id, seconds, title, body); public static void Quiet() => Call("quiet", Bells);
         public static void Share(byte[] png, string text) { using (var d = Screen.Call<AndroidJavaObject>("getCacheDir")) File.WriteAllBytes(Path.Combine(d.Call<string>("getAbsolutePath"), "share.png"), png); Call("share", text); }
         public static void Copy(string s) => GUIUtility.systemCopyBuffer = s; public static string Paste(string title) => GUIUtility.systemCopyBuffer;
+        public static void Push(bool on, string lang, string old) { using (var c = new AndroidJavaClass("pickle.phone.Push")) c.CallStatic("set", Screen, on, lang, old); }
 #endif
     }
 }
