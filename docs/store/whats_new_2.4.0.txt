@@ -1,0 +1,63 @@
+<en-US>
+• New look for every player: new faces, hair and outfits
+• Play with one finger: swipe to hit, you run on your own
+• One big PLAY button takes you straight into the next match
+• Hits feel stronger: crowd reactions, vibration and slow motion on big smashes
+• New pop-ups and a clearer how-to-play page
+</en-US>
+<vi>
+• Nhân vật mới: khuôn mặt, mái tóc và trang phục đẹp hơn
+• Chơi bằng một ngón: vuốt để đánh, nhân vật tự chạy
+• Một nút CHƠI to, bấm là vào trận tiếp theo
+• Cú đánh đã tay hơn: khán giả hò reo, rung máy, chậm lại khi đập bóng hay
+• Hộp thông báo mới và trang hướng dẫn dễ hiểu hơn
+</vi>
+<es-ES>
+• Nuevo aspecto para todos los jugadores: caras, peinados y ropa
+• Juega con un dedo: desliza para golpear y corre solo
+• Un gran botón para entrar directo al siguiente partido
+• Golpes con más fuerza: público, vibración y cámara lenta en los grandes remates
+• Nuevas ventanas y una guía más clara
+</es-ES>
+<pt-BR>
+• Visual novo para todos os jogadores: rostos, cabelos e roupas
+• Jogue com um dedo: deslize para bater e o jogador corre sozinho
+• Um botão grande leva direto à próxima partida
+• Batidas mais fortes: torcida, vibração e câmera lenta nos grandes smashes
+• Novas janelas e um guia mais claro
+</pt-BR>
+<fr-FR>
+• Nouveau look pour tous les joueurs : visages, coiffures et tenues
+• Jouez d'un seul doigt : glissez pour frapper, votre joueur court tout seul
+• Un grand bouton pour entrer directement dans le match suivant
+• Des frappes plus intenses : public, vibrations et ralenti sur les grands smashs
+• Nouvelles fenêtres et guide plus clair
+</fr-FR>
+<de-DE>
+• Neuer Look für alle Spieler: Gesichter, Frisuren und Outfits
+• Spielen mit einem Finger: wischen zum Schlagen, gelaufen wird von allein
+• Ein großer Knopf führt direkt ins nächste Spiel
+• Kräftigere Schläge: Publikum, Vibration und Zeitlupe bei starken Schmetterbällen
+• Neue Fenster und eine klarere Anleitung
+</de-DE>
+<id>
+• Tampilan baru untuk semua pemain: wajah, rambut, dan pakaian
+• Main dengan satu jari: geser untuk memukul, pemain berlari sendiri
+• Satu tombol besar langsung ke pertandingan berikutnya
+• Pukulan lebih mantap: sorakan penonton, getaran, dan gerak lambat saat smash hebat
+• Jendela baru dan panduan yang lebih jelas
+</id>
+<ja-JP>
+• 全選手の見た目を一新：顔、髪型、ウェア
+• 指1本でプレイ：スワイプで打球、移動は自動
+• 大きなプレイボタンで次の試合へ直行
+• 打球の迫力アップ：観客の歓声、振動、スマッシュのスロー演出
+• 新しいウィンドウと、わかりやすくなった遊び方ページ
+</ja-JP>
+<ko-KR>
+• 모든 선수의 새로운 모습: 얼굴, 머리, 의상
+• 한 손가락 플레이: 밀어서 치고 이동은 자동
+• 큰 플레이 버튼으로 다음 경기에 바로 입장
+• 더 짜릿한 타구: 관중 함성, 진동, 멋진 스매시의 슬로 모션
+• 새로운 창과 더 쉬운 게임 방법 페이지
+</ko-KR>
