@@ -240,7 +240,7 @@ namespace Pickle
             p.shown = p.aiming || steer || p.armedFor > 0;
         }
         /// Có điểm nhắm để vẽ vòng trên sân.
-        public ref bool aimShown => ref pads[0].shown; public bool Aiming2 => second >= 0 && pads[1].shown; public Vector3 AimTarget2 => pads[1].target;
+        public ref bool aimShown => ref pads[0].shown; public bool Ready2 => second >= 0 && (pads[1].aiming || pads[1].armedFor > 0); public bool Aiming2 => second >= 0 && pads[1].shown; public Vector3 AimTarget2 => pads[1].target;
         static Shot BtnShot(int b) => b == 1 ? Shot.Soft : b == 2 ? Shot.Lob : Shot.Drive;
 
         // ---------- Giao bóng ----------
@@ -268,16 +268,21 @@ namespace Pickle
                 sv.power = 0.35f + R * 0.4f; sv.aim = new Vector2(R * 1.4f - 0.7f, 0);
             }
             sv.swinging = true; sv.shot = Shot.Serve; sv.swingTime = 0; sv.backhand = false;
+            sv.contactIn = ServeSwing(sv, out sv.contactPos);
+        }
+        /// Cú giao theo kiểu của từng người: vung bao lâu và chạm bóng ở đâu.
+        float ServeSwing(Agent sv, out Vector3 at)
+        {
             // chỗ chạm bóng theo người: x bên phải, y cao (luôn dưới thắt lưng), z phía trước
-            Vector3 c;
+            Vector3 c; float t;
             switch (sv.serveStyle)
             {
-                case ServeStyle.Drop: sv.contactIn = 0.86f; c = new Vector3(0.38f, 0.50f, 0.52f); break;
-                case ServeStyle.Lob: sv.contactIn = 0.82f; c = new Vector3(0.30f, 0.66f, 0.58f); break;
-                case ServeStyle.Power: sv.contactIn = 0.78f; c = new Vector3(0.32f, 0.72f, 0.66f); break;
-                default: sv.contactIn = 0.70f; c = new Vector3(0.42f, 0.78f, 0.58f); break;
+                case ServeStyle.Drop: t = 0.86f; c = new Vector3(0.38f, 0.50f, 0.52f); break;
+                case ServeStyle.Lob: t = 0.82f; c = new Vector3(0.30f, 0.66f, 0.58f); break;
+                case ServeStyle.Power: t = 0.78f; c = new Vector3(0.32f, 0.72f, 0.66f); break;
+                default: t = 0.70f; c = new Vector3(0.42f, 0.78f, 0.58f); break;
             }
-            sv.contactPos = new Vector3(sv.pos.x + Court.RightX(sv.team) * c.x, c.y, sv.pos.y - Court.SideSign(sv.team) * c.z);
+            at = new Vector3(sv.pos.x + Court.RightX(sv.team) * c.x, c.y, sv.pos.y - Court.SideSign(sv.team) * c.z); return t;
         }
 
         static Vector3 HandBall(Agent a)
@@ -363,7 +368,7 @@ namespace Pickle
             if (landingIn || !hasLanding || path[idx].bounces > 0 || Mathf.Sign(ballPos.z) == Court.SideSign(rules.lastTeam)) return false;
             if (Mathf.Abs(ballPos.x) < Court.HalfW + 0.25f && Mathf.Abs(ballPos.z) < Court.HalfL + 0.25f) return false;
             foreach (var a in agents) if (a.swinging) return false;
-            if (ballPos.y > MaxY) return true;
+            if (ballPos.y > MaxY) return true; if (awaiting && responder == second) return false;   // khách ở xa: chưa biết có vuốt quả này không
             return responder < 0 || (agents[responder].human ? !PadOf(agents[responder]).aiming && PadOf(agents[responder]).armedFor <= 0 : planLeave || plan.i < 0);
         }
 

@@ -71,7 +71,7 @@ namespace Pickle
         // ---------- Hai người chung một máy ----------
         class PadIn { public int btn = -1; public float hold; public Vector2 aim; }
         readonly PadIn[] pad = { new PadIn(), new PadIn() }; Transform youRing2, aimRing2; static readonly KeyCode[][] PadKeys = { new[] { KeyCode.A, KeyCode.S, KeyCode.D }, new[] { KeyCode.J, KeyCode.K, KeyCode.L } };
-        bool Holding(Agent a) => Online && (sim.puppet || a.id == 2) ? sim.puppet ? sim.wireHold[a.id] : foeIn.held >= 0 : sp == Sp.Duo && !demo ? pad[a.id == 0 ? 0 : 1].btn >= 0 : heldBtn >= 0;
+        bool Holding(Agent a) => Online && a.id == 2 ? sim.puppet ? sim.wireHold[a.id] : foeIn.held >= 0 : sp == Sp.Duo && !demo ? pad[a.id == 0 ? 0 : 1].btn >= 0 : heldBtn >= 0;
         /// Hướng trượt ngón tay trên màn hình đổi sang hướng trên sân, theo góc nhìn của từng người.
         Vector2 PadAim(int k, Vector2 v) => !Versus ? v : cam.aspect < 1 ? (k == 0 ? v : new Vector2(v.x, -v.y)) : new Vector2(-v.y, k == 0 ? v.x : -v.x);
         HumanInput PadInput(int k)

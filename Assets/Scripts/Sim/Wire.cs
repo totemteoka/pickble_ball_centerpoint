@@ -26,7 +26,8 @@ namespace Pickle
     /// Ảnh chụp trận đấu tại một thời điểm, đã xoay về phía người xem: người xem luôn là người số 0.
     public class NetFrame
     {
-        public float t, phaseTime, pause; public Phase phase; public Vector3 ball, ballVel, landing, aim; public bool inHand, hasLanding, landingIn, beaten, aiming; public int responder, serving, hits, last, bounces, longest;
+        public float t, rate = 1, lag, phaseTime, pause;   // t là đồng hồ thật của máy chủ trận, rate là trận đang chạy nhanh chậm ra sao
+        public Phase phase; public Vector3 ball, ballVel, landing, aim; public bool inHand, hasLanding, landingIn, beaten, aiming; public int responder, serving, hits, last, bounces, longest;
         public readonly int[] score = new int[2]; public readonly NetAgent[] who = { new NetAgent(), new NetAgent() }; public readonly List<SimEvent> events = new List<SimEvent>();
     }
 
@@ -34,7 +35,7 @@ namespace Pickle
     public static class Wire
     {
         /// Đổi cách gói tin thì tăng số này: hai bản khác số không vào chung phòng.
-        public const int Version = 1;
+        public const int Version = 2;
         public const byte Frame = 1, Input = 2, Hello = 3, Start = 4, Again = 5, Emote = 6;
         static void S(BinaryWriter w, float v) => w.Write((short)Mathf.Clamp(Mathf.RoundToInt(v * 1000), -32767, 32767)); static float S(BinaryReader r) => r.ReadInt16() * 0.001f;
         static void V(BinaryWriter w, Vector2 v) { S(w, v.x); S(w, v.y); } static void V(BinaryWriter w, Vector3 v) { S(w, v.x); S(w, v.y); S(w, v.z); }
@@ -45,9 +46,9 @@ namespace Pickle
         public static byte[] Pack(byte kind, Action<BinaryWriter> body = null) { var m = new MemoryStream(160); var w = new BinaryWriter(m); w.Write(kind); body?.Invoke(w); w.Flush(); return m.ToArray(); }
         public static BinaryReader Open(byte[] b) { var r = new BinaryReader(new MemoryStream(b)); r.ReadByte(); return r; }
 
-        public static byte[] PackFrame(MatchSim s, float t, List<SimEvent> ev, bool hold0, bool hold2) => Pack(Frame, w =>
+        public static byte[] PackFrame(MatchSim s, float t, List<SimEvent> ev, bool hold0, bool hold2, float rate = 1, float lag = 0) => Pack(Frame, w =>
         {
-            w.Write(t); w.Write((byte)s.phase); w.Write(s.phaseTime); S(w, s.pointPause); V(w, s.ballPos); V(w, s.ballVel * 0.4f); V(w, s.landing); V(w, s.AimTarget2);
+            w.Write(t); S(w, rate); S(w, lag); w.Write((byte)s.phase); w.Write(s.phaseTime); S(w, s.pointPause); V(w, s.ballPos); V(w, s.ballVel * 0.4f); V(w, s.landing); V(w, s.AimTarget2);
             w.Write((byte)((s.ballInHand ? 1 : 0) | (s.hasLanding ? 2 : 0) | (s.landingIn ? 4 : 0) | (s.beaten ? 8 : 0) | (s.Aiming2 ? 16 : 0))); w.Write((sbyte)s.responder); var u = s.rules; w.Write((byte)u.servingTeam); w.Write((ushort)u.hitCount); w.Write((sbyte)u.lastTeam); w.Write((byte)Mathf.Min(u.bounces, 200)); w.Write((ushort)s.longestRally); w.Write((byte)u.score[0]); w.Write((byte)u.score[1]);
             for (int i = 0; i < 4; i += 2)
             {
@@ -58,7 +59,7 @@ namespace Pickle
         });
         public static NetFrame ReadFrame(byte[] b)
         {
-            var r = Open(b); var f = new NetFrame { t = r.ReadSingle(), phase = (Phase)Mathf.Min(r.ReadByte(), 3), phaseTime = r.ReadSingle(), pause = S(r), ball = F3(r), ballVel = F3(r) * 2.5f, landing = F3(r), aim = F3(r) };
+            var r = Open(b); var f = new NetFrame { t = r.ReadSingle(), rate = S(r), lag = S(r), phase = (Phase)Mathf.Min(r.ReadByte(), 3), phaseTime = r.ReadSingle(), pause = S(r), ball = F3(r), ballVel = F3(r) * 2.5f, landing = F3(r), aim = F3(r) };
             int g = r.ReadByte(); f.inHand = (g & 1) != 0; f.hasLanding = (g & 2) != 0; f.landingIn = (g & 4) != 0; f.beaten = (g & 8) != 0; f.aiming = (g & 16) != 0; f.responder = Seat(r.ReadSByte()); if (f.responder != 0 && f.responder != 2) f.responder = -1;
             f.serving = Team(r.ReadByte() & 1); f.hits = r.ReadUInt16(); f.last = Team(Mathf.Clamp(r.ReadSByte(), -1, 1)); f.bounces = r.ReadByte(); f.longest = r.ReadUInt16(); f.score[1] = r.ReadByte(); f.score[0] = r.ReadByte();
             for (int i = 1; i >= 0; i--)
@@ -71,10 +72,12 @@ namespace Pickle
         }
 
         /// Nút bấm của máy khách; hướng ngang đổi bên, độ sâu giữ nguyên.
-        public static byte[] PackInput(HumanInput i) => Pack(Input, w => { w.Write((sbyte)i.held); w.Write((sbyte)i.released); S(w, i.power); S(w, i.keep); V(w, i.move); V(w, i.aim); V(w, i.steer); });
-        public static HumanInput ReadInput(byte[] b)
+        /// seen là mốc thời gian của hình đang hiện trên máy khách: nhờ đó máy chủ trận biết khách đang thấy tới đâu.
+        public static byte[] PackInput(HumanInput i, float seen = 0) => Pack(Input, w => { w.Write(seen); w.Write((sbyte)i.held); w.Write((sbyte)i.released); S(w, i.power); S(w, i.keep); V(w, i.move); V(w, i.aim); V(w, i.steer); });
+        public static HumanInput ReadInput(byte[] b) => ReadInput(b, out _);
+        public static HumanInput ReadInput(byte[] b, out float seen)
         {
-            var r = Open(b); int B() => Mathf.Clamp(r.ReadSByte(), -1, 2); var i = new HumanInput { held = B(), released = B(), power = Mathf.Clamp01(S(r)), keep = Mathf.Clamp(S(r), 0, 1.25f), move = F2(r) }; Vector2 A() { var v = new Vector2(-S(r), S(r)); return new Vector2(Mathf.Clamp(v.x, -1, 1), Mathf.Clamp(v.y, -1, 1)); } i.aim = A(); i.steer = A(); return i;
+            var r = Open(b); seen = r.ReadSingle(); int B() => Mathf.Clamp(r.ReadSByte(), -1, 2); var i = new HumanInput { held = B(), released = B(), power = Mathf.Clamp01(S(r)), keep = Mathf.Clamp(S(r), 0, 1.25f), move = F2(r) }; Vector2 A() { var v = new Vector2(-S(r), S(r)); return new Vector2(Mathf.Clamp(v.x, -1, 1), Mathf.Clamp(v.y, -1, 1)); } i.aim = A(); i.steer = A(); return i;
         }
         public static byte[] PackHello(NetCard c) => Pack(Hello, c.Write); public static NetCard ReadHello(byte[] b) => NetCard.Read(Open(b));
         public static byte[] PackStart(NetStart s) => Pack(Start, w => { w.Write((byte)s.serial); w.Write((byte)s.court); w.Write((byte)s.time); w.Write((byte)s.target); s.card.Write(w); });
@@ -107,27 +110,69 @@ namespace Pickle
     public partial class MatchSim
     {
         /// Trận này do máy bên kia tính, ở đây chỉ chép lại để vẽ.
-        public bool puppet; readonly float[] wireHit = { 9, 9, 9, 9 }; readonly bool[] wireSmash = new bool[4]; public readonly bool[] wireHold = new bool[4]; float flewAt;
+        public bool puppet, awaiting; readonly float[] wireHit = { 9, 9, 9, 9 }; readonly bool[] wireSmash = new bool[4]; public readonly bool[] wireHold = new bool[4]; float flown, tookAt, tookRate; HumanInput eager = HumanInput.None; float eagerFor, eagerAt = -1; int eagerBall; Phase eagerPhase;
+        /// Kể từ bây giờ, bao lâu nữa thì quả này qua khỏi tầm vợt của người chơi này, đứng yên tại chỗ.
+        public float LastTouch(int id)
+        {
+            var a = agents[id]; int last = 0; float reach = ReachOf(a) + 0.25f;
+            for (int i = idx + 1; i < path.Count && path[i].bounces <= 1; i++) { var b = path[i]; if (b.bounces == 1 && !landingIn) break; if (Hittable(b, a.team) && b.pos.y > 0.16f && b.pos.y < MaxY && (new Vector2(b.pos.x, b.pos.z) - a.pos).sqrMagnitude <= reach * reach) last = i - idx; }
+            return last * Dt;
+        }
         /// Nhận những thứ đổi đột ngột: pha, điểm, ai đang vung.
         public void Take(NetFrame f)
         {
-            puppet = true; ballPos = f.ball; ballVel = f.ballVel; phase = f.phase; pointPause = f.pause; ballInHand = f.inHand; hasLanding = f.hasLanding; landing = f.landing; landingIn = f.landingIn; beaten = f.beaten; responder = f.responder; longestRally = f.longest; pads[0].shown = f.aiming; pads[0].target = f.aim;
+            puppet = true; flown += Mathf.Clamp(f.t - tookAt, 0, 1) * tookRate; tookAt = f.t; tookRate = f.rate; ballPos = f.ball; ballVel = f.ballVel; phase = f.phase; pointPause = f.pause; ballInHand = f.inHand; hasLanding = f.hasLanding; landing = f.landing; landingIn = f.landingIn; beaten = f.beaten; responder = f.responder; longestRally = f.longest; pads[0].shown = f.aiming; pads[0].target = f.aim;
             rules.score[0] = f.score[0]; rules.score[1] = f.score[1]; rules.servingTeam = f.serving; rules.server = 0; rules.serverNumber = 1; rules.hitCount = f.hits; rules.lastTeam = f.last; rules.bounces = f.bounces;
             for (int i = 0; i < 2; i++)
             {
                 var a = agents[i * 2]; var w = f.who[i]; a.swinging = w.swinging; a.shot = w.shot; a.backhand = w.backhand; a.dive = w.dive; a.volley = w.volley; a.outFor = w.outside ? 9 : 0; a.momentum = w.momentum ? 0.2f : 0; a.serveStyle = w.style; a.contactPos = w.at; a.home = w.home; wireSmash[i * 2] = w.smash; wireHold[i * 2] = w.holding;
             }
-            foreach (var e in f.events) if (e.kind == EvKind.Hit) { BallPath.Compute(f.ball, f.ballVel, path); idx = 0; flewAt = f.t; }
+            foreach (var e in f.events) if (e.kind == EvKind.Hit) { BallPath.Compute(f.ball, f.ballVel, path); idx = 0; flown = 0; }
         }
         /// Chỗ đứng và quả bóng nằm giữa hai ảnh chụp a và b tại giờ at.
         public void Show(NetFrame a, NetFrame b, float at)
         {
-            float u = Mathf.Max(0, at - a.t), k = b == null ? 0 : Mathf.InverseLerp(a.t, b.t, at); phaseTime = a.phaseTime + u; idx = Mathf.Clamp(Mathf.RoundToInt((at - flewAt) / Dt), 0, Mathf.Max(0, path.Count - 1));
+            float u = Mathf.Max(0, at - a.t) * a.rate, k = b == null ? 0 : Mathf.InverseLerp(a.t, b.t, at); phaseTime = a.phaseTime + u; idx = Mathf.Clamp(Mathf.RoundToInt((flown + u) / Dt), 0, Mathf.Max(0, path.Count - 1));
             if (b != null) { ballPos = (b.ball - a.ball).sqrMagnitude > 4 ? a.ball : Vector3.Lerp(a.ball, b.ball, k); ballVel = a.ballVel; } else if (a.phase == Phase.Rally && path.Count > 0) { ballPos = path[idx].pos; ballVel = path[idx].vel; } else { ballPos = a.ball; ballVel = a.ballVel; }
             for (int i = 0; i < 2; i++)
             {
                 var g = agents[i * 2]; var p = a.who[i]; var n = b?.who[i] ?? p; g.pos = Vector2.Lerp(p.pos, n.pos, k); g.vel = Vector2.Lerp(p.vel, n.vel, k); g.contactIn = Mathf.Max(0, p.contactIn - u); g.swingTime = p.swingTime + u; g.recover = Mathf.Max(0, p.recover - u); g.down = Mathf.Max(0, p.down - u); g.settled = p.settled > 0 ? p.settled + u : 0; wireHit[i * 2] = p.hitIn >= 9 ? 9 : Mathf.Max(0, p.hitIn - u);
             }
+            Eager(a, u);
+        }
+        /// Khách vừa vuốt: không đợi tin từ máy bên kia, hiện vòng nhắm và vung vợt giao bóng ngay. Cú vung giao kéo dài thêm đúng bằng độ trễ nên khi tin về thì khớp nhịp.
+        public void Press(HumanInput i) { if (i.released >= 0) { if (eagerAt >= 0 && eagerFor > 0 && phase == Phase.ServePrep) return;   // đang vung giao rồi, vuốt thêm không làm lại từ đầu
+                eager = i; eagerFor = 0.0001f; eagerAt = -1; eagerBall = rules.hitCount; eagerPhase = phase; } else if (i.steer.sqrMagnitude > 0.02f) pads[0].armedAim = i.steer; }
+        public void PressTick(float dt) { if (eagerFor > 0) eagerFor += dt; }
+        void Eager(NetFrame f, float u)
+        {
+            if (eagerFor <= 0) return; var me = agents[0]; var p = pads[0]; bool serve = phase == Phase.ServePrep && Server == me;
+            if (phase != eagerPhase || rules.hitCount > eagerBall && rules.lastTeam == 0 || eagerFor > 1.5f + f.lag) { eagerFor = 0; return; }
+            if (!p.shown && !me.swinging && (serve || phase == Phase.Rally)) { p.shown = true; p.target = serve ? ServeTarget(me, eager.power, eager.aim) : AimPoint(me, Want(me, eager.released), eager.power, eager.aim); }
+            if (!serve) return; if (f.who[0].swinging) { if (eagerAt >= 0) me.swingTime = eagerFor - eagerAt; return; }   // tin đã về: chạy tiếp cú đang vung, không làm lại từ đầu
+            me.swinging = false; if (eagerAt < 0) { if (phaseTime < 1.1f || me.settled <= 0) return; eagerAt = eagerFor; }
+            float left = ServeSwing(me, out me.contactPos) + Mathf.Max(0, f.lag - eagerAt) - (eagerFor - eagerAt); if (left < 0.25f) return; me.swinging = true; me.shot = Shot.Serve; me.backhand = false; me.contactIn = left; me.swingTime = eagerFor - eagerAt;
+        }
+    }
+
+    /// Nhịp trận trên máy chủ trận. Bóng bay về phía khách thì cú vuốt của khách còn phải đi một đoạn đường xa mới tới:
+    /// cho bóng chậm lại vừa đủ để khách có thời gian phản xạ bằng người mở phòng. Vuốt sớm hoặc mạng gần thì không chậm gì.
+    public class Pacer
+    {
+        const float Lead = 0.1f, Floor = 0.45f; public float lag = 0.15f, rate = 1, seen; float t0, since, natural; int ball = -1; bool answered, heard; HumanInput held = HumanInput.None; float heldAt, final;
+        /// Nhận một gói của khách, kèm mốc thời gian của hình khách đang thấy.
+        public void Heard(float now, float shown) { if (!(shown > 0 && shown <= now)) return; seen = Mathf.Max(seen, shown); float l = Mathf.Clamp(now - shown, 0, 1); lag = heard ? Mathf.Lerp(lag, l, 0.12f) : l; heard = true; }
+        public float Next(MatchSim s, float now, float dt) { rate = Mathf.MoveTowards(rate, Want(s, now), dt * 7); s.awaiting = ball >= 0 && !s.agents[2].swinging && (held.released >= 0 || !answered && seen < t0 + Mathf.Max(natural, final)); since += dt * rate; return rate; }
+        /// Cú vuốt tới nơi khi bóng bên này chưa bay tới chỗ khách đã thấy lúc vuốt thì giữ lại một chút, để khách không được lợi vì bóng chậm.
+        public void Gate(ref HumanInput i, float shown) { if (i.released < 0 || ball < 0) return; float x = shown - t0; answered = true; if (since >= x - 0.01f) return; held = i; heldAt = x; i.released = -1; }
+        public void Free(ref HumanInput i) { if (held.released < 0 || ball < 0 || since < heldAt) return; i.released = held.released; i.power = held.power; i.aim = held.aim; i.keep = held.keep; held.released = -1; }
+        float Want(MatchSim s, float now)
+        {
+            if (s.phase != Phase.Rally || s.rules.lastTeam != 0) { ball = -1; return 1; }
+            if (s.rules.hitCount != ball) { ball = s.rules.hitCount; t0 = now; since = natural = final = 0; answered = false; held.released = -1; }
+            if (answered || s.agents[2].swinging) return 1; if (s.Ready2) { answered = true; return 1; }
+            float q = s.HitIn(2); if (q >= 9) { q = s.LastTouch(2); if (q <= 0) return 1; final = since + q; } q = Mathf.Max(0, q - Lead); natural = Mathf.Max(natural, since + q); if (seen > t0 + natural) return 1;   // khách đã thấy hết đường bóng mà không vuốt
+            float left = t0 + natural + lag - now; return left <= 0 ? 1 : Mathf.Clamp(q / left, Floor, 1);
         }
     }
 }

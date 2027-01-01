@@ -8,7 +8,7 @@ namespace Pickle
     /// Đấu một chọi một với bạn qua mạng. Người mở phòng (host) tính trận, người vào phòng nhận ảnh chụp và vẽ lại; ai cũng thấy mình ở phía gần.
     public partial class Game
     {
-        Link link; string room, key, asking; int seat, serial, netGot; bool host, peer, begun, again, theirs, gone; float retryAt, lostAt = -1, pingAt, rtt; NetStart deal; NetCard foe = new NetCard(); Playback film; readonly Queue<HumanInput> foeQ = new Queue<HumanInput>(); HumanInput foeIn = HumanInput.None; readonly List<SimEvent> evs = new List<SimEvent>(); int steps, sentAt; float heardAt, askedAt; HumanInput lastIn; readonly float[] chatT = new float[4]; readonly string[] chat = new string[4]; float chatNext;
+        Link link; string room, key, asking; int seat, serial, netGot; bool host, peer, begun, again, theirs, gone; float retryAt, lostAt = -1, pingAt, rtt; NetStart deal; NetCard foe = new NetCard(); Playback film; readonly Queue<(HumanInput, float)> foeQ = new Queue<(HumanInput, float)>(); HumanInput foeIn = HumanInput.None; readonly List<SimEvent> evs = new List<SimEvent>(); float dealtAt; float heardAt, askedAt, frameAt; Pacer pace = new Pacer(); HumanInput lastIn; readonly float[] chatT = new float[4]; readonly string[] chat = new string[4]; float chatNext;
         bool Online => sp == Sp.Online && !demo; bool AutoRun => autoRun || Online;
         /// Đến lượt bạn giao, không phải người ở máy bên kia.
         bool MyServe => sim.HumanServing && (!Online || sim.Server.id == 0);
@@ -71,7 +71,7 @@ namespace Pickle
                 switch (b[0])
                 {
                     case Wire.Frame: if (!host && begun && film != null) film.Add(Wire.ReadFrame(b), Clock); break;
-                    case Wire.Input: if (host && begun && foeQ.Count < 90) foeQ.Enqueue(Wire.ReadInput(b)); break;
+                    case Wire.Input: if (host && begun && foeQ.Count < 90) { foeQ.Enqueue((Wire.ReadInput(b, out float seen), seen)); pace.Heard(Clock - dealtAt, seen); } break;
                     case Wire.Hello: if (host && !begun) { foe = Wire.ReadHello(b); Deal(); } break;
                     case Wire.Start: if (!host) { var s = Wire.ReadStart(b); if (begun && s.serial == netGot) break; netGot = s.serial; deal = s; foe = s.card; NetPlay(); } break;
                     case Wire.Again: if (theirs) break; theirs = true; if (again) { if (host) Deal(); } else if (screen == "result") { sfx.Chime(); hud.Toast(Lang.T("Your friend wants to play again!"), 4); } break;
@@ -83,7 +83,7 @@ namespace Pickle
         void Deal() { deal = new NetStart { serial = serial = serial % 250 + 1, court = court, time = tod, target = points, card = MyCard() }; Tell(Wire.PackStart(deal)); NetPlay(); }
         void NetPlay()
         {
-            StopAllCoroutines(); begun = true; again = theirs = false; foeQ.Clear(); foeIn = HumanInput.None; evs.Clear(); steps = sentAt = 0; heardAt = Clock; chat[0] = chat[2] = null; GameConfig.Rival = foe.me; Fresh(Sp.Online); one = true; cast = new[] { youAre, 0, foe.who == Persona.Id ? Persona.Foe : foe.who, 0 }; for (int k = 1; k < 4; k += 2) cast[k] = Spare(k / 2);
+            StopAllCoroutines(); begun = true; again = theirs = false; foeQ.Clear(); foeIn = HumanInput.None; evs.Clear(); dealtAt = Clock; frameAt = 0; pace = new Pacer(); heardAt = Clock; chat[0] = chat[2] = null; GameConfig.Rival = foe.me; Fresh(Sp.Online); one = true; cast = new[] { youAre, 0, foe.who == Persona.Id ? Persona.Foe : foe.who, 0 }; for (int k = 1; k < 4; k += 2) cast[k] = Spare(k / 2);
             NewMatch(false); if (!host) { film = new Playback(); film.Begin(Clock); sim.phaseTime = 0; } else sim.onEvent = e => { evs.Add(e); OnEvent(e); }; Go("play"); hud.Chats(true); sfx.Whistle(); if (tips == 0 || !PlayerPrefs.HasKey("welcome")) Greeted();
         }
         /// Bạn bấm rời phòng hoặc mất mạng quá lâu.
@@ -101,23 +101,25 @@ namespace Pickle
         {
             var inp = scripted ?? ReadInput(); var none = HumanInput.None; FilmPads(ref inp, ref none); hud.Swiping(SwipeNow); sim.autoRun = true; bool wait = NetWaiting && sim.phase != Phase.MatchOver; hud.NetState(wait ? (link != null && link.Now == Link.State.On ? "Waiting for your friend…" : "Reconnecting…") : null, rtt); float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (wait && lostAt < 0 && Clock - heardAt > GiveUp) { NetGone(); return; }   // máy bạn còn nối nhưng đã cất đi quá lâu
-            if (host) HostStep(ref inp, dt, wait); else { GuestSend(inp); if (film != null && !gone) { film.Run(sim, Clock, dt, OnEvent); acc = 0; Remember(); } }
+            if (host) HostStep(ref inp, dt, wait); else { GuestSend(inp); sim.Press(inp); sim.PressTick(dt); if (film != null && !gone) { film.Run(sim, Clock, dt, OnEvent); acc = 0; Remember(); } }
             Present(); hud.Wind(0, 0); Tips(inp); ChatShow(); Slow(); Time.timeScale = 1;
         }
         void HostStep(ref HumanInput inp, float dt, bool wait)
         {
-            if (wait || gone) { acc = 0; Remember(); return; } acc += dt;
+            if (wait || gone) { acc = 0; Remember(); return; } float now = Clock - dealtAt; acc += dt * pace.Next(sim, now, dt);
             while (acc >= MatchSim.Dt)
             {
-                acc -= MatchSim.Dt; if (foeQ.Count > 0) foeIn = foeQ.Dequeue(); Remember(); sim.Step(inp, foeIn); steps++; inp.released = foeIn.released = -1;
-                if (evs.Count > 0 || steps - sentAt >= 4) { sentAt = steps; Tell(Wire.PackFrame(sim, steps * MatchSim.Dt, evs, heldBtn >= 0, foeIn.held >= 0)); evs.Clear(); }
+                acc -= MatchSim.Dt; if (foeQ.Count > 0) { float shown; (foeIn, shown) = foeQ.Dequeue(); pace.Gate(ref foeIn, shown); } pace.Free(ref foeIn); Remember(); sim.Step(inp, foeIn); inp.released = foeIn.released = -1;
+                if (evs.Count > 0) Snap(now);
             }
+            if (now - frameAt > 0.031f) Snap(now);
         }
+        void Snap(float now) { frameAt = now; Tell(Wire.PackFrame(sim, now, evs, heldBtn >= 0, foeIn.held >= 0, pace.rate, pace.lag)); evs.Clear(); }
         float inAt;
-        /// Gửi ngay khi thả tay; còn lại tối đa 30 lần một giây, im lặng thì vẫn báo đều là còn đây.
+        /// Gửi ngay khi thả tay; còn lại 20 tới 30 lần một giây, kèm mốc hình đang thấy để máy bên kia biết độ trễ.
         void GuestSend(HumanInput i)
         {
-            bool now = i.released >= 0 || i.held != lastIn.held, diff = (i.steer - lastIn.steer).sqrMagnitude > 0.0004f || (i.aim - lastIn.aim).sqrMagnitude > 0.0004f || i.held >= 0 && Mathf.Abs(i.power - lastIn.power) > 0.01f; if (!now && Clock - inAt < (diff ? 0.033f : 0.25f)) return; inAt = Clock; lastIn = i; Tell(Wire.PackInput(i));
+            bool now = i.released >= 0 || i.held != lastIn.held, diff = (i.steer - lastIn.steer).sqrMagnitude > 0.0004f || (i.aim - lastIn.aim).sqrMagnitude > 0.0004f || i.held >= 0 && Mathf.Abs(i.power - lastIn.power) > 0.01f; if (!now && Clock - inAt < (diff ? 0.033f : 0.05f)) return; inAt = Clock; lastIn = i; Tell(Wire.PackInput(i, film != null ? film.at : 0));
         }
         /// Mở game bằng đường link mời thì vào thẳng phòng.
         void RoomLink() { int r = Page.Room(); if (r < 100000 || r > 999999) return; Act("online"); Act("code:" + r); }

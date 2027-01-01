@@ -11,29 +11,32 @@ namespace Pickle.Tests
         /// Người chơi vuốt theo những gì hiện trên máy của mình.
         class Thumb
         {
-            readonly System.Random r; float wait; int last = -1; public Thumb(int seed) => r = new System.Random(seed);
+            readonly System.Random r; readonly bool real; float wait, due = -1; int last = -1; public int balls, late; public Thumb(int seed, bool real = false) { r = new System.Random(seed); this.real = real; }
             public HumanInput Play(MatchSim s, float dt)
             {
                 var i = HumanInput.None; wait -= dt; if (s.phase == Phase.PointOver) last = -1; bool serve = s.HumanServing && s.Server.id == 0 && s.phaseTime > 1.2f; if (wait > 0 || !(serve || s.phase == Phase.Rally && s.responder == 0 && s.rules.lastTeam == 1 && s.rules.hitCount != last)) return i;
-                if (!serve) last = s.rules.hitCount; wait = 0.5f; var w = Swipe.Read(new Vector2((float)r.NextDouble() * 0.5f - 0.25f, 0.28f), s.SmashChance); i.released = w.btn; i.power = w.power; i.aim = w.Aim(s.agents[0].pos.x, serve); i.keep = 1.25f; return i;
+                if (real && !serve) { if (due < 0) { balls++; double g = 0; for (int k = 0; k < 6; k++) g += r.NextDouble(); due = 0.42f + 0.13f * (float)(g - 3); } if ((due -= dt) > 0) return i; }
+                due = -1; if (!serve) last = s.rules.hitCount; wait = 0.5f; var w = Swipe.Read(new Vector2((float)r.NextDouble() * 0.5f - 0.25f, 0.28f), s.SmashChance); i.released = w.btn; i.power = w.power; i.aim = w.Aim(s.agents[0].pos.x, serve); i.keep = 1.25f; return i;
             }
         }
         class Line { readonly Queue<(float, byte[])> q = new Queue<(float, byte[])>(); readonly System.Random r; readonly float lag, shake; float free; public Line(int seed, float lag, float shake) { r = new System.Random(seed); this.lag = lag; this.shake = shake; } public void Send(float t, byte[] b) { free = Mathf.Max(free, t + lag + (float)(r.NextDouble() * r.NextDouble()) * shake); q.Enqueue((free, b)); } public bool Get(float t, out byte[] b) { b = null; if (q.Count == 0 || q.Peek().Item1 > t) return false; b = q.Dequeue().Item2; return true; } }
-        class Duo { public readonly List<float> speeds0 = new List<float>(), speeds2 = new List<float>(); public MatchSim host, guest; public int hits0, hits2, seen0, seen2, over, points, hostPoints, guestPoints, bytes, frames; public float worst, time, delay; public bool same = true; }
+        class Duo { public readonly List<float> speeds0 = new List<float>(), speeds2 = new List<float>(); public Thumb a, b; public MatchSim host, guest; public int hits0, hits2, seen0, seen2, over, points, hostPoints, guestPoints, bytes, frames; public float worst, time, delay, rally, played, slowest = 1, crawl, wait, jerk; public int serves; public bool same = true; }
 
-        static Duo Run(int seed, float lag, float shake, int target = 7)
+        static Duo Run(int seed, float lag, float shake, int target = 7, bool real = false)
         {
             MatchSim New() { var m = new MatchSim(target, Level.Normal, true, seed, null, false, true) { autoRun = true }; m.AddSecond(2); return m; }
-            var d = new Duo { host = New(), guest = New() }; Line down = new Line(seed, lag, shake), up = new Line(seed + 1, lag, shake); var film = new Playback(); film.Begin(0); var evs = new List<SimEvent>(); Thumb a = new Thumb(seed), b = new Thumb(seed + 7); var foe = HumanInput.None; var queue = new Queue<HumanInput>(); int steps = 0, sent = 0; float acc = 0; const float dt = 1 / 60f; Vector3 ball = default; bool first = true, flying = false;
+            var d = new Duo { host = New(), guest = New() }; Line down = new Line(seed, lag, shake), up = new Line(seed + 1, lag, shake); var film = new Playback(); film.Begin(0); var evs = new List<SimEvent>(); Thumb a = new Thumb(seed, real), b = new Thumb(seed + 7, real); d.a = a; d.b = b; var foe = HumanInput.None; var queue = new Queue<(HumanInput, float)>(); float acc = 0, sent = 0; var pace = new Pacer(); const float dt = 1 / 60f; Vector3 ball = default; bool first = true, flying = false; float pressed = -1, turn = -1;
             d.host.onEvent = e => { evs.Add(e); if (e.kind == EvKind.Hit) { d.speeds0.Add(d.host.ballVel.magnitude); if (e.agent == 0) d.hits0++; else d.hits2++; } };
             float end = -1; for (float t = 0; t < 1500 && (end < 0 || t < end + 2); t += dt)
             {
-                var i0 = a.Play(d.host, dt); while (up.Get(t, out var p)) queue.Enqueue(Wire.ReadInput(p)); acc += dt;
-                while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; if (queue.Count > 0) foe = queue.Dequeue(); d.host.Step(i0, foe); steps++; i0.released = foe.released = -1; if (evs.Count > 0 || steps - sent >= 4) { sent = steps; var f = Wire.PackFrame(d.host, steps * MatchSim.Dt, evs, false, false); d.bytes += f.Length; d.frames++; down.Send(t, f); evs.Clear(); } }
+                var i0 = a.Play(d.host, dt); while (up.Get(t, out var p)) { queue.Enqueue((Wire.ReadInput(p, out float seen), seen)); pace.Heard(t, seen); } void Send() { sent = t; var f = Wire.PackFrame(d.host, t, evs, false, false, pace.rate, pace.lag); d.bytes += f.Length; d.frames++; down.Send(t, f); evs.Clear(); } float rt = pace.Next(d.host, t, dt); acc += dt * rt; if (d.host.phase == Phase.Rally) { d.rally += dt; d.played += dt * rt; d.slowest = Mathf.Min(d.slowest, rt); if (rt < 0.5f) d.crawl += dt; }
+                while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; if (queue.Count > 0) { float shown; (foe, shown) = queue.Dequeue(); pace.Gate(ref foe, shown); } pace.Free(ref foe); d.host.Step(i0, foe); i0.released = foe.released = -1; if (evs.Count > 0) Send(); } if (t - sent > 0.031f) Send();
                 while (down.Get(t, out var q)) film.Add(Wire.ReadFrame(q), t);
                 bool cut = false; film.Run(d.guest, t, dt, e => { if (e.kind == EvKind.Hit) { cut = true; d.speeds2.Add(d.guest.ballVel.magnitude); if (e.agent == 0) d.seen0++; else d.seen2++; } if (e.kind == EvKind.Result) { d.points++; cut = true; } if (e.kind == EvKind.MatchOver) { d.over++; end = t; if (e.team != 1 - d.host.rules.Winner) d.same = false; } });
                 if (!first && !cut && flying && d.guest.phase == Phase.Rally) d.worst = Mathf.Max(d.worst, (d.guest.ballPos - ball).magnitude / dt); flying = d.guest.phase == Phase.Rally; ball = d.guest.ballPos; first = false;
-                var i2 = b.Play(d.guest, dt); up.Send(t, Wire.PackInput(i2)); d.time = t; d.delay = film.delay;
+                bool mine = d.guest.phase == Phase.ServePrep && d.guest.Server.id == 0; var me = d.guest.agents[0]; if (!mine) pressed = turn = -1; else if (!me.swinging && me.settled <= 0) { if (pressed >= 0) pressed = t; }   // còn đang đi về chỗ giao thì chưa vung được
+                else if (me.swinging) { if (pressed >= 0) { d.wait = Mathf.Max(d.wait, t - pressed); d.serves++; pressed = -1; } float u = me.swingTime / (me.swingTime + me.contactIn); if (turn >= 0) d.jerk = Mathf.Max(d.jerk, Mathf.Abs(u - turn)); turn = u; }
+                var i2 = b.Play(d.guest, dt); if (mine && i2.released >= 0) pressed = t; d.guest.Press(i2); d.guest.PressTick(dt); up.Send(t, Wire.PackInput(i2, film.at)); d.time = t; d.delay = film.delay;
             }
             return d;
         }
@@ -57,6 +60,23 @@ namespace Pickle.Tests
                 var d = Run(s, lag, shake); string n = $"trễ {lag * 2000:0} ms, giật {shake * 1000:0} ms"; Assert.AreEqual(1, d.over, n); Assert.IsTrue(d.same, n); Assert.AreEqual(d.hits0, d.seen2, n); Assert.AreEqual(d.hits2, d.seen0, n); Assert.AreEqual(d.host.rules.score[0], d.guest.rules.score[1], n); Assert.AreEqual(d.host.rules.score[1], d.guest.rules.score[0], n); Assert.Greater(d.seen0, 8, n); for (int i = 0; i < d.speeds0.Count; i++) Assert.AreEqual(d.speeds0[i], d.speeds2[i], 0.1f, n + ": tốc độ cú đánh"); Assert.Less(d.worst, 45, n + ": bóng không được nhảy cóc");
                 Debug.Log($"#M {n}: {d.time:0} giây, {d.hits0 + d.hits2} cú, lùi hình {d.delay * 1000:0} ms, bóng nhanh nhất {d.worst:0} m/s, {d.bytes / d.time / 1024:0.0} KB/giây, {d.frames / d.time:0} gói/giây, {d.bytes / d.frames} byte/gói");
             }
+        }
+        /// Phản xạ như người thật, qua đường truyền từ gần tới rất xa: người vào phòng vẫn phải đỡ được bóng như người mở phòng.
+        [Test] public void RealReactionsWorkOnBothSides()
+        {
+            int all0 = 0, all2 = 0;
+            foreach (var (lag, shake) in new[] { (0.02f, 0.01f), (0.06f, 0.03f), (0.14f, 0.05f), (0.28f, 0.06f) })
+            {
+                int p0 = 0, p2 = 0, h0 = 0, h2 = 0, b0 = 0, b2 = 0, win = 0; float time = 0, ra = 0, pl = 0, cr = 0, sl = 1; for (int s = 200; s < 212; s++) { var d = Run(s, lag, shake, 7, true); p0 += d.host.rules.score[0]; p2 += d.host.rules.score[1]; h0 += d.hits0; h2 += d.hits2; b0 += d.a.balls; b2 += d.b.balls; time += d.time; ra += d.rally; pl += d.played; cr += d.crawl; sl = Mathf.Min(sl, d.slowest); if (d.host.rules.Winner == 0) win++; }
+                Debug.Log($"#M phản xạ thật, hai máy cách nhau {lag * 2000:0} ms: điểm {p0}–{p2}, thắng {win}/12, chủ phòng trả {100f * h0 / b0:0}% bóng, khách trả {100f * h2 / b2:0}%, {time / 12:0} giây một trận, nhịp bóng trung bình {100 * pl / ra:0}%, chậm nhất {100 * sl:0}%, lúc chậm quá nửa {100 * cr / ra:0.0}% thời gian");
+                all0 += p0; all2 += p2; Assert.Greater(h2 / (float)b2, 0.93f, "khách phải đỡ được bóng dù ở xa"); Assert.Greater(h0 / (float)b0, 0.93f); Assert.Greater(sl, 0.44f, "bóng không được chậm tới mức đứng lại"); if (lag < 0.1f) Assert.Greater(pl / ra, 0.94f, "gần nhau thì không được chậm");
+            }
+            Assert.That(all0 / (float)(all0 + all2), Is.InRange(0.43f, 0.57f), "người mở phòng và người vào phòng phải ngang nhau");
+        }
+        /// Khách vuốt giao bóng thì nhân vật vung ngay, và lúc tin từ máy bên kia về thì động tác chạy tiếp chứ không giật.
+        [Test] public void TheGuestsServeStartsAtOnce()
+        {
+            foreach (var lag in new[] { 0.02f, 0.14f, 0.28f }) { int n = 0; for (int s = 1; s <= 3; s++) { var d = Run(s, lag, 0.05f); n += d.serves; Assert.Less(d.wait, 0.05f, "vuốt xong phải vung ngay"); Assert.Less(d.jerk, 0.12f, "động tác không được giật"); Debug.Log($"#M giao bóng, cách nhau {lag * 2000:0} ms: {d.serves} quả, chờ lâu nhất {d.wait * 1000:0} ms, giật nhiều nhất {d.jerk:0.00}"); } Assert.Greater(n, 6); }
         }
         /// Người mở phòng không được lợi hơn người vào phòng.
         [Test] public void TheGuestIsNotAtADisadvantage()
