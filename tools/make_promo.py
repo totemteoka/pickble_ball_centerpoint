@@ -28,6 +28,8 @@ def outlined(im, xy, t, f, col):
     ImageDraw.Draw(im).text(xy, t, font=f, fill=col + (255,), anchor='mm', stroke_width=9, stroke_fill=NAVY + (255,))
 def caption(k, a, b):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if WIDEV and CUT[k][0] == 'smashB':   # vợt vung lên đúng chỗ tiêu đề nên chữ nằm bên phải
+        f = fit(WIDE, b, 700, 110); outlined(im, (1500, 400), a, f, WHITE); outlined(im, (1500, 525), b, f, GOLD); im.save(f'{TMP}/cap{k}.png'); return
     if WIDEV:
         f = ImageFont.truetype(WIDE, 104); g = 34; x = (W - f.getlength(a) - g - f.getlength(b)) / 2; outlined(im, (x + f.getlength(a) / 2, 112), a, f, WHITE); outlined(im, (W - x - f.getlength(b) / 2, 112), b, f, GOLD); im.save(f'{TMP}/cap{k}.png'); return
     outlined(im, (W // 2, 290), a, fit(WIDE, a, 940, 138), WHITE); outlined(im, (W // 2, 440), b, fit(WIDE, b, 940, 138), GOLD); im.save(f'{TMP}/cap{k}.png')
