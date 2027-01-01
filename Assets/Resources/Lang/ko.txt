@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|3점짜리 짧은 �
 Unlocks at level {0}, or matches played: {1}|레벨 {0} 또는 {1}경기를 하면 열려요
 New: play with one finger|새 기능: 한 손가락으로 플레이
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|밀어서 공을 치세요. 달리기는 자동이에요. 설정에서 언제든 바꿀 수 있어요.
+Online|온라인
+One against one with a friend, wherever they are.|멀리 있는 친구와 1대1 대결.
+Play with a friend|친구와 대결
+Invite a friend|친구 초대
+Get a code and send it to your friend.|코드를 받아 친구에게 보내세요.
+Create room|방 만들기
+Join a friend|친구 방에 들어가기
+Type the 6 numbers your friend sent you.|친구가 보낸 숫자 6개를 입력하세요.
+Room code|방 코드
+Send invite|초대 보내기
+Waiting for your friend…|친구를 기다리는 중…
+Connecting…|연결 중…
+Reconnecting…|다시 연결 중…
+No internet connection, or the server is busy. Please try again.|인터넷이 없거나 서버가 바쁩니다. 다시 시도해 주세요.
+There is no room with this code.|이 코드의 방이 없습니다.
+This room is already full.|이미 가득 찬 방입니다.
+Update the game to play with this friend.|이 친구와 하려면 게임을 업데이트하세요.
+Your friend needs to update the game.|친구가 게임을 업데이트해야 합니다.
+Too many tries. Please wait a minute.|너무 많이 시도했어요. 1분만 기다려 주세요.
+The room was closed. Please make a new one.|방이 닫혔습니다. 새로 만들어 주세요.
+Your friend has left|친구가 나갔습니다
+Leave the match?|경기를 그만할까요?
+Your friend cannot go on without you.|당신이 없으면 친구가 계속할 수 없어요.
+Keep playing|계속하기
+Leave|나가기
+Your friend wants to play again!|친구가 한 번 더 하고 싶어 해요!
+Copied. Send it to your friend.|복사했어요. 친구에게 보내세요.
+Play pickleball with me! Room code: {0}|나랑 피클볼 하자! 방 코드: {0}
+Nice shot!|나이스 샷!
+Good game!|좋은 경기였어!
+A fair match: skills and gear do not count here.|공평한 경기: 기술과 장비 효과는 적용되지 않아요.
+Make a new room to play again.|다시 하려면 새 방을 만들어 주세요.

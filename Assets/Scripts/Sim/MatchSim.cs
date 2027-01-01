@@ -482,10 +482,10 @@ namespace Pickle
         public bool beaten; public int PathAt => idx;
         /// Bóng đang tới đủ cao để bạn đập: giao diện bật sáng nút Mạnh.
         public bool SmashChance => SmashFor(0);
-        public bool SmashFor(int id) => phase == Phase.Rally && responder == id && agents[id].human && !agents[id].swinging && plannedFor == id && !planLeave && plan.i >= 0 && plan.shortage <= 0.05f && idx + plan.i < path.Count && CanSmash(agents[id], path[idx + plan.i]);
+        public bool SmashFor(int id) => puppet ? wireSmash[id] : phase == Phase.Rally && responder == id && agents[id].human && !agents[id].swinging && plannedFor == id && !planLeave && plan.i >= 0 && plan.shortage <= 0.05f && idx + plan.i < path.Count && CanSmash(agents[id], path[idx + plan.i]);
 
         /// Còn bao lâu người này phải chạm bóng (9 = chưa phải lượt): để hình ảnh biết lúc nào phải quay lại thế thủ.
-        public float HitIn(int id) => agents[id].swinging ? agents[id].contactIn : phase == Phase.Rally && responder == id && plannedFor == id && !planLeave && plan.i >= 0 ? plan.i * Dt : 9f;
+        public float HitIn(int id) => puppet ? wireHit[id] : agents[id].swinging ? agents[id].contactIn : phase == Phase.Rally && responder == id && plannedFor == id && !planLeave && plan.i >= 0 ? plan.i * Dt : 9f;
 
         struct Option { public int i; public Vector2 stand; public float shortage, cost; }
 

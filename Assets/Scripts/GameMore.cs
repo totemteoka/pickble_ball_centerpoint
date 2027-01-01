@@ -20,7 +20,7 @@ namespace Pickle
         /// Trời cho trận sắp tới: theo lựa chọn trong Cài đặt, còn Tự động thì theo dịp lễ và theo mùa.
         Weather Forecast(int v)
         {
-            int seed = System.Environment.TickCount, month = (when ?? System.DateTime.Now).Month; if (v == 1 || !demo && (drill >= 0 || sp == Sp.Show || sp == Sp.Grad)) return default;
+            int seed = System.Environment.TickCount, month = (when ?? System.DateTime.Now).Month; if (v == 1 || !demo && (drill >= 0 || sp == Sp.Show || sp == Sp.Grad || sp == Sp.Online)) return default;
             if (!demo && sp == Sp.First) { var w = Weather.Make(fest.Mood, 1); w.wind = 0; return w; }
             if (skyOpt > 0) return Weather.Make((Sky)(skyOpt - 1), seed); if (!demo && sp == Sp.Daily) return Weather.Pick(month, Today * 31 + 7, v);
             if (!demo && sp == Sp.Fest || fest.Mood != Sky.Clear && (demo || Random.value < 0.5f)) return Weather.Make(fest.Mood, seed); return Weather.Pick(month, seed, v);

@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|Đánh một trận 
 Unlocks at level {0}, or matches played: {1}|Lên cấp {0} hoặc chơi {1} trận để mở
 New: play with one finger|Mới: đánh bằng một ngón tay
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Vuốt để đánh bóng, nhân vật tự chạy. Đổi lại lúc nào cũng được trong Cài đặt.
+Online|Qua mạng
+One against one with a friend, wherever they are.|Một chọi một với bạn, dù bạn ở đâu.
+Play with a friend|Chơi với bạn
+Invite a friend|Mời bạn
+Get a code and send it to your friend.|Lấy mã rồi gửi cho bạn của bạn.
+Create room|Mở phòng
+Join a friend|Vào phòng của bạn
+Type the 6 numbers your friend sent you.|Gõ 6 số mà bạn đã gửi.
+Room code|Mã phòng
+Send invite|Gửi lời mời
+Waiting for your friend…|Đang chờ bạn…
+Connecting…|Đang kết nối…
+Reconnecting…|Đang nối lại…
+No internet connection, or the server is busy. Please try again.|Không có mạng hoặc máy chủ đang bận. Hãy thử lại.
+There is no room with this code.|Không có phòng nào mang mã này.
+This room is already full.|Phòng này đã đủ người.
+Update the game to play with this friend.|Hãy cập nhật game để chơi với bạn này.
+Your friend needs to update the game.|Bạn của bạn cần cập nhật game.
+Too many tries. Please wait a minute.|Thử quá nhiều lần. Hãy chờ một phút.
+The room was closed. Please make a new one.|Phòng đã đóng. Hãy mở phòng mới.
+Your friend has left|Bạn của bạn đã rời trận
+Leave the match?|Rời trận?
+Your friend cannot go on without you.|Thiếu bạn thì bạn kia không đánh tiếp được.
+Keep playing|Chơi tiếp
+Leave|Rời trận
+Your friend wants to play again!|Bạn của bạn muốn đấu lại!
+Copied. Send it to your friend.|Đã chép. Gửi cho bạn của bạn nhé.
+Play pickleball with me! Room code: {0}|Đánh pickleball với mình nhé! Mã phòng: {0}
+Nice shot!|Cú đánh đẹp!
+Good game!|Trận hay lắm!
+A fair match: skills and gear do not count here.|Trận công bằng: kỹ năng và đồ không tính ở đây.
+Make a new room to play again.|Mở phòng mới để chơi lại nhé.

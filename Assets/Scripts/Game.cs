@@ -23,7 +23,7 @@ namespace Pickle
             prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); GameConfig.Mine = prog.me; AdLoad(); prog.Today(Today); tips = PlayerPrefs.GetInt("tips", 0); if (prog.total[0] == 0 && PlayerPrefs.GetInt("games", 0) > 0) { prog.total[0] = PlayerPrefs.GetInt("games", 0); prog.total[1] = PlayerPrefs.GetInt("wins", 0); prog.total[6] = PlayerPrefs.GetInt("cups", 0); } mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, prog.me.made ? Persona.Id : 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
             hud = Hud.Create(); hud.itemColors = Wardrobe.Colors; hud.tryOn = TryOn; hud.optionValue = Opt; hud.levelOf = () => (int)level; hud.onAction = Act; hud.needFaces = Faces; MakeFaces();
             var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
-            SwipeStart(); MoreStart(); GfxStart(); NewMatch(true); Go(si < 0 && Newcomer ? "welcome" : "menu");
+            SwipeStart(); MoreStart(); GfxStart(); NewMatch(true); Go(si < 0 && Newcomer ? "welcome" : "menu"); if (si < 0) RoomLink();
             if (si >= 0) StartCoroutine(Shots(args[si + 1]));
         }
 
@@ -31,7 +31,7 @@ namespace Pickle
         void Act(string a)
         {
             sfx.Tick();
-            if (screen == "menu" || a == "watch" || a == "cup" || a == "cupnew" || a == "pick" || a == "menu") { stage = -1; drill = -1; } if (screen == "menu" || a == "menu" || a == "watch" || a.StartsWith("cup") || a.StartsWith("career") || a == "practice") { one = false; sp = Sp.None; } if (Warn(a)) return; if (SwipeAct(a) || GfxAct(a) || GuideAct(a) || MoreAct(a) || ModeAct(a) || Extra(a)) return;
+            if (screen == "menu" || a == "watch" || a == "cup" || a == "cupnew" || a == "pick" || a == "menu") { stage = -1; drill = -1; } if (screen == "menu" || a == "menu" || a == "watch" || a.StartsWith("cup") || a.StartsWith("career") || a == "practice") { one = false; sp = Sp.None; } if (Warn(a)) return; if (NetAct(a) || SwipeAct(a) || GfxAct(a) || GuideAct(a) || MoreAct(a) || ModeAct(a) || Extra(a)) return;
             switch (a)
             {
                 case "watch": inCup = false; watch = true; NewMatch(true); Faces(); hud.BeginPick(4, true); Go("pick"); break;
@@ -72,7 +72,7 @@ namespace Pickle
         void Finish(bool win)
         {
             int a = sim.rules.score[0], b = sim.rules.score[1], mode = 0; bigWin = false; Party(win);
-            if (sim.coach) { FinishCoach(); return; } if (sim.pro != null) { FinishPro(win); return; } if (drill >= 0) { FinishDrill(); return; } if (sp != Sp.None) { FinishMode(win); return; }
+            if (sim.coach) { FinishCoach(); return; } if (sim.pro != null) { FinishPro(win); return; } if (drill >= 0) { FinishDrill(); return; } if (Online) { FinishNet(win); return; } if (sp != Sp.None) { FinishMode(win); return; }
             if (watch) { Confetti.Burst(transform, 7); hud.Result(win, a, b, 4, smashes, winners, fastest * 3.6f, sim.longestRally, Team(win ? 0 : 1)); StartCoroutine(ResultSoon()); return; }
             PlayerPrefs.SetInt("games", PlayerPrefs.GetInt("games", 0) + 1); PlayerPrefs.SetInt("wins", PlayerPrefs.GetInt("wins", 0) + (win ? 1 : 0)); PlayerPrefs.SetInt("streak", win ? PlayerPrefs.GetInt("streak", 0) + 1 : 0);
             if (inCup) { mode = 1; if (win) { mode = 2; if (cup.Win(a, b)) { mode = 3; bigWin = true; cup = null; PlayerPrefs.SetInt("cups", PlayerPrefs.GetInt("cups", 0) + 1); } PlayerPrefs.SetString("cup", cup == null ? "" : cup.Pack()); } }
@@ -81,12 +81,12 @@ namespace Pickle
             PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
             hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); Prize(pay, MatchExp(win)); StartCoroutine(ResultSoon());
         }
-        void Go(string s) { if (s == "menu") HeroOn(); else HeroOff(); if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { SyncFest(); hud.FestButton(fest, prog.FestReady(0) || prog.FestReady(1) || prog.FestReady(2)); Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; if (s == "result") { Tempt(); StartCoroutine(LevelSoon()); } else if (s != "play" && s != "pause") LevelNews(); if (s == "menu") MenuNews(); }
-        void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (!p) PackBack(); if (p && screen == "play" && !shooting && !adOn) Go("pause"); }
+        void Go(string s) { if (s != "play" && s != "result" && s != "online") { if (link != null) NetBye(); hud.Chats(false); } if (s == "menu") HeroOn(); else HeroOff(); if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { SyncFest(); hud.FestButton(fest, prog.FestReady(0) || prog.FestReady(1) || prog.FestReady(2)); Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; if (s == "result") { Tempt(); StartCoroutine(LevelSoon()); } else if (s != "play" && s != "pause") LevelNews(); if (s == "menu") MenuNews(); }
+        void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (!p) PackBack(); if (p && screen == "play" && !shooting && !adOn && !Online) Go("pause"); }
 
         void NewMatch(bool isDemo, int seed = 0)
         {
-            demo = isDemo; if (drill >= 0 && !isDemo) cast = new[] { youAre, mateOf, Coach(), Coach(1) }; int rd = cup != null ? cup.Now : 2; var st = stage >= 0 && !isDemo ? Career.Get(stage, youAre, mateOf) : null; if (st != null) Place(st.venue, st.time); else if (inCup) Place(GameConfig.CupVenues[rd], rd); else if (!isDemo) { var (v, t) = VenueOf(); Place(v, t); } else Place(court, tod); MakePlayers(); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; var sk = new Skill[4]; for (int i = 0; i < 4; i++) sk[i] = SkillOf(i, isDemo); if (!isDemo && !watch && sp != Sp.Crew && sp != Sp.Duo) for (int i = 0; i < sk.Length; i++) if (i == 0 || sk[i].alt) { Training.Apply(prog, sk[i]); Paddles.Apply(prog.wear[1], sk[i]); new Kit(prog.wear).Apply(sk[i]); if (cast[0] == Persona.Id) Growth.Apply(prog, sk[i]); } if (!isDemo && cast[0] == Persona.Id && (inCup || sp == Sp.League)) for (int i = 2; i < 4; i++) Growth.Foe(prog.Level, sk[i]); sim = new MatchSim(st != null ? st.target : cm ? cup.Target : isDemo ? points : TargetOf(points), isDemo ? Level.Normal : drill >= 0 ? Level.Normal : st != null ? st.level : watch && sp != Sp.Crew ? Level.Pro : cm ? cup.LevelFor(level) : LevelOf(level), !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, sk, watch && !isDemo && sp != Sp.Crew, one && !isDemo) { onEvent = OnEvent, autoRun = autoRun, drama = !isDemo, air = air }; heldResult = null; BeginMode(isDemo); ArmSuper(isDemo); if (drill == CoachDrill && !isDemo) sim.BeginCoach(lessonAt); else if (drill == ProRun && !isDemo) sim.BeginPro(proAt); else if (drill >= 0 && !isDemo) sim.BeginDrill(drill == 1); if (sim.drill && !sim.coach && sim.pro == null || sim.singles) { rigs[1].gameObject.SetActive(false); rigs[3].gameObject.SetActive(false); } else if (sim.drill && sim.pro != null) { rigs[3].gameObject.SetActive(false); if (sim.Wall) rigs[2].gameObject.SetActive(false); }
+            demo = isDemo; if (drill >= 0 && !isDemo) cast = new[] { youAre, mateOf, Coach(), Coach(1) }; int rd = cup != null ? cup.Now : 2; var st = stage >= 0 && !isDemo ? Career.Get(stage, youAre, mateOf) : null; if (st != null) Place(st.venue, st.time); else if (inCup) Place(GameConfig.CupVenues[rd], rd); else if (!isDemo) { var (v, t) = VenueOf(); Place(v, t); } else Place(court, tod); MakePlayers(); smashes = winners = 0; fastest = 0; lastHitter = -1; bool cm = inCup && !isDemo; var sk = new Skill[4]; for (int i = 0; i < 4; i++) sk[i] = SkillOf(i, isDemo); if (!isDemo && !watch && sp != Sp.Crew && sp != Sp.Duo && sp != Sp.Online) for (int i = 0; i < sk.Length; i++) if (i == 0 || sk[i].alt) { Training.Apply(prog, sk[i]); Paddles.Apply(prog.wear[1], sk[i]); new Kit(prog.wear).Apply(sk[i]); if (cast[0] == Persona.Id) Growth.Apply(prog, sk[i]); } if (!isDemo && cast[0] == Persona.Id && (inCup || sp == Sp.League)) for (int i = 2; i < 4; i++) Growth.Foe(prog.Level, sk[i]); sim = new MatchSim(st != null ? st.target : cm ? cup.Target : isDemo ? points : TargetOf(points), isDemo ? Level.Normal : drill >= 0 ? Level.Normal : st != null ? st.level : watch && sp != Sp.Crew ? Level.Pro : cm ? cup.LevelFor(level) : LevelOf(level), !isDemo && !watch, seed != 0 ? seed : System.Environment.TickCount, sk, watch && !isDemo && sp != Sp.Crew, one && !isDemo) { onEvent = OnEvent, autoRun = autoRun, drama = !isDemo, air = air }; heldResult = null; BeginMode(isDemo); ArmSuper(isDemo); if (drill == CoachDrill && !isDemo) sim.BeginCoach(lessonAt); else if (drill == ProRun && !isDemo) sim.BeginPro(proAt); else if (drill >= 0 && !isDemo) sim.BeginDrill(drill == 1); if (sim.drill && !sim.coach && sim.pro == null || sim.singles) { rigs[1].gameObject.SetActive(false); rigs[3].gameObject.SetActive(false); } else if (sim.drill && sim.pro != null) { rigs[3].gameObject.SetActive(false); if (sim.Wall) rigs[2].gameObject.SetActive(false); }
             sawBeaten = false; acc = 0; hold = 0; heldBtn = -1; Remember(); for (int i = 0; i < 4; i++) { rigs[i].pos = sim.agents[i].pos; rigs[i].vel = Vector2.zero; rigs[i].Teleport(); wasSwing[i] = turned[i] = false; away[i] = 0; rigs[i].CancelSwing(); }
             hud.Watching(watch && !isDemo); AfterMode(isDemo); hud.HideMessage(); trail.Clear(); lastWinner = -1; smashBall = false; world.SetScore(sim.rules.score[0], sim.rules.score[1]); if (drill >= 0 && !isDemo) { opening = false; if (!sim.coach && sim.pro == null) hud.Message(drill == 1 ? "Smash into the ring" : "Aim at the ring", "", Color.white, 2.2f); } if (!isDemo && !watch && air.sky != Sky.Clear) hud.Toast(Lang.T(SkyHint(air.sky)), 4.5f);
         }
@@ -112,7 +112,7 @@ namespace Pickle
             for (int i = 0; i < 4; i++)
             {
                 if (rigs[i]) { foreach (var m in rigs[i].GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in rigs[i].GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); rigs[i].gameObject.SetActive(false); Destroy(rigs[i].gameObject); }
-                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (air.sky == Sky.Snow) look = Wardrobe.Warm(look, fest.kind); if ((sp == Sp.Crew && i < 2 || sp == Sp.Grad && i == 1) && !demo) look = Wardrobe.Uniform(cast[i], Decor.Paint[3][prog.decor[3]], out face, out edge); else if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, Worn, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
+                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (air.sky == Sky.Snow) look = Wardrobe.Warm(look, fest.kind); if ((sp == Sp.Crew && i < 2 || sp == Sp.Grad && i == 1) && !demo) look = Wardrobe.Uniform(cast[i], Decor.Paint[3][prog.decor[3]], out face, out edge); else if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, Worn, ref face, ref edge); else if (i == 2 && Online) look = Wardrobe.Wearing(cast[2], look, foe.wear, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
             }
             string N(int i) => NameOf(i);
             bool solo = one && !demo; for (int i = 0; i < 4; i++) hud.Tags(i, solo && i % 2 == 1 ? null : N(i), i == 0 && !watch); opening = true;
@@ -199,14 +199,14 @@ namespace Pickle
         string lastFault = "";
         void NewMatchSoon() => StartCoroutine(Later());
         IEnumerator Later() { yield return new WaitForSeconds(3); if (demo) NewMatch(true); }
-        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(3.6f); if (sim == s && !demo) { AdBreak(!watch && drill < 0 && sp != Sp.Try && sp != Sp.First); while (adOn) yield return null; } if (sim == s && !demo) Go("result"); StartCoroutine(Perk()); }
+        IEnumerator ResultSoon() { var s = sim; yield return new WaitForSeconds(3.6f); if (sim == s && !demo) { AdBreak(!watch && drill < 0 && sp != Sp.Try && sp != Sp.First && sp != Sp.Online); while (adOn) yield return null; } if (sim == s && !demo) Go("result"); StartCoroutine(Perk()); }
 
         HumanInput ReadInput()
         {
             var i = HumanInput.None; if (demo || watch || screen != "play") return i;
             i.move = hud.stick.value; float kx = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1 : 0) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1 : 0), ky = (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1 : 0) - (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1 : 0);
             if (kx != 0 || ky != 0) i.move = new Vector2(kx, ky).normalized;
-            if (autoRun)
+            if (AutoRun)
             {   // máy lo chạy: cần trái chỉ hướng đánh, gạt nhanh rồi buông vẫn nhớ một nhịp
                 var v = i.move * 1.3f; v = new Vector2(Mathf.Clamp(v.x, -1, 1), Mathf.Clamp(v.y, -1, 1)); i.move = Vector2.zero;
                 if (v.magnitude > 0.2f) { steer = v; steerAt = Time.unscaledTime; }
@@ -217,16 +217,16 @@ namespace Pickle
             if (b >= 0) { if (heldBtn != b) hold = 0; heldBtn = b; hold += Time.deltaTime; i.held = b; i.power = Mathf.Clamp01(hold / 0.85f); i.aim = aim; lastAim = aim; }
             else if (heldBtn >= 0) { i.released = heldBtn; i.power = Mathf.Clamp01(hold / 0.85f); i.aim = lastAim; for (int n = 0; n < 3; n++) if (hud.btn[n].released) { i.aim = hud.btn[n].aim; hud.btn[n].released = false; } heldBtn = -1; hold = 0; }
             if (SwipeNow && b < 0 && i.released < 0) ReadSwipe(ref i);
-            if (Input.GetKeyDown(KeyCode.Space)) TrySuper(); hud.Charge(i.held, i.power); return i;
+            if (Input.GetKeyDown(KeyCode.Space) && !Online) TrySuper(); hud.Charge(i.held, i.power); return i;
         }
         Vector2 lastAim, steer; float steerAt = -9; public HumanInput? scripted;
 
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
-            else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
-            FitTick(); GfxTick(); PackTick(); AdTick(); if (paused || adOn) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
-            if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; FilmPads(ref inp, ref inp2); sim.autoRun = autoRun || two || Showing || SwipeNow; hud.Swiping(SwipeNow); acc += Mathf.Min(Time.deltaTime, 0.1f);
+            else if (Input.GetKeyDown(KeyCode.Escape) && Online) { if (screen == "play" && !hud.Asking) AskLeave(); } else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
+            FitTick(); GfxTick(); PackTick(); AdTick(); NetTick(); if (paused || adOn) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
+            if (Online) { NetStep(); return; } if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; FilmPads(ref inp, ref inp2); sim.autoRun = autoRun || two || Showing || SwipeNow; hud.Swiping(SwipeNow); acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp, inp2); if (s != sim) break; Record(); inp.released = inp2.released = -1; }
             Present(); ShowWind(); Tips(inp);
             if (!shooting) Time.timeScale = Slow();   // khựng một nhịp lúc đập
@@ -287,7 +287,7 @@ namespace Pickle
         /// Hướng thân: chạy xa thì xoay theo đường chạy, sắp chạm bóng hoặc gần tới nơi mới quay lại nhìn lưới.
         float Facing(int i, Agent a, HumanRig r, float baseYaw, float off, float dt)
         {
-            float sp = a.vel.magnitude, dir = Mathf.Atan2(a.vel.x, a.vel.y) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(baseYaw, dir); bool stick = a.human && sim.phase == Phase.Rally && (scripted.HasValue || !autoRun);
+            float sp = a.vel.magnitude, dir = Mathf.Atan2(a.vel.x, a.vel.y) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(baseYaw, dir); bool stick = a.human && sim.phase == Phase.Rally && (scripted.HasValue || !AutoRun) && !Online;
             float left = stick ? 9 : (a.home - a.pos).magnitude, hit = sim.HitIn(a.id); bool can = !a.swinging && a.recover < 0.12f && hit > (turned[i] ? 0.42f : 0.62f) && sim.phase != Phase.MatchOver;
             away[i] = sp > 1.1f && Mathf.Abs(d) > 40 ? away[i] + dt : 0;
             if (turned[i]) turned[i] = can && sp > 0.7f && left > 0.35f && Mathf.Abs(d) > 25; else turned[i] = can && left > 1.25f && away[i] > 0.12f;
@@ -311,7 +311,7 @@ namespace Pickle
 
         readonly bool[] star = new bool[4];
         /// Điệu ăn mừng: bạn theo món đã chọn, người khác mỗi người một điệu quen.
-        int MoveOf(int i) => i == 1 && sp == Sp.Grad && !demo ? 3 : i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
+        int MoveOf(int i) => i == 1 && sp == Sp.Grad && !demo ? 3 : i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : i == 2 && Online && foe.wear[5] >= 0 ? foe.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
         readonly float[] fiveT = new float[2];
         /// Thắng trận: hai đồng đội chạy lại đập tay rồi quay ra khán giả ăn mừng.
         bool Meet(int i, Agent a, HumanRig r, float dt)
@@ -361,10 +361,10 @@ namespace Pickle
             // vòng điểm rơi
             bool mine = sim.hasLanding && (Versus || sim.landing.z < 0 && sim.rules.lastTeam == 1) && sim.phase == Phase.Rally && !demo && !watch; ring.gameObject.SetActive(mine); ringPulse = (ringPulse + dt * 1.6f) % 1;
             if (mine) { ring.position = new Vector3(sim.landing.x, 0.012f, sim.landing.z); ringM.SetFloat("_Pulse", ringPulse); ringM.SetColor("_Color", sim.landingIn ? new Color(1f, 0.86f, 0.30f, 0.95f) : new Color(1f, 0.35f, 0.25f, 0.85f)); }
-            bool aim = sim.aimShown && !watch && !demo && (sim.phase == Phase.Rally || sim.HumanServing); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
+            bool aim = sim.aimShown && !watch && !demo && (sim.phase == Phase.Rally || MyServe); aimRing.gameObject.SetActive(aim); if (aim) { aimRing.position = Vector3.Lerp(aimRing.position, new Vector3(sim.aimTarget.x, 0.014f, sim.aimTarget.z), 1 - Mathf.Exp(-22 * dt)); aimM.SetFloat("_Pulse", ringPulse); }
             youRing.gameObject.SetActive(!demo && !watch); youRing.position = new Vector3(rigs[0].pos.x, 0.010f, rigs[0].pos.y); SuperTick();
             if (!demo && sim.pro == null && sim.phase == Phase.ServePrep && sim.phaseTime > 0.05f && sim.phaseTime < 1.05f) { int sv = sim.rules.servingTeam, x = sim.rules.score[sv] + 1; if (x >= sim.rules.target && x - sim.rules.score[1 - sv] >= 2) hud.Message("MATCH POINT", watch || Versus ? Team(sv) : sv == 0 ? "One point to win" : "Save this one", sv == 0 ? Color.white : new Color(1f, 0.72f, 0.62f), 0.2f); }
-            if (sim.HumanServing && sim.pro == null && sim.phaseTime > 1.1f && !sim.Server.swinging) hud.Message(sp == Sp.Duo ? string.Format(Lang.T("Player {0} serves"), sim.Server.id == 0 ? 1 : 2) : "Your serve", SwipeNow ? "Swipe up" : "Hold, then release", Color.white, 0.15f);
+            if (MyServe && sim.pro == null && sim.phaseTime > 1.1f && !sim.Server.swinging) hud.Message(sp == Sp.Duo ? string.Format(Lang.T("Player {0} serves"), sim.Server.id == 0 ? 1 : 2) : "Your serve", SwipeNow ? "Swipe up" : "Hold, then release", Color.white, 0.15f);
             hud.SmashReady(!demo && sp != Sp.Duo && sim.SmashChance); DuoPresent(dt);
             if (burst.gameObject.activeSelf) { burstT += Time.unscaledDeltaTime; float k = burstT / 0.38f; if (k >= 1) burst.gameObject.SetActive(false); else { burst.localScale = Vector3.one * Mathf.Lerp(0.3f, burstSmall ? 1.3f : burstAir ? 2.4f : 3.2f, 1 - (1 - k) * (1 - k)); burst.rotation = burstAir ? cam.transform.rotation * Quaternion.Euler(-90, 0, 0) : Quaternion.identity; burstM.SetColor("_Color", new Color(1f, 0.62f, 0.20f, 1 - k)); } }
             Cam(dt);

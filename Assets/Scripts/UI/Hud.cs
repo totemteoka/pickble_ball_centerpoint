@@ -63,7 +63,7 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildSwipe(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore(); BuildAds();
+            BuildPlay(); BuildSwipe(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore(); BuildAds(); BuildOnline();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
@@ -205,7 +205,7 @@ namespace Pickle.UI
         void Update()
         {
             float dt = Time.unscaledDeltaTime; smashA = Mathf.MoveTowards(smashA, 0, dt * 1.25f); smashT.canvasRenderer.SetAlpha(Mathf.Clamp01(smashA * 2.2f)); smashK.canvasRenderer.SetAlpha(Mathf.Clamp01(smashA * 2.2f)); smashT.transform.localScale = Vector3.one * (0.92f + Mathf.Pow(Mathf.Max(0, smashA - 0.8f) * 5, 2) * 0.8f); tipG.alpha = Mathf.MoveTowards(tipG.alpha, tipOn >= 0 ? 1 : 0, dt * 5); toastT -= dt; toastG.alpha = Mathf.MoveTowards(toastG.alpha, toastT > 0 && tipOn < 0 ? 1 : 0, dt * 6); msgT -= dt; msg.alpha = Mathf.MoveTowards(msg.alpha, msgT > 0 ? 1 : 0, dt * 7); msg.transform.localScale = Vector3.one * (1 + (1 - msg.alpha) * 0.12f);
-            PulsePoint(); ClubTick(); DuoTick(); ReplayTick(); shotPop = Mathf.MoveTowards(shotPop, 0, dt * 5); shotBox.localScale = Vector3.one * (1 + shotPop * 0.13f);
+            PulsePoint(); OnlineTick(); ClubTick(); DuoTick(); ReplayTick(); shotPop = Mathf.MoveTowards(shotPop, 0, dt * 5); shotBox.localScale = Vector3.one * (1 + shotPop * 0.13f);
             for (int t = 0; t < 2; t++) { flipT[t] += dt * 3.2f; flip[t].localScale = new Vector3(1, flipT[t] < 1 ? Mathf.Abs(Mathf.Cos(flipT[t] * Mathf.PI)) : 1, 1); }
         }
     }

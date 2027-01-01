@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|Jogue uma partida cu
 Unlocks at level {0}, or matches played: {1}|Chegue ao nível {0} ou jogue {1} partidas para abrir
 New: play with one finger|Novo: jogue com um dedo
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Deslize para bater na bola. A corrida é automática. Mude quando quiser em Ajustes.
+Online|Online
+One against one with a friend, wherever they are.|Um contra um com um amigo, onde quer que esteja.
+Play with a friend|Jogar com um amigo
+Invite a friend|Convidar um amigo
+Get a code and send it to your friend.|Pegue um código e envie ao seu amigo.
+Create room|Criar sala
+Join a friend|Entrar com um amigo
+Type the 6 numbers your friend sent you.|Digite os 6 números que seu amigo enviou.
+Room code|Código da sala
+Send invite|Enviar convite
+Waiting for your friend…|Esperando seu amigo…
+Connecting…|Conectando…
+Reconnecting…|Reconectando…
+No internet connection, or the server is busy. Please try again.|Sem internet ou servidor ocupado. Tente de novo.
+There is no room with this code.|Não há sala com este código.
+This room is already full.|Esta sala já está cheia.
+Update the game to play with this friend.|Atualize o jogo para jogar com este amigo.
+Your friend needs to update the game.|Seu amigo precisa atualizar o jogo.
+Too many tries. Please wait a minute.|Muitas tentativas. Espere um minuto.
+The room was closed. Please make a new one.|A sala foi fechada. Crie outra.
+Your friend has left|Seu amigo saiu
+Leave the match?|Sair da partida?
+Your friend cannot go on without you.|Seu amigo não pode continuar sem você.
+Keep playing|Continuar jogando
+Leave|Sair
+Your friend wants to play again!|Seu amigo quer jogar de novo!
+Copied. Send it to your friend.|Copiado. Envie ao seu amigo.
+Play pickleball with me! Room code: {0}|Jogue pickleball comigo! Código da sala: {0}
+Nice shot!|Bela jogada!
+Good game!|Bom jogo!
+A fair match: skills and gear do not count here.|Partida justa: habilidades e itens não contam aqui.
+Make a new room to play again.|Crie uma nova sala para jogar de novo.

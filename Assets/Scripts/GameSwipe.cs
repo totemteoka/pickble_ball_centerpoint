@@ -27,6 +27,7 @@ namespace Pickle
             if (a == "pop1") { PlayerPrefs.DeleteKey("swipe"); PlayerPrefs.SetInt("menuseen", 99); MenuNews(); return true; } if (a == "pop2") { levelUps = 2; LevelNews(); return true; } if (a == "pop3") { Restore(Backup.Write(Pack())); return true; }
             if (a == "pop4") { hud.Ask(Lang.T("New outfit"), Lang.T(fest.Prize.name), "Wear it now", "Later", null, icon: "gift", gift: true); return true; } if (a == "pop5") { hud.Ask(Lang.T("Daily reminder?"), Lang.T("Evening messages about new challenges and events. You can turn them off in Settings."), "Remind me", "No thanks", icon: "bell"); return true; }
             if (a == "pop6" || a == "pop7") { bool w = a == "pop6"; hud.Result(w, w ? 11 : 6, w ? 7 : 11, 0, 4, 9, 71, 14); hud.ExpNote(prog, w); Prize(20, ""); Go("result"); return true; }
+            if (a == "netend") { if (host && sim != null) { sim.rules.score[0] = 10; sim.rules.score[1] = 9; } return true; }
 #endif
             if (!a.StartsWith("shut:")) return false; int l = MenuPlan.Opens(a.Substring(5)); hud.Toast(string.Format(Lang.T("Unlocks at level {0}, or matches played: {1}"), l, MenuPlan.GamesFor(l)), 2.6f); return true;
         }
@@ -41,7 +42,7 @@ namespace Pickle
         /// Đọc vệt vuốt: đang vuốt thì chỉ hướng, xong thì ra cú đánh và chờ bóng tới.
         void ReadSwipe(ref HumanInput i)
         {
-            var p = hud.swipe; bool serve = sim.phase == Phase.ServePrep; float x = sim.agents[0].pos.x; bool high = sim.SmashChance;
+            var p = hud.swipe; bool serve = sim.phase == Phase.ServePrep && MyServe; float x = sim.agents[0].pos.x; bool high = sim.SmashChance;
             if (p.done is Vector2 d) { p.done = null; hud.Swiped(); var s = Swipe.Read(d, high); i.released = s.btn; i.power = s.power; i.aim = s.Aim(x, serve); i.keep = 1.25f; i.steer = Vector2.zero; return; }
             if (!p.down || p.fired) return; var n = Swipe.Read(p.Move, high); if (!n.tap) i.steer = n.Aim(x, serve);
         }
@@ -63,7 +64,7 @@ namespace Pickle
         float Slow()
         {
             float dt = Time.unscaledDeltaTime; punch = Mathf.MoveTowards(punch, 0, dt * 4.5f); glory = Mathf.MoveTowards(glory, 0, dt); Tension();
-            return Time.unscaledTime < slowUntil ? 0.12f : tipSlow > 0 ? 0.25f : glory > 0 ? Mathf.Lerp(CoachPace, 0.35f, Mathf.Clamp01(glory / 0.18f)) : CoachPace;
+            if (Online) return 1; return Time.unscaledTime < slowUntil ? 0.12f : tipSlow > 0 ? 0.25f : glory > 0 ? Mathf.Lerp(CoachPace, 0.35f, Mathf.Clamp01(glory / 0.18f)) : CoachPace;
         }
     }
 }

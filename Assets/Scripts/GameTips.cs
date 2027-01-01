@@ -14,7 +14,7 @@ namespace Pickle
             if ((sim.coach || sim.pro != null) && !demo) { tip = -1; tipSlow = 0; return; } float dt = Time.unscaledDeltaTime; tipSlow = Mathf.MoveTowards(tipSlow, 0, dt); bool on = !demo && !watch && sp != Sp.Duo && drill < 0 && !shooting && screen == "play" && tips != 63 && !sim.disputing; bool Known(int t) => (tips >> t & 1) != 0;
             if (!on) { tip = -1; hud.Tip(-1); return; }
             bool coming = sim.phase == Phase.Rally && sim.responder == 0 && sim.rules.lastTeam == 1 && !sim.agents[0].swinging; int want = -1;
-            if (sim.HumanServing && !Known(0)) want = 0; else if (coming && !Known(1)) want = 1; else if (coming && sim.SmashChance && !Known(3)) want = 3;
+            if (MyServe && !Known(0)) want = 0; else if (coming && !Known(1)) want = 1; else if (coming && sim.SmashChance && !Known(3)) want = 3;
             else if (coming && Known(1) && !Known(2)) want = 2; else if (coming && Known(2) && !Known(4) && sim.hasLanding && sim.landing.z > -Court.Kitchen) want = 4; else if (sim.phase == Phase.PointOver && Known(1) && !Known(5)) want = 5;
             if (want >= 0 && want != tip) { tip = want; tipFor = 0; if (want == 1 || want == 3 || want == 4) tipSlow = 3.2f; }
             if (tip < 0) return; tipFor += dt; hud.Tip(tip, SwipeNow);

@@ -54,8 +54,8 @@ namespace Pickle.UI
         // ---------- Hai người một máy ----------
         void BuildDuoPage()
         {
-            var b = PageBox("duo", "2 players"); string[] n = { "Face to face", "Same team" }, d = { "One against one. Hold the phone upright to sit across from each other.", "The two of you against the computer." }, a = { "duovs", "duoteam" };
-            for (int i = 0; i < 2; i++) { int k = i; var c = R("d" + i, b, Mid, new Vector2(i * 440 - 220, -30), new Vector2(420, 320)); Img(c, "round", i == 0 ? Coral : Teal); Img(R("i", c, Mid, new Vector2(0, 92), Vector2.one * 92), i == 0 ? "duel" : "duo", Gold).rectTransform.sizeDelta = Vector2.one * 128; Tx(c, n[i], 34, Color.white, Mid, new Vector2(0, 22), new Vector2(390, 44), shadow: false); var t = Tx(c, d[i], 21, Color.white, Mid, new Vector2(0, -36), new Vector2(370, 62), shadow: false); Wrap(t, 21); Icon(c, i == 0 ? "Play" : "Play together", new Vector2(0, -112), new Vector2(300, 64), null, Gold, () => Do(a[k]), 28); Tall(c, 0, 176 - i * 340); }
+            var b = PageBox("duo", "2 players"); string[] n = { "Online", "Face to face", "Same team" }, d = { "One against one with a friend, wherever they are.", "One against one. Hold the phone upright to sit across from each other.", "The two of you against the computer." }, a = { "online", "duovs", "duoteam" }, pic = { "globe", "duel", "duo" }, go = { "Play with a friend", "Play", "Play together" }; Color[] bg = { Panel, Coral, Teal };
+            for (int i = 0; i < 3; i++) { int k = i; var c = R("d" + i, b, Mid, new Vector2(i * 308 - 308, -30), new Vector2(296, 330)); Img(c, "round", bg[i]); Img(R("i", c, Mid, new Vector2(0, 92), Vector2.one * 124), pic[i], i == 0 ? Color.white : Gold); Tx(c, n[i], 34, Color.white, Mid, new Vector2(0, 8), new Vector2(270, 44), shadow: false); var t = Tx(c, d[i], 20, Color.white, Mid, new Vector2(0, -52), new Vector2(264, 72), shadow: false); Wrap(t, 20); Icon(c, go[i], new Vector2(0, -122), new Vector2(262, 64), null, Gold, () => Do(a[k]), 26); if (i == 0) Tall(c, 0, 136, 1.3f); else Tall(c, i == 1 ? -116 : 116, -232, 0.76f); }
         }
         public readonly ShotButton[][] duoBtn = { new ShotButton[3], new ShotButton[3] }; readonly RectTransform[] duoRow = new RectTransform[2]; readonly Image[][] duoCh = { new Image[3], new Image[3] }, duoBg = { new Image[3], new Image[3] }; readonly Text[] duoL = new Text[2]; int duoMode; Vector2 duoSeen;
         static readonly Color[] DuoCol = { new Color32(247, 184, 44, 255), new Color32(80, 200, 255, 255) };
@@ -151,13 +151,13 @@ namespace Pickle.UI
         void BuildAfter(RectTransform c, Vector2 big1, Vector2 sz, Vector2 two, Vector2 s2)
         {
             RectTransform P(Vector2 at, Vector2 size, bool main, System.Action act, out Text t) { var r = R("x", c, Mid, at, size); Img(r, "round", main ? Gold : Teal, true); t = Tx(r, "", main ? 30 : 23, main ? Ink : Color.white, Mid, Vector2.zero, size, shadow: !main); r.gameObject.AddComponent<Button>().onClick.AddListener(() => act()); return r; }
-            bOne = P(big1, sz, true, () => Do(actOne), out bOneT).gameObject; bTwo = P(two, s2, false, () => Do(actTwo), out bTwoT).gameObject;
+            bOne = P(big1, sz, true, () => Do(actOne), out bOneT).gameObject; bOne.AddComponent<CanvasGroup>(); bTwo = P(two, s2, false, () => Do(actTwo), out bTwoT).gameObject;
         }
         /// Thay hai nút dưới bảng kết quả; nhãn rỗng thì ẩn.
         public void After(string title, string one, string act1, string two = null, string act2 = null)
         {
             foreach (var o in new[] { bAgain, bNext, bNewCup, bChange, bBracket, bStage, bMap, bLesson, bRedo, bLessons }) o.SetActive(false); if (title != null) { resTitle.text = title; resTitle.fontSize = title.Length > 14 ? 30 : 42; }
-            bOne.SetActive(true); bOneT.text = Lang.T(one); actOne = act1; bTwo.SetActive(two != null); if (two != null) { bTwoT.text = Lang.T(two); actTwo = act2; }
+            bOne.SetActive(true); bOne.GetComponent<CanvasGroup>().alpha = 1; bOneT.text = Lang.T(one); actOne = act1; bTwo.SetActive(two != null); if (two != null) { bTwoT.text = Lang.T(two); actTwo = act2; }
         }
         /// Hai dòng đầu của bảng kết quả là hai điều kiện của thử thách.
         public void DailyGoals(Daily d, int mask) { for (int g = 0; g < 2; g++) { bool show = g == 0 || d.goal != Goal.Win, ok = (mask >> g & 1) != 0; statL[g].text = show ? GoalOf(g == 0 ? Goal.Win : d.goal, d.need) : ""; statV[g].text = show ? Lang.T(ok ? "Done" : "Missed") : ""; statV[g].color = ok ? Gold : Pale; } }

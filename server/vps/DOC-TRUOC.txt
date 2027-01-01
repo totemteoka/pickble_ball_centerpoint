@@ -1,0 +1,12 @@
+﻿MÁY CHỦ PHÒNG ĐẤU PICKLEBALL CENTER POINT
+
+Cài:
+1. Chép cả thư mục này lên VPS qua Remote Desktop (sao chép ở máy mình, dán vào màn hình VPS).
+2. Bấm đúp caidat.cmd, chọn Yes khi Windows hỏi.
+3. Chờ tới khi thấy chữ XONG màu xanh. Nếu có dòng đỏ thì chụp màn hình gửi lại.
+
+Nó thêm vào máy: thư mục C:\PickleRoom, tác vụ tự chạy tên PickleRoom, và một đoạn nhỏ trong cấu hình Caddy.
+Cấu hình Caddy cũ được sao lưu ngay bên cạnh trước khi sửa. Trang web đang có trên VPS không bị đụng tới.
+
+Gỡ: bấm đúp go-bo.cmd.
+Xem còn sống không: mở https://play.pickleballcenterpoint.online/health

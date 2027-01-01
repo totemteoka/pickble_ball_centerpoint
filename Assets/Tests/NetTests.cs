@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Pickle.Tests
+{
+    /// Hai máy đấu nhau qua đường truyền chậm, giật, và hai bên phải thấy cùng một trận.
+    public class NetTests
+    {
+        /// Người chơi vuốt theo những gì hiện trên máy của mình.
+        class Thumb
+        {
+            readonly System.Random r; float wait; int last = -1; public Thumb(int seed) => r = new System.Random(seed);
+            public HumanInput Play(MatchSim s, float dt)
+            {
+                var i = HumanInput.None; wait -= dt; if (s.phase == Phase.PointOver) last = -1; bool serve = s.HumanServing && s.Server.id == 0 && s.phaseTime > 1.2f; if (wait > 0 || !(serve || s.phase == Phase.Rally && s.responder == 0 && s.rules.lastTeam == 1 && s.rules.hitCount != last)) return i;
+                if (!serve) last = s.rules.hitCount; wait = 0.5f; var w = Swipe.Read(new Vector2((float)r.NextDouble() * 0.5f - 0.25f, 0.28f), s.SmashChance); i.released = w.btn; i.power = w.power; i.aim = w.Aim(s.agents[0].pos.x, serve); i.keep = 1.25f; return i;
+            }
+        }
+        class Line { readonly Queue<(float, byte[])> q = new Queue<(float, byte[])>(); readonly System.Random r; readonly float lag, shake; float free; public Line(int seed, float lag, float shake) { r = new System.Random(seed); this.lag = lag; this.shake = shake; } public void Send(float t, byte[] b) { free = Mathf.Max(free, t + lag + (float)(r.NextDouble() * r.NextDouble()) * shake); q.Enqueue((free, b)); } public bool Get(float t, out byte[] b) { b = null; if (q.Count == 0 || q.Peek().Item1 > t) return false; b = q.Dequeue().Item2; return true; } }
+        class Duo { public readonly List<float> speeds0 = new List<float>(), speeds2 = new List<float>(); public MatchSim host, guest; public int hits0, hits2, seen0, seen2, over, points, hostPoints, guestPoints, bytes, frames; public float worst, time, delay; public bool same = true; }
+
+        static Duo Run(int seed, float lag, float shake, int target = 7)
+        {
+            MatchSim New() { var m = new MatchSim(target, Level.Normal, true, seed, null, false, true) { autoRun = true }; m.AddSecond(2); return m; }
+            var d = new Duo { host = New(), guest = New() }; Line down = new Line(seed, lag, shake), up = new Line(seed + 1, lag, shake); var film = new Playback(); film.Begin(0); var evs = new List<SimEvent>(); Thumb a = new Thumb(seed), b = new Thumb(seed + 7); var foe = HumanInput.None; var queue = new Queue<HumanInput>(); int steps = 0, sent = 0; float acc = 0; const float dt = 1 / 60f; Vector3 ball = default; bool first = true, flying = false;
+            d.host.onEvent = e => { evs.Add(e); if (e.kind == EvKind.Hit) { d.speeds0.Add(d.host.ballVel.magnitude); if (e.agent == 0) d.hits0++; else d.hits2++; } };
+            float end = -1; for (float t = 0; t < 1500 && (end < 0 || t < end + 2); t += dt)
+            {
+                var i0 = a.Play(d.host, dt); while (up.Get(t, out var p)) queue.Enqueue(Wire.ReadInput(p)); acc += dt;
+                while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; if (queue.Count > 0) foe = queue.Dequeue(); d.host.Step(i0, foe); steps++; i0.released = foe.released = -1; if (evs.Count > 0 || steps - sent >= 4) { sent = steps; var f = Wire.PackFrame(d.host, steps * MatchSim.Dt, evs, false, false); d.bytes += f.Length; d.frames++; down.Send(t, f); evs.Clear(); } }
+                while (down.Get(t, out var q)) film.Add(Wire.ReadFrame(q), t);
+                bool cut = false; film.Run(d.guest, t, dt, e => { if (e.kind == EvKind.Hit) { cut = true; d.speeds2.Add(d.guest.ballVel.magnitude); if (e.agent == 0) d.seen0++; else d.seen2++; } if (e.kind == EvKind.Result) { d.points++; cut = true; } if (e.kind == EvKind.MatchOver) { d.over++; end = t; if (e.team != 1 - d.host.rules.Winner) d.same = false; } });
+                if (!first && !cut && flying && d.guest.phase == Phase.Rally) d.worst = Mathf.Max(d.worst, (d.guest.ballPos - ball).magnitude / dt); flying = d.guest.phase == Phase.Rally; ball = d.guest.ballPos; first = false;
+                var i2 = b.Play(d.guest, dt); up.Send(t, Wire.PackInput(i2)); d.time = t; d.delay = film.delay;
+            }
+            return d;
+        }
+
+        [Test] public void AFrameReadsBackAsTheOtherSideSeesIt()
+        {
+            var m = new MatchSim(11, Level.Normal, true, 5, null, false, true); m.AddSecond(2); var ev = new List<SimEvent>(); m.onEvent = ev.Add; var a = new Thumb(1); for (int i = 0; i < 1200 || m.phase != Phase.Rally; i++) { ev.Clear(); m.Step(a.Play(m, MatchSim.Dt)); if (i > 20000) break; }
+            var f = Wire.ReadFrame(Wire.PackFrame(m, 3.5f, ev, true, false)); Assert.AreEqual(3.5f, f.t); Assert.That((f.ball - new Vector3(-m.ballPos.x, m.ballPos.y, -m.ballPos.z)).magnitude, Is.LessThan(0.002f)); Assert.That((f.who[0].pos + m.agents[2].pos).magnitude, Is.LessThan(0.002f)); Assert.That((f.who[1].pos + m.agents[0].pos).magnitude, Is.LessThan(0.002f));
+            Assert.AreEqual(1 - m.rules.servingTeam, f.serving); Assert.IsTrue(f.who[1].holding); Assert.IsFalse(f.who[0].holding); Assert.AreEqual(m.rules.hitCount, f.hits); Assert.AreEqual(m.responder < 0 ? -1 : m.responder ^ 2, f.responder);
+            var x = Wire.ReadInput(Wire.PackInput(new HumanInput { held = 1, released = -1, power = 0.5f, aim = new Vector2(0.4f, 0.7f), steer = new Vector2(-0.2f, 0), move = new Vector2(1, 0.5f) })); Assert.AreEqual(1, x.held); Assert.AreEqual(-1, x.released); Assert.That((x.aim - new Vector2(-0.4f, 0.7f)).magnitude, Is.LessThan(0.002f)); Assert.That((x.move - new Vector2(-1, -0.5f)).magnitude, Is.LessThan(0.002f));
+        }
+        [Test] public void CardsFromStrangersAreAlwaysWearable()
+        {
+            var c = new NetCard { who = 8, wear = new[] { 23, -1, 15, 7, 0, 3 } }; c.me.v[0] = 1; c.me.v[1] = 5; var s = Wire.ReadStart(Wire.PackStart(new NetStart { serial = 3, court = 2, time = 1, target = 15, card = c })); Assert.AreEqual(3, s.serial); Assert.AreEqual(2, s.court); Assert.AreEqual(15, s.target); CollectionAssert.AreEqual(c.wear, s.card.wear); CollectionAssert.AreEqual(c.me.v, s.card.me.v); Assert.AreEqual(8, s.card.who);
+            var rng = new System.Random(4); for (int i = 0; i < 300; i++) { var b = new byte[16]; rng.NextBytes(b); b[0] = Wire.Hello; var k = Wire.ReadHello(b); Assert.That(k.who, Is.InRange(0, Persona.Id)); for (int j = 0; j < Persona.Fields; j++) Assert.That(k.me.v[j], Is.InRange(0, k.me.Options(j) - 1)); foreach (var w in k.wear) Assert.That(w, Is.InRange(-1, 23)); }
+        }
+        [Test] public void BothPhonesSeeTheSameMatchOnASlowLine()
+        {
+            foreach (var (lag, shake) in new[] { (0.02f, 0.01f), (0.075f, 0.05f), (0.16f, 0.15f) }) for (int s = 1; s <= 2; s++)
+            {
+                var d = Run(s, lag, shake); string n = $"trễ {lag * 2000:0} ms, giật {shake * 1000:0} ms"; Assert.AreEqual(1, d.over, n); Assert.IsTrue(d.same, n); Assert.AreEqual(d.hits0, d.seen2, n); Assert.AreEqual(d.hits2, d.seen0, n); Assert.AreEqual(d.host.rules.score[0], d.guest.rules.score[1], n); Assert.AreEqual(d.host.rules.score[1], d.guest.rules.score[0], n); Assert.Greater(d.seen0, 8, n); for (int i = 0; i < d.speeds0.Count; i++) Assert.AreEqual(d.speeds0[i], d.speeds2[i], 0.1f, n + ": tốc độ cú đánh"); Assert.Less(d.worst, 45, n + ": bóng không được nhảy cóc");
+                Debug.Log($"#M {n}: {d.time:0} giây, {d.hits0 + d.hits2} cú, lùi hình {d.delay * 1000:0} ms, bóng nhanh nhất {d.worst:0} m/s, {d.bytes / d.time / 1024:0.0} KB/giây, {d.frames / d.time:0} gói/giây, {d.bytes / d.frames} byte/gói");
+            }
+        }
+        /// Người mở phòng không được lợi hơn người vào phòng.
+        [Test] public void TheGuestIsNotAtADisadvantage()
+        {
+            int host = 0, all = 0, h0 = 0, h2 = 0, p0 = 0, p2 = 0; for (int s = 100; s < 148; s++) { var d = Run(s, 0.07f, 0.06f); all++; if (d.host.rules.Winner == 0) host++; h0 += d.hits0; h2 += d.hits2; p0 += d.host.rules.score[0]; p2 += d.host.rules.score[1]; }
+            Debug.Log($"#M công bằng: người mở phòng thắng {host}/{all}, điểm {p0}–{p2}, cú {h0}–{h2}"); Assert.That(host, Is.InRange(all * 0.27f, all * 0.73f)); Assert.That(p0 / (float)p2, Is.InRange(0.75f, 1.34f));
+        }
+    }
+}

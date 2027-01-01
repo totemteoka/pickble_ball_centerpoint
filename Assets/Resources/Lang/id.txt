@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|Mainkan laga singkat
 Unlocks at level {0}, or matches played: {1}|Capai level {0} atau mainkan {1} laga untuk membuka
 New: play with one finger|Baru: main dengan satu jari
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Usap untuk memukul bola. Kamu berlari sendiri. Bisa diubah kapan saja di Pengaturan.
+Online|Online
+One against one with a friend, wherever they are.|Satu lawan satu dengan teman, di mana pun dia.
+Play with a friend|Main dengan teman
+Invite a friend|Undang teman
+Get a code and send it to your friend.|Dapatkan kode lalu kirim ke temanmu.
+Create room|Buat ruang
+Join a friend|Gabung teman
+Type the 6 numbers your friend sent you.|Ketik 6 angka dari temanmu.
+Room code|Kode ruang
+Send invite|Kirim undangan
+Waiting for your friend…|Menunggu temanmu…
+Connecting…|Menghubungkan…
+Reconnecting…|Menghubungkan lagi…
+No internet connection, or the server is busy. Please try again.|Tidak ada internet atau server sibuk. Coba lagi.
+There is no room with this code.|Tidak ada ruang dengan kode ini.
+This room is already full.|Ruang ini sudah penuh.
+Update the game to play with this friend.|Perbarui game untuk main dengan teman ini.
+Your friend needs to update the game.|Temanmu perlu memperbarui game.
+Too many tries. Please wait a minute.|Terlalu banyak percobaan. Tunggu satu menit.
+The room was closed. Please make a new one.|Ruang ditutup. Buat yang baru.
+Your friend has left|Temanmu sudah keluar
+Leave the match?|Keluar dari pertandingan?
+Your friend cannot go on without you.|Temanmu tidak bisa lanjut tanpamu.
+Keep playing|Lanjut main
+Leave|Keluar
+Your friend wants to play again!|Temanmu ingin main lagi!
+Copied. Send it to your friend.|Disalin. Kirim ke temanmu.
+Play pickleball with me! Room code: {0}|Main pickleball denganku! Kode ruang: {0}
+Nice shot!|Pukulan bagus!
+Good game!|Permainan bagus!
+A fair match: skills and gear do not count here.|Pertandingan adil: skill dan perlengkapan tidak dihitung di sini.
+Make a new room to play again.|Buat ruang baru untuk main lagi.

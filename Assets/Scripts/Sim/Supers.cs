@@ -40,7 +40,7 @@ namespace Pickle
     /// Nhân vật tự tạo: tám lựa chọn có sẵn, không gõ chữ. Tổng chỉ số bằng mọi người.
     public class Persona
     {
-        public const int Fields = 8; public const int Id = 8;   // số của nhân vật này, đứng sau 8 người có sẵn
+        public const int Fields = 8; public const int Id = 8, Foe = 9;   // số của nhân vật này, đứng sau 8 người có sẵn
         public static readonly string[] Parts = { "Body", "Name", "Skin", "Hair style", "Hair color", "Height", "Build", "Play style" };
         public static readonly string[] Names = { "Ace", "Bolt", "Coco", "Comet", "Kiwi", "Leo", "Luna", "Max", "Mochi", "Nova", "Pepper", "Rocky", "Sunny", "Ziggy" };
         public static readonly int[] Skins = { 0xF6D9C0, 0xEBC09C, 0xDDA680, 0xCF9670, 0xB97C56, 0x99623F, 0x7A4C30, 0x573420 }, Hairs = { 0x14100E, 0x3A2418, 0x6A3B22, 0xA8642C, 0xD9B062, 0x9A9690, 0xB8322A, 0x2F62B8, 0xD85A94, 0x2E8A6A };

@@ -22,6 +22,9 @@ public class Phone {
         i.setClipData(ClipData.newRawUri("", u)); a.startActivity(Intent.createChooser(i, null));
     }
 
+    /** Gửi lời mời kèm link, không kèm ảnh. */
+    public static void invite(Activity a, String text) { a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)); }
+
     /** Rung theo cú đánh: 0 nhẹ, 1 vừa, 2 mạnh. Máy không có mô-tơ rung thì thôi. */
     public static void buzz(Activity a, int k) {
         Vibrator v = (Vibrator) a.getSystemService(Context.VIBRATOR_SERVICE); if (v == null || !v.hasVibrator()) return;

@@ -31,6 +31,6 @@ namespace Pickle
         System.Collections.IEnumerator Fell() { yield return new WaitForSeconds(0.09f); sfx.Thud(); }
         System.Collections.IEnumerator ShowAgain() { var s = sim; yield return new WaitForSeconds(2.5f); if (sim == s && Showing) Restage(); }
         /// Sau trận thật thì gợi ý một kỹ năng chưa có.
-        void Tempt() { bool real = !watch && drill < 0 && !demo && sp != Sp.Try && sp != Sp.Duo && sp != Sp.First; hud.Offer(real ? prog.Tempt(PlayerPrefs.GetInt("games", 0)) : -1); }
+        void Tempt() { bool real = !watch && drill < 0 && !demo && sp != Sp.Try && sp != Sp.Duo && sp != Sp.Online && sp != Sp.First; hud.Offer(real ? prog.Tempt(PlayerPrefs.GetInt("games", 0)) : -1); }
     }
 }

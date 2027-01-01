@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|Juega un partido cor
 Unlocks at level {0}, or matches played: {1}|Llega al nivel {0} o juega {1} partidos para abrirlo
 New: play with one finger|Nuevo: juega con un dedo
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Desliza para golpear la bola. Corres solo. Cámbialo cuando quieras en Ajustes.
+Online|En línea
+One against one with a friend, wherever they are.|Uno contra uno con un amigo, esté donde esté.
+Play with a friend|Jugar con un amigo
+Invite a friend|Invitar a un amigo
+Get a code and send it to your friend.|Consigue un código y envíaselo a tu amigo.
+Create room|Crear sala
+Join a friend|Unirse a un amigo
+Type the 6 numbers your friend sent you.|Escribe los 6 números que te envió tu amigo.
+Room code|Código de sala
+Send invite|Enviar invitación
+Waiting for your friend…|Esperando a tu amigo…
+Connecting…|Conectando…
+Reconnecting…|Reconectando…
+No internet connection, or the server is busy. Please try again.|Sin conexión a internet o servidor ocupado. Inténtalo de nuevo.
+There is no room with this code.|No hay ninguna sala con este código.
+This room is already full.|Esta sala ya está llena.
+Update the game to play with this friend.|Actualiza el juego para jugar con este amigo.
+Your friend needs to update the game.|Tu amigo tiene que actualizar el juego.
+Too many tries. Please wait a minute.|Demasiados intentos. Espera un minuto.
+The room was closed. Please make a new one.|La sala se cerró. Crea una nueva.
+Your friend has left|Tu amigo se ha ido
+Leave the match?|¿Salir del partido?
+Your friend cannot go on without you.|Tu amigo no puede seguir sin ti.
+Keep playing|Seguir jugando
+Leave|Salir
+Your friend wants to play again!|¡Tu amigo quiere jugar otra vez!
+Copied. Send it to your friend.|Copiado. Envíaselo a tu amigo.
+Play pickleball with me! Room code: {0}|¡Juega al pickleball conmigo! Código de sala: {0}
+Nice shot!|¡Buen golpe!
+Good game!|¡Buen partido!
+A fair match: skills and gear do not count here.|Partido justo: aquí no cuentan habilidades ni equipo.
+Make a new room to play again.|Crea una sala nueva para volver a jugar.

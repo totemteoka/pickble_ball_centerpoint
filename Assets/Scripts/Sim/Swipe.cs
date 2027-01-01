@@ -26,7 +26,7 @@ namespace Pickle
         /// Cấp mở của từng nút ở màn chính; nút không có ở đây thì luôn mở.
         public static int Opens(string act)
         {
-            switch (act) { case "shop": case "play": case "one": return 2; case "daily": case "medals": case "duo": return 3; case "cup": case "watch": case "league": case "club": return 4; default: return 1; }
+            switch (act) { case "shop": case "play": case "one": case "duo": return 2; case "daily": case "medals": return 3; case "cup": case "watch": case "league": case "club": return 4; default: return 1; }
         }
         public static readonly string[] Gated = { "shop", "play", "one", "daily", "medals", "duo", "cup", "watch", "league" };
         public static readonly string[] Names = { "Shop", "Quick match", "1 vs 1", "Challenge", "Medals", "2 players", "Cup", "Watch AI", "League" };

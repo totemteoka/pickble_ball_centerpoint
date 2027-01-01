@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|Spiele ein kurzes Ma
 Unlocks at level {0}, or matches played: {1}|Ab Level {0} oder nach {1} Matches verfügbar
 New: play with one finger|Neu: Spielen mit einem Finger
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Wische, um den Ball zu schlagen. Du läufst von allein. Jederzeit in den Einstellungen änderbar.
+Online|Online
+One against one with a friend, wherever they are.|Eins gegen eins mit einem Freund, egal wo.
+Play with a friend|Mit einem Freund spielen
+Invite a friend|Freund einladen
+Get a code and send it to your friend.|Hol dir einen Code und schick ihn deinem Freund.
+Create room|Raum erstellen
+Join a friend|Freund beitreten
+Type the 6 numbers your friend sent you.|Gib die 6 Ziffern von deinem Freund ein.
+Room code|Raumcode
+Send invite|Einladung senden
+Waiting for your friend…|Warte auf deinen Freund…
+Connecting…|Verbinden…
+Reconnecting…|Neu verbinden…
+No internet connection, or the server is busy. Please try again.|Kein Internet oder Server ausgelastet. Bitte erneut versuchen.
+There is no room with this code.|Es gibt keinen Raum mit diesem Code.
+This room is already full.|Dieser Raum ist schon voll.
+Update the game to play with this friend.|Aktualisiere das Spiel, um mitzuspielen.
+Your friend needs to update the game.|Dein Freund muss das Spiel aktualisieren.
+Too many tries. Please wait a minute.|Zu viele Versuche. Bitte warte eine Minute.
+The room was closed. Please make a new one.|Der Raum wurde geschlossen. Erstelle einen neuen.
+Your friend has left|Dein Freund ist gegangen
+Leave the match?|Spiel verlassen?
+Your friend cannot go on without you.|Ohne dich kann dein Freund nicht weiterspielen.
+Keep playing|Weiterspielen
+Leave|Verlassen
+Your friend wants to play again!|Dein Freund will noch mal spielen!
+Copied. Send it to your friend.|Kopiert. Schick es deinem Freund.
+Play pickleball with me! Room code: {0}|Spiel Pickleball mit mir! Raumcode: {0}
+Nice shot!|Toller Schlag!
+Good game!|Gutes Spiel!
+A fair match: skills and gear do not count here.|Faires Spiel: Fähigkeiten und Ausrüstung zählen hier nicht.
+Make a new room to play again.|Erstelle einen neuen Raum, um wieder zu spielen.

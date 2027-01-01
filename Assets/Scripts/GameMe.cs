@@ -36,7 +36,7 @@ namespace Pickle
         }
 
         // ---------- Kỹ năng ----------
-        void ArmSuper(bool isDemo) { trick = told = false; fx = -1; bool on = !isDemo && !watch && drill < 0 && sp != Sp.Duo && sp != Sp.First; if (on && (sp == Sp.Try || sp == Sp.Show) && tryAt >= 0) { off = false; sim.GiveSuper(tryAt, Mathf.Max(1, prog.skill[tryAt])); sim.FastCharge(); return; } lentOn = on && lend >= 0; if (lentOn) { off = false; sim.GiveSuper(lend, 1, new Kit(prog.wear)); hud.Toast(Lang.T("Borrowed for this match") + ": " + Lang.T(Supers.Info[lend].name), 3.5f); return; } off = on && prog.Off(prog.using_); sim.GiveSuper(on && !off ? prog.using_ : -1, prog.skill[prog.using_], new Kit(prog.wear)); }
+        void ArmSuper(bool isDemo) { trick = told = false; fx = -1; if (!isDemo && sp == Sp.Online) { off = lentOn = false; sim.GiveSuper(-1, 0); return; } bool on = !isDemo && !watch && drill < 0 && sp != Sp.Duo && sp != Sp.First; if (on && (sp == Sp.Try || sp == Sp.Show) && tryAt >= 0) { off = false; sim.GiveSuper(tryAt, Mathf.Max(1, prog.skill[tryAt])); sim.FastCharge(); return; } lentOn = on && lend >= 0; if (lentOn) { off = false; sim.GiveSuper(lend, 1, new Kit(prog.wear)); hud.Toast(Lang.T("Borrowed for this match") + ": " + Lang.T(Supers.Info[lend].name), 3.5f); return; } off = on && prog.Off(prog.using_); sim.GiveSuper(on && !off ? prog.using_ : -1, prog.skill[prog.using_], new Kit(prog.wear)); }
         static string GearNames(int k) { var g = Supers.GearFor(k); return Lang.T(g[0].name) + " + " + Lang.T(g[1].name); }
         static readonly string[] Starts = { "start", "cupplay", "careerplay", "leagueplay", "dailyplay", "festplay" };
         /// Kỹ năng đang chọn thiếu đồ thì nhắc trước khi vào trận: mặc vào, ra cửa hàng hoặc cứ đánh.
@@ -63,7 +63,7 @@ namespace Pickle
             if (prog.ClubOpen) foreach (var n in Club.OpenAt(Mathf.Max(was, Growth.Club), now)) open += (open == "" ? "" : ", ") + Lang.T(n);
             sfx.Chime(); hud.Ask(string.Format(Lang.T("Level {0}!"), now), open == "" ? "" : Lang.T("Now open") + ": " + open, "Use points", "Later", () => { if (screen == "result") Leave(); Act("self"); }, null, "trophy", true, "level:+" + (now - was) + " " + Lang.T("skill points") + "|coin:+" + gift + " " + Lang.T("coins"));
         }
-        void TrySuper() { if (off && screen == "play") { hud.Toast(string.Format(Lang.T("Wear {0} to use this skill."), GearNames(prog.using_)), 3); return; } if (screen == "play" && !demo && !watch) sim.UseSuper(); }
+        void TrySuper() { if (Online) return; if (off && screen == "play") { hud.Toast(string.Format(Lang.T("Wear {0} to use this skill."), GearNames(prog.using_)), 3); return; } if (screen == "play" && !demo && !watch) sim.UseSuper(); }
         void ShowSuper(SimEvent e)
         {
             if (e.strength > 0) { trick = true; fx = sim.super; shake = Mathf.Max(shake, 0.8f); Burst(e.pos, true); return; }

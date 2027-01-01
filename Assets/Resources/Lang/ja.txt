@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|3点の短い試合�
 Unlocks at level {0}, or matches played: {1}|レベル{0}か{1}試合プレイで解放
 New: play with one finger|新登場：指1本でプレイ
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|スワイプでボールを打ちます。走るのは自動。設定でいつでも変更できます。
+Online|オンライン
+One against one with a friend, wherever they are.|離れた友だちと1対1で対戦。
+Play with a friend|友だちと対戦
+Invite a friend|友だちを招待
+Get a code and send it to your friend.|コードを受け取って友だちに送ろう。
+Create room|部屋を作る
+Join a friend|友だちの部屋に入る
+Type the 6 numbers your friend sent you.|友だちから届いた6けたの数字を入力。
+Room code|部屋コード
+Send invite|招待を送る
+Waiting for your friend…|友だちを待っています…
+Connecting…|接続中…
+Reconnecting…|再接続中…
+No internet connection, or the server is busy. Please try again.|インターネットに接続できないか、サーバーが混み合っています。もう一度お試しください。
+There is no room with this code.|このコードの部屋はありません。
+This room is already full.|この部屋は満員です。
+Update the game to play with this friend.|この友だちと遊ぶにはゲームを更新してください。
+Your friend needs to update the game.|友だちがゲームを更新する必要があります。
+Too many tries. Please wait a minute.|試した回数が多すぎます。1分待ってください。
+The room was closed. Please make a new one.|部屋が閉じました。新しく作ってください。
+Your friend has left|友だちが退出しました
+Leave the match?|試合をやめますか？
+Your friend cannot go on without you.|あなたがいないと友だちは続けられません。
+Keep playing|続ける
+Leave|やめる
+Your friend wants to play again!|友だちがもう一度対戦したがっています！
+Copied. Send it to your friend.|コピーしました。友だちに送ってください。
+Play pickleball with me! Room code: {0}|一緒にピックルボールをしよう！部屋コード：{0}
+Nice shot!|ナイスショット！
+Good game!|いい試合！
+A fair match: skills and gear do not count here.|公平な試合：スキルと装備の効果はありません。
+Make a new room to play again.|もう一度遊ぶには新しい部屋を作ってください。

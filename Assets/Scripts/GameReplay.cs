@@ -17,7 +17,7 @@ namespace Pickle
         }
         void NoteHit(SimEvent e) { hitAt = tapeN; hitBy = e.agent; hitShot = e.shot; if (++rallyHits > 400) rallyHits = 400; }
         /// Đáng xem lại: đập ăn điểm, hoặc điểm kết thúc một pha bóng dài.
-        void NoteEnd() { wantReplay = GameConfig.Replays && !demo && !Showing && !sim.drill && !shooting && !sim.disputing && hitAt >= 0 && lastFault == "WINNER" && (hitShot == Shot.Smash || rallyHits >= GameConfig.ReplayRally) && Time.unscaledTime - lastReplay > GameConfig.ReplayGap; rallyHits = 0; }
+        void NoteEnd() { wantReplay = GameConfig.Replays && !demo && !Online && !Showing && !sim.drill && !shooting && !sim.disputing && hitAt >= 0 && lastFault == "WINNER" && (hitShot == Shot.Smash || rallyHits >= GameConfig.ReplayRally) && Time.unscaledTime - lastReplay > GameConfig.ReplayGap; rallyHits = 0; }
 
         /// Trả về true khi đang chiếu lại, trận đấu đứng yên chờ.
         bool ReplayStep()

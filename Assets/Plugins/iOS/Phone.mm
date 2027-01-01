@@ -20,6 +20,13 @@ void Pk_Share(const char* path, const char* text)
     [top presentViewController:v animated:YES completion:nil];
 }
 
+void Pk_Invite(const char* text)
+{
+    UIActivityViewController* v = [[UIActivityViewController alloc] initWithActivityItems:@[[NSString stringWithUTF8String:text]] applicationActivities:nil]; UIViewController* top = UnityGetGLViewController();
+    if (v.popoverPresentationController) { v.popoverPresentationController.sourceView = top.view; v.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(top.view.bounds), CGRectGetMidY(top.view.bounds), 1, 1); v.popoverPresentationController.permittedArrowDirections = 0; }
+    [top presentViewController:v animated:YES completion:nil];
+}
+
 void Pk_Ask(void)
 {
     [UNUserNotificationCenter.currentNotificationCenter requestAuthorizationWithOptions:UNAuthorizationOptionAlert | UNAuthorizationOptionSound completionHandler:^(BOOL ok, NSError* e) {}];

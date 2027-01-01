@@ -9,11 +9,11 @@ namespace Pickle
         partial void FilmCam(ref Vector3 p, ref float pitch, ref float yaw); partial void FilmHit(int who, Shot shot); partial void FilmPads(ref HumanInput a, ref HumanInput b);
 #if UNITY_WEBGL || UNITY_EDITOR
         int filmMode, filmWho; Vector3 filmAt, filmTo; bool filmCut, filmHit;
-        /// "sân,giờ,trời,kỹ năng,hiện nút,kiểu máy quay,quay ai". Kỹ năng -1: bốn máy đánh đôi; -2: chỉ đổi sân; -3: chỉ đổi máy quay; -4: bài tập đập bóng; -5: hai người một máy (hai kiểu này máy tự bấm).
+        /// "sân,giờ,trời,kỹ năng,hiện nút,kiểu máy quay,quay ai". Kỹ năng -1: bốn máy đánh đôi; -2: chỉ đổi sân; -3: chỉ đổi máy quay; -4: bài tập đập bóng; -6: chỉ bật máy tự bấm; -5: hai người một máy (hai kiểu này máy tự bấm).
         /// Kiểu máy quay: 0 như trong trận, 1 bám sau lưng, 2 đón trước mặt, 3 sát mép lưới, 4 bay vòng trên cao.
         [UnityEngine.Scripting.Preserve] void Film(string s)
         {
-            var v = System.Array.ConvertAll(s.Split(','), int.Parse); hud.canvas.enabled = v[4] == 1; filmMode = v.Length > 5 ? v[5] : 0; filmWho = v.Length > 6 ? v[6] : 0; filmCut = true; if (v[3] == -3) return; filmHit = v[3] <= -4;
+            var v = System.Array.ConvertAll(s.Split(','), int.Parse); hud.canvas.enabled = v[4] == 1; filmMode = v.Length > 5 ? v[5] : 0; filmWho = v.Length > 6 ? v[6] : 0; filmCut = true; if (v[3] == -3) return; filmHit = v[3] <= -4; if (v[3] == -6) return;
             skyOpt = v[2]; court = v[0]; tod = v[1]; Place(court, tod);
             if (v[3] == -5) { Leave(); Fresh(Sp.Duo); duoTeam = false; one = true; cast = new[] { 1, 0, 2, 3 }; NewMatch(false); Go("play"); } else if (filmHit) { autoRun = true; Act("drill1"); } else if (v[3] >= 0) Preview(v[3]); else if (v[3] == -1) { Leave(); Fresh(Sp.None); watch = true; NewMatch(true); Go("play"); }
         }

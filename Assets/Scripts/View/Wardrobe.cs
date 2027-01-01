@@ -76,7 +76,7 @@ namespace Pickle.View
                 case 4: return new Look { skin = 0x8A5838, hair = 0x140F0D, hairStyle = Hair.Curls, height = 0.99f, bulk = 0.97f, eyes = 0.10f, nose = 1.12f, cheek = 0.4f };
                 case 5: return new Look { skin = 0xE2B08A, hair = 0x120E10, skirt = true, hat = Hat.Cap, hairStyle = Hair.Bob, height = 0.965f, eyes = 0.14f, nose = 0.9f, jaw = 0.1f };
                 case 6: return new Look { skin = 0xE5AF88, hair = 0x7A5230, height = 1.05f, bulk = 1.04f, cut = 1, eye = 0x3C78B0, jaw = 0.15f, chin = 0.5f, nose = 1.05f, brow = 0.9f, eyes = 0.05f };
-                case Persona.Id: return Mine(GameConfig.Mine);
+                case Persona.Id: return Mine(GameConfig.Mine); case Persona.Foe: return Mine(GameConfig.Rival);
                 default: return new Look { skin = 0xEBBB92, hair = 0xD9A24E, skirt = true, hairStyle = Hair.Pony, eye = 0x3E8FB0, freckles = 1, height = 0.94f, eyes = 0.18f, cheek = 0.5f, jaw = 0.2f };
             }
         }

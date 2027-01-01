@@ -926,3 +926,35 @@ Play a short match to 3 points. Just swipe to hit the ball.|Jouez un match court
 Unlocks at level {0}, or matches played: {1}|Niveau {0} ou {1} matchs joués pour débloquer
 New: play with one finger|Nouveau : jouez d'un seul doigt
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Glissez pour frapper la balle. Vous courez tout seul. Modifiable à tout moment dans les réglages.
+Online|En ligne
+One against one with a friend, wherever they are.|Un contre un avec un ami, où qu’il soit.
+Play with a friend|Jouer avec un ami
+Invite a friend|Inviter un ami
+Get a code and send it to your friend.|Obtiens un code et envoie-le à ton ami.
+Create room|Créer une salle
+Join a friend|Rejoindre un ami
+Type the 6 numbers your friend sent you.|Tape les 6 chiffres envoyés par ton ami.
+Room code|Code de la salle
+Send invite|Envoyer l’invitation
+Waiting for your friend…|En attente de ton ami…
+Connecting…|Connexion…
+Reconnecting…|Reconnexion…
+No internet connection, or the server is busy. Please try again.|Pas d’internet ou serveur occupé. Réessaie.
+There is no room with this code.|Aucune salle avec ce code.
+This room is already full.|Cette salle est déjà pleine.
+Update the game to play with this friend.|Mets le jeu à jour pour jouer avec cet ami.
+Your friend needs to update the game.|Ton ami doit mettre le jeu à jour.
+Too many tries. Please wait a minute.|Trop d’essais. Attends une minute.
+The room was closed. Please make a new one.|La salle est fermée. Crées-en une autre.
+Your friend has left|Ton ami est parti
+Leave the match?|Quitter le match ?
+Your friend cannot go on without you.|Ton ami ne peut pas continuer sans toi.
+Keep playing|Continuer
+Leave|Quitter
+Your friend wants to play again!|Ton ami veut rejouer !
+Copied. Send it to your friend.|Copié. Envoie-le à ton ami.
+Play pickleball with me! Room code: {0}|Joue au pickleball avec moi ! Code de la salle : {0}
+Nice shot!|Joli coup !
+Good game!|Beau match !
+A fair match: skills and gear do not count here.|Match équitable : talents et équipement ne comptent pas ici.
+Make a new room to play again.|Crée une nouvelle salle pour rejouer.

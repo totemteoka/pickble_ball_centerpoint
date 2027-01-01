@@ -17,6 +17,12 @@ namespace Pickle
     {
         /// Trang chính sách riêng tư, cùng chỗ với bản web.
         public const string SiteUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/";
+        /// Máy chủ nối hai người chơi qua mạng (server/).
+#if PICKLE_POPS
+        public const string RoomUrl = "ws://127.0.0.1:8790/ws";   // bản chụp thử: máy chủ chạy trên máy tính đang cắm
+#else
+        public const string RoomUrl = "wss://play.pickleballcenterpoint.online/ws";
+#endif
         /// Link form góp ý; để trống thì nút "Góp ý" trong Cài đặt không hiện.
         public static readonly string FeedbackUrl = "https://docs.google.com/forms/d/e/1FAIpQLSexzOzrwOf2IL5VG16GFDMXZxWua03FPeGMa2LVaD3nk1RIvA/viewform";
         public const string PrivacyUrl = "https://totemteoka.github.io/pickble_ball_centerpoint/privacy.html";
@@ -59,8 +65,8 @@ namespace Pickle
 
         /// Tên ở đây là tiếng Anh, tiếng khác lấy trong Resources/Lang như mọi dòng chữ. Chỉ dùng tên gọi thông thường.
         /// Nhân vật tự tạo đứng sau 8 người dưới đây, mang số Persona.Id.
-        public static Persona Mine = new Persona();
-        public static Character Of(int i) => i == Persona.Id ? Mine.Who : Roster[i];
+        public static Persona Mine = new Persona(), Rival = new Persona();
+        public static Character Of(int i) => i == Persona.Id ? Mine.Who : i == Persona.Foe ? Rival.Who : Roster[i];
         public static readonly Character[] Roster =
         {
             //            tên       nhanh lực chuẩn
