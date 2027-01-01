@@ -16,7 +16,7 @@ await c('Page.navigate',{url}); for(let i=0;i<160;i++){await sl(250);if(await ev
 await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:3,y:3}]});await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 await send('Act','lang:'+(process.env.L||'en')); if(process.env.PACK)await send('Demo',process.env.PACK); await sl(600); let cur='';
 for(const q of steps.split(';')){
-  if(q[0]=='~')await sl(+q.slice(1)); else if(q[0]=='*')await send('Film',q.slice(1)); else if(q[0]=='^')await send('When',q.slice(1));
+  if(q[0]=='~')await sl(+q.slice(1)); else if(q[0]=='*')await send('Film',q.slice(1)); else if(q[0]=='%')await send('Stand',q.slice(1)); else if(q[0]=='^')await send('When',q.slice(1));
   else if(q[0]=='@'){const r=await c('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`${out}/${q.slice(1)}.png`,Buffer.from(r.data,'base64'))}
   else if(q[0]=='?'){hits=[];for(let i=0;i<2500&&!hits.some(h=>h.includes(q.slice(1)));i++)await sl(8)}
   else if(q[0]=='!'){const [x,y]=q.slice(1).split(' ').map(Number);await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await sl(70);await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}

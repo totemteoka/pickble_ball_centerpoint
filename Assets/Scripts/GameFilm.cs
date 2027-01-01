@@ -17,6 +17,8 @@ namespace Pickle
             skyOpt = v[2]; court = v[0]; tod = v[1]; Place(court, tod);
             if (v[3] == -5) { Leave(); Fresh(Sp.Duo); duoTeam = false; one = true; cast = new[] { 1, 0, 2, 3 }; NewMatch(false); Go("play"); } else if (filmHit) { autoRun = true; Act("drill1"); } else if (v[3] >= 0) Preview(v[3]); else if (v[3] == -1) { Leave(); Fresh(Sp.None); watch = true; NewMatch(true); Go("play"); }
         }
+        /// Thử chỗ đứng của nhân vật ở trang chủ: "x,z,hướng máy" tính bằng phần mười mét và độ.
+        [UnityEngine.Scripting.Preserve] void Stand(string s) { var v = System.Array.ConvertAll(s.Split(','), int.Parse); HeroAt = new Vector2(v[0] * 0.1f, v[1] * 0.1f); heroTurn = v[2]; Go("menu"); }
         partial void FilmPads(ref HumanInput a, ref HumanInput b) { if (filmHit) { a = FilmPad(0); b = FilmPad(2); } }
         HumanInput FilmPad(int id)
         {
