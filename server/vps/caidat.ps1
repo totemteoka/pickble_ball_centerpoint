@@ -5,6 +5,8 @@ param([string]$Dir = 'C:\PickleRoom', [string]$Site = 'play.pickleballcenterpoin
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; $Task = 'PickleRoom'; $from = '# >>> PickleRoom'; $to = '# <<< PickleRoom'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+# cửa sổ lệnh trên máy chủ thường thiếu phông tiếng Việt: in ra màn hình thì bỏ dấu
+function Write-Host([Parameter(Position = 0)]$s = '', $ForegroundColor) { $t = ("$s".Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '').Replace([string][char]0x111, 'd').Replace([string][char]0x110, 'D'); if ($ForegroundColor) { Microsoft.PowerShell.Utility\Write-Host $t -ForegroundColor $ForegroundColor } else { Microsoft.PowerShell.Utility\Write-Host $t } }
 function Good($s) { Write-Host "  [OK]   $s" -ForegroundColor Green }
 function Info($s) { Write-Host "  $s" }
 function Bad($s) { Write-Host "  [LOI]  $s" -ForegroundColor Red }
@@ -22,9 +24,41 @@ function Find-Caddy {
     if ($cfg -and -not [IO.Path]::IsPathRooted($cfg)) { $cfg = Join-Path (Split-Path $exe) $cfg }
     if (-not $cfg) { $cfg = Join-Path (Split-Path $exe) 'Caddyfile' }
     if ($cfg -match '\.json$') { $json = $true }
-    return @{ exe = $exe; cfg = $cfg; json = $json; found = (Test-Path -LiteralPath $cfg) }
+    return @{ exe = $exe; cfg = $cfg; json = $json; id = $p[0].ProcessId; many = $p.Count; found = (Test-Path -LiteralPath $cfg) }
 }
 function Strip($text) { return [regex]::Replace($text, "(?s)\r?\n?" + [regex]::Escape($from) + ".*?" + [regex]::Escape($to) + "[^\r\n]*\r?\n?", "`r`n") }
+# Ai bật Caddy: dịch vụ Windows, tác vụ tự chạy, hay thứ khác. Chỉ nhận khi chắc chắn nó chỉ lo mỗi Caddy.
+function Find-Owner($c) {
+    $me = Get-CimInstance Win32_Process -Filter "ProcessId=$($c.id)"; $svc = Get-CimInstance Win32_Service | Where-Object { $_.ProcessId -eq $c.id } | Select-Object -First 1
+    if (-not $svc -and $me.ParentProcessId) {
+        $kids = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($me.ParentProcessId)" | Where-Object { $_.Name -ne 'conhost.exe' })
+        if ($kids.Count -eq 1) { $svc = @(Get-CimInstance Win32_Service | Where-Object { $_.ProcessId -eq $me.ParentProcessId }); $svc = if ($svc.Count -eq 1 -and $svc[0].PathName -notmatch 'svchost') { $svc[0] } else { $null } }
+    }
+    if ($svc) { return @{ kind = 'dịch vụ'; name = $svc.Name } }
+    $t = @(Get-ScheduledTask | Where-Object { $_.State -eq 'Running' -and @($_.Actions).Count -eq 1 -and "$($_.Actions[0].Execute)".Trim('"') -eq $c.exe })
+    if ($t.Count -eq 1) { return @{ kind = 'tác vụ'; name = $t[0].TaskName; path = $t[0].TaskPath } }
+    return $null
+}
+function Ports { $ids = @(Get-CimInstance Win32_Process -Filter "Name like 'caddy%.exe'" | ForEach-Object { $_.ProcessId }); return @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess } | ForEach-Object { $_.LocalPort } | Sort-Object -Unique) }
+function Bounce($o, $want) {
+    try { if ($o.path) { Stop-ScheduledTask -TaskName $o.name -TaskPath $o.path; Start-Sleep 2; Start-ScheduledTask -TaskName $o.name -TaskPath $o.path } else { Restart-Service -Name $o.name -Force } } catch { Info "$_" }
+    foreach ($i in 1..20) { Start-Sleep 1; $now = @(Ports); if (-not @($want | Where-Object { $now -notcontains $_ })) { return $true } }; return $false
+}
+# Caddy tắt cổng quản lý thì phải khởi động lại mới nhận cấu hình mới. Hỏi trước, hỏng thì trả lại như cũ.
+function Restart-Caddy($c, $raw) {
+    $o = Find-Owner $c; $want = @(Ports)
+    if (-not $o -or $c.many -ne 1 -or -not $want) {
+        [IO.File]::WriteAllBytes($c.cfg, $raw); Bad 'Caddy phải khởi động lại mới nhận cấu hình mới, nhưng không rõ nó được bật bằng cách nào. Đã trả lại file cũ, không tắt gì cả.'; Info 'Hãy chụp cả phần dưới đây gửi lại:'
+        $id = $c.id; foreach ($i in 1..5) { $q = Get-CimInstance Win32_Process -Filter "ProcessId=$id"; if (-not $q) { break }; Info "  $($q.ProcessId) $($q.Name) | $($q.ExecutablePath) | phiên $($q.SessionId)"; $id = $q.ParentProcessId }
+        $dir = Split-Path $c.cfg; Get-ScheduledTask | Where-Object { "$($_.Actions.Execute) $($_.Actions.Arguments) $($_.Actions.WorkingDirectory)" -match ([regex]::Escape($dir) + '|caddy') } | ForEach-Object { Info "  tác vụ $($_.TaskName) [$($_.State)]: $($_.Actions.Execute) $($_.Actions.Arguments)" }
+        Info "  cổng: $($want -join ', ')"; return $false
+    }
+    Info "Caddy đang được bật bằng $($o.kind) tên $($o.name). Cần khởi động lại nó, trang web đang có sẽ ngắt vài giây."
+    if ((Read-Host '  Go C roi Enter de dong y, chi Enter de thoi') -notmatch '^[cC]') { [IO.File]::WriteAllBytes($c.cfg, $raw); Info 'Đã thôi. File cấu hình trở về như cũ.'; return $false }
+    if (Bounce $o $want) { Good 'Caddy đã chạy lại với cấu hình mới.'; return $true }
+    [IO.File]::WriteAllBytes($c.cfg, $raw); Bad 'Caddy không lên lại đủ cổng với cấu hình mới. Đang trả lại file cũ và bật lại...'
+    if (Bounce $o $want) { Good 'Caddy đã chạy lại như cũ.' } else { Bad "Caddy chưa lên lại. Hãy bật lại $($o.kind) $($o.name), rồi chụp màn hình này gửi lại." }; return $false
+}
 # Ghi cấu hình mới: sao lưu, kiểm tra, nạp lại; hỏng bước nào thì trả lại file cũ bước đó
 function Set-Caddy($c, $new) {
     $raw = [IO.File]::ReadAllBytes($c.cfg); $bak = "$($c.cfg).truoc-pickle-$(Get-Date -Format yyyyMMdd-HHmmss)"; [IO.File]::WriteAllBytes($bak, $raw); Info "Đã sao lưu cấu hình Caddy cũ: $bak"
@@ -32,6 +66,7 @@ function Set-Caddy($c, $new) {
     $v = Run $c.exe @('validate', '--adapter', 'caddyfile', '--config', $c.cfg)
     if ($v.code -ne 0) { [IO.File]::WriteAllBytes($c.cfg, $raw); Bad 'Caddy không nhận cấu hình mới. Đã trả lại file cũ, trang web không bị ảnh hưởng.'; Info $v.out; return $false }
     $r = Run $c.exe @('reload', '--adapter', 'caddyfile', '--config', $c.cfg)
+    if ($r.code -ne 0 -and $r.out -match 'refused' -and $c.id) { return (Restart-Caddy $c $raw) }
     if ($r.code -ne 0) { [IO.File]::WriteAllBytes($c.cfg, $raw); Bad 'Không nạp lại được Caddy đang chạy. Đã trả lại file cũ, trang web không bị ảnh hưởng.'; Info $r.out; return $false }
     return $true
 }
