@@ -34,7 +34,7 @@ namespace Pickle
             if (a.StartsWith("festgift:"))
             {
                 int i = a[9] - '0', c = prog.TakeFest(fest, i, out bool fresh); if (c == 0 && !fresh) return true; sfx.Chime(); Keep(); hud.ShowFest(prog, fest);
-                if (fresh) { Confetti.Burst(transform, 7); hud.Ask(Lang.T("New outfit"), Lang.T(fest.Prize.name), "Wear it now", "Later", () => { if (prog.Use(fest.Prize)) { Keep(); sfx.Chime(); } }); } return true;
+                if (fresh) { Confetti.Burst(transform, 7); hud.Ask(Lang.T("New outfit"), Lang.T(fest.Prize.name), "Wear it now", "Later", () => { if (prog.Use(fest.Prize)) { Keep(); sfx.Chime(); } }, icon: "gift", gift: true); } return true;
             }
             switch (a)
             {
@@ -45,7 +45,7 @@ namespace Pickle
                 case "weather": skyOpt = (skyOpt + 1) % 5; PlayerPrefs.SetInt("weather", skyOpt); PlayerPrefs.Save(); Place(court, tod); hud.RefreshOptions(); return true;
                 case "remind": SetRemind(PlayerPrefs.GetInt("remind", 0) != 1); hud.RefreshOptions(); return true;
                 case "backup": Go("backup"); return true;
-                case "backupcopy": Phone.Copy(Backup.Write(Pack())); hud.Ask(Lang.T("Copied"), Lang.T("Send the code to yourself in a message or a note."), "OK"); return true;
+                case "backupcopy": Phone.Copy(Backup.Write(Pack())); hud.Ask(Lang.T("Copied"), Lang.T("Send the code to yourself in a message or a note."), "OK", icon: "calendar"); return true;
                 case "backuppaste": Restore(Phone.Paste(Lang.T("Paste a code"))); return true;
                 case "share": StartCoroutine(Share()); return true;
             }
@@ -65,14 +65,14 @@ namespace Pickle
         string Pack() { Keep(); var l = new List<string> { prog.Pack() }; foreach (var k in Saved) if (PlayerPrefs.HasKey(k)) l.Add(k + "=" + PlayerPrefs.GetInt(k)); l.Add("cup=" + PlayerPrefs.GetString("cup", "")); return string.Join("\n", l); }
         void Restore(string code)
         {
-            if (string.IsNullOrWhiteSpace(code)) { hud.Ask(Lang.T("No code found"), Lang.T("Copy the whole code first, then come back here."), "OK"); return; }
-            var body = Backup.Read(code); var ln = body?.Split('\n'); if (ln == null || !ln[0].Contains("|")) { hud.Ask(Lang.T("This code does not work"), Lang.T("Copy the whole code first, then come back here."), "OK"); return; }
+            if (string.IsNullOrWhiteSpace(code)) { hud.Ask(Lang.T("No code found"), Lang.T("Copy the whole code first, then come back here."), "OK", icon: "target"); return; }
+            var body = Backup.Read(code); var ln = body?.Split('\n'); if (ln == null || !ln[0].Contains("|")) { hud.Ask(Lang.T("This code does not work"), Lang.T("Copy the whole code first, then come back here."), "OK", icon: "target"); return; }
             var p = Progress.Unpack(ln[0]); hud.Ask(Lang.T("Replace this game?"), Lang.T("Stage") + " " + (p.Unlocked + 1) + "/" + Career.Count + "   ·   " + p.coins + " " + Lang.T("coins") + "\n" + Lang.T("The progress on this phone will be lost."), "Replace", "Cancel", () =>
             {
                 foreach (var k in Saved) PlayerPrefs.DeleteKey(k); PlayerPrefs.SetString("progress", p.Pack());
                 for (int i = 1; i < ln.Length; i++) { int e = ln[i].IndexOf('='); if (e < 0) continue; string k = ln[i].Substring(0, e), v = ln[i].Substring(e + 1); if (k == "cup") PlayerPrefs.SetString("cup", v); else if (System.Array.IndexOf(Saved, k) >= 0 && int.TryParse(v, out int n)) PlayerPrefs.SetInt(k, n); }
                 PlayerPrefs.Save(); Time.timeScale = 1; SceneManager.LoadScene(0);
-            });
+            }, icon: "gear");
         }
 
         // ---------- Lời nhắc ----------
@@ -97,10 +97,10 @@ namespace Pickle
         IEnumerator Perk()
         {
             int games = PlayerPrefs.GetInt("games", 0); yield return new WaitForSeconds(1.2f); if (screen != "result" || hud.Asking) yield break;
-            if (Phone.CanRemind && games >= 3 && !PlayerPrefs.HasKey("remind")) { PlayerPrefs.SetInt("remind", 0); hud.Ask(Lang.T("Daily reminder?"), Lang.T("Evening messages about new challenges and events. You can turn them off in Settings."), "Remind me", "No thanks", () => SetRemind(true)); yield break; }
+            if (Phone.CanRemind && games >= 3 && !PlayerPrefs.HasKey("remind")) { PlayerPrefs.SetInt("remind", 0); hud.Ask(Lang.T("Daily reminder?"), Lang.T("Evening messages about new challenges and events. You can turn them off in Settings."), "Remind me", "No thanks", () => SetRemind(true), icon: "bell"); yield break; }
             int asked = PlayerPrefs.GetInt("rates", 0); if (!Phone.CanRate || !happy || games < 5 || asked >= 3 || Today - PlayerPrefs.GetInt("rateDay", -999) < 45 || PlayerPrefs.GetInt("streak", 0) < 2 && !bigWin) yield break;
             PlayerPrefs.SetInt("rates", asked + 1); PlayerPrefs.SetInt("rateDay", Today); PlayerPrefs.Save(); if (!Phone.AskFirst) { Phone.Rate(); yield break; }
-            hud.Ask(Lang.T("Enjoying the game?"), Lang.T("A rating helps other players find it."), "Rate the game", "Not now", () => { PlayerPrefs.SetInt("rates", 3); PlayerPrefs.Save(); Phone.Rate(); });
+            hud.Ask(Lang.T("Enjoying the game?"), Lang.T("A rating helps other players find it."), "Rate the game", "Not now", () => { PlayerPrefs.SetInt("rates", 3); PlayerPrefs.Save(); Phone.Rate(); }, icon: "heart");
         }
         bool bigWin;   // vô địch cúp
 

@@ -150,7 +150,7 @@ namespace Pickle.UI
         GameObject bOne, bTwo; Text bOneT, bTwoT; string actOne, actTwo;
         void BuildAfter(RectTransform c, Vector2 big1, Vector2 sz, Vector2 two, Vector2 s2)
         {
-            RectTransform P(Vector2 at, Vector2 size, bool main, System.Action act, out Text t) { var r = R("x", c, Mid, at, size); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); t = Tx(r, "", main ? 30 : 23, main ? Ink : Color.white, Mid, Vector2.zero, size, shadow: !main); r.gameObject.AddComponent<Button>().onClick.AddListener(() => act()); return r; }
+            RectTransform P(Vector2 at, Vector2 size, bool main, System.Action act, out Text t) { var r = R("x", c, Mid, at, size); Img(r, "round", main ? Gold : Teal, true); t = Tx(r, "", main ? 30 : 23, main ? Ink : Color.white, Mid, Vector2.zero, size, shadow: !main); r.gameObject.AddComponent<Button>().onClick.AddListener(() => act()); return r; }
             bOne = P(big1, sz, true, () => Do(actOne), out bOneT).gameObject; bTwo = P(two, s2, false, () => Do(actTwo), out bTwoT).gameObject;
         }
         /// Thay hai nút dưới bảng kết quả; nhãn rỗng thì ẩn.

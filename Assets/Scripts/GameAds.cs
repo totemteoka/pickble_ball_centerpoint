@@ -22,7 +22,7 @@ namespace Pickle
                 case "adcoins": if (extra > 0) Watch(a); break;
                 case "adskill": if (tryAt >= 0) Watch(a + ":" + tryAt); break;
                 case "adclub": if (BoostLeft == 0) Watch(a); break;
-                case "privacy": if (!Ads.Choices) return; hud.Ask(Lang.T("Privacy"), Lang.T("Change your ad choices or read the privacy policy."), "Ad choices", "Privacy policy", Ads.Choose, () => Application.OpenURL(GameConfig.PrivacyUrl)); break;
+                case "privacy": if (!Ads.Choices) return; hud.Ask(Lang.T("Privacy"), Lang.T("Change your ad choices or read the privacy policy."), "Ad choices", "Privacy policy", Ads.Choose, () => Application.OpenURL(GameConfig.PrivacyUrl), "lock"); break;
                 default: return;
             }
             done = true;

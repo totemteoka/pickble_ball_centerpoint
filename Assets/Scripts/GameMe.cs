@@ -44,7 +44,7 @@ namespace Pickle
         {
             int k = prog.using_; bool play = a == "play" && screen != "menu", go = play || System.Array.IndexOf(Starts, a) >= 0; if (!go || playAsIs || lend >= 0 || shooting || watch || sp == Sp.Duo || sp == Sp.First || sp == Sp.Try || !prog.Off(k)) return false;
             if (a == "start" && (hud.picks.Count < hud.need || hud.need == 2 && !one)) return false; var g = Supers.GearFor(k); bool own = prog.owned.Contains(g[0].Key) && prog.owned.Contains(g[1].Key);
-            hud.Ask(Lang.T(Supers.Info[k].name) + ": " + Lang.T("off"), string.Format(Lang.T("Wear {0} to use this skill."), GearNames(k)), own ? "Wear them and play" : "See skills", "Play without it", () => { if (own) { foreach (var i in g) if (!prog.Wearing(i)) prog.Use(i); Keep(); Act(a); } else Act("supers"); }, () => { playAsIs = true; Act(a); }); return true;
+            hud.Ask(Lang.T(Supers.Info[k].name) + ": " + Lang.T("off"), string.Format(Lang.T("Wear {0} to use this skill."), GearNames(k)), own ? "Wear them and play" : "See skills", "Play without it", () => { if (own) { foreach (var i in g) if (!prog.Wearing(i)) prog.Use(i); Keep(); Act(a); } else Act("supers"); }, () => { playAsIs = true; Act(a); }, "bag"); return true;
         }
         /// Đổi đồ làm tắt hoặc bật kỹ năng đang dùng thì báo ngay.
         void GearNews() { int k = prog.using_; if (!Supers.Combo(k) || Supers.UsedBy(hud.Chosen) != k) return; playAsIs = false; hud.Toast(Lang.T(Supers.Info[k].name) + ": " + (prog.Off(k) ? string.Format(Lang.T("Wear {0} to use this skill."), GearNames(k)) : Lang.T("ready to use")), 3.5f); }
@@ -61,7 +61,7 @@ namespace Pickle
         {
             if (levelUps == 0 || hud.Asking || shooting) return; int now = prog.Level, was = now - levelUps, gift = 0; levelUps = 0; string open = was < Growth.Club && prog.ClubNew ? Lang.T("My club") : ""; for (int l = was + 1; l <= now; l++) gift += Growth.Gift(l); for (int k = 0; k < Supers.Count; k++) if (Supers.LevelFor(k) > was && Supers.LevelFor(k) <= now && prog.skill[k] == 0) open += (open == "" ? "" : ", ") + Lang.T(Supers.Info[k].name);
             if (prog.ClubOpen) foreach (var n in Club.OpenAt(Mathf.Max(was, Growth.Club), now)) open += (open == "" ? "" : ", ") + Lang.T(n);
-            sfx.Chime(); hud.Ask(string.Format(Lang.T("Level {0}!"), now), "+" + (now - was) + " " + Lang.T("skill points") + "  ·  +" + gift + " " + Lang.T("coins") + (open == "" ? "" : "\n" + Lang.T("Now open") + ": " + open), "Use points", "Later", () => { if (screen == "result") Leave(); Act("self"); });
+            sfx.Chime(); hud.Ask(string.Format(Lang.T("Level {0}!"), now), open == "" ? "" : Lang.T("Now open") + ": " + open, "Use points", "Later", () => { if (screen == "result") Leave(); Act("self"); }, null, "trophy", true, "level:+" + (now - was) + " " + Lang.T("skill points") + "|coin:+" + gift + " " + Lang.T("coins"));
         }
         void TrySuper() { if (off && screen == "play") { hud.Toast(string.Format(Lang.T("Wear {0} to use this skill."), GearNames(prog.using_)), 3); return; } if (screen == "play" && !demo && !watch) sim.UseSuper(); }
         void ShowSuper(SimEvent e)

@@ -50,18 +50,6 @@ namespace Pickle.UI
             Tall(Icon(b, "Copy my code", new Vector2(0, -20), new Vector2(460, 74), null, Gold, () => Do("backupcopy"), 28), 0, 70, 1, 420, 74); Tall(Icon(b, "Paste a code", new Vector2(0, -112), new Vector2(460, 66), null, Teal, () => Do("backuppaste"), 26), 0, -20, 1, 420, 66);
         }
 
-        // ---------- Hộp hỏi ----------
-        GameObject ask; Text askA, askB, askY, askN; GameObject askNo; Action askYes, askElse; RectTransform askYesR;
-        void BuildAsk()
-        {
-            var c = Card("Ask", out ask, 300); askA = Tx(c, "", 31, Gold, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(360, 44), w: true); askB = Tx(c, "", 23, Color.white, new Vector2(0.5f, 1), new Vector2(0, -72), new Vector2(350, 84), shadow: false); Wrap(askB, 23);
-            RectTransform P(float y, float h, bool main, Action act, out Text t) { var r = R("b", c, Mid, new Vector2(0, y), new Vector2(330, h)); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); t = Tx(r, "", main ? 28 : 22, main ? Ink : Color.white, Mid, Vector2.zero, new Vector2(310, h), shadow: !main); r.gameObject.AddComponent<Button>().onClick.AddListener(() => { ask.SetActive(false); Do("tick"); act?.Invoke(); }); return r; }
-            askYesR = P(-46, 62, true, () => askYes?.Invoke(), out askY); askNo = P(-112, 48, false, () => askElse?.Invoke(), out askN).gameObject; ask.SetActive(false);
-        }
-        /// no rỗng: chỉ báo tin, một nút.
-        public void Ask(string title, string body, string yes, string no = null, Action act = null, Action other = null) { askElse = other; askA.text = title; askB.text = body; askY.text = Lang.T(yes); askYes = act; askNo.SetActive(no != null); if (no != null) askN.text = Lang.T(no); askYesR.anchoredPosition = new Vector2(0, no == null ? -84 : -46); ask.transform.SetAsLastSibling(); ask.SetActive(true); }
-        public bool Asking => ask.activeSelf;
-
         // ---------- Gió ----------
         RectTransform windR, windA; Text windT;
         void BuildWind() { windR = R("Wind", play.transform, Vector2.one, new Vector2(-44, -86), new Vector2(108, 36)); Img(windR, "round", new Color(0.16f, 0.20f, 0.24f, 0.72f)); windA = R("a", windR, Mid, new Vector2(-30, 0), Vector2.one * 28); Img(windA, "arrow", Gold); windT = Tx(windR, "", 19, Color.white, Mid, new Vector2(20, 0), new Vector2(66, 26), shadow: false); }

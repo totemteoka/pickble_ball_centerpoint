@@ -28,7 +28,7 @@ namespace Pickle.UI
         public static Sprite Sp(string n)
         {
             if (sp.TryGetValue(n, out var s) && s) return s; var t = Resources.Load<Texture2D>("UI/" + n);
-            float b = n.StartsWith("round") ? 20 : 0; if (n == "round_btn") return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, new Vector4(20, 27, 20, 20)); return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * b);
+            float b = n.StartsWith("round") ? 20 : 0; if (n == "pop_card" || n == "pop_ribbon") return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, n == "pop_card" ? Vector4.one * 56 : new Vector4(78, 0, 78, 0)); if (n == "round_btn") return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, new Vector4(20, 27, 20, 20)); return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * b);
         }
         static RectTransform R(string n, Transform p, Vector2 anchor, Vector2 pos, Vector2 size, Vector2? pivot = null)
         { var r = new GameObject(n, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(p, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? anchor; r.anchoredPosition = pos; r.sizeDelta = size; return r; }
@@ -112,7 +112,7 @@ namespace Pickle.UI
 
         void Btn(RectTransform r, string act) { var b = r.gameObject.AddComponent<Button>(); b.onClick.AddListener(() => onAction?.Invoke(act)); }
         RectTransform Pill(Transform p, string label, string act, Vector2 pos, Vector2 size, bool main)
-        { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, size); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); Tx(r, label, main ? 30 : 23, main ? new Color32(30, 34, 40, 255) : (Color)Color.white, C, Vector2.zero, size, shadow: !main); Btn(r, act); return r; }
+        { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, size); Img(r, "round", main ? Gold : Teal, true); Tx(r, label, main ? 30 : 23, main ? new Color32(30, 34, 40, 255) : (Color)Color.white, C, Vector2.zero, size, shadow: !main); Btn(r, act); return r; }
 
         readonly Dictionary<string, Text> optT = new Dictionary<string, Text>(); public Func<string, string> optionValue;
         static string OptIcon(string a) => a == "level" ? "level" : a == "points" ? "trophy" : a == "court" ? "court" : a == "time" ? "clock" : a == "auto" ? "run" : a == "sound" ? "sound" : a == "lang" ? "globe" : a == "weather" ? "sun" : a == "gfx" ? "tv" : "bell";
@@ -122,8 +122,6 @@ namespace Pickle.UI
             Tx(r, label, 21, new Color(1, 1, 1, 0.85f), new Vector2(0, 0.5f), new Vector2(54, 2), new Vector2(150, 30), TextAnchor.MiddleLeft, shadow: false); optT[act] = Tx(r, "", 22, Gold, new Vector2(1, 0.5f), new Vector2(-18, 2), new Vector2(150, 30), TextAnchor.MiddleRight, shadow: false);
         }
 
-        RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(24, 88, 170, 255)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); Fit(c, 460, h + 40, false); return c; }
-        void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
         public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); ask.SetActive(false); shareP.SetActive(false); pause.SetActive(s == "pause"); result.SetActive(s == "result"); foreach (var g in pages) g.Value.SetActive(g.Key == s); if (s == "menu" || s == "settings" || s == "language") RefreshOptions(); TellPage(); }
         public void RefreshOptions() { TellPage(); foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }
         RectTransform tagBox; CanvasGroup tagG; readonly RectTransform[] tags = new RectTransform[4]; readonly Text[] tagT = new Text[4]; bool tagOn;

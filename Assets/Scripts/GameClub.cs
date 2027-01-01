@@ -24,7 +24,7 @@ namespace Pickle
             switch (a)
             {
                 case "club":
-                    if (!prog.ClubOpen) { sfx.Tick(); hud.Ask(Lang.T("My club"), string.Format(Lang.T("Reach level {0} to unlock"), Growth.Club) + "\n" + Lang.T("Play and train as your own character to level up and get points."), "My player", "Later", () => Act("me")); return true; }
+                    if (!prog.ClubOpen) { sfx.Tick(); hud.Ask(Lang.T("My club"), string.Format(Lang.T("Reach level {0} to unlock"), Growth.Club) + "\n" + Lang.T("Play and train as your own character to level up and get points."), "My player", "Later", () => Act("me"), icon: "club"); return true; }
                     hud.ShowClub(prog); Go("club"); return true;
                 case "self": hud.ShowSelf(prog); Go("self"); return true;
                 case "brand": if (!clubOn) return true; hud.ShowDecor(prog, false); hud.ShowBrand(c, !hud.Branding); return true;

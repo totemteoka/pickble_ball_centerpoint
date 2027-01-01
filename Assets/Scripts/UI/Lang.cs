@@ -24,6 +24,26 @@ namespace Pickle.UI
 
     /// Chữ dài hơn khung thì thu nhỏ lại cho vừa, để tiếng nào cũng không tràn.
     [RequireComponent(typeof(UnityEngine.UI.Text))]
+    /// Chữ nhiều dòng co cho vừa khung. Cách co sẵn của Unity không xuống dòng với chữ Nhật (không có dấu cách) nên chữ bị tí hon.
+    public class FitWrap : MonoBehaviour
+    {
+        public int max; UnityEngine.UI.Text t; string seen; Vector2 box; int was;
+        void Awake() => t = GetComponent<UnityEngine.UI.Text>();
+        void OnEnable() { seen = null; LateUpdate(); }
+        void LateUpdate()
+        {
+            var b = t.rectTransform.rect.size; if (max == 0 || b == box && was == max && (ReferenceEquals(seen, t.text) || seen == t.text)) return; box = b; seen = t.text; was = max; if (b.x < 1 || b.y < 1) return;
+            int s = max, fit = 0; for (; s > 10; s--) { if (Tall(t, s, b.x) > b.y + 2) continue; if (fit == 0) fit = s; if (Clean(t)) break; if (s < fit * 0.72f) { s = fit; break; } } t.fontSize = s;
+        }
+        /// Không dòng nào mở đầu bằng dấu câu, cũng không rớt một hai chữ cuối xuống dòng riêng.
+        static bool Clean(UnityEngine.UI.Text t)
+        {
+            var l = t.cachedTextGeneratorForLayout.lines; string x = t.text;
+            for (int i = 1; i < l.Count; i++) { int c = l[i].startCharIdx; if (c < 1 || c >= x.Length || x[c - 1] <= ' ' || x[c] < 0x2E80) continue; if ("。、！？」）ー・っゃゅょッャュョ".IndexOf(x[c]) >= 0) return false; int n = 0; while (c + n < x.Length && x[c + n] > ' ') n++; if (n < 3) return false; }
+            return true;
+        }
+        public static float Tall(UnityEngine.UI.Text t, int size, float wide) { var g = t.GetGenerationSettings(new Vector2(wide, 0)); g.resizeTextForBestFit = false; g.verticalOverflow = VerticalWrapMode.Overflow; g.fontSize = size; g.scaleFactor = 1; return t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, g); }
+    }
     public class FitText : MonoBehaviour
     {
         UnityEngine.UI.Text t; string seen; int size, put; float wide;

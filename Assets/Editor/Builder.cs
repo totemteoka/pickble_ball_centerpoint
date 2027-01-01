@@ -68,7 +68,7 @@ namespace Pickle.EditorTools
         static bool adTest;
         static string[] Defines(BuildTarget t)
         {
-            bool phone = t == BuildTarget.Android || t == BuildTarget.iOS; var l = new System.Collections.Generic.List<string>(); bool On(string n) => (E(n) ?? (phone ? "1" : "")) == "1"; if (On("PACKS")) l.Add("PICKLE_PACKS"); if (On("ADS")) l.Add("PICKLE_ADS"); if (adTest) l.Add("PICKLE_ADS_TEST"); if (adTest && E("SHOPTEST") == "1") l.Add("PICKLE_SHOP_TEST"); return l.ToArray();
+            bool phone = t == BuildTarget.Android || t == BuildTarget.iOS; var l = new System.Collections.Generic.List<string>(); bool On(string n) => (E(n) ?? (phone ? "1" : "")) == "1"; if (On("PACKS")) l.Add("PICKLE_PACKS"); if (On("ADS")) l.Add("PICKLE_ADS"); if (!phone && E("POPS") == "1") l.Add("PICKLE_POPS"); if (adTest) l.Add("PICKLE_ADS_TEST"); if (adTest && E("SHOPTEST") == "1") l.Add("PICKLE_SHOP_TEST"); return l.ToArray();
         }
         static string E(string n) => System.Environment.GetEnvironmentVariable(n);
         /// Bản nộp Google Play. PICKLE_ID, PICKLE_BUILDNO, PICKLE_VERSION: đóng riêng cho một mã app khác (cập nhật app đã có trên Play), không đổi cấu hình gốc. Khoá ký lấy từ biến môi trường PICKLE_KEYSTORE, PICKLE_KEYALIAS, PICKLE_KEYPASS; thiếu thì ký tạm bằng khoá thử, chỉ để kiểm tra.

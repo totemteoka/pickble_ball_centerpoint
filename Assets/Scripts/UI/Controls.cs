@@ -33,12 +33,12 @@ namespace Pickle.UI
     public class Zoom : MonoBehaviour
     {
         public static bool Wide => Application.isMobilePlatform && Screen.width > Screen.height * 1.5f;
-        public float w, h; public bool fill = true; public System.Action<bool> layout; Vector2 seen; Vector2Int scr;
+        public float w, h, k = 1; public bool fill = true, tall; public System.Action<bool> layout; Vector2 seen; Vector2Int scr;
         void OnEnable() => seen = Vector2.zero;
         void Update()
         {
             var size = ((RectTransform)transform.parent).rect.size; var px = new Vector2Int(Screen.width, Screen.height); if (size.y < 1 || size == seen && px == scr) return; seen = size; scr = px;
-            var r = (RectTransform)transform; float k = Wide ? Mathf.Max(1, Mathf.Min(size.x / w, size.y / h)) : 1; r.localScale = Vector3.one * k; if (fill) r.sizeDelta = size * (1 / k - 1); layout?.Invoke(Wide);
+            var r = (RectTransform)transform; k = Wide ? Mathf.Max(1, Mathf.Min(size.x / w, size.y / h)) : tall && size.y > size.x * 1.1f ? Mathf.Clamp(Mathf.Min(size.x / w, size.y / Mathf.Max(h, 980)), 1, 2.4f) : 1; r.localScale = Vector3.one * k; if (fill) r.sizeDelta = size * (1 / k - 1); layout?.Invoke(Wide);
         }
     }
 

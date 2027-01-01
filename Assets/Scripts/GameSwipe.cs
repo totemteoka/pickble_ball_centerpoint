@@ -22,15 +22,21 @@ namespace Pickle
         bool SwipeAct(string a)
         {
             if (a == "go") { hud.stageAt = prog.PlayNext(Random.Range(0, 999)); Act("careerplay"); return true; }
+#if PICKLE_POPS
+            // chỉ có trong bản chụp thử: mở từng hộp thoại để soi
+            if (a == "pop1") { PlayerPrefs.DeleteKey("swipe"); PlayerPrefs.SetInt("menuseen", 99); MenuNews(); return true; } if (a == "pop2") { levelUps = 2; LevelNews(); return true; } if (a == "pop3") { Restore(Backup.Write(Pack())); return true; }
+            if (a == "pop4") { hud.Ask(Lang.T("New outfit"), Lang.T(fest.Prize.name), "Wear it now", "Later", null, icon: "gift", gift: true); return true; } if (a == "pop5") { hud.Ask(Lang.T("Daily reminder?"), Lang.T("Evening messages about new challenges and events. You can turn them off in Settings."), "Remind me", "No thanks", icon: "bell"); return true; }
+            if (a == "pop6" || a == "pop7") { bool w = a == "pop6"; hud.Result(w, w ? 11 : 6, w ? 7 : 11, 0, 4, 9, 71, 14); hud.ExpNote(prog, w); Prize(20, ""); Go("result"); return true; }
+#endif
             if (!a.StartsWith("shut:")) return false; int l = MenuPlan.Opens(a.Substring(5)); hud.Toast(string.Format(Lang.T("Unlocks at level {0}, or matches played: {1}"), l, MenuPlan.GamesFor(l)), 2.6f); return true;
         }
         /// Về menu: báo nút vừa mở, và mời người chơi cũ thử kiểu vuốt đúng một lần.
         void MenuNews()
         {
             int l = MenuLevel, was = PlayerPrefs.GetInt("menuseen", 1); hud.Gates(l); if (shooting || hud.Asking) return;
-            if (l > was) { PlayerPrefs.SetInt("menuseen", l); if (PlayerPrefs.GetInt("allopen", 0) == 0) { string s = ""; for (int i = 0; i < MenuPlan.Gated.Length; i++) { int o = MenuPlan.Opens(MenuPlan.Gated[i]); if (o > was && o <= l) s += (s == "" ? "" : ", ") + Lang.T(MenuPlan.Names[i]); } sfx.Chime(); hud.Toast(Lang.T("Now open") + ": " + s, 3.5f); } }
+            if (l > was) { PlayerPrefs.SetInt("menuseen", l); if (PlayerPrefs.GetInt("allopen", 0) == 0) { string s = ""; for (int i = 0; i < MenuPlan.Gated.Length; i++) { int o = MenuPlan.Opens(MenuPlan.Gated[i]); if (o > was && o <= l) s += (s == "" ? "" : ", ") + Lang.T(MenuPlan.Names[i]); } sfx.Chime(); hud.Toast(Lang.T("Now open") + ": " + s, 3.5f); return; } }
             if (PlayerPrefs.HasKey("swipe") || Newcomer) return; PlayerPrefs.SetInt("swipe", 0); PlayerPrefs.Save();
-            hud.Ask(Lang.T("New: play with one finger"), Lang.T("Swipe to hit the ball. You run on your own. Change it any time in Settings."), "Try it", "Later", () => { autoRun = true; PlayerPrefs.SetInt("auto", 1); SetSwipe(true); hud.RefreshOptions(); });
+            hud.Ask(Lang.T("New: play with one finger"), Lang.T("Swipe to hit the ball. You run on your own. Change it any time in Settings."), "Try it", "Later", () => { autoRun = true; PlayerPrefs.SetInt("auto", 1); SetSwipe(true); hud.RefreshOptions(); }, icon: "hand", demo: true);
         }
         /// Đọc vệt vuốt: đang vuốt thì chỉ hướng, xong thì ra cú đánh và chờ bóng tới.
         void ReadSwipe(ref HumanInput i)

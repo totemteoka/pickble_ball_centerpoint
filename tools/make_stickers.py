@@ -68,13 +68,14 @@ def level(d): d.rr(40, 330, 160, 480, 18, G); d.rr(196, 210, 316, 480, 18, Y); d
 def flake(d):
     for i in range(6):
         a = math.pi / 3 * i + math.pi / 6; X = lambda r, o=0: (256 + math.cos(a + o) * r, 256 + math.sin(a + o) * r); d.ln([(256, 256), X(222)], 40, H(0x9BE4FF)); [d.ln([X(126), X(206, t * .44)], 32, W) for t in (-1, 1)]
+def hand(d): d.ln([(150, 330), (100, 262)], 78, SK); d.rr(140, 250, 424, 452, 76, SK); d.ln([(196, 300), (196, 62)], 76, SK); [d.ln([(x, 290), (x, y)], 74, SK) for x, y in ((268, 232), (334, 244), (394, 262))]; [d.ln([(x, 300), (x, y)], 8, H(0xE39A68)) for x, y in ((232, 214), (302, 236), (365, 248))]; d.rr(168, 432, 404, 512, 20, R)
 def sticker(n, f):
     d = D(); f(d); im = d.im; a = im.split()[3]
     arr = np.asarray(im).astype(float); yy = np.linspace(1.10, 0.90, N)[:, None, None]; arr[..., :3] = np.clip(arr[..., :3] * yy + (yy > 1.02) * 6, 0, 255)   # sáng trên, đậm dưới
     hi = np.asarray(ImageChops.subtract(a, ImageChops.offset(a, 0, 14)).filter(ImageFilter.GaussianBlur(3))).astype(float)[..., None] / 255; arr[..., :3] = arr[..., :3] * (1 - hi * .45) + 255 * hi * .45
     im = Image.fromarray(arr.astype('uint8'), 'RGBA'); ol = a.filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, int(max(0, v - 10) * 3.2))); base = Image.new('RGBA', (N, N), LINE + (0,)); base.putalpha(ImageChops.lighter(ol, ImageChops.offset(ol, 0, 10))); base.alpha_composite(im)
     base.resize((176, 176), Image.LANCZOS).save(f'{OUT}/c_{n}.png'); meta('c_' + n)
-ALL = dict(ball=ball, target=target, club=club, league=league, flame=flame, gift=gift, bag=bag, trophy=trophy, duel=duel, duo=duo, user=user, people=people, map=mapp, gear=gear, medal=medal, calendar=calendar, star=starc, coin=coin, tv=tv, heart=heart, lock=lock, coach=coach, dumb=dumb, smash=smash, bolt=bolt, clock=clock, sound=sound, globe=globe, sun=sun, court=court, run=run, brush=brush, bell=bell, level=level, flake=flake)
+ALL = dict(ball=ball, target=target, club=club, league=league, flame=flame, gift=gift, bag=bag, trophy=trophy, duel=duel, duo=duo, user=user, people=people, map=mapp, gear=gear, medal=medal, calendar=calendar, star=starc, coin=coin, tv=tv, heart=heart, lock=lock, coach=coach, dumb=dumb, smash=smash, bolt=bolt, clock=clock, sound=sound, globe=globe, sun=sun, court=court, run=run, brush=brush, bell=bell, level=level, flake=flake, hand=hand)
 def button():
     """Nút nổi: mặt sáng dần lên trên, gờ đậm phía dưới. Chia 9 mảnh: viền 20 quanh, riêng đáy 26."""
     s = 4; w, h = 64, 72; im = Image.new('RGBA', (w * s, h * s), (255, 255, 255, 0)); d = ImageDraw.Draw(im); d.rounded_rectangle((0, 0, w * s - 1, h * s - 1), 15 * s, fill=(150, 150, 168, 255)); top = Image.new('L', im.size, 0); ImageDraw.Draw(top).rounded_rectangle((0, 0, w * s - 1, (h - 8) * s), 15 * s, fill=255)
@@ -87,8 +88,24 @@ def backdrop():
         for i in range(5):
             s = D(); (ball if k % 2 else lambda q: bat(q, 256, 256, 30, W, W, 1.1))(s); a = s.im.split()[3] if not k % 2 else ImageChops.subtract(s.im.split()[3], Image.fromarray(((np.asarray(s.im)[..., 1] < 170) * 255).astype('uint8'))); z = 92; a = a.resize((z, z)).point(lambda v: v * 7 // 255); m.paste((255, 255, 255, 255), (int((i + .5 * (j % 2)) * 205 + 20), j * 205 + 50), a); k += 1
     im.alpha_composite(m); im.convert('RGB').save(f'{OUT}/backdrop.png'); meta('backdrop')
+def popup():
+    """Khung hộp thoại (có bóng đổ sẵn), dải ruy băng đổi màu được và chùm tia sáng."""
+    s = 4; w, h, m = 160, 176, 16; A = lambda r, x0, y0, x1, y1: (lambda q: (ImageDraw.Draw(q).rounded_rectangle((x0 * s, y0 * s, x1 * s - 1, y1 * s - 1), r * s, fill=255), q)[1])(Image.new('L', (w * s, h * s), 0))
+    def grad(a, b, mask, im): t = np.clip((np.linspace(0, h, h * s) - m) / (h - 32), 0, 1)[:, None, None]; c = np.repeat(np.array(a, float) * (1 - t) + np.array(b, float) * t, w * s, 1).astype('uint8'); im.paste(Image.fromarray(c, 'RGB'), (0, 0), mask)
+    im = Image.new('RGBA', (w * s, h * s), (6, 18, 46, 0)); sh = A(34, m, m + 8, w - m, h - m + 6).filter(ImageFilter.GaussianBlur(7 * s)); im.putalpha(sh.point(lambda v: v * 150 // 255))
+    for r, k, a, b in ((34, 0, (14, 38, 92), (10, 26, 66)), (31, 3, (132, 206, 255), (40, 118, 216)), (24, 10, (34, 104, 204), (18, 66, 148))):
+        q = A(r, m + k, m + k, w - m - k, h - m - k - (4 if k == 3 else 2 if k > 3 else 0)); o = Image.new('RGBA', im.size, (0, 0, 0, 0)); grad(a, b, q, o); o.putalpha(q); im.alpha_composite(o)
+    im.resize((w, h), Image.LANCZOS).save(f'{OUT}/pop_card.png'); meta('pop_card')
+    w, h = 320, 112; im = Image.new('RGBA', (w * s, h * s), (255, 255, 255, 0)); d = ImageDraw.Draw(im); P = lambda a, v: d.polygon([(x * s, y * s) for x, y in a], fill=(v, v, v, 255))
+    for f in (lambda x: x, lambda x: w - x): P([(f(2), 26), (f(74), 26), (f(74), 110), (f(2), 110), (f(24), 68)], 168); P([(f(44), 88), (f(74), 88), (f(74), 110)], 96)
+    d.rounded_rectangle((44 * s, 2 * s, (w - 44) * s, 90 * s), 12 * s, fill=(206, 206, 206, 255)); top = Image.new('L', im.size, 0); ImageDraw.Draw(top).rounded_rectangle((44 * s, 2 * s, (w - 44) * s, 84 * s), 12 * s, fill=255); g = Image.fromarray(np.repeat(np.linspace(255, 226, h * s)[:, None], w * s, 1).astype('uint8')); im.paste(Image.merge('RGBA', [g] * 3 + [top]), (0, 0), top)
+    im.resize((w, h), Image.LANCZOS).save(f'{OUT}/pop_ribbon.png'); meta('pop_ribbon')
+    n = 512; y, x = np.mgrid[0:n, 0:n] / (n / 2) - 1; r = np.hypot(x, y); v = np.clip(np.sin(np.arctan2(y, x) * 12) * 9 + .5, 0, 1) * np.clip(1 - r, 0, 1) ** 1.1; a = Image.fromarray((v * 255).astype('uint8')).resize((256, 256), Image.LANCZOS); Image.merge('RGBA', [Image.new('L', (256, 256), 255)] * 3 + [a]).save(f'{OUT}/pop_rays.png'); meta('pop_rays')
 def shade():
     a = (np.cos(np.linspace(0, 1, 128) * np.pi / 2) ** 1.3 * 255)[:, None].repeat(16, 1).astype('uint8'); Image.merge('RGBA', [Image.new('L', (16, 128), 255)] * 3 + [Image.fromarray(a)]).save(f'{OUT}/shade.png'); meta('shade')
 if __name__ == '__main__':
-    for n, f in ALL.items(): sticker(n, f)
-    button(); backdrop(); shade()
+    import sys; pick = sys.argv[1:]   # kèm tên thì chỉ vẽ những hình đó
+    for n, f in ALL.items():
+        if not pick or n in pick: sticker(n, f)
+    for f in (button, backdrop, shade, popup):
+        if not pick or f.__name__ in pick: f()

@@ -29,14 +29,14 @@ namespace Pickle.UI
             }
         }
 
-        readonly Text[] statV = new Text[4], statL = new Text[4]; static readonly string[] Mine = { "Your smashes", "Your winners" }, All = { "Smashes", "Winners" }; GameObject bAgain, bNext, bNewCup, bChange, bBracket; Text record;
+        readonly Text[] statV = new Text[4], statL = new Text[4]; static readonly string[] Mine = { "Your smashes", "Your winners" }, All = { "Smashes", "Winners" }; Image resRib; GameObject resRays, bAgain, bNext, bNewCup, bChange, bBracket; Text record;
         GameObject resExp; Text resExpT; RectTransform resBar;
         /// Thanh kinh nghiệm dưới bảng kết quả.
         public void ExpNote(Progress p, bool first) { resExp.SetActive(true); resBar.parent.gameObject.SetActive(true); resExpT.color = Color.white; resExpT.text = (first ? Lang.T("First win today: double EXP") + "  ·  " : "") + LevelLine(p); Fill01(resBar, LevelPart(p)); }
         public void ExpHint() { resExp.SetActive(true); resBar.parent.gameObject.SetActive(false); resExpT.color = Gold; resExpT.text = Lang.T("Play as your own character to earn EXP"); }
         void BuildResult()
         {
-            var c = Card("Result", out result, 640); resTitle = Tx(c, "", 42, Gold, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(380, 56), w: true); resScore = Tx(c, "", 76, Color.white, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(380, 90));
+            var c = Card("Result", out result, 640); var inn = R("in", c, new Vector2(0.5f, 1), new Vector2(0, -178), new Vector2(372, 136)); Img(inn, "round", new Color(0.02f, 0.10f, 0.26f, 0.55f)); resTitle = Ribbon(c, -42, 440, Gold, Ink, 42, out resRib); resRib.transform.SetAsLastSibling(); resRays = c.GetComponent<PopIn>().rays.gameObject; resScore = Tx(c, "", 76, Color.white, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(380, 90));
             string[] s = { "Your smashes", "Your winners", "Fastest shot", "Longest rally" };
             for (int i = 0; i < 4; i++) { float y = -186 - i * 31; statL[i] = Tx(c, s[i], 21, new Color(1, 1, 1, 0.8f), new Vector2(0, 1), new Vector2(34, y), new Vector2(260, 28), TextAnchor.MiddleLeft, shadow: false); statV[i] = Tx(c, "", 23, Color.white, new Vector2(1, 1), new Vector2(-34, y), new Vector2(118, 28), TextAnchor.MiddleRight, shadow: false); }
             var big1 = new Vector2(0, -78); var sz = new Vector2(310, 64); var two = new Vector2(0, -156); var s2 = new Vector2(310, 56);
@@ -49,7 +49,7 @@ namespace Pickle.UI
         public void Result(bool win, int a, int b, int mode, int smashes, int winners, float kmh, int rally, string champs = null)
         {
             prize.text = ""; resExp.SetActive(false); bOne.SetActive(false); bTwo.SetActive(false); bLesson.SetActive(false); bRedo.SetActive(false); bLessons.SetActive(false); bStage.SetActive(false); bMap.SetActive(false); foreach (var v in statV) v.color = Color.white; statL[2].text = Lang.T("Fastest shot"); statL[3].text = Lang.T("Longest rally");
-            for (int i = 0; i < 2; i++) statL[i].text = Lang.T((mode == 4 ? All : Mine)[i]); resTitle.fontSize = mode == 4 ? 30 : 42;
+            for (int i = 0; i < 2; i++) statL[i].text = Lang.T((mode == 4 ? All : Mine)[i]); resTitle.fontSize = mode == 4 ? 30 : 42; bool joy = win || mode > 2; resRays.SetActive(joy); resRib.color = joy ? Gold : new Color32(120, 146, 190, 255); resTitle.color = joy ? Ink : Color.white;
             resTitle.text = mode == 4 ? champs : Lang.T(mode == 3 ? "CHAMPIONS!" : win ? "You win!" : "You lose"); resScore.text = a + " – " + b;
             statV[0].text = smashes.ToString(); statV[1].text = winners.ToString(); statV[2].text = Mathf.RoundToInt(kmh) + " km/h"; statV[3].text = rally + " " + Lang.T("shots");
             bAgain.SetActive(mode < 2 || mode == 4); bNext.SetActive(mode == 2); bNewCup.SetActive(mode == 3); bChange.SetActive((mode == 0 || mode == 4) && GameConfig.ChoosePlayers); bBracket.SetActive(mode == 1);

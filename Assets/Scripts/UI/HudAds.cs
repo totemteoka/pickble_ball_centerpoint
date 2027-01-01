@@ -17,7 +17,7 @@ namespace Pickle.UI
         class SideFit : MonoBehaviour { public RectTransform r; void LateUpdate() { var s = ((RectTransform)transform.parent).rect.size; float a = s.x / Mathf.Max(1, s.y); bool side = a > 1.32f; r.anchoredPosition = side ? new Vector2(-332, 20) : new Vector2(0, 364); } }
         partial void BuildAds()
         {
-            var c = (RectTransform)resTitle.transform.parent; adX2 = VideoBtn(c, new Vector2(-332, 20), new Vector2(232, 76), () => Do("adcoins"), out adX2T, 22); c.gameObject.AddComponent<SideFit>().r = adX2;
+            var c = (RectTransform)resScore.transform.parent; adX2 = VideoBtn(c, new Vector2(-332, 20), new Vector2(232, 76), () => Do("adcoins"), out adX2T, 22); c.gameObject.AddComponent<SideFit>().r = adX2;
             var sh = pages["supershow"].GetComponentInChildren<BoxFit>(true).transform; adLend = VideoBtn(sh, new Vector2(362, -118), new Vector2(208, 58), () => Do("adskill"), out var lt); Say(lt, "Use in next match"); Tall(adLend, 116, -226, 1, 226, 50); if (shPack) Tall(shPack, -116, -226, 1, 226, 50);
             var cb = pages["club"].GetComponentInChildren<BoxFit>(true).transform; adBoost = VideoBtn(cb, new Vector2(-10, -132), new Vector2(178, 40), () => Do("adclub"), out adBoostT, 18); Tall(adBoost, 156, -60, 0.86f); adBoost.SetSiblingIndex(clubFrame.GetSiblingIndex() + 1);
         }
