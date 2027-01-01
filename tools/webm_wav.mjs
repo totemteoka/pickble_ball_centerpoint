@@ -1,0 +1,13 @@
+// Lấy tiếng từ các đoạn quay .webm ra .wav nhờ Chrome: node tools/webm_wav.mjs a.webm b.webm …
+import {spawn} from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
+const files=process.argv.slice(2), srv=http.createServer((q,r)=>{const i=/^.f\d+$/.test(q.url)?+q.url.slice(2):-1; if(files[i])fs.createReadStream(files[i]).pipe(r); else{r.setHeader('content-type','text/html');r.end('<p>')}}).listen(0,'127.0.0.1'); await new Promise(r=>srv.on('listening',r)); const at=`http://127.0.0.1:${srv.address().port}/`;
+const port=9300+Math.floor(Math.random()*600), p=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+fs.mkdtempSync(path.join(os.tmpdir(),'pk_')),'--no-first-run','--mute-audio',at],{stdio:'ignore'});
+const sl=ms=>new Promise(r=>setTimeout(r,ms)); let t; for(let i=0;i<60&&!t;i++){await sl(250);try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type=='page'&&x.url.startsWith(at))}catch{}}
+const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let id=0; const wait={}; ws.onmessage=m=>{const d=JSON.parse(m.data); if(d.id)wait[d.id](d.result)};
+const ev=e=>new Promise(r=>{wait[++id]=x=>{if(x.exceptionDetails)console.log(x.exceptionDetails.exception?.description);r(x.result?.value)};ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true}}))});
+for(const [i,f] of files.entries()){
+  const n=await ev(`(async()=>{const a=await new OfflineAudioContext(2,48000,48000).decodeAudioData(await (await fetch('/f${i}')).arrayBuffer()),l=a.getChannelData(0),r=a.getChannelData(a.numberOfChannels>1?1:0),o=new Int16Array(l.length*2);for(let i=0;i<l.length;i++){o[2*i]=Math.max(-1,Math.min(1,l[i]))*32767;o[2*i+1]=Math.max(-1,Math.min(1,r[i]))*32767}window.o=new Uint8Array(o.buffer);return window.o.length})()`); if(!n)continue;
+  const b=[]; for(let j=0;j<n;j+=3e6)b.push(Buffer.from(await ev(`{let s='';const a=o.subarray(${j},${j+3e6});for(let j=0;j<a.length;j+=32768)s+=String.fromCharCode.apply(null,a.subarray(j,j+32768));btoa(s)}`),'base64'));
+  const h=Buffer.alloc(44); h.write('RIFF',0);h.writeUInt32LE(36+n,4);h.write('WAVEfmt ',8);h.writeUInt32LE(16,16);h.writeUInt16LE(1,20);h.writeUInt16LE(2,22);h.writeUInt32LE(48000,24);h.writeUInt32LE(192000,28);h.writeUInt16LE(4,32);h.writeUInt16LE(16,34);h.write('data',36);h.writeUInt32LE(n,40); fs.writeFileSync(f.replace(/webm$/,'wav'),Buffer.concat([h,...b])); console.log(path.basename(f),(n/192000).toFixed(1)+'s');
+}
+ws.close();p.kill();srv.close();process.exit(0);

@@ -15,7 +15,7 @@ namespace Pickle
         int Coach(int skip = 0) { for (int i = 0; ; i++) if (i != youAre && i != mateOf && skip-- == 0) return i; }
 
         /// Các nút của phần mở rộng; trả về true nếu đã xử lý.
-#if UNITY_WEBGL
+#if UNITY_WEBGL || UNITY_EDITOR
         /// Trang web gọi để nạp dữ liệu mẫu khi chụp ảnh giới thiệu (tools/store_shots.mjs).
         [UnityEngine.Scripting.Preserve] void Demo(string pack) { prog = Progress.Unpack(pack); GameConfig.Mine = prog.me; faces[0].Release(); prog.Today(Today); tips = 63; Go("menu"); }
         /// Xem trước một ngày khác trong năm, để soi đồ trang trí từng dịp lễ.
@@ -26,7 +26,7 @@ namespace Pickle
         bool Extra(string a)
         {
             if (a.StartsWith("medal:")) { if (prog.TakeMedal(int.Parse(a.Substring(6))) > 0) { sfx.Chime(); Keep(); hud.ShowMedals(prog); } return true; }
-            if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); Records(); hud.RefreshOptions(); return true; }
+            if (a.StartsWith("lang:")) { Lang.Set(a.Substring(5)); PlayerPrefs.SetString("language", Lang.code); PlayerPrefs.Save(); world.Speak(Lang.code == "vi"); Records(); hud.RefreshOptions(); return true; }
             if (CoachAct(a) || ProAct(a) || ClubAct(a)) return true;
             switch (a)
             {
@@ -65,7 +65,7 @@ namespace Pickle
         Texture Model(int who, int[] w, Wear kind, int id)
         {
             EndFit(); var look = Wardrobe.Own(who, out int face, out int edge); look = Wardrobe.Wearing(who, look, w, ref face, ref edge);
-            fitKind = kind; fitT = 0; fitCam = new GameObject("FitCam").AddComponent<Camera>(); fitCam.enabled = false; fitCam.clearFlags = CameraClearFlags.SolidColor; fitCam.backgroundColor = new Color(0.10f, 0.33f, 0.50f); fitCam.nearClipPlane = 0.2f; fitCam.farClipPlane = 9; fitCam.cullingMask = 1 << FitLayer; var d = fitCam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
+            fitKind = kind; fitT = 0; fitCam = new GameObject("FitCam").AddComponent<Camera>(); fitCam.enabled = false; fitCam.clearFlags = CameraClearFlags.SolidColor; fitCam.backgroundColor = new Color(0.10f, 0.42f, 0.86f); fitCam.nearClipPlane = 0.2f; fitCam.farClipPlane = 9; fitCam.cullingMask = 1 << FitLayer; var d = fitCam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false;
             var r = fitRig = HumanRig.Create("fit", look, null, face, edge); r.show = true; r.pos = FitAt; r.yaw = 160; r.mood = kind == Wear.Outfit || kind == Wear.Extra || kind == Wear.Hat ? Mood.Idle : Mood.Ready; r.gesture = r.mood == Mood.Idle ? 0 : HumanRig.Cheers + id; r.lookAt = new Vector3(FitAt.x + 0.3f, 1.55f, FitAt.y - 6); r.Teleport(); for (int i = 0; i < 40; i++) r.Tick(1 / 30f); foreach (var t in r.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = FitLayer;
             if (!fitting || !fitting.IsCreated()) fitting = new RenderTexture(512, 744, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; fitCam.targetTexture = fitting; FitPose(0, true); fitCam.Render(); return fitting;
         }

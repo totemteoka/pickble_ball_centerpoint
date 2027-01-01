@@ -9,7 +9,7 @@ namespace Pickle.UI
         GameObject cupP; Text cupTeam; readonly Text[] cupAt = new Text[3], cupVs = new Text[3], cupSt = new Text[3]; readonly Image[] cupLine = new Image[3]; readonly CanvasGroup[] cupG = new CanvasGroup[3];
         void BuildCup()
         {
-            var root = Fill("Cup", transform); cupP = root.gameObject; Img(root, null, new Color(0.02f, 0.07f, 0.13f, 0.62f), true); var r = Fill("in", root); var C = Vector2.one * 0.5f;
+            var root = Fill("Cup", transform); cupP = root.gameObject; Backdrop(root); var r = Fill("in", root); var C = Vector2.one * 0.5f;
             Tx(r, "PICKBALL CENTER POINT CUP", 38, Gold, C, new Vector2(0, 318), new Vector2(740, 50), w: true); cupTeam = Tx(r, "", 28, Color.white, C, new Vector2(0, 262), new Vector2(700, 40));
             for (int i = 0; i < 3; i++)
             {

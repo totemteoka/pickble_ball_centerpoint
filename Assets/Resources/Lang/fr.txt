@@ -592,7 +592,7 @@ A rating helps other players find it.|Une note aide d'autres joueurs à le trouv
 Rate the game|Noter le jeu
 Not now|Pas maintenant
 Challenge streak|Série de défis
-Play with me in Pickble Ball Center Point!|Jouez avec moi à Pickble Ball Center Point !
+Play with me in Pickleball Center Point!|Jouez avec moi à Pickleball Center Point !
 Tropical|Tropical
 Camo|Camouflage
 Retro waves|Vagues rétro

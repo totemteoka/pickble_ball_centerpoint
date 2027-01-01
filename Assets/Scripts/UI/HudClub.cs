@@ -70,7 +70,7 @@ namespace Pickle.UI
         /// Xu bay lên; n = 0 là khách bỏ về vì phải chờ lâu.
         public void ClubPop(Vector3 view, int n, bool big = false)
         {
-            if (big && n == 0) return; var q = pops[popN++ % pops.Length]; q.age = 0; q.at = view; q.t.text = n == 0 ? "–" : (n > 0 ? "+" : "–") + Mathf.Abs(n); q.i.sprite = Sp(n == 0 ? "star" : "coin"); var c = n > 0 ? Gold : new Color(1f, 0.45f, 0.38f); q.t.color = q.i.color = c; q.r.localScale = Vector3.one * PopScale * (big ? 1.35f : 1); q.r.gameObject.SetActive(true);
+            if (big && n == 0) return; var q = pops[popN++ % pops.Length]; q.age = 0; q.at = view; q.t.text = n == 0 ? "–" : (n > 0 ? "+" : "–") + Mathf.Abs(n); q.i.sprite = Sp(Pic(n == 0 ? "star" : "coin")); var c = n > 0 ? Gold : new Color(1f, 0.45f, 0.38f); q.t.color = q.i.color = c; q.r.localScale = Vector3.one * PopScale * (big ? 1.35f : 1); q.r.gameObject.SetActive(true);
         }
         void ClubTick()
         {

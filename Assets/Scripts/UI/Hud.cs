@@ -28,11 +28,27 @@ namespace Pickle.UI
         public static Sprite Sp(string n)
         {
             if (sp.TryGetValue(n, out var s) && s) return s; var t = Resources.Load<Texture2D>("UI/" + n);
-            float b = n.StartsWith("round") ? 20 : 0; return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * b);
+            float b = n.StartsWith("round") ? 20 : 0; if (n == "round_btn") return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, new Vector4(20, 27, 20, 20)); return sp[n] = Sprite.Create(t, new Rect(0, 0, t.width, t.height), Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, Vector4.one * b);
         }
         static RectTransform R(string n, Transform p, Vector2 anchor, Vector2 pos, Vector2 size, Vector2? pivot = null)
         { var r = new GameObject(n, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(p, false); r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? anchor; r.anchoredPosition = pos; r.sizeDelta = size; return r; }
-        static Image Img(RectTransform r, string s, Color c, bool ray = false) { var i = r.gameObject.AddComponent<Image>(); i.sprite = s == null ? null : Sp(s); if (s != null && s.StartsWith("round")) { i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 1.6f; } i.color = c; i.raycastTarget = ray; return i; }
+        static readonly Dictionary<string, bool> pics = new Dictionary<string, bool>();
+        /// Tên bản nhiều màu của biểu tượng nếu có ("c_gift" cho "gift").
+        static string Pic(string n) { if (!pics.TryGetValue(n, out bool on)) pics[n] = on = n.Length > 1 && n[1] != '_' && Resources.Load<Texture2D>("UI/c_" + n); return on ? "c_" + n : n; }
+        /// Tấm bấm được có gờ nổi; biểu tượng tự lấy bản nhiều màu.
+        static Image Img(RectTransform r, string s, Color c, bool ray = false)
+        {
+            var i = r.gameObject.AddComponent<Image>(); i.color = c; i.raycastTarget = ray; if (s == null) return i; bool box = s.StartsWith("round"); if (box) { if (s == "round" && ray && c.a > 0.95f) s = "round_btn"; } else { var k = Pic(s); if (k != s) { s = k; i.color = new Color(1, 1, 1, c.a); i.preserveAspect = true; } }
+            i.sprite = Sp(s); if (box) { i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = s == "round_btn" ? 1.9f : 1.6f; } return i;
+        }
+        /// Ảnh chân dung trong khung tròn.
+        static RawImage Face(Transform p, string n, Vector2 at, float d, Color rim)
+        {
+            var r = R(n, p, Mid, at, Vector2.one * d); Img(r, "disc", rim); var m = Fill("m", r, d * 0.055f); Img(m, "disc", new Color32(70, 160, 236, 255)); m.gameObject.AddComponent<Mask>(); var f = Fill("f", m).gameObject.AddComponent<RawImage>(); f.raycastTarget = false; f.uvRect = new Rect(0.09f, 0.08f, 0.82f, 0.92f); return f;
+        }
+        public Action needFaces; Texture[] face; Texture FaceOf(int i) { needFaces?.Invoke(); return face != null && i >= 0 && i < face.Length ? face[i] : null; }
+        /// Nền trang giữ đúng tỉ lệ ở mọi cỡ màn hình.
+        static void Backdrop(RectTransform root) { Img(root, null, new Color32(14, 36, 78, 255), true); var r = Fill("bg", root); Img(r, "backdrop", Color.white); var a = r.gameObject.AddComponent<AspectRatioFitter>(); a.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; a.aspectRatio = 1; }
         static RectTransform Fill(string n, Transform p, float inset = 0) { var r = R(n, p, Vector2.zero, Vector2.zero, Vector2.zero); r.anchorMax = Vector2.one; r.offsetMin = Vector2.one * inset; r.offsetMax = Vector2.one * -inset; return r; }
         Text Tx(Transform p, string s, int size, Color c, Vector2 anchor, Vector2 pos, Vector2 box, TextAnchor al = TextAnchor.MiddleCenter, bool w = false, bool shadow = true)
         {
@@ -99,13 +115,14 @@ namespace Pickle.UI
         { var C = Vector2.one * 0.5f; var r = R(label, p, C, pos, size); Img(r, "round", main ? Gold : new Color(1, 1, 1, 0.14f), true); Tx(r, label, main ? 30 : 23, main ? new Color32(30, 34, 40, 255) : (Color)Color.white, C, Vector2.zero, size, shadow: !main); Btn(r, act); return r; }
 
         readonly Dictionary<string, Text> optT = new Dictionary<string, Text>(); public Func<string, string> optionValue;
+        static string OptIcon(string a) => a == "level" ? "level" : a == "points" ? "trophy" : a == "court" ? "court" : a == "time" ? "clock" : a == "auto" ? "run" : a == "sound" ? "sound" : a == "lang" ? "globe" : a == "weather" ? "sun" : a == "gfx" ? "tv" : "bell";
         void Option(Transform p, string label, string act, float x, float y)
         {
-            var C = Vector2.one * 0.5f; var r = R(label, p, C, new Vector2(x, y), new Vector2(364, 50)); Img(r, "round", new Color(0.03f, 0.10f, 0.16f, 0.86f), true); Btn(r, act);
-            Tx(r, label, 21, new Color(1, 1, 1, 0.85f), new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(180, 30), TextAnchor.MiddleLeft, shadow: false); optT[act] = Tx(r, "", 22, Gold, new Vector2(1, 0.5f), new Vector2(-18, 0), new Vector2(170, 30), TextAnchor.MiddleRight, shadow: false);
+            var C = Vector2.one * 0.5f; var r = R(label, p, C, new Vector2(x, y), new Vector2(364, 50)); Img(r, "round", Panel, true); Btn(r, act); Img(R("i", r, C, new Vector2(-154, 2), Vector2.one * 36), OptIcon(act), Color.white);
+            Tx(r, label, 21, new Color(1, 1, 1, 0.85f), new Vector2(0, 0.5f), new Vector2(54, 2), new Vector2(150, 30), TextAnchor.MiddleLeft, shadow: false); optT[act] = Tx(r, "", 22, Gold, new Vector2(1, 0.5f), new Vector2(-18, 2), new Vector2(150, 30), TextAnchor.MiddleRight, shadow: false);
         }
 
-        RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(16, 58, 98, 245)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); Fit(c, 460, h + 40, false); return c; }
+        RectTransform Card(string n, out GameObject g, float h) { var r = Fill(n, transform); g = r.gameObject; Img(r, null, new Color(0, 0.03f, 0.06f, 0.55f), true); var c = R("card", r, Vector2.one * 0.5f, Vector2.zero, new Vector2(400, h)); Img(c, "round", new Color32(24, 88, 170, 255)); Img(Fill("l", c, 5), "round_line", new Color(1, 1, 1, 0.5f)); Fit(c, 460, h + 40, false); return c; }
         void BuildPause() { var c = Card("PauseP", out pause, GameConfig.ChoosePlayers ? 370 : 300); Tx(c, "Paused", 40, Color.white, new Vector2(0.5f, 1), new Vector2(0, -26), new Vector2(360, 50), w: true); float y = GameConfig.ChoosePlayers ? 41 : 6; Pill(c, "Resume", "resume", new Vector2(0, y), new Vector2(310, 64), true); if (GameConfig.ChoosePlayers) Pill(c, "Change players", "pick", new Vector2(0, y - 78), new Vector2(310, 56), false); Pill(c, "Quit match", "menu", new Vector2(0, GameConfig.ChoosePlayers ? y - 148 : -76), new Vector2(310, 56), false); }
         public void Show(string s) { play.SetActive(s == "play" || s == "pause"); menu.SetActive(s == "menu"); pick.SetActive(s == "pick"); cupP.SetActive(s == "cup"); ask.SetActive(false); shareP.SetActive(false); pause.SetActive(s == "pause"); result.SetActive(s == "result"); foreach (var g in pages) g.Value.SetActive(g.Key == s); if (s == "menu" || s == "settings" || s == "language") RefreshOptions(); TellPage(); }
         public void RefreshOptions() { TellPage(); foreach (var a in relabel) a(); foreach (var o in optT) o.Value.text = optionValue?.Invoke(o.Key) ?? ""; ApplyNames(); RefreshPick(); StickAims(aims); }

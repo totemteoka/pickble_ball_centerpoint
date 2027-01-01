@@ -21,10 +21,10 @@ namespace Pickle.UI
         Text feName, feLeft, feMine, festBtnT; RawImage feFit; Image festBtn, festBtnI, feBar; readonly Image[] feBox = new Image[3]; readonly Text[] feGet = new Text[3], feNeed = new Text[3]; const float FeW = 600;
         void BuildFestButton(RectTransform b)
         {
-            var r = R("festbtn", b, Mid, new Vector2(136, 158), new Vector2(232, 42)); festBtn = Img(r, "round", Coral, true); festBtnI = Img(R("i", r, Mid, new Vector2(-94, 0), Vector2.one * 26), "gift", Color.white); festBtnT = Tx(r, "", 21, Color.white, Mid, new Vector2(16, 0), new Vector2(180, 30), shadow: false); Btn(r, "fest"); Tall(r, -62, 440, 1.15f);
+            var r = R("festbtn", b, Mid, new Vector2(178, 196), new Vector2(200, 44)); festBtn = Img(r, "round", Coral, true); festBtnI = Img(R("i", r, Mid, new Vector2(-78, 2), Vector2.one * 32), "gift", Color.white); festBtnT = Tx(r, "", 21, Color.white, Mid, new Vector2(16, 2), new Vector2(144, 30), shadow: false); Btn(r, "fest"); Tall(r, -122, 440, 1.1f);
         }
         static string FestIcon(Fest f) => f == Fest.NewYear ? "flake" : f == Fest.Tet ? "flame" : f == Fest.Summer ? "ball" : "gift";
-        public void FestButton(Festival f, bool ready) { festBtn.gameObject.SetActive(f.kind != Fest.None); if (f.kind == Fest.None) return; festBtnI.sprite = Sp(ready ? "gift" : FestIcon(f.kind)); festBtn.color = ready ? Gold : Coral; festBtnI.color = festBtnT.color = ready ? Ink : Color.white; festBtnT.text = Lang.T(Festival.Names[(int)f.kind]); }
+        public void FestButton(Festival f, bool ready) { festBtn.gameObject.SetActive(f.kind != Fest.None); if (f.kind == Fest.None) return; festBtnI.sprite = Sp(Pic(ready ? "gift" : FestIcon(f.kind))); festBtn.color = ready ? Gold : Coral; festBtnT.color = ready ? Ink : Color.white; festBtnT.text = Lang.T(Festival.Names[(int)f.kind]); }
         void BuildFest()
         {
             var b = PageBox("fest", "Event"); CoinPill(b, new Vector2(324, 190)); feFit = R("fit", b, Mid, new Vector2(-326, -36), new Vector2(256, 372)).gameObject.AddComponent<RawImage>(); feFit.raycastTarget = false; Img(Fill("l", feFit.transform), "round_line", new Color(1, 1, 1, 0.4f)); Tall(feFit, 0, 206, 0.72f);

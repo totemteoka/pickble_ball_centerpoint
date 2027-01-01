@@ -40,7 +40,7 @@ namespace Pickle.UI
                 for (int s = -1; s <= 1; s += 2) { int by = s; var q = R("turn" + (s < 0 ? "L" : "R"), r, new Vector2(s < 0 ? 0 : 1, 0.5f), new Vector2(s * -4, 0), new Vector2(46, 49)); Img(q, "round", Teal, true); var ar = R("i", q, Mid, Vector2.zero, Vector2.one * 38); Img(ar, "up", Color.white); ar.localRotation = Quaternion.Euler(0, 0, s < 0 ? 90 : -90); q.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("part:" + k + (by < 0 ? "-" : "+"))); }
                 Tall(r, i % 2 == 0 ? -117 : 117, -32 - i / 2 * 68, 1, 228, 62);
             }
-            { var rl = Icon(b, "Random look", new Vector2(-95, -186), new Vector2(200, 52), null, new Color(1, 1, 1, 0.18f), () => Do("meroll"), 23); Tall(rl, -150, -316, 1, 160, 58); Tall(rl.GetComponentInChildren<Text>(), 0, 0, 1, 146, 30); }
+            { var rl = Icon(b, "Random look", new Vector2(-95, -186), new Vector2(200, 52), null, Plum, () => Do("meroll"), 23); Tall(rl, -150, -316, 1, 160, 58); Tall(rl.GetComponentInChildren<Text>(), 0, 0, 1, 146, 30); }
             var g = Icon(b, "Play as this character", new Vector2(234, -186), new Vector2(446, 52), null, Gold, () => Do("meplay"), 25); meGo = g.GetComponent<Image>(); meGoT = g.GetComponentInChildren<Text>(); Tall(g, 84, -316, 1, 296, 58);
         }
         public void ShowMe(Progress p, bool playing, Texture t)
@@ -78,7 +78,7 @@ namespace Pickle.UI
         };
         void BuildSkillHelp()
         {
-            var b = PageBox("skillhelp", "How skills work", "supers"); for (int i = 0; i < 6; i++) { var r = R("h" + i, b, Mid, new Vector2((i % 3 - 1) * 308, 66 - i / 3 * 172), new Vector2(298, 162)); Img(r, "round", i == 3 ? Coral : i == 2 ? Teal : Panel); var a = Tx(r, SkillHelp[i * 2], 26, Gold, Mid, new Vector2(0, 52), new Vector2(276, 36), shadow: false); var c = Tx(r, SkillHelp[i * 2 + 1], 20, Color.white, Mid, new Vector2(0, -20), new Vector2(270, 100), shadow: false); Wrap(c, 20); Tall(r, 0, 288 - i * 128, 1, 452, 120); Tall(a, 0, 38); Tall(c, 0, -18, 1, 424, 66); }
+            var b = PageBox("skillhelp", "How skills work", "supers"); for (int i = 0; i < 6; i++) { var r = R("h" + i, b, Mid, new Vector2((i % 3 - 1) * 308, 66 - i / 3 * 172), new Vector2(298, 162)); Img(r, "round", i == 3 ? Coral : i == 2 ? Teal : Panel); Badge(r, new[] { "bolt", "smash", "level", "bag", "dumb", "tv" }[i]); var a = Tx(r, SkillHelp[i * 2], 26, Color.white, Mid, new Vector2(30, 46), new Vector2(206, 36), shadow: false); var c = Tx(r, SkillHelp[i * 2 + 1], 19, Color.white, Mid, new Vector2(0, -32), new Vector2(276, 84), shadow: false); Wrap(c, 20); Tall(r, 0, 288 - i * 128, 1, 452, 120); Tall(a, 30, 38); Tall(c, 42, -18, 1, 340, 66); Tall(r, "ic", -176, 0, 1, 84, 84); }
         }
         void Need(int i, string text, bool ok, bool show) { reqG[i].SetActive(show); if (!show) return; needI[i].sprite = Sp(ok ? "check" : "lock"); needI[i].color = ok ? Good : Bad; needT[i].color = ok ? Color.white : Bad; needT[i].text = text; }
         /// at: mở trang ở đúng kỹ năng này khi chụp hình kiểm tra.
@@ -105,7 +105,7 @@ namespace Pickle.UI
         /// off: kỹ năng tắt vì chưa mặc đủ đồ. fill: đã nạp bao nhiêu hoặc còn hiệu lực bao lâu; live: đang có tác dụng.
         public void SuperState(int kind, float fill, bool ready, bool live, bool off = false)
         {
-            if (kind != superKind || off != superOff) { superKind = kind; superOff = off; superR.gameObject.SetActive(kind >= 0); if (kind >= 0) superIcon.sprite = Sp(off ? "lock" : Supers.Info[kind].icon); } if (kind < 0) return;
+            if (kind != superKind || off != superOff) { superKind = kind; superOff = off; superR.gameObject.SetActive(kind >= 0); if (kind >= 0) superIcon.sprite = Sp(off ? "c_lock" : Supers.Info[kind].icon); } if (kind < 0) return;
             string pc = off ? Lang.T("off") : ready || live ? "" : Mathf.FloorToInt(fill * 100) + "%"; if (superT.text != pc) { superT.text = pc; superIcon.rectTransform.anchoredPosition = new Vector2(0, pc == "" ? 0 : 7); superIcon.rectTransform.sizeDelta = Vector2.one * (pc == "" ? 48 : 38); }
             superFill.fillAmount = fill; superFill.color = live ? new Color(0.35f, 0.95f, 1f) : Gold; superBg.color = ready ? (Color)Gold : live ? new Color(0.05f, 0.45f, 0.60f, 0.9f) : Dim; superIcon.color = ready ? (Color)Ink : new Color(1, 1, 1, live ? 1 : 0.7f + 0.3f * fill); superR.localScale = Vector3.one * (ready ? 1.06f + 0.07f * Mathf.Sin(Time.unscaledTime * 7) : 1);
         }

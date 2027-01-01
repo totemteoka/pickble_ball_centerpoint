@@ -81,7 +81,7 @@ namespace Pickle
         void Bells(bool leaving)
         {
             if (!Phone.CanRemind || prog == null) return; Phone.Quiet(); if (!leaving || PlayerPrefs.GetInt("remind", 0) != 1) return; int[] days = Nudge.Days; var say = Nudge.Say(prog, Today); var now = System.DateTime.Now;
-            for (int i = 0; i < Phone.Bells; i++) Phone.Remind(i, (int)(now.Date.AddDays(days[i]).AddHours(19) - now).TotalSeconds, "Pickble Ball Center Point", Lang.T(say[i]));
+            for (int i = 0; i < Phone.Bells; i++) Phone.Remind(i, (int)(now.Date.AddDays(days[i]).AddHours(19) - now).TotalSeconds, "Pickleball Center Point", Lang.T(say[i]));
         }
 
         // ---------- Sau trận ----------
@@ -103,7 +103,7 @@ namespace Pickle
         {
             bool real = drill < 0 && !(sim.coach || sim.pro != null); string line = sp == Sp.Daily && prog.DailyStreak(Today) > 0 ? Lang.T("Challenge streak") + ": " + prog.DailyStreak(Today) : real ? Lang.T("Longest rally") + ": " + sim.longestRally + "   ·   " + Mathf.RoundToInt(fastest * 3.6f) + " km/h" : "";
             hud.SharePose(true, real ? Team(0) + "   –   " + Team(1) : NameOf(0), line); yield return null; yield return new WaitForEndOfFrame(); var t = ScreenCapture.CaptureScreenshotAsTexture(); hud.SharePose(false);
-            var png = t.EncodeToPNG(); Destroy(t); string score = hud.ResultScore; Phone.Share(png, (score == "" ? "" : hud.ResultTitle + " " + score + ". ") + Lang.T("Play with me in Pickble Ball Center Point!") + " " + GameConfig.SiteUrl);
+            var png = t.EncodeToPNG(); Destroy(t); string score = hud.ResultScore; Phone.Share(png, (score == "" ? "" : hud.ResultTitle + " " + score + ". ") + Lang.T("Play with me in Pickleball Center Point!") + " " + GameConfig.SiteUrl);
         }
     }
 }

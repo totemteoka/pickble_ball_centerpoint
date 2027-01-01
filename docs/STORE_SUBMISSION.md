@@ -1,7 +1,7 @@
-# Pickble Ball Center Point: thông tin nộp App Store và Google Play
+# Pickleball Center Point: thông tin nộp App Store và Google Play
 
 - Mã app (cả hai store): `com.nicepeople.pickleball.center.point`. Sau lần nộp đầu không đổi được.
-- Bản đang chuẩn bị: **1.1.0**, build **3** (bản đang có trên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
+- Bản đang chuẩn bị: **1.1.0**, build **4** (bản đang có trên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
 - **App Store:** không có quảng cáo. Từ 1.1 **có** 3 gói kĩ năng mua một lần, xem mục 9.
 - **Google Play:** không có quảng cáo, có cùng 3 gói đó. Xem `docs/GOOGLE_PLAY_UPDATE.md` (chỉ có trên máy, không đưa lên git).
 - Chơi dọc và ngang, iPhone, iPad, Android 8.0 trở lên. 9 thứ tiếng, mặc định tiếng Anh.
@@ -66,7 +66,7 @@ Bản 1.0 đã được duyệt. Tạo phiên bản 1.1.0 trong App Store Connec
 ## 5. Ghi chú cho người duyệt (App Review Notes)
 
 ```
-Pickble Ball Center Point is a fully offline pickleball game with doubles and 1 vs 1 singles modes.
+Pickleball Center Point is a fully offline pickleball game with doubles and 1 vs 1 singles modes.
 No account or login is needed. There are no ads.
 Three optional one-time packs (non-consumable) are sold with StoreKit 2: pack.icefire, pack.magic, pack.all.
 Where to find them: Home > My player > Skills (tap Back on the short help page the first time) > Skill packs. Restore purchases is on the same page.
@@ -118,7 +118,9 @@ Tài khoản Play cá nhân mở sau tháng 11/2023 phải chạy closed testing
 
 ## 8. Ảnh
 
-Trong `store_screenshots/`, chụp từ chính game bản 1.1, giao diện tiếng Anh. Mỗi cỡ 9 ảnh, riêng Google Play 8 ảnh vì đó là mức tối đa. Thứ tự: trận đấu, sân tuyết, quản lý sân, nhân vật, kĩ năng, mùa giải, thầy dạy, hành trình, cửa hàng (Google Play bỏ ảnh hành trình).
+Trong `store_screenshots/`, mỗi cỡ 8 ảnh có tiêu đề tiếng Anh, chụp từ chính game. Thứ tự: cú đập, 16 kĩ năng, câu lạc bộ, hai người một máy, đánh đơn hoặc đôi, tạo nhân vật, sân và thời tiết, hành trình. Làm lại: `tools/shoot_store.sh` rồi `tools/make_store_shots.py`.
+
+Video nằm ở `store_screenshots/video/` (không đưa lên git vì nặng): `promo_vertical.mp4` để chạy quảng cáo, `app_store_preview_886x1920.mp4` cho ô App Preview. Làm lại: `tools/film.mjs`, `tools/webm_wav.mjs` rồi `tools/make_promo.py`.
 
 | Thư mục | Cỡ | Dùng cho |
 |---|---|---|

@@ -592,7 +592,7 @@ A rating helps other players find it.|評価は他のプレイヤーがゲーム
 Rate the game|評価する
 Not now|今はしない
 Challenge streak|チャレンジ連続
-Play with me in Pickble Ball Center Point!|一緒に Pickble Ball Center Point で遊ぼう！
+Play with me in Pickleball Center Point!|一緒に Pickleball Center Point で遊ぼう！
 Tropical|トロピカル
 Camo|迷彩
 Retro waves|レトロウェーブ

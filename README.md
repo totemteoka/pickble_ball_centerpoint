@@ -1,4 +1,4 @@
-# Pickble Ball Center Point
+# Pickleball Center Point
 
 Game pickleball 3D, đánh đôi và 1 vs 1 (ba mức độ khó), chơi offline, làm bằng Unity 6000.6.6f1 (URP). Android, iOS và WebGL.
 

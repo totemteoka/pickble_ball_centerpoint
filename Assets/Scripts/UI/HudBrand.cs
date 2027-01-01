@@ -25,7 +25,7 @@ namespace Pickle.UI
                 int n = p == 0 ? Club.Shapes.Length : p == 1 ? Club.Symbols.Length : Club.Colors.Length; brandL[p] = new Image[n]; for (int i = 0; i < n; i++)
                 {
                     int pp = p, ii = i; Vector2 at, size, up, us; if (p == 0) { at = new Vector2((i - 2.5f) * 56, 84); size = new Vector2(50, 50); up = new Vector2((i - 2.5f) * 74, 58); us = new Vector2(68, 50); } else if (p == 1) { at = new Vector2((i % 6 - 2.5f) * 56, 27 - i / 6 * 54); size = new Vector2(50, 48); up = new Vector2((i - 5.5f) * 38, 4); us = new Vector2(35, 46); } else { at = new Vector2((i - 5) * 31.5f, -93 - (p - 2) * 60); size = new Vector2(29, 38); up = new Vector2((i - 5) * 41.5f, -57 - (p - 2) * 62); us = new Vector2(38, 38); }
-                    var r = R("b" + p + "_" + i, box, Mid, at, size); if (p < 2) { Img(r, "round", new Color(1, 1, 1, 0.10f), true); Img(R("i", r, Mid, Vector2.zero, Vector2.one * (p == 0 ? 36 : 30)), p == 0 ? Club.Shapes[i] : Club.Symbols[i], Color.white); } else Img(r, "round", MeshKit.Hex(Club.Colors[i]), true);
+                    var r = R("b" + p + "_" + i, box, Mid, at, size); if (p < 2) { Img(r, "round", new Color(1, 1, 1, 0.10f), true); Img(R("i", r, Mid, Vector2.zero, Vector2.one * (p == 0 ? 36 : 30)), p == 0 ? Club.Shapes[i] : Club.Symbols[i], Color.white).sprite = Sp(p == 0 ? Club.Shapes[i] : Club.Symbols[i]); } else Img(r, "round", MeshKit.Hex(Club.Colors[i]), true);
                     brandL[p][i] = Img(Fill("l", r, -3), "round_line", Gold); r.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("logo:" + pp + ":" + ii)); Tall(r, up.x, up.y, 1, us.x, us.y);
                 }
             }

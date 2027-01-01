@@ -242,7 +242,7 @@ namespace Pickle.View
             wl = Clear(wl, b[HB.UaL].position, q, -1);
             Limb(b[HB.UaL], b[HB.FaL], wl, q * Elbow(ref elbL, inv * (wl - b[HB.UaL].position), inv * FallElbow(q * poleL, -1), dt), 0.28f * H, 0.255f * H, false);
             b[HB.HaL].rotation = b[HB.FaL].rotation * Quaternion.Euler(-4 - 24 * fem * (1 - (holdBall ? 1 : 0)), 0, -8 * fem);
-            FallPalm(); Pony(dt); if (fem > 0.5f) { SkirtSwing(dt, inv, lv, la, speed); Drape(dt); } if (aLift != 0) b[0].position += Vector3.up * aLift; if (aSpin != 0) b[0].rotation = Quaternion.AngleAxis(aSpin, Vector3.up) * b[0].rotation; if (inHand) inHand.position = Palm;
+            FallPalm(); Express(dt); Pony(dt); if (fem > 0.5f) { SkirtSwing(dt, inv, lv, la, speed); Drape(dt); } if (aLift != 0) b[0].position += Vector3.up * aLift; if (aSpin != 0) b[0].rotation = Quaternion.AngleAxis(aSpin, Vector3.up) * b[0].rotation; if (inHand) inHand.position = Palm;
         }
 
         /// Đích của tay theo hệ người (x phải, y lên, z trước).

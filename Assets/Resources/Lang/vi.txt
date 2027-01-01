@@ -592,7 +592,7 @@ A rating helps other players find it.|Đánh giá của bạn giúp nhiều ngư
 Rate the game|Đánh giá game
 Not now|Để lúc khác
 Challenge streak|Chuỗi thử thách
-Play with me in Pickble Ball Center Point!|Chơi Pickble Ball Center Point với mình nhé!
+Play with me in Pickleball Center Point!|Chơi Pickleball Center Point với mình nhé!
 Tropical|Nhiệt đới
 Camo|Rằn ri
 Retro waves|Sóng cổ điển

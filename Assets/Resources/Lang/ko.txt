@@ -592,7 +592,7 @@ A rating helps other players find it.|평가는 다른 사람들이 게임을 �
 Rate the game|게임 평가하기
 Not now|다음에
 Challenge streak|도전 연속 기록
-Play with me in Pickble Ball Center Point!|저와 함께 Pickble Ball Center Point 해요!
+Play with me in Pickleball Center Point!|저와 함께 Pickleball Center Point 해요!
 Tropical|트로피컬
 Camo|위장 무늬
 Retro waves|레트로 물결

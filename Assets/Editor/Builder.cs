@@ -12,7 +12,7 @@ namespace Pickle.EditorTools
     /// Cấu hình project và build bằng dòng lệnh (tools/unity.sh).
     public static class Builder
     {
-        const string Scene = "Assets/Scenes/Game.unity", Id = "com.nicepeople.pickleball.center.point", Version = "1.1.0"; const int BuildNo = 3;   // mỗi lần nộp lên store phải tăng BuildNo
+        const string Scene = "Assets/Scenes/Game.unity", Id = "com.nicepeople.pickleball.center.point", Version = "1.1.0"; const int BuildNo = 4;   // mỗi lần nộp lên store phải tăng BuildNo
 
         [MenuItem("Pickle/Setup project")]
         public static void setup()
@@ -35,7 +35,7 @@ namespace Pickle.EditorTools
             GraphicsSettings.defaultRenderPipeline = ur; int q0 = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = ur; } QualitySettings.SetQualityLevel(q0, false);
             var sc = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)); cam.tag = "MainCamera"; new GameObject("Game", typeof(Game)); EditorSceneManager.SaveScene(sc, Scene);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
-            PlayerSettings.companyName = "Hong Hoa"; PlayerSettings.productName = "Pickble Ball Center Point"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.companyName = "Hong Hoa"; PlayerSettings.productName = "Pickleball Center Point"; PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.bundleVersion = "0.1.0";
             foreach (var t in new[] { NamedBuildTarget.iOS, NamedBuildTarget.Android, NamedBuildTarget.Standalone }) PlayerSettings.SetApplicationIdentifier(t, Id);
             Orientation(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 960; PlayerSettings.runInBackground = true;
             var ps = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]); var ih = ps.FindProperty("activeInputHandler"); if (ih != null) ih.intValue = 0; ps.ApplyModifiedPropertiesWithoutUndo();
@@ -106,14 +106,14 @@ namespace Pickle.EditorTools
 
         static void Build(BuildTarget t, string path)
         {
-            Brand(t == BuildTarget.WebGL); Orientation(); PlayerSettings.bundleVersion = Version; PlayerSettings.Android.bundleVersionCode = BuildNo; PlayerSettings.iOS.buildNumber = BuildNo.ToString(); PlayerSettings.iOS.appleEnableAutomaticSigning = true; PlayerSettings.iOS.requiresFullScreen = true; PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad; PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36; bool other = t == BuildTarget.Android && !string.IsNullOrEmpty(E("PICKLE_ID"));
+            PlayerSettings.productName = "Pickleball Center Point"; Brand(t == BuildTarget.WebGL); Orientation(); PlayerSettings.bundleVersion = Version; PlayerSettings.Android.bundleVersionCode = BuildNo; PlayerSettings.iOS.buildNumber = BuildNo.ToString(); PlayerSettings.iOS.appleEnableAutomaticSigning = true; PlayerSettings.iOS.requiresFullScreen = true; PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad; PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36; bool other = t == BuildTarget.Android && !string.IsNullOrEmpty(E("PICKLE_ID"));
             if (other) { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, E("PICKLE_ID")); if (int.TryParse(E("PICKLE_BUILDNO"), out int no)) PlayerSettings.Android.bundleVersionCode = no; if (!string.IsNullOrEmpty(E("PICKLE_VERSION"))) PlayerSettings.bundleVersion = E("PICKLE_VERSION"); Debug.Log("[BUILD] mã app " + E("PICKLE_ID") + ", versionCode " + PlayerSettings.Android.bundleVersionCode + ", phiên bản " + PlayerSettings.bundleVersion); }
             AssetDatabase.SaveAssets();
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = t, locationPathName = path, extraScriptingDefines = (E("PACKS") ?? (t == BuildTarget.Android || t == BuildTarget.iOS ? "1" : "")) == "1" ? new[] { "PICKLE_PACKS" } : null }); Debug.Log($"[BUILD] {t} {r.summary.result} {r.summary.totalSize / 1048576}MB lỗi={r.summary.totalErrors} {r.summary.totalTime.TotalSeconds:0}s");
             if (other) { PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Id); PlayerSettings.Android.bundleVersionCode = BuildNo; PlayerSettings.bundleVersion = Version; AssetDatabase.SaveAssets(); }
             if (t == BuildTarget.Android) { PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = ""; AssetDatabase.SaveAssets(); }   // không để lại đường dẫn khoá trong cấu hình
             if (r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
-            if (t == BuildTarget.iOS) { var pl = path + "/Info.plist"; var x = File.ReadAllText(pl); if (!x.Contains("ITSAppUsesNonExemptEncryption")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>ITSAppUsesNonExemptEncryption</key>\n    <false/>")); x = File.ReadAllText(pl); if (!x.Contains("NSPhotoLibraryAddUsageDescription")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>NSPhotoLibraryAddUsageDescription</key>\n    <string>Save your match picture to Photos.</string>")); }
+            if (t == BuildTarget.iOS) { var pl = path + "/Info.plist"; var x = File.ReadAllText(pl); if (!x.Contains("ITSAppUsesNonExemptEncryption")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>ITSAppUsesNonExemptEncryption</key>\n    <false/>")); x = File.ReadAllText(pl); if (!x.Contains("NSPhotoLibraryAddUsageDescription")) File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>NSPhotoLibraryAddUsageDescription</key>\n    <string>Save your match picture to Photos.</string>")); x = File.ReadAllText(pl); x = System.Text.RegularExpressions.Regex.Replace(x, @"\s*<key>CFBundleLocalizations</key>\s*<array>.*?</array>", "", System.Text.RegularExpressions.RegexOptions.Singleline); File.WriteAllText(pl, x.Insert(x.IndexOf("<dict>") + 6, "\n    <key>CFBundleLocalizations</key>\n    <array>" + "<string>" + string.Join("</string><string>", "en", "vi", "es", "pt-BR", "fr", "de", "ja", "ko", "id") + "</string>" + "</array>")); }
         }
     }
 }

@@ -23,8 +23,12 @@ namespace Pickle.View
             for (int i = 0; i < 4; i++) venues[i].gameObject.SetActive(i == venue);
             outdoor.gameObject.SetActive(venue != 1); shade.gameObject.SetActive(venue == 0 || venue == 3); hills.gameObject.SetActive(venue == 0 || venue == 3);
             Shader.SetGlobalVector("_PkCourtA", CourtCol[venue, 0]); Shader.SetGlobalVector("_PkCourtB", CourtCol[venue, 1]); Shader.SetGlobalVector("_PkCourtC", CourtCol[venue, 2]);
-            cm.SetTexture("_TextMap", Mats.Tex("court_text" + (venue == 0 ? "" : venue.ToString())));
+            PaintName();
         }
+        bool viet;
+        /// Biển hiệu tiếng Việt khi chơi tiếng Việt, còn lại là tiếng Anh.
+        public void Speak(bool vi) { viet = vi; Mats.Surf("signs", 0.15f, 0.04f, 0.05f, tex: "signs").SetTexture("_BaseMap", Mats.Tex(vi ? "signs" : "signs_en")); Signs2.SetTexture("_BaseMap", Mats.Tex(vi ? "signs2" : "signs2_en")); PaintName(); }
+        void PaintName() => cm.SetTexture("_TextMap", Mats.Tex("court_text" + (venue == 0 ? "" : venue.ToString()) + (!viet && (venue == 0 || venue == 3) ? "_en" : "")));
 
         /// Tấm biển hai mặt, mặt sau trơn.
         static void Board(MeshKit k, Vector3 c, float w, float h, float yaw, Rect uv)

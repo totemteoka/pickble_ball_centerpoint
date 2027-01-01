@@ -13,7 +13,7 @@ namespace Pickle.UI
         static readonly string[] Divs = { "Bronze league", "Silver league", "Gold league" };
 
         // ---------- Mùa giải ----------
-        readonly Image[] lgBg = new Image[Season.Teams]; readonly Text[][] lgT = new Text[Season.Teams][]; Text lgDiv, lgDays, lgHead, lgFoe, lgWho, lgAt, lgNote; CanvasGroup lgGo; GameObject lgCup;
+        readonly Image[] lgBg = new Image[Season.Teams]; readonly Text[][] lgT = new Text[Season.Teams][]; Text lgDiv, lgDays, lgHead, lgFoe, lgNote; readonly RawImage[] lgF = new RawImage[2]; CanvasGroup lgGo; GameObject lgCup;
         void BuildLeague()
         {
             var b = PageBox("league", "League"); CoinPill(b, new Vector2(324, 190)); var t = R("table", b, Mid, new Vector2(-152, -36), new Vector2(606, 346)); Img(t, "round", Shade);
@@ -23,39 +23,39 @@ namespace Pickle.UI
                 var r = R("row" + i, t, Mid, new Vector2(0, 100 - i * 49), new Vector2(586, 45)); lgBg[i] = Img(r, "round", Panel); lgT[i] = new[] { Line(r, "", 23, Gold, -264, 0, 40), Line(r, "", 23, Color.white, -80, 0, 310, TextAnchor.MiddleLeft), Line(r, "", 23, Color.white, 150, 0, 110), Line(r, "", 21, Pale, 246, 0, 76) };
                 if (i < 2) { var up = R("up", r, Mid, new Vector2(92, 0), Vector2.one * 20); Img(up, "up", new Color32(96, 210, 130, 255)); }
             }
-            var c = R("next", b, Mid, new Vector2(318, -36), new Vector2(302, 346)); Img(c, "round", Panel); lgHead = Line(c, "", 20, Pale, 0, 142, 280); lgFoe = Line(c, "", 30, Gold, 0, 106, 280); lgWho = Line(c, "", 22, Color.white, 0, 70, 280); lgAt = Line(c, "", 18, Pale, 0, 42, 280);
+            var c = R("next", b, Mid, new Vector2(318, -36), new Vector2(302, 346)); Img(c, "round", Panel); lgHead = Line(c, "", 20, Pale, 0, 142, 280); lgFoe = Line(c, "", 30, Gold, 0, 106, 280); lgF[1] = Face(c, "fb", new Vector2(46, 40), 92, Coral); lgF[0] = Face(c, "fa", new Vector2(-46, 40), 92, Gold);
             var cup = R("cup", c, Mid, new Vector2(0, 60), Vector2.one * 90); Img(cup, "trophy", Gold); lgCup = cup.gameObject;
-            var go = Icon(c, "Play match", new Vector2(0, -14), new Vector2(262, 66), null, Gold, () => Do("leagueplay"), 28); lgGo = go.gameObject.AddComponent<CanvasGroup>(); Icon(c, "Change team", new Vector2(0, -78), new Vector2(262, 44), null, Faint, () => Do("leagueteam"), 20);
-            lgNote = Tx(c, "", 17, Pale, Mid, new Vector2(0, -134), new Vector2(276, 56), shadow: false); Wrap(lgNote, 17); Tall(t, 0, 176, 0.78f); Tall(c, 0, -186, 1.24f);
+            var go = Icon(c, "Play match", new Vector2(0, -46), new Vector2(262, 66), null, Gold, () => Do("leagueplay"), 28); lgGo = go.gameObject.AddComponent<CanvasGroup>(); Icon(c, "Change team", new Vector2(0, -104), new Vector2(262, 42), null, Teal, () => Do("leagueteam"), 20);
+            lgNote = Tx(c, "", 17, Pale, Mid, new Vector2(0, -148), new Vector2(276, 40), shadow: false); Wrap(lgNote, 17); Tall(t, 0, 176, 0.78f); Tall(c, 0, -186, 1.24f);
         }
         public void ShowLeague(Progress p, int a, int m, int daysLeft)
         {
             var s = p.season; Coins(p.coins); lgDiv.text = Lang.T(Divs[s.div]); lgDays.text = string.Format(Lang.T("{0} days left"), daysLeft); var o = s.Table();
             for (int i = 0; i < Season.Teams; i++) { int t = o[i]; lgT[i][0].text = (i + 1).ToString(); lgT[i][1].text = Lang.T(Season.Clubs[t]); lgT[i][2].text = s.won[t] + " – " + (s.round - s.won[t]); lgT[i][3].text = (s.diff[t] > 0 ? "+" : "") + s.diff[t]; lgBg[i].color = t == 0 ? Teal : Panel; }
-            var f = s.Faces(s.Foe, a, m); lgHead.text = s.Over ? Lang.T("Season finished") : string.Format(Lang.T("Round {0}"), s.round + 1) + "/" + Season.Rounds; lgFoe.text = s.Over ? "" : Lang.T(Season.Clubs[s.Foe]); lgWho.text = s.Over ? "" : Lang.T(GameConfig.Of(f[0]).name) + " · " + Lang.T(GameConfig.Of(f[1]).name);
-            lgAt.text = s.Over ? "" : VenueText(s.Venue, s.Time); lgCup.SetActive(s.Over); lgGo.alpha = s.Over ? 0.35f : 1; lgNote.text = Lang.T(s.Over ? "A new season starts next month." : "Finish in the top two to move up and win the season outfit.");
+            var f = s.Faces(s.Foe, a, m); lgHead.text = s.Over ? Lang.T("Season finished") : string.Format(Lang.T("Round {0}"), s.round + 1) + "/" + Season.Rounds; lgFoe.text = s.Over ? "" : Lang.T(Season.Clubs[s.Foe]); for (int i = 0; i < 2; i++) { lgF[i].texture = FaceOf(f[i]); lgF[i].transform.parent.parent.gameObject.SetActive(!s.Over); }
+            lgCup.SetActive(s.Over); lgGo.alpha = s.Over ? 0.35f : 1; lgNote.text = Lang.T(s.Over ? "A new season starts next month." : "Finish in the top two to move up and win the season outfit.");
         }
 
         // ---------- Thử thách ngày ----------
-        Text dyName, dyA, dyB, dyC, dyWho, dyPay, dyRun; Text dyGo;
+        readonly RawImage[] dyF = new RawImage[2]; Text dyName, dyA, dyB, dyC, dyPay, dyRun; Text dyGo;
         void BuildDaily()
         {
             var b = PageBox("daily", "Daily challenge"); CoinPill(b, new Vector2(324, 190)); var c = R("card", b, Mid, new Vector2(0, -36), new Vector2(640, 346)); Img(c, "round", Panel); Img(Fill("l", c, 4), "round_line", new Color(1, 1, 1, 0.25f));
             Img(R("i", c, Mid, new Vector2(-226, 72), Vector2.one * 118), "flame", new Color32(255, 140, 50, 255)); dyRun = Line(c, "", 19, Pale, -226, -8, 170); dyName = Tx(c, "", 36, Gold, Mid, new Vector2(80, 128), new Vector2(430, 48), w: true, shadow: false);
-            dyA = Line(c, "", 25, Color.white, 80, 82, 430); dyB = Line(c, "", 25, Color.white, 80, 48, 430); dyC = Line(c, "", 25, Color.white, 80, 14, 430); dyWho = Line(c, "", 19, Pale, 80, -24, 430); Img(R("ci", c, Mid, new Vector2(-262, -54), Vector2.one * 32), "coin", Gold); dyPay = Line(c, "", 32, Gold, -206, -54, 80);
+            dyA = Line(c, "", 25, Color.white, 80, 82, 430); dyB = Line(c, "", 25, Color.white, 80, 48, 430); dyC = Line(c, "", 25, Color.white, 80, 14, 430); dyF[1] = Face(c, "fb", new Vector2(106, -42), 78, Coral); dyF[0] = Face(c, "fa", new Vector2(50, -42), 78, Gold); Img(R("ci", c, Mid, new Vector2(-262, -54), Vector2.one * 32), "coin", Gold); dyPay = Line(c, "", 32, Gold, -206, -54, 80);
             dyGo = Icon(c, "Play match", new Vector2(0, -122), new Vector2(560, 70), null, Gold, () => Do("dailyplay"), 30).GetComponentInChildren<Text>(); Tall(c, 0, 90, 0.74f);
         }
         public void ShowDaily(Progress p, Daily d, int today)
         {
-            Coins(p.coins); string N(int i) => Lang.T(GameConfig.Of(d.cast[i]).name); dyName.text = Lang.T(d.name); dyA.text = d.a + d.b > 0 ? string.Format(Lang.T("You start at {0}"), d.a + " – " + d.b) : d.target + " " + Lang.T("points"); dyB.text = GoalOf(Goal.Win, 0); dyC.text = d.goal == Goal.Win ? "" : GoalOf(d.goal, d.need);
-            dyWho.text = (d.solo ? N(2) : N(2) + " · " + N(3)) + "   ·   " + VenueText(d.venue, d.time) + "   ·   " + Lang.T(d.level.ToString()); bool done = p.DailyDone(today); dyPay.text = "+" + p.DailyPrize(today); int run = p.DailyStreak(today); dyRun.text = run > 0 ? Lang.T("Streak") + ": " + run : ""; dyGo.text = Lang.T(done ? "Done. Play again" : "Play match");
+            Coins(p.coins); dyName.text = Lang.T(d.name); dyA.text = d.a + d.b > 0 ? string.Format(Lang.T("You start at {0}"), d.a + " – " + d.b) : d.target + " " + Lang.T("points"); dyB.text = GoalOf(Goal.Win, 0); dyC.text = d.goal == Goal.Win ? "" : GoalOf(d.goal, d.need);
+            for (int i = 0; i < 2; i++) { dyF[i].texture = FaceOf(d.cast[2 + i]); dyF[i].transform.parent.parent.gameObject.SetActive(i == 0 || !d.solo); } bool done = p.DailyDone(today); dyPay.text = "+" + p.DailyPrize(today); int run = p.DailyStreak(today); dyRun.text = run > 0 ? Lang.T("Streak") + ": " + run : ""; dyGo.text = Lang.T(done ? "Done. Play again" : "Play match");
         }
 
         // ---------- Hai người một máy ----------
         void BuildDuoPage()
         {
             var b = PageBox("duo", "2 players"); string[] n = { "Face to face", "Same team" }, d = { "One against one. Hold the phone upright to sit across from each other.", "The two of you against the computer." }, a = { "duovs", "duoteam" };
-            for (int i = 0; i < 2; i++) { int k = i; var c = R("d" + i, b, Mid, new Vector2(i * 440 - 220, -30), new Vector2(420, 320)); Img(c, "round", i == 0 ? Coral : Teal); Img(R("i", c, Mid, new Vector2(0, 92), Vector2.one * 92), i == 0 ? "duel" : "duo", Gold); Tx(c, n[i], 34, Color.white, Mid, new Vector2(0, 22), new Vector2(390, 44), shadow: false); var t = Tx(c, d[i], 21, Color.white, Mid, new Vector2(0, -36), new Vector2(370, 62), shadow: false); Wrap(t, 21); Icon(c, i == 0 ? "Play" : "Play together", new Vector2(0, -112), new Vector2(300, 64), null, Gold, () => Do(a[k]), 28); Tall(c, 0, 176 - i * 340); }
+            for (int i = 0; i < 2; i++) { int k = i; var c = R("d" + i, b, Mid, new Vector2(i * 440 - 220, -30), new Vector2(420, 320)); Img(c, "round", i == 0 ? Coral : Teal); Img(R("i", c, Mid, new Vector2(0, 92), Vector2.one * 92), i == 0 ? "duel" : "duo", Gold).rectTransform.sizeDelta = Vector2.one * 128; Tx(c, n[i], 34, Color.white, Mid, new Vector2(0, 22), new Vector2(390, 44), shadow: false); var t = Tx(c, d[i], 21, Color.white, Mid, new Vector2(0, -36), new Vector2(370, 62), shadow: false); Wrap(t, 21); Icon(c, i == 0 ? "Play" : "Play together", new Vector2(0, -112), new Vector2(300, 64), null, Gold, () => Do(a[k]), 28); Tall(c, 0, 176 - i * 340); }
         }
         public readonly ShotButton[][] duoBtn = { new ShotButton[3], new ShotButton[3] }; readonly RectTransform[] duoRow = new RectTransform[2]; readonly Image[][] duoCh = { new Image[3], new Image[3] }, duoBg = { new Image[3], new Image[3] }; readonly Text[] duoL = new Text[2]; int duoMode; Vector2 duoSeen;
         static readonly Color[] DuoCol = { new Color32(247, 184, 44, 255), new Color32(80, 200, 255, 255) };

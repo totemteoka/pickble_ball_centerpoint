@@ -48,7 +48,7 @@ namespace Pickle.UI
                 r.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("pro:" + k)); Tall(r, i % 2 == 0 ? -115 : 115, 300 - i / 2 * 106, 1, 222, 96); foreach (Transform c in r) { var q = (RectTransform)c; if (c.name[0] == 's') Tall(q, q.anchoredPosition.x - 12, -20); else if (c == proBestT[i].transform) Tall(q, 64, -20, 1, 84, 24); else Tall(q, 0, 18, 1, 206, 34); }
             }
         }
-        public void ShowPros(Progress p) { Coins(p.coins); for (int i = 0; i < ProDrill.Count; i++) { for (int s = 0; s < 3; s++) proStar[i][s].color = s < p.pro[i] ? Gold : new Color(1, 1, 1, 0.2f); proBestT[i].text = p.proBest[i] > 0 ? Lang.T("Best") + " " + p.proBest[i] : ""; } }
+        public void ShowPros(Progress p) { Coins(p.coins); for (int i = 0; i < ProDrill.Count; i++) { for (int s = 0; s < 3; s++) proStar[i][s].color = s < p.pro[i] ? Color.white : new Color(1, 1, 1, 0.2f); proBestT[i].text = p.proBest[i] > 0 ? Lang.T("Best") + " " + p.proBest[i] : ""; } }
         public void ShowPro(int k, Progress p)
         {
             var d = ProDrill.All[k]; bool sv = d.kind == ProKind.Seven; cardWatch.SetActive(false); cardPad.parent.gameObject.SetActive(false); cardIcon.transform.parent.gameObject.SetActive(false); cardN.text = Lang.T(d.name); cardSee.text = Lang.T(d.how); cardHow.text = Lang.T(d.tip);

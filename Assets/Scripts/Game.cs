@@ -19,9 +19,9 @@ namespace Pickle
         {
             Mats.Clear(); Application.targetFrameRate = Application.platform == RuntimePlatform.WebGLPlayer ? -1 : 60; Screen.sleepTimeout = SleepTimeout.NeverSleep; Input.multiTouchEnabled = true;
             Lang.Load(); level = (Level)PlayerPrefs.GetInt("level", 0); points = PlayerPrefs.GetInt("points", 11); autoRun = PlayerPrefs.GetInt("auto", 1) == 1; sound = PlayerPrefs.GetInt("sound", 1) == 1; tod = PlayerPrefs.GetInt("time", 0); court = PlayerPrefs.GetInt("venue", PlayerPrefs.GetInt("court", 0) is int old && old > 0 ? old : GameConfig.DefaultCourt); cup = Cup.Unpack(PlayerPrefs.GetString("cup", "")); AudioListener.volume = sound ? 1 : 0;
-            world = BeachWorld.Create(); MakeCamera(); MakeBall(); sfx = Sfx.Create();
+            world = BeachWorld.Create(); world.Speak(Lang.code == "vi"); MakeCamera(); MakeBall(); sfx = Sfx.Create();
             prog = Progress.Unpack(PlayerPrefs.GetString("progress", "")); GameConfig.Mine = prog.me; prog.Today(Today); tips = PlayerPrefs.GetInt("tips", 0); if (prog.total[0] == 0 && PlayerPrefs.GetInt("games", 0) > 0) { prog.total[0] = PlayerPrefs.GetInt("games", 0); prog.total[1] = PlayerPrefs.GetInt("wins", 0); prog.total[6] = PlayerPrefs.GetInt("cups", 0); } mateOf = Mathf.Clamp(PlayerPrefs.GetInt("mate", 1), 0, 7); youAre = Mathf.Clamp(PlayerPrefs.GetInt("you", 0), 0, prog.me.made ? Persona.Id : 7); if (mateOf == youAre) mateOf = (youAre + 1) % 8;
-            hud = Hud.Create(); hud.itemColors = Wardrobe.Colors; hud.tryOn = TryOn; hud.optionValue = Opt; hud.levelOf = () => (int)level; hud.onAction = Act; MakeFaces();
+            hud = Hud.Create(); hud.itemColors = Wardrobe.Colors; hud.tryOn = TryOn; hud.optionValue = Opt; hud.levelOf = () => (int)level; hud.onAction = Act; hud.needFaces = Faces; MakeFaces();
             var args = System.Environment.GetCommandLineArgs(); int si = System.Array.IndexOf(args, "-shots");
             MoreStart(); GfxStart(); NewMatch(true); Go(si < 0 && Newcomer ? "welcome" : "menu");
             if (si >= 0) StartCoroutine(Shots(args[si + 1]));
@@ -81,7 +81,7 @@ namespace Pickle
             PlayerPrefs.Save(); if (win) Confetti.Burst(transform, mode == 3 ? 12 : 7);
             hud.Result(win, a, b, mode, smashes, winners, fastest * 3.6f, sim.longestRally); if (st != null) hud.Goals(st, mask, win); hud.Prize("+" + pay + " " + Lang.T("coins") + MatchExp(win)); StartCoroutine(ResultSoon());
         }
-        void Go(string s) { if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { SyncFest(); hud.FestButton(fest, prog.FestReady(0) || prog.FestReady(1) || prog.FestReady(2)); Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; if (s == "result") { Tempt(); StartCoroutine(LevelSoon()); } else if (s != "play" && s != "pause") LevelNews(); }
+        void Go(string s) { if (s == "menu") HeroOn(); else HeroOff(); if (s == "club" != clubOn) ClubScene(s == "club"); if (s == "menu") { SyncFest(); hud.FestButton(fest, prog.FestReady(0) || prog.FestReady(1) || prog.FestReady(2)); Records(); prog.Today(Today); hud.Home(prog, Today); } screen = s; paused = s == "pause"; Time.timeScale = paused ? 0 : 1; hud.Show(s); hud.StickAims(autoRun); aspectFit = -1; if (s == "result") { Tempt(); StartCoroutine(LevelSoon()); } else if (s != "play" && s != "pause") LevelNews(); }
         void OnApplicationPause(bool p) { ClubPause(p); Bells(p); if (!p) PackBack(); if (p && screen == "play" && !shooting) Go("pause"); }
 
         void NewMatch(bool isDemo, int seed = 0)
@@ -123,12 +123,12 @@ namespace Pickle
         void MakeFaces() { faces = Portraits(faces, 0, GameConfig.Roster.Length + 1, 304, 268); hud.SetFaces(faces); }
         RenderTexture[] Portraits(RenderTexture[] was, int first, int count, int w, int h)
         {
-            var c = new GameObject("FaceCam").AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.10f, 0.33f, 0.50f); c.fieldOfView = 21; c.nearClipPlane = 0.2f; c.farClipPlane = 6;
+            var c = new GameObject("FaceCam").AddComponent<Camera>(); c.enabled = false; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0.10f, 0.42f, 0.86f); c.fieldOfView = 15.5f; c.nearClipPlane = 0.2f; c.farClipPlane = 6;
             var d = c.GetUniversalAdditionalCameraData(); d.renderPostProcessing = true; d.renderShadows = false; var o = new Vector3(0, -200, 0); var t = new RenderTexture[count]; if (was != null) foreach (var old in was) if (old) Destroy(old);
             for (int i = 0; i < t.Length; i++)
             {
-                var look = Wardrobe.Own(first + i, out _, out _); var g = new GameObject("face"); g.transform.SetPositionAndRotation(o, Quaternion.Euler(0, 164, 0)); var r = HumanBuilder.Build(look, g.transform, out _);
-                float y = 1.53f * look.height; c.transform.SetPositionAndRotation(o + new Vector3(0, y + 0.05f, -2.0f), Quaternion.Euler(1.5f, 0, 0));
+                var look = Wardrobe.Own(first + i, out _, out _); var g = new GameObject("face"); g.transform.SetPositionAndRotation(o, Quaternion.Euler(0, 164, 0)); var r = HumanBuilder.Build(look, g.transform, out _); HumanRig.Portrait(r, first + i);
+                float y = 1.53f * look.height; c.transform.SetPositionAndRotation(o + new Vector3(0, y + 0.115f, -2.0f), Quaternion.Euler(1.5f, 0, 0));
                 var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; c.targetTexture = rt; c.Render(); t[i] = rt; Destroy(r.sharedMesh); DestroyImmediate(g);
             }
             c.targetTexture = null; Destroy(c.gameObject); return t;
@@ -148,7 +148,7 @@ namespace Pickle
             switch (e.kind)
             {
                 case EvKind.Hit:
-                    lastHitter = e.agent; NoteHit(e); if (e.agent == 0 || Both) { fastest = Mathf.Max(fastest, sim.ballVel.magnitude); if (e.shot == Shot.Smash) smashes++; }
+                    lastHitter = e.agent; NoteHit(e); FilmHit(e.agent, e.shot); if (e.agent == 0 || Both) { fastest = Mathf.Max(fastest, sim.ballVel.magnitude); if (e.shot == Shot.Smash) smashes++; }
                     rigs[e.agent].Struck(e.pos); wasSwing[e.agent] = false; sfx.Hit(e.shot, e.strength); spin = Random.onUnitSphere * (300 + e.strength * 700); bool sm = e.shot == Shot.Smash; if (sm) { shake = e.agent == 0 ? 1.5f : 1f; Burst(e.pos, true); smashBall = true; if (!demo && !sim.Wall) { hud.Smash(e.team == 0, sim.ballVel.magnitude * 3.6f); slowUntil = Time.unscaledTime + 0.13f; } } else smashBall = false; trail.startWidth = sm ? 0.22f : 0.10f; trail.time = sm ? 0.42f : 0.16f; trail.startColor = sm ? new Color(1f, 0.55f, 0.15f, 1) : Color.white; trail.endColor = sm ? new Color(1f, 0.25f, 0.05f, 0) : new Color(1, 1, 1, 0); if (trick) { trick = false; trail.startWidth = 0.26f; trail.time = 0.55f; trail.startColor = SuperCol; trail.endColor = new Color(SuperCol.r, SuperCol.g, SuperCol.b, 0); } if (e.agent == 0 && !watch && !demo && !shooting && e.shot == Shot.Smash) Haptic(); break;
                 case EvKind.Save: if (GameConfig.ShowSaves && !demo) hud.Toast(string.Format(Lang.T("{0} saves it!"), NameOf(e.agent))); break;
                 case EvKind.Bounce: sfx.Bounce(e.strength); ringPulse = 0; if (smashBall) { smashBall = false; Burst(e.pos, false); shake = Mathf.Max(shake, 0.7f); } break;
@@ -231,7 +231,7 @@ namespace Pickle
             if (Input.GetKeyDown(KeyCode.Escape) && screen != "menu" && screen != "play" && screen != "pause" && screen != "result") Act("menu");
             else if (Input.GetKeyDown(KeyCode.Escape) && !demo) Go(screen == "play" ? "pause" : screen == "pause" ? "play" : screen);
             FitTick(); GfxTick(); PackTick(); if (paused) return; if (clubOn) { ClubPresent(Mathf.Min(Time.unscaledDeltaTime, 0.1f)); return; }
-            if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; sim.autoRun = autoRun || two || Showing; acc += Mathf.Min(Time.deltaTime, 0.1f);
+            if (ReplayStep()) return; bool two = sp == Sp.Duo && !demo; var inp = scripted ?? (Showing ? showman.Play(sim, Mathf.Min(Time.deltaTime, 0.1f)) : two ? PadInput(0) : ReadInput()); var inp2 = two ? PadInput(1) : HumanInput.None; FilmPads(ref inp, ref inp2); sim.autoRun = autoRun || two || Showing; acc += Mathf.Min(Time.deltaTime, 0.1f);
             while (acc >= MatchSim.Dt) { acc -= MatchSim.Dt; var s = sim; Remember(); sim.Step(inp, inp2); if (s != sim) break; Record(); inp.released = inp2.released = -1; }
             Present(); ShowWind(); Tips(inp);
             if (!shooting) Time.timeScale = Time.unscaledTime < slowUntil ? 0.12f : tipSlow > 0 ? 0.25f : CoachPace;   // khựng một nhịp lúc đập
@@ -396,8 +396,8 @@ namespace Pickle
                 float k = Mathf.SmoothStep(0, 1, closeUp), far = cam.aspect < 1 ? 1.35f : 1; var spot = sim.disputeSpot; float x = Mathf.Clamp(spot.x * 0.45f, -1.4f, 1.4f);
                 var c = new Vector3(x * 0.8f, 3.1f * far, -6.4f * far); var q = Quaternion.LookRotation(new Vector3(x, 1.25f, 0.2f) - c).eulerAngles; p = Vector3.Lerp(p, c, k); py = Mathf.LerpAngle(py, q.x, k); yw = Mathf.LerpAngle(yw, q.y, k);
             }
-            Honor(dt, ref p, ref py, ref yw); if (aspectFit > 0) cam.fieldOfView = fitFov - shake * 1.6f;
-            cam.transform.SetPositionAndRotation(p + (Vector3)Random.insideUnitCircle * shake * 0.075f, Quaternion.Euler(py, yw, 0));
+            Honor(dt, ref p, ref py, ref yw); if (aspectFit > 0) cam.fieldOfView = fitFov - shake * 1.6f; if (screen == "menu" && HeroCam(ref p, ref py, ref yw)) { cam.transform.SetPositionAndRotation(p, Quaternion.Euler(py, yw, 0)); return; }
+            FilmCam(ref p, ref py, ref yw); cam.transform.SetPositionAndRotation(p + (Vector3)Random.insideUnitCircle * shake * 0.075f, Quaternion.Euler(py, yw, 0));
         }
 
         /// Giữ trọn vạch cuối sân trong khung ở mọi tỉ lệ màn hình.
@@ -417,7 +417,7 @@ namespace Pickle
         // ---------- Tự chụp hình để kiểm tra (chạy bằng tham số -shots <thư mục>) ----------
         IEnumerator Shots(string dir)
         {
-            shooting = true; Directory.CreateDirectory(dir); Time.captureDeltaTime = 1 / 60f; Lang.Set("en"); hud.RefreshOptions();
+            shooting = true; AudioListener.volume = 0; Directory.CreateDirectory(dir); Time.captureDeltaTime = 1 / 60f; Lang.Set("en"); hud.RefreshOptions();
             var uiCam = new GameObject("UICam").AddComponent<Camera>(); uiCam.orthographic = true; uiCam.cullingMask = 1 << 5; uiCam.clearFlags = CameraClearFlags.Depth; uiCam.transform.position = new Vector3(0, 500, 0); var ud = uiCam.GetUniversalAdditionalCameraData(); ud.renderType = CameraRenderType.Overlay; cam.GetUniversalAdditionalCameraData().cameraStack.Add(uiCam); cam.cullingMask &= ~(1 << 5);
             foreach (var t in hud.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 5; hud.canvas.renderMode = RenderMode.ScreenSpaceCamera; hud.canvas.worldCamera = uiCam; hud.canvas.planeDistance = 10; Destroy(hud.GetComponentInChildren<SafeArea>());
             RenderTexture rt = null; void Size(int w, int h) { rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; cam.targetTexture = rt; cam.aspect = w / (float)h; aspectFit = -1; }
@@ -447,6 +447,13 @@ namespace Pickle
             }
 #if UNITY_EDITOR
             if (dir.TrimEnd('/', '\\').EndsWith("quarrel")) { Size(1400, 640); yield return Quarrel(Snap); UnityEditor.EditorApplication.Exit(0); yield break; }
+            if (dir.Contains("ui_"))
+            {   // mọi trang menu: -shots .../ui_p (dọc) hoặc ui_l (ngang); PACK là dữ liệu mẫu, UILANG là tiếng
+                bool up = dir.Contains("ui_p"); Size(up ? 620 : 1280, up ? 1340 : 600); Lang.Set(System.Environment.GetEnvironmentVariable("UILANG") ?? "en"); hud.RefreshOptions(); var pk = System.Environment.GetEnvironmentVariable("PACK"); if (!string.IsNullOrEmpty(pk)) Demo(pk); when = new System.DateTime(2027, 7, 1); Go("menu"); NewMatch(true); Go("menu"); hud.HideMessage();
+                foreach (var a in (System.Environment.GetEnvironmentVariable("PAGES") ?? "menu,career,practice,tasks,medals,league,daily,duo,settings,language,help,me,supers,shop,coach,prolist,play,cup,one,club,skillhelp").Split(',')) { if (a != "menu") Act(a); for (int f = 0; f < 70; f++) yield return null; foreach (var q in hud.GetComponentsInChildren<Transform>(true)) q.gameObject.layer = 5; Canvas.ForceUpdateCanvases(); yield return null; Snap(a); if (screen != "menu") Act("menu"); yield return null; }
+                UnityEditor.EditorApplication.Exit(0); yield break;
+            }
+            if (dir.TrimEnd('/', '\\').EndsWith("faces")) { Size(300, 330); hud.canvas.enabled = false; yield return Expressions(Snap); UnityEditor.EditorApplication.Exit(0); yield break; }
             if (dir.TrimEnd('/', '\\').EndsWith("motion")) { Size(250, 300); hud.canvas.enabled = false; yield return Motion(Snap); UnityEditor.EditorApplication.Exit(0); yield break; }
 #endif
             if (dir.TrimEnd('/', '\\').EndsWith("serves"))

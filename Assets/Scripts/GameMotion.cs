@@ -47,6 +47,19 @@ namespace Pickle
             }
         }
 
+        /// Chụp cận mặt tám người với từng nét mặt (-shots .../faces).
+        IEnumerator Expressions(Action<string> snap)
+        {
+            watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true; foreach (var x in rigs) x.gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
+            var sets = new (Face, float)[][] { new[] { (Face.Smile, 0f) }, new[] { (Face.Smile, 1f) }, new[] { (Face.Grin, 1f), (Face.Up, 0.35f) }, new[] { (Face.Shout, 1f), (Face.Up, 1f) }, new[] { (Face.Shout, 1f), (Face.Focus, 1f) }, new[] { (Face.Focus, 0.6f), (Face.Smile, 0.3f) }, new[] { (Face.Worry, 1f), (Face.Frown, 1f) }, new[] { (Face.Blink, 1f), (Face.Smile, 0.6f) }, new[] { (Face.LookL, 1f) }, new[] { (Face.LookR, 1f), (Face.Smile, 0.7f) } };
+            foreach (int who in new[] { 0, 1, 2, 3, 4, 5, 6, 7 })
+            {
+                var r = HumanRig.Create("look" + who, Wardrobe.Own(who, out int pf, out int pe), transform, pf, pe); r.pos = new Vector2(0, -5); r.mood = Mood.Idle; r.lookAt = new Vector3(0, 1.55f, 6); r.Teleport(); for (int f = 0; f < 60; f++) yield return null; r.enabled = false;
+                for (int k = 0; k < sets.Length; k++) { HumanRig.Pose(r.smr, sets[k]); var at = r.b[HumanBuilder.Head].position + Vector3.up * 0.08f; cam.fieldOfView = 15; cam.transform.position = at + Quaternion.Euler(0, 168, 0) * new Vector3(0, 0.03f, -1.7f); cam.transform.LookAt(at); yield return null; HumanRig.Pose(r.smr, sets[k]); cam.transform.position = at + Quaternion.Euler(0, 168, 0) * new Vector3(0, 0.03f, -1.7f); cam.transform.LookAt(at); cam.fieldOfView = 15; snap($"f{who}_{k}"); }
+                Destroy(r.gameObject);
+            }
+        }
+
         /// Chụp từng món trong cửa hàng trên một nam và một nữ, đúng khung ảnh người chơi thấy.
         IEnumerator Gears()
         {

@@ -69,15 +69,15 @@ namespace Pickle.View
             if (who >= 100) { var g = GuestBody(who - 100); if (who > Pupil) { g.height *= 0.90f; g.bulk *= 0.93f; } return g; }   // học trò nhỏ người hơn
             switch (who)
             {
-                case 0: return new Look { skin = 0xCF9670, hair = 0x14100E, hat = Hat.Band, height = 1.03f, bulk = 1.05f };
-                case 1: return new Look { skin = 0xE0AC88, hair = 0x20140F, skirt = true, hat = Hat.Band, hairStyle = Hair.Pony, height = 0.955f };
-                case 2: return new Look { skin = 0xB97C56, hair = 0x17110F, height = 1.0f, bulk = 1.10f, cut = 2 };
-                case 3: return new Look { skin = 0xE6B897, hair = 0x4A2C1C, skirt = true, hairStyle = Hair.Bun, height = 0.95f };
+                case 0: return new Look { skin = 0xCF9670, hair = 0x14100E, hat = Hat.Band, beard = 1, height = 1.03f, bulk = 1.05f };
+                case 1: return new Look { skin = 0xE0AC88, hair = 0x20140F, skirt = true, hat = Hat.Band, hairStyle = Hair.Pony, eye = 0x5A3A1E, height = 0.955f };
+                case 2: return new Look { skin = 0xB97C56, hair = 0x17110F, height = 1.0f, bulk = 1.10f, cut = 2, beard = 2 };
+                case 3: return new Look { skin = 0xE6B897, hair = 0x4A2C1C, skirt = true, hairStyle = Hair.Bun, eye = 0x3F7A54, freckles = 1, height = 0.95f };
                 case 4: return new Look { skin = 0xC48A62, hair = 0x1A1512, hat = Hat.Cap, height = 0.99f, bulk = 0.97f };
                 case 5: return new Look { skin = 0xD8A17C, hair = 0x120E0D, skirt = true, hat = Hat.Cap, hairStyle = Hair.Pony, height = 0.965f };
-                case 6: return new Look { skin = 0xD3A07C, hair = 0x3A2A20, height = 1.05f, bulk = 1.04f, cut = 1 };
+                case 6: return new Look { skin = 0xD3A07C, hair = 0x3A2A20, height = 1.05f, bulk = 1.04f, cut = 1, eye = 0x3C6E9A };
                 case Persona.Id: return Mine(GameConfig.Mine);
-                default: return new Look { skin = 0xCB946E, hair = 0x6A3B22, skirt = true, hairStyle = Hair.Pony, height = 0.94f };
+                default: return new Look { skin = 0xCB946E, hair = 0x6A3B22, skirt = true, hairStyle = Hair.Pony, eye = 0x4F7F8C, freckles = 1, height = 0.94f };
             }
         }
 

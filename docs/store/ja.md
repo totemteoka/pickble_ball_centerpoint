@@ -5,7 +5,7 @@ App Store: ja. Google Play: ja-JP.
 ## Tên (cả hai store)
 
 ```
-Pickble Ball Center Point
+Pickleball: Center Point
 ```
 
 ## Subtitle (App Store)

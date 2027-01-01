@@ -5,7 +5,7 @@ App Store: vi. Google Play: vi.
 ## Tên (cả hai store)
 
 ```
-Pickble Ball Center Point
+Pickleball: Center Point
 ```
 
 ## Subtitle (App Store)

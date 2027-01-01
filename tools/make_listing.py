@@ -1,7 +1,7 @@
 """Sinh docs/store/<tiếng>.md và kiểm tra giới hạn ký tự của App Store, Google Play. Chạy: python tools/make_listing.py"""
 import os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-NAME='Pickble Ball Center Point'
+NAME='Pickleball: Center Point'
 # mã: (tên tiếng, mã App Store, mã Google Play, phụ đề<=30, từ khoá<=100, mô tả ngắn<=80, quảng bá<=170, mở đầu, [(đề mục,[gạch đầu dòng])], kết)
 L={}
 L['en']=('English (U.S.)','en-US','en-US','Offline doubles court game','pickleball,paddle,tennis,sport,smash,serve,rally,kitchen,3d,match,cup,net,racket,badminton','3D doubles pickleball. Play offline, smash hard and master the kitchen.',

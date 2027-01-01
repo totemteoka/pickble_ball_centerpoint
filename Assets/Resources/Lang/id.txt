@@ -592,7 +592,7 @@ A rating helps other players find it.|Penilaianmu membantu pemain lain menemukan
 Rate the game|Beri nilai
 Not now|Lain kali
 Challenge streak|Tantangan beruntun
-Play with me in Pickble Ball Center Point!|Ayo main Pickble Ball Center Point bersamaku!
+Play with me in Pickleball Center Point!|Ayo main Pickleball Center Point bersamaku!
 Tropical|Tropis
 Camo|Loreng
 Retro waves|Ombak retro
