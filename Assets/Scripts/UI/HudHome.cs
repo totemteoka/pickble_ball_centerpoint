@@ -57,7 +57,7 @@ namespace Pickle.UI
         void BuildMenu()
         {
             var b = PageBox("menu", null); menu = pages["menu"]; pages.Remove("menu"); var hit = R("hero", b, Mid, new Vector2(-150, 0), new Vector2(300, 330)); Img(hit, null, Color.clear, true); hit.gameObject.AddComponent<Button>().onClick.AddListener(() => heroTap?.Invoke()); Tall(hit, 0, 150, 1, 240, 330);
-            var pl = R("plate", b, Mid, new Vector2(-340, 176), Vector2.zero); Img(pl, "round", new Color(0.02f, 0.07f, 0.18f, 0.97f)); Tall(pl, 0, 378, 1, 318, 92); var lg = R("logo", b, Mid, new Vector2(-340, 176), new Vector2(252, 70)); Img(lg, "logo_wide", Color.white); Tall(lg, 0, 378, 1.12f); record = Tx(b, "", 19, Color.white, Mid, new Vector2(290, -186), new Vector2(350, 28)); Tall(record, 0, -420); BuildStep(b);
+            var pl = R("plate", b, Mid, new Vector2(-340, 176), Vector2.zero); Img(pl, "round", new Color(0.02f, 0.07f, 0.18f, 0.97f)); Tall(pl, 0, 369, 1, 318, 88); var lg = R("logo", b, Mid, new Vector2(-340, 176), new Vector2(252, 70)); Img(lg, "logo_wide", Color.white); Tall(lg, 0, 369, 1.12f); record = Tx(b, "", 19, Color.white, Mid, new Vector2(290, -186), new Vector2(350, 28)); Tall(record, 0, -420); BuildStep(b);
             // hành trình: nút lớn nhất màn hình
             var go = R("career", b, Mid, new Vector2(290, 74), new Vector2(360, 124)); Img(go, "round", Gold, true); Img(R("i", go, Mid, new Vector2(-124, 4), Vector2.one * 96), "map", Color.white); Tx(go, "Journey", 38, Ink, Mid, new Vector2(52, 32), new Vector2(226, 46), shadow: false); goSub = Tx(go, "", 20, new Color32(96, 62, 8, 255), Mid, new Vector2(4, -2), new Vector2(130, 28), shadow: false); Img(R("s", go, Mid, new Vector2(96, -1), Vector2.one * 30), "star", Color.white); goStar = Tx(go, "", 20, new Color32(96, 62, 8, 255), Mid, new Vector2(138, -2), new Vector2(56, 28), shadow: false);
             var bar = R("bar", go, Mid, new Vector2(54, -32), new Vector2(220, 14)); Img(bar, "round", new Color32(150, 96, 10, 255)); goBar = Img(R("v", bar, new Vector2(0, 0.5f), new Vector2(2, 0), new Vector2(0, 10)), "round", new Color32(255, 250, 220, 255)); Btn(go, "career"); Tall(go, 0, -60, 1.24f);
@@ -77,8 +77,8 @@ namespace Pickle.UI
         Image stepBg, stepC; Text stepT, stepN; GameObject stepGo;
         void BuildStep(RectTransform b)
         {
-            var r = R("step", b, Mid, new Vector2(290, 158), new Vector2(360, 36)); stepGo = r.gameObject; stepBg = Img(r, "round", Panel, true); Img(Fill("l", r), "round_line", Gold); stepN = Tx(r, "", 18, Gold, Mid, new Vector2(-152, 0), new Vector2(44, 28), shadow: false); stepT = Tx(r, "", 20, Color.white, Mid, new Vector2(-16, 0), new Vector2(222, 30), shadow: false);
-            stepC = Img(R("i", r, Mid, new Vector2(110, 0), Vector2.one * 26), "coin", Gold); stepP = Tx(r, "", 20, Gold, Mid, new Vector2(148, 0), new Vector2(50, 30), shadow: false); Btn(r, "step"); Tall(r, 0, 38, 1.24f);
+            var r = R("step", b, Mid, new Vector2(290, 155), new Vector2(360, 32)); stepGo = r.gameObject; stepBg = Img(r, "round", Panel, true); Img(Fill("l", r), "round_line", Gold); stepN = Tx(r, "", 18, Gold, Mid, new Vector2(-152, 0), new Vector2(44, 28), shadow: false); stepT = Tx(r, "", 20, Color.white, Mid, new Vector2(-16, 0), new Vector2(222, 30), shadow: false);
+            stepC = Img(R("i", r, Mid, new Vector2(110, 0), Vector2.one * 26), "coin", Gold); stepP = Tx(r, "", 20, Gold, Mid, new Vector2(148, 0), new Vector2(50, 30), shadow: false); Btn(r, "step"); Tall(r, 0, -426, 1.24f);
         }
         Text stepP;
         void ShowStep(Progress p)
