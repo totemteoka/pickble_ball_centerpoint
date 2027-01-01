@@ -14,9 +14,10 @@ async function open(w,query){
   await c('Runtime.enable');await c('Page.enable');await c('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:true});await c('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5}); await c('Page.navigate',{url:url+query}); for(let i=0;i<200;i++){await sl(250);if(await ev('!!window.unity'))break} await ev("document.head.insertAdjacentHTML('beforeend','<style>#x,#h{display:none!important}</style>')");
   return {c,ev,logs,send:(f,v)=>ev(`window.unity.SendMessage('Game',${JSON.stringify(f)},${JSON.stringify(v)})`),shot:async n=>fs.writeFileSync(`${out}/${n}_${w}.png`,Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64')),tap:async(x,y)=>{await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await sl(70);await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})},kill(){ws.close();p.kill()}};
 }
-const pa=await proxy('a'), pb=await proxy('b'), q=p=>'?net='+encodeURIComponent(`ws://127.0.0.1:${p}/ws`); const g={}; g.a=await open('a',q(pa)); await sl(1500);
+const pa=await proxy('a'), pb=await proxy('b'), real=!!process.env.REAL, q=p=>real?'?r=1':'?net='+encodeURIComponent(`ws://127.0.0.1:${p}/ws`);   // REAL=1: qua máy chủ thật
+const g={}; g.a=await open('a',q(pa)); await sl(1500);
 const L=(process.env.L||'en').split(','); await g.a.send('Act','lang:'+L[0]); await g.a.send('Act','online'); await sl(500); await g.a.shot('0pick'); await g.a.send('Act','makeroom'); await sl(1500); await g.a.shot('1room');
-const code=await g.a.ev(`window.pkRoom||''`), h=await (await fetch('http://127.0.0.1:8790/health')).json(); fs.writeFileSync(out+'/code.txt',code); console.log('phòng',code,JSON.stringify(h));
+const code=await g.a.ev(`window.pkRoom||''`), h=await (await fetch(real?'https://play.pickleballcenterpoint.online/health':'http://127.0.0.1:8790/health')).json(); fs.writeFileSync(out+'/code.txt',code); console.log('phòng',code,JSON.stringify(h));
 if(process.env.SOLO) g.b={logs:[],shot(){},send(){},tap(){},kill(){}};   // SOLO=1: người thứ hai là điện thoại thật, tự gõ mã
 else { g.b=await open('b',q(pb)+'&room='+code); await sl(2500); if(L[1]) await g.b.send('Act','lang:'+L[1]); }
 for(const s of steps.split(';').filter(Boolean)){
