@@ -1,9 +1,10 @@
-"""Dựng video quảng cáo dọc từ các đoạn quay bằng tools/film.mjs. python tools/make_promo.py <thư mục đoạn quay> <ffmpeg>"""
+"""Dựng video quảng cáo dọc từ các đoạn quay bằng tools/film.mjs. python tools/make_promo.py <thư mục đoạn quay> <ffmpeg> [wide]
+wide: bản ngang 1920x1080 cho ô Video của Google Play và YouTube."""
 import sys, os, subprocess, wave, math   # tiếng: chạy tools/webm_wav.mjs trước
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, cv2; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-SRC, FF = sys.argv[1], sys.argv[2]; TMP = SRC + '/promo'; os.makedirs(TMP, exist_ok=True); OUT = 'store_screenshots/video/'; FPS = 60; W, H = 1080, 1920; SR = 48000
+SRC, FF, WIDEV = sys.argv[1], sys.argv[2], 'wide' in sys.argv[3:]; TMP = SRC + '/promo'; os.makedirs(TMP, exist_ok=True); OUT = 'store_screenshots/video/'; FPS = 60; W, H = (1920, 1080) if WIDEV else (1080, 1920); SR = 48000
 GOLD, WHITE, NAVY = (255, 196, 46), (255, 255, 255), (8, 28, 66)
 # đoạn quay, bắt đầu từ giây, dài, chữ 1, chữ 2, khung cắt (x, y, rộng theo tỉ lệ), tiếng game
 CUT = [('clip3/smashA', 2.55, 2.5, 'SMASH', 'IT!', None, 1), ('clip3/smashB', 2.9, 2.5, 'FAST 3D', 'PICKLEBALL', None, 1),
@@ -11,6 +12,11 @@ CUT = [('clip3/smashA', 2.55, 2.5, 'SMASH', 'IT!', None, 1), ('clip3/smashB', 2.
  ('clip4/arena', 7.9, 2.5, 'SINGLES', 'OR DOUBLES', None, 1), ('clip4/me', 0.2, 2.5, 'CREATE', 'YOUR PLAYER', 'phone', 0),
  ('clip4/club', 0.5, 2.0, 'BUILD YOUR', 'OWN CLUB', (.21, .145, .58), 0), ('clip4/clubui', 1.2, 1.5, 'BUILD YOUR', 'OWN CLUB', 'phone', 0),
  ('clip3/duo', 3.2, 2.5, '2 PLAYERS', '1 PHONE', 'phone', 1), ('clip4/sunset', 2.6, 1.5, '4 COURTS', 'ANY WEATHER', None, 1), ('clip4/snow', 2.9, 1.5, '4 COURTS', 'ANY WEATHER', None, 1), ('clip4/rain', 2.9, 1.5, '4 COURTS', 'ANY WEATHER', None, 1)]
+if WIDEV: CUT = [('smashA', 2.45, 2.5, 'SMASH', 'IT!', None, 1), ('smashB', 2.45, 2.5, 'FAST 3D', 'PICKLEBALL', None, 1),
+ ('thunder', 4.0, 2.0, '16 SPECIAL', 'SKILLS', None, 1), ('fire', 3.2, 2.0, '16 SPECIAL', 'SKILLS', None, 1), ('ice', 4.2, 2.0, '16 SPECIAL', 'SKILLS', None, 1),
+ ('arena', 7.7, 2.5, 'SINGLES', 'OR DOUBLES', None, 1), ('me', 0.2, 2.5, 'CREATE', 'YOUR PLAYER', 'phone', 0),
+ ('club', 0.5, 2.0, 'BUILD YOUR', 'OWN CLUB', (.10, .235, .60), 0), ('clubui', 0.8, 1.5, 'BUILD YOUR', 'OWN CLUB', 'phone', 0),
+ ('duo', 3.6, 2.5, '2 PLAYERS', '1 PHONE', 'phone', 1), ('sunset', 2.7, 1.5, '4 COURTS', 'ANY WEATHER', None, 1), ('snow', 2.6, 1.5, '4 COURTS', 'ANY WEATHER', None, 1), ('rain', 2.6, 1.5, '4 COURTS', 'ANY WEATHER', None, 1)]
 END = 3.0; TOTAL = sum(c[2] for c in CUT) + END
 WIDE, COND = 'Assets/Resources/Fonts/PickleWide.ttf', 'Assets/Resources/Fonts/PickleCond.ttf'
 def fit(f, t, w, top):
@@ -21,12 +27,15 @@ def outlined(im, xy, t, f, col):
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).text((xy[0], xy[1] + 10), t, font=f, fill=(0, 10, 30, 190), anchor='mm', stroke_width=12, stroke_fill=(0, 10, 30, 190)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
     ImageDraw.Draw(im).text(xy, t, font=f, fill=col + (255,), anchor='mm', stroke_width=9, stroke_fill=NAVY + (255,))
 def caption(k, a, b):
-    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); outlined(im, (W // 2, 290), a, fit(WIDE, a, 940, 138), WHITE); outlined(im, (W // 2, 440), b, fit(WIDE, b, 940, 138), GOLD); im.save(f'{TMP}/cap{k}.png')
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    if WIDEV:
+        f = ImageFont.truetype(WIDE, 104); g = 34; x = (W - f.getlength(a) - g - f.getlength(b)) / 2; outlined(im, (x + f.getlength(a) / 2, 112), a, f, WHITE); outlined(im, (W - x - f.getlength(b) / 2, 112), b, f, GOLD); im.save(f'{TMP}/cap{k}.png'); return
+    outlined(im, (W // 2, 290), a, fit(WIDE, a, 940, 138), WHITE); outlined(im, (W // 2, 440), b, fit(WIDE, b, 940, 138), GOLD); im.save(f'{TMP}/cap{k}.png')
 def shade():
-    a = (np.clip(1 - np.linspace(0, 1, 760), 0, 1) ** 1.1 * 165).astype('uint8')[:, None].repeat(W, 1); A = np.zeros((H, W), 'uint8'); A[:760] = a; Image.merge('RGBA', [Image.new('L', (W, H), v) for v in NAVY] + [Image.fromarray(A)]).save(f'{TMP}/shade.png')
+    n = 380 if WIDEV else 760; a = (np.clip(1 - np.linspace(0, 1, n), 0, 1) ** 1.1 * 165).astype('uint8')[:, None].repeat(W, 1); A = np.zeros((H, W), 'uint8'); A[:n] = a; Image.merge('RGBA', [Image.new('L', (W, H), v) for v in NAVY] + [Image.fromarray(A)]).save(f'{TMP}/shade.png')
 def endcard():
-    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); l = Image.open('Assets/Brand/logo.png').convert('RGBA'); l = l.crop(l.getbbox()); w = 900; l = l.resize((w, w * l.height // l.width), Image.LANCZOS); im.alpha_composite(l, ((W - w) // 2, 560))
-    y = 560 + l.height + 150; d = ImageDraw.Draw(im); d.rounded_rectangle((110, y - 78, W - 110, y + 78), 40, fill=GOLD + (255,)); d.text((W // 2, y), 'PLAY OFFLINE, ANYTIME', font=fit(WIDE, 'PLAY OFFLINE, ANYTIME', 800, 70), fill=(24, 30, 46, 255), anchor='mm')
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); l = Image.open('Assets/Brand/logo.png').convert('RGBA'); l = l.crop(l.getbbox()); w, top = (680, 130) if WIDEV else (900, 560); l = l.resize((w, w * l.height // l.width), Image.LANCZOS); im.alpha_composite(l, ((W - w) // 2, top))
+    y = top + l.height + (120 if WIDEV else 150); d = ImageDraw.Draw(im); m = W // 2 - 430; d.rounded_rectangle((m, y - 78, W - m, y + 78), 40, fill=GOLD + (255,)); d.text((W // 2, y), 'PLAY OFFLINE, ANYTIME', font=fit(WIDE, 'PLAY OFFLINE, ANYTIME', 800, 70), fill=(24, 30, 46, 255), anchor='mm')
     im.save(f'{TMP}/end.png')
 ENC = ['-c:v', 'h264_nvenc', '-preset', 'p6', '-rc', 'vbr', '-cq', '19', '-b:v', '16M', '-maxrate', '24M', '-pix_fmt', 'yuv420p']
 def ff(*a): r = subprocess.run([FF, '-v', 'error', '-y', *map(str, a)], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-900:]
@@ -44,12 +53,12 @@ def paint(im, lay, dy, a):
     if a < 1: inv = 1 - (1 - inv) * a; c = c * a
     im[y0d:y1d] = cv2.add(cv2.multiply(im[y0d:y1d].astype(np.float32), np.repeat(inv, 3, 2)), c).astype(np.uint8)
 def layer(p): c, inv = rgba(p); ys = np.where((inv < 1).any((1, 2)))[0]; y0, y1 = ys[0], ys[-1] + 1; return c[y0:y1], inv[y0:y1], y0, y1
-PW, PH, PX, PY = 776, 1380, 152, 512
+PW, PH, PX, PY = (1500, 844, 210, 208) if WIDEV else (776, 1380, 152, 512)
 def rim(w, h, r): a = np.zeros((h * 2, w * 2), np.uint8); cv2.rectangle(a, (r * 2, 0), (w * 2 - r * 2, h * 2), 255, -1); cv2.rectangle(a, (0, r * 2), (w * 2, h * 2 - r * 2), 255, -1); [cv2.circle(a, c, r * 2, 255, -1) for c in ((r * 2, r * 2), (w * 2 - r * 2, r * 2), (r * 2, h * 2 - r * 2), (w * 2 - r * 2, h * 2 - r * 2))]; return (cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA) / 255.0).astype(np.float32)[..., None]
 CASE, GLASS = rim(PW + 36, PH + 36, 74), rim(PW, PH, 56)
 def phone(f):
     """Màn hình game nằm trong khung điện thoại, nền là chính cảnh đó làm mờ."""
-    b = cv2.resize(cv2.GaussianBlur(cv2.resize(f, (135, 240), interpolation=cv2.INTER_AREA), (0, 0), 7), (W, H), interpolation=cv2.INTER_CUBIC); b = (b * .62 + np.array([62, 24, 8]) * .5).clip(0, 255).astype(np.uint8)
+    b = cv2.resize(cv2.GaussianBlur(cv2.resize(f, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 7), (W, H), interpolation=cv2.INTER_CUBIC); b = (b * .62 + np.array([62, 24, 8]) * .5).clip(0, 255).astype(np.uint8)
     for m, x, y, c in ((CASE, PX - 18, PY - 18, np.array([30, 22, 18], np.float32)), (GLASS, PX, PY, cv2.resize(f, (PW, PH), interpolation=cv2.INTER_AREA))): z = b[y:y + m.shape[0], x:x + m.shape[1]]; z[:] = (z * (1 - m) + c * m).astype(np.uint8)
     return b
 def seg(k):
@@ -60,8 +69,8 @@ def seg(k):
     run(f'{SRC}/{n}.webm', at, ln, f'{TMP}/s{k:02d}.mp4', f'{z}scale={W}:{H}:flags=lanczos,hue=s=1.12', draw)
 def last():
     lay = layer(f'{TMP}/end.png')
-    def draw(f, t): im = cv2.resize(cv2.GaussianBlur(cv2.resize(f, (270, 480), interpolation=cv2.INTER_AREA), (0, 0), 6), (W, H), interpolation=cv2.INTER_CUBIC); im = (im * .6).astype(np.uint8); e = min(1, t / .3); paint(im, lay, int(60 * (1 - e) ** 2), e); return im
-    run(f'{SRC}/clip4/arena.webm', 2, END, f'{TMP}/s{len(CUT):02d}.mp4', f'scale={W}:{H}', draw)
+    def draw(f, t): im = cv2.resize(cv2.GaussianBlur(cv2.resize(f, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 6), (W, H), interpolation=cv2.INTER_CUBIC); im = (im * .6).astype(np.uint8); e = min(1, t / .3); paint(im, lay, int(60 * (1 - e) ** 2), e); return im
+    run(f'{SRC}/arena.webm' if WIDEV else f'{SRC}/clip4/arena.webm', 2, END, f'{TMP}/s{len(CUT):02d}.mp4', f'scale={W}:{H}', draw)
 def music():
     """Nhạc nền tự tổng hợp, 120 nhịp/phút nên cảnh nào cũng cắt đúng phách."""
     n = int(TOTAL * SR); L = np.zeros(n + SR); R = np.zeros(n + SR); rs = np.random.RandomState(4); duck = np.ones(n + SR)
@@ -105,6 +114,6 @@ def sound():
 shade(); endcard()
 with ThreadPoolExecutor(3) as ex: list(ex.map(seg, range(len(CUT))))
 last(); sound(); open(f'{TMP}/list.txt', 'w').write(''.join(f"file 's{k:02d}.mp4'\n" for k in range(len(CUT) + 1)))
-ff('-f', 'concat', '-safe', 0, '-i', f'{TMP}/list.txt', '-i', f'{TMP}/mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT + 'promo_vertical.mp4')
-ff('-i', OUT + 'promo_vertical.mp4', '-i', f'{TMP}/mix.wav', '-filter_complex', '[0:v]fps=30,split[a][b];[a]scale=222:394,crop=180:390,gblur=sigma=9,scale=886:1920[c];[b]scale=886:1576:flags=lanczos[d];[c][d]overlay=0:172,setsar=1,format=yuv420p[o]', '-map', '[o]', '-map', '1:a', *ENC[:-6], '-b:v', '11M', '-maxrate', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT + 'app_store_preview_886x1920.mp4')
+ff('-f', 'concat', '-safe', 0, '-i', f'{TMP}/list.txt', '-i', f'{TMP}/mix.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT + ('promo_landscape.mp4' if WIDEV else 'promo_vertical.mp4'))
+if not WIDEV: ff('-i', OUT + 'promo_vertical.mp4', '-i', f'{TMP}/mix.wav', '-filter_complex', '[0:v]fps=30,split[a][b];[a]scale=222:394,crop=180:390,gblur=sigma=9,scale=886:1920[c];[b]scale=886:1576:flags=lanczos[d];[c][d]overlay=0:172,setsar=1,format=yuv420p[o]', '-map', '[o]', '-map', '1:a', *ENC[:-6], '-b:v', '11M', '-maxrate', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT + 'app_store_preview_886x1920.mp4')
 print(TOTAL, 'giây')

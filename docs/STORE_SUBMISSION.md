@@ -120,7 +120,7 @@ Tài khoản Play cá nhân mở sau tháng 11/2023 phải chạy closed testing
 
 Trong `store_screenshots/`, mỗi cỡ 8 ảnh có tiêu đề tiếng Anh, chụp từ chính game. Thứ tự: cú đập, 16 kĩ năng, câu lạc bộ, hai người một máy, đánh đơn hoặc đôi, tạo nhân vật, sân và thời tiết, hành trình. Làm lại: `tools/shoot_store.sh` rồi `tools/make_store_shots.py`.
 
-Video nằm ở `store_screenshots/video/` (không đưa lên git vì nặng): `promo_vertical.mp4` để chạy quảng cáo, `app_store_preview_886x1920.mp4` cho ô App Preview. Làm lại: `tools/film.mjs`, `tools/webm_wav.mjs` rồi `tools/make_promo.py`.
+Video nằm ở `store_screenshots/video/` (không đưa lên git vì nặng): `promo_landscape.mp4` (đăng YouTube rồi dán link vào ô Video của Google Play), `promo_vertical.mp4` để chạy quảng cáo và đăng Shorts, `app_store_preview_886x1920.mp4` cho ô App Preview. Làm lại: `tools/film.mjs`, `tools/webm_wav.mjs` rồi `tools/make_promo.py` (thêm `wide` cho bản ngang).
 
 | Thư mục | Cỡ | Dùng cho |
 |---|---|---|
