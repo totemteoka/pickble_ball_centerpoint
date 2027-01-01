@@ -61,7 +61,7 @@ namespace Pickle
         bool Newcomer => !PlayerPrefs.HasKey("welcome") && prog.total[0] == 0 && tips == 0 && prog.StarSum == 0;
 
         // ---------- Sao lưu ----------
-        static readonly string[] Saved = { "level", "points", "auto", "time", "venue", "you", "mate", "tips", "wins", "games", "streak", "cups", "welcome", "weather" };
+        static readonly string[] Saved = { "level", "points", "auto", "time", "venue", "you", "mate", "tips", "wins", "games", "streak", "cups", "welcome", "weather", "swipe", "allopen", "menuseen" };
         string Pack() { Keep(); var l = new List<string> { prog.Pack() }; foreach (var k in Saved) if (PlayerPrefs.HasKey(k)) l.Add(k + "=" + PlayerPrefs.GetInt(k)); l.Add("cup=" + PlayerPrefs.GetString("cup", "")); return string.Join("\n", l); }
         void Restore(string code)
         {

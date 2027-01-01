@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 
@@ -18,6 +20,12 @@ public class Phone {
         Uri u = Uri.parse("content://" + a.getPackageName() + ".pickle/share.png");
         Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         i.setClipData(ClipData.newRawUri("", u)); a.startActivity(Intent.createChooser(i, null));
+    }
+
+    /** Rung theo cú đánh: 0 nhẹ, 1 vừa, 2 mạnh. Máy không có mô-tơ rung thì thôi. */
+    public static void buzz(Activity a, int k) {
+        Vibrator v = (Vibrator) a.getSystemService(Context.VIBRATOR_SERVICE); if (v == null || !v.hasVibrator()) return;
+        v.vibrate(VibrationEffect.createOneShot(k == 2 ? 55 : k == 1 ? 24 : 12, v.hasAmplitudeControl() ? (k == 2 ? 255 : k == 1 ? 150 : 80) : VibrationEffect.DEFAULT_AMPLITUDE));
     }
 
     public static void ask(Activity a) {

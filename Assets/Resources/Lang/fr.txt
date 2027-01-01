@@ -94,7 +94,6 @@ Normal|Normal
 Pro|Pro
 Difficulty|Difficulté
 Points to win|Points pour gagner
-Auto-run|Course auto
 Sound|Son
 On|Oui
 Off|Non
@@ -562,7 +561,6 @@ Sunny splash|Soleil d'été
 Santa suit|Costume de Père Noël
 Spin|Effet
 Welcome to the court!|Bienvenue sur le terrain !
-Play a short match to 3 points. Tips show you each button.|Jouez un match court en 3 points. Des conseils montrent chaque bouton.
 Skip|Passer
 Well played!|Bien joué !
 Backup|Sauvegarde
@@ -912,3 +910,19 @@ Ad choices|Choix publicitaires
 Last day of {0}. Collect your prizes!|Dernier jour : {0}. Récupérez vos prix !
 A new league season starts today.|Une nouvelle saison de ligue commence aujourd'hui.
 Evening messages about new challenges and events. You can turn them off in Settings.|Des messages le soir pour les nouveaux défis et événements. Désactivables dans les Réglages.
+PLAY|JOUER
+Controls|Commandes
+Swipe|Glisser
+Buttons|Boutons
+Run yourself|Courir soi-même
+Swipe up|Glissez vers le haut
+Swipe up to smash!|Glissez vers le haut pour smasher !
+Swipe up: drive. Short: soft. Down: lob.|Haut : fort. Court : doux. Bas : lob.
+Swipe up to serve. A longer swipe sends the ball deeper.|Glissez vers le haut pour servir. Plus c'est long, plus la balle va loin.
+Swipe when the ball comes to you. You run on your own.|Glissez quand la balle arrive. Vous courez tout seul.
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|Glissez à gauche ou à droite pour choisir un côté. Un appui léger joue doux vers l'espace libre.
+A high ball! Swipe up to smash it.|Balle haute ! Glissez vers le haut pour smasher.
+Play a short match to 3 points. Just swipe to hit the ball.|Jouez un match court en 3 points. Glissez simplement pour frapper la balle.
+Unlocks at level {0}, or matches played: {1}|Niveau {0} ou {1} matchs joués pour débloquer
+New: play with one finger|Nouveau : jouez d'un seul doigt
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|Glissez pour frapper la balle. Vous courez tout seul. Modifiable à tout moment dans les réglages.

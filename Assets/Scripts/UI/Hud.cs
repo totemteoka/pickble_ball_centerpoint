@@ -63,7 +63,7 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore(); BuildAds();
+            BuildPlay(); BuildSwipe(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore(); BuildAds();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
@@ -179,13 +179,14 @@ namespace Pickle.UI
         /// Bóng bổng đập được: nút Mạnh sáng cam và đổi chữ.
         public void SmashReady(bool on)
         {
-            if (on != ready) { ready = on; driveT.text = Lang.T(on ? "SMASH" : "Drive"); if (!on) { driveBg.color = Glass; driveBg.transform.localScale = Vector3.one; } }
+            swHigh = on; if (on != ready) { ready = on; driveT.text = Lang.T(on ? "SMASH" : "Drive"); if (!on) { driveBg.color = Glass; driveBg.transform.localScale = Vector3.one; } }
             if (on) { float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 16); driveBg.color = Color.Lerp(new Color(0.95f, 0.40f, 0.08f, 0.85f), new Color(1f, 0.66f, 0.12f, 0.95f), p); driveBg.transform.localScale = Vector3.one * (1.10f + p * 0.08f); }
         }
         public void Smash(bool mine, float kmh) { smashA = 1; smashK.text = Mathf.RoundToInt(kmh) + " km/h"; smashT.color = mine ? new Color(1f, 0.72f, 0.15f, 1) : new Color(1f, 0.42f, 0.32f, 1); }
         RectTransform tipR, toastR; Text tipA, tipB; CanvasGroup tipG; int tipOn = -1;
         /// Mẹo cho người mới, dùng chung chữ với trang Cách chơi.
-        public void Tip(int i) { tipOn = i; if (i < 0) return; tipA.color = Gold; tipA.text = Lang.T(HelpText[i * 2]); tipB.text = Lang.T(HelpText[i * 2 + 1]); }
+        static readonly string[] SwipeText = { "Swipe up to serve. A longer swipe sends the ball deeper.", "Swipe when the ball comes to you. You run on your own.", "Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.", "A high ball! Swipe up to smash it." };
+        public void Tip(int i, bool finger = false) { tipOn = i; if (i < 0) return; tipA.color = Gold; tipA.text = Lang.T(HelpText[i * 2]); tipB.text = Lang.T(finger && i < SwipeText.Length ? SwipeText[i] : HelpText[i * 2 + 1]); }
         public void Toast(string t, float time = 1.5f) { toastR.parent.parent.SetAsLastSibling(); toast.text = t; toast.fontSize = 25; var room = ((RectTransform)toastR.parent).rect.width / toastR.localScale.x - 84; float w = Mathf.Min(toast.preferredWidth + 2, room); toastR.sizeDelta = new Vector2(w + 44, 48); toast.rectTransform.sizeDelta = new Vector2(w, 40); toastT = time; }
         public void Score(int a, int b, int serving, int num)
         {

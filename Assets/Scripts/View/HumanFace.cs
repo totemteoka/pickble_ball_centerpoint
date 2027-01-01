@@ -18,7 +18,7 @@ namespace Pickle.View
         /// Điểm trên da mặt tại (x, y), đẩy ra khỏi da một đoạn off.
         static Vector3 OnFace(float x, float y, float off, bool fem)
         {
-            float dy = (y - 1.655f) / (y > 1.655f ? fem ? 0.114f : 0.112f : fem ? 0.112f : 0.116f); var flat = HeadShape(new Vector3(1, dy, 0), fem); float dx = x / flat.x;
+            float dy = (y - 1.655f) / (y > 1.655f ? 0.113f : 0.114f); var flat = HeadShape(new Vector3(1, dy, 0), fem); float dx = x / flat.x;
             return HeadShape(new Vector3(dx, dy, Mathf.Sqrt(Mathf.Max(0.02f, 1 - dx * dx - dy * dy))), fem) + Vector3.forward * off;
         }
         const int Mu = 14, Mv = 6;
@@ -86,10 +86,9 @@ namespace Pickle.View
         static void AddFaces(Mesh m, List<Vector3> rest, int from, bool fem)
         {
             var nr = m.normals; foreach (var q in parts) if (q.kind == Fp.Mouth || q.kind == Fp.Teeth) for (int i = q.from; i < q.to; i++) nr[i] = new Vector3(0, -0.15f, 1).normalized; m.normals = nr;
-            float size = fem ? FemSize : ManSize;
             for (int f = 0; f <= (int)Face.LookR; f++)
             {
-                var d = new Vector3[m.vertexCount]; foreach (var q in parts) for (int i = q.from; i < q.to; i++) d[i] = Move((Face)f, q, rest[i - from], i - q.from, fem) * size;
+                var d = new Vector3[m.vertexCount]; foreach (var q in parts) for (int i = q.from; i < q.to; i++) { var at = rest[i - from]; var mv = Move((Face)f, q, at, i - q.from, fem); if (mv != Vector3.zero) d[i] = OnHead(at + mv, fem) - OnHead(at, fem); }
                 m.AddBlendShapeFrame(((Face)f).ToString(), 100, d, null, null);
             }
         }
@@ -103,10 +102,10 @@ namespace Pickle.View
         {
             switch (who % 5)
             {
-                case 0: Pose(r, (Face.Smile, 0.9f), (Face.Focus, 0.45f)); break;
+                case 0: Pose(r, (Face.Smile, 1f), (Face.Grin, 0.35f), (Face.Up, 0.2f)); break;
                 case 1: Pose(r, (Face.Grin, 0.85f), (Face.Up, 0.25f)); break;
-                case 2: Pose(r, (Face.Focus, 0.8f), (Face.Smile, 0.45f)); break;
-                case 3: Pose(r, (Face.Smile, 1f), (Face.Up, 0.35f)); break;
+                case 2: Pose(r, (Face.Focus, 0.5f), (Face.Smile, 0.9f)); break;
+                case 3: Pose(r, (Face.Grin, 0.8f), (Face.Up, 0.45f)); break;
                 default: Pose(r, (Face.Grin, 1f)); break;
             }
         }
@@ -121,7 +120,7 @@ namespace Pickle.View
                 case Mood.Happy: if (t < 0.25f && !show) { S(Face.Up, 1); S(Face.Shout, 0.7f); } else if (gesture % 3 == 1 && t % 2.4f < 0.7f) { if (show) S(Face.Grin, 1); else S(Face.Shout, 0.9f); S(Face.Up, 0.8f); } else { S(Face.Grin, 0.92f + 0.08f * Mathf.Sin(t * 9)); S(Face.Up, 0.35f); } break;
                 case Mood.Sad: if (t < 0.55f) { S(Face.Up, 1); S(Face.Shout, 0.75f); } else { S(Face.Worry, 1); S(Face.Frown, 1); if (t % 3.1f < 1.1f) S(Face.Blink, 0.85f); } break;
                 case Mood.Argue: S(Face.Focus, 0.95f); if (talking) S(Face.Shout, 0.35f + 0.5f * Mathf.Abs(Mathf.Sin(t * 8.5f + seed))); else S(Face.Frown, 0.9f); break;
-                case Mood.Idle: case Mood.Sit: S(Face.Smile, 0.75f + 0.2f * slow); if (show && t % 5 > 2.6f && t % 5 < 4.2f) S(Face.Grin, 0.9f); break;
+                case Mood.Idle: case Mood.Sit: S(Face.Smile, 0.85f + 0.15f * slow); S(Face.Up, show ? 0.30f : 0.15f); if (show && t % 5 > 2.6f && t % 5 < 4.2f) S(Face.Grin, 0.9f); break;
                 default:
                     if (fallW > 0.2f) { S(Face.Shout, 0.9f); S(Face.Up, 0.8f); }
                     else if (swinging || post < 0.28f) { bool hit = shot == Shot.Smash; S(Face.Focus, hit ? 1 : 0.8f); if (hit) S(Face.Shout, 1); else if (swingT > swingTotal * 0.55f || post < 0.28f) S(Face.Shout, diveOn ? 0.9f : 0.35f); }

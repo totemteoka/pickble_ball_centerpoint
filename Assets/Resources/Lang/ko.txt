@@ -94,7 +94,6 @@ Normal|보통
 Pro|프로
 Difficulty|난이도
 Points to win|승리 점수
-Auto-run|자동 이동
 Sound|소리
 On|켜짐
 Off|꺼짐
@@ -562,7 +561,6 @@ Sunny splash|여름 햇살
 Santa suit|산타 의상
 Spin|스핀
 Welcome to the court!|코트에 오신 것을 환영해요!
-Play a short match to 3 points. Tips show you each button.|3점짜리 짧은 경기를 해 보세요. 버튼마다 도움말이 나와요.
 Skip|건너뛰기
 Well played!|잘했어요!
 Backup|백업
@@ -912,3 +910,19 @@ Ad choices|광고 설정
 Last day of {0}. Collect your prizes!|{0} 마지막 날이에요. 상품을 받으세요!
 A new league season starts today.|오늘 새 리그 시즌이 시작돼요.
 Evening messages about new challenges and events. You can turn them off in Settings.|새 도전과 이벤트를 저녁에 알려 드려요. 설정에서 끌 수 있어요.
+PLAY|플레이
+Controls|조작
+Swipe|스와이프
+Buttons|버튼
+Run yourself|직접 달리기
+Swipe up|위로 스와이프
+Swipe up to smash!|위로 밀어 스매시!
+Swipe up: drive. Short: soft. Down: lob.|위: 드라이브. 짧게: 소프트. 아래: 로브.
+Swipe up to serve. A longer swipe sends the ball deeper.|위로 밀어 서브하세요. 길게 밀수록 공이 깊이 가요.
+Swipe when the ball comes to you. You run on your own.|공이 오면 스와이프하세요. 달리기는 자동이에요.
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|왼쪽이나 오른쪽으로 밀어 방향을 고르세요. 살짝 누르면 빈 곳으로 부드럽게 보내요.
+A high ball! Swipe up to smash it.|높은 공이에요! 위로 밀어 스매시하세요.
+Play a short match to 3 points. Just swipe to hit the ball.|3점짜리 짧은 경기를 해 보세요. 밀기만 하면 공을 쳐요.
+Unlocks at level {0}, or matches played: {1}|레벨 {0} 또는 {1}경기를 하면 열려요
+New: play with one finger|새 기능: 한 손가락으로 플레이
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|밀어서 공을 치세요. 달리기는 자동이에요. 설정에서 언제든 바꿀 수 있어요.

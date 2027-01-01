@@ -11,8 +11,8 @@ namespace Pickle
         static Step S(string text, string go, int coins, Func<Progress, bool> done, int num = 0) => new Step { text = text, go = go, coins = coins, done = done, num = num };
         public static readonly Step[] Steps =
         {
-            S("Create your player", "me", 40, p => p.me.made), S("Win the first stage", "career", 60, p => p.stars.Any(s => (s & 1) != 0)), S("Take a lesson with the coach", "coach", 60, p => p.lesson.Sum() > 0),
-            S("Get your first gear", "shop", 60, p => p.owned.Count > 0), S("Reach level {0}", "career", 100, p => p.Level >= Growth.Club, Growth.Club), S("Open your own club", "club", 150, p => p.club.seen > 0),
+            S("Create your player", "me", 40, p => p.me.made), S("Win the first stage", "go", 60, p => p.stars.Any(s => (s & 1) != 0)), S("Take a lesson with the coach", "coach", 60, p => p.lesson.Sum() > 0),
+            S("Get your first gear", "shop", 60, p => p.owned.Count > 0), S("Reach level {0}", "go", 100, p => p.Level >= Growth.Club, Growth.Club), S("Open your own club", "club", 150, p => p.club.seen > 0),
         };
         public static int Count => Steps.Length;
     }

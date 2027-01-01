@@ -12,7 +12,7 @@ namespace Pickle.UI
         void BuildWelcome()
         {
             var b = PageBox("welcome", null); var lg = R("logo", b, Mid, new Vector2(0, 118), new Vector2(500, 138)); Img(lg, "logo_wide", Color.white); Tall(lg, 0, 240, 0.92f);
-            Tall(Tx(b, "Welcome to the court!", 34, Gold, Mid, new Vector2(0, 16), new Vector2(720, 46), w: true), 0, 90, 1, 450, 46); var t = Tx(b, "Play a short match to 3 points. Tips show you each button.", 23, Color.white, Mid, new Vector2(0, -30), new Vector2(720, 34)); Wrap(t, 23); Tall(t, 0, 26, 1, 440, 64);
+            Tall(Tx(b, "Welcome to the court!", 34, Gold, Mid, new Vector2(0, 16), new Vector2(720, 46), w: true), 0, 90, 1, 450, 46); var t = Tx(b, "Play a short match to 3 points. Just swipe to hit the ball.", 23, Color.white, Mid, new Vector2(0, -30), new Vector2(720, 34)); Wrap(t, 23); Tall(t, 0, 26, 1, 440, 64);
             var c = R("prize", b, Mid, new Vector2(0, -74), new Vector2(190, 42)); Img(c, "round", new Color(0.02f, 0.08f, 0.14f, 0.9f)); Img(R("i", c, Mid, new Vector2(-52, 0), Vector2.one * 28), "coin", Gold); Tx(c, "+100", 26, Gold, Mid, new Vector2(16, 0), new Vector2(110, 34), shadow: false); Tall(c, 0, -52);
             Tall(Icon(b, "Play match", new Vector2(0, -140), new Vector2(420, 72), null, Gold, () => Do("welcomeplay"), 32), 0, -150); Tall(Icon(b, "Skip", new Vector2(0, -198), new Vector2(180, 36), null, new Color(1, 1, 1, 0.14f), () => Do("welcomeskip"), 19), 0, -240, 1.2f);
         }

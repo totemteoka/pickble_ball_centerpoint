@@ -94,7 +94,6 @@ Normal|Normal
 Pro|Pro
 Difficulty|Dificultad
 Points to win|Puntos para ganar
-Auto-run|Carrera automática
 Sound|Sonido
 On|Sí
 Off|No
@@ -562,7 +561,6 @@ Sunny splash|Sol de verano
 Santa suit|Traje de Papá Noel
 Spin|Efecto
 Welcome to the court!|¡Bienvenido a la pista!
-Play a short match to 3 points. Tips show you each button.|Juega un partido corto a 3 puntos. Los consejos te enseñan cada botón.
 Skip|Saltar
 Well played!|¡Bien jugado!
 Backup|Copia de seguridad
@@ -912,3 +910,19 @@ Ad choices|Opciones de anuncios
 Last day of {0}. Collect your prizes!|Último día de {0}. ¡Recoge tus premios!
 A new league season starts today.|Hoy empieza una nueva temporada de liga.
 Evening messages about new challenges and events. You can turn them off in Settings.|Mensajes por la tarde sobre nuevos retos y eventos. Puedes desactivarlos en Ajustes.
+PLAY|JUGAR
+Controls|Controles
+Swipe|Deslizar
+Buttons|Botones
+Run yourself|Correr tú
+Swipe up|Desliza hacia arriba
+Swipe up to smash!|¡Desliza arriba para rematar!
+Swipe up: drive. Short: soft. Down: lob.|Arriba: fuerte. Corto: suave. Abajo: globo.
+Swipe up to serve. A longer swipe sends the ball deeper.|Desliza arriba para sacar. Cuanto más largo, más profunda va la bola.
+Swipe when the ball comes to you. You run on your own.|Desliza cuando la bola venga hacia ti. Corres solo.
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|Desliza a la izquierda o a la derecha para elegir lado. Un toque juega suave al hueco.
+A high ball! Swipe up to smash it.|¡Bola alta! Desliza arriba para rematar.
+Play a short match to 3 points. Just swipe to hit the ball.|Juega un partido corto a 3 puntos. Solo desliza para golpear la bola.
+Unlocks at level {0}, or matches played: {1}|Llega al nivel {0} o juega {1} partidos para abrirlo
+New: play with one finger|Nuevo: juega con un dedo
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|Desliza para golpear la bola. Corres solo. Cámbialo cuando quieras en Ajustes.

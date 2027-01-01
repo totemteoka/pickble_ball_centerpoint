@@ -11,6 +11,7 @@ namespace Pickle
     {
         public const int Bells = Nudge.Most;
 #if UNITY_EDITOR || !(UNITY_WEBGL || UNITY_IOS || UNITY_ANDROID)
+        public static void Buzz(int k) { }
         public static bool CanRemind => false; public static bool CanRate => false; public static bool AskFirst => true;
         public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { } public static void Push(bool on, string lang, string old) { }
         public static void Share(byte[] png, string text) => File.WriteAllBytes(Path.Combine(Application.temporaryCachePath, "share.png"), png);
@@ -19,6 +20,7 @@ namespace Pickle
         [DllImport("__Internal")] static extern void Page_Share(byte[] p, int n, string text);
         [DllImport("__Internal")] static extern void Page_Copy(string s);
         [DllImport("__Internal")] static extern string Page_Ask(string title);
+        public static void Buzz(int k) { }
         public static bool CanRemind => false; public static bool CanRate => false; public static bool AskFirst => true;
         public static void Rate() { } public static void AskRemind() { } public static void Remind(int id, int seconds, string title, string body) { } public static void Quiet() { } public static void Push(bool on, string lang, string old) { }
         public static void Share(byte[] png, string text) => Page_Share(png, png.Length, text);
@@ -31,6 +33,9 @@ namespace Pickle
         [DllImport("__Internal")] static extern void Pk_Quiet();
         [DllImport("__Internal")] static extern void Pk_Push(int on, string lang, string old);
         /// iPhone tự hiện bảng chấm sao của Apple và tự giới hạn số lần, không được hỏi trước.
+        [DllImport("__Internal")] static extern void Pk_Buzz(int k);
+        /// Rung nhẹ, vừa, mạnh.
+        public static void Buzz(int k) => Pk_Buzz(k);
         public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => false;
         public static void Rate() => Pk_Review(); public static void AskRemind() => Pk_Ask(); public static void Remind(int id, int seconds, string title, string body) => Pk_Remind(id, seconds, title, body); public static void Quiet() => Pk_Quiet(); public static void Push(bool on, string lang, string old) => Pk_Push(on ? 1 : 0, lang, old);
         public static void Share(byte[] png, string text) { var f = Path.Combine(Application.temporaryCachePath, "share.png"); File.WriteAllBytes(f, png); Pk_Share(f, text); }
@@ -39,6 +44,9 @@ namespace Pickle
         static AndroidJavaObject Screen => new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
         static void Call(string f, params object[] a) { using (var c = new AndroidJavaClass("pickle.phone.Phone")) { var all = new object[a.Length + 1]; all[0] = Screen; a.CopyTo(all, 1); c.CallStatic(f, all); } }
         /// Google Play cũng tự hiện bảng chấm sao ngay trong game và tự giới hạn số lần, không được hỏi trước.
+        static AndroidJavaClass hand; static AndroidJavaObject self;
+        /// Rung nhẹ, vừa, mạnh.
+        public static void Buzz(int k) { hand ??= new AndroidJavaClass("pickle.phone.Phone"); self ??= Screen; hand.CallStatic("buzz", self, k); }
         public static bool CanRemind => true; public static bool CanRate => true; public static bool AskFirst => false;
         public static void Rate() => Call("rate"); public static void AskRemind() => Call("ask"); public static void Remind(int id, int seconds, string title, string body) => Call("remind", id, seconds, title, body); public static void Quiet() => Call("quiet", Bells);
         public static void Share(byte[] png, string text) { using (var d = Screen.Call<AndroidJavaObject>("getCacheDir")) File.WriteAllBytes(Path.Combine(d.Call<string>("getAbsolutePath"), "share.png"), png); Call("share", text); }

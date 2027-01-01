@@ -94,7 +94,6 @@ Normal|Normal
 Pro|Pro
 Difficulty|Kesulitan
 Points to win|Poin untuk menang
-Auto-run|Lari otomatis
 Sound|Suara
 On|Nyala
 Off|Mati
@@ -562,7 +561,6 @@ Sunny splash|Mentari musim panas
 Santa suit|Kostum Sinterklas
 Spin|Putaran
 Welcome to the court!|Selamat datang di lapangan!
-Play a short match to 3 points. Tips show you each button.|Mainkan laga singkat sampai 3 poin. Tips menjelaskan tiap tombol.
 Skip|Lewati
 Well played!|Main bagus!
 Backup|Cadangan
@@ -912,3 +910,19 @@ Ad choices|Pilihan iklan
 Last day of {0}. Collect your prizes!|Hari terakhir {0}. Ambil hadiahmu!
 A new league season starts today.|Musim liga baru mulai hari ini.
 Evening messages about new challenges and events. You can turn them off in Settings.|Pesan malam tentang tantangan dan acara baru. Bisa dimatikan di Pengaturan.
+PLAY|MAIN
+Controls|Kontrol
+Swipe|Usap
+Buttons|Tombol
+Run yourself|Lari sendiri
+Swipe up|Usap ke atas
+Swipe up to smash!|Usap ke atas untuk smash!
+Swipe up: drive. Short: soft. Down: lob.|Atas: keras. Pendek: pelan. Bawah: lob.
+Swipe up to serve. A longer swipe sends the ball deeper.|Usap ke atas untuk servis. Makin panjang, makin dalam bolanya.
+Swipe when the ball comes to you. You run on your own.|Usap saat bola datang. Kamu berlari sendiri.
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|Usap ke kiri atau kanan untuk memilih sisi. Ketuk ringan untuk bola pelan ke sisi kosong.
+A high ball! Swipe up to smash it.|Bola tinggi! Usap ke atas untuk smash.
+Play a short match to 3 points. Just swipe to hit the ball.|Mainkan laga singkat sampai 3 poin. Cukup usap untuk memukul bola.
+Unlocks at level {0}, or matches played: {1}|Capai level {0} atau mainkan {1} laga untuk membuka
+New: play with one finger|Baru: main dengan satu jari
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|Usap untuk memukul bola. Kamu berlari sendiri. Bisa diubah kapan saja di Pengaturan.

@@ -94,7 +94,6 @@ Normal|Bình thường
 Pro|Khó
 Difficulty|Độ khó
 Points to win|Điểm thắng
-Auto-run|Tự chạy
 Sound|Âm thanh
 On|Bật
 Off|Tắt
@@ -562,7 +561,6 @@ Sunny splash|Nắng hè
 Santa suit|Đồ ông già Noel
 Spin|Xoáy
 Welcome to the court!|Chào mừng ra sân!
-Play a short match to 3 points. Tips show you each button.|Đánh một trận ngắn 3 điểm. Có mẹo chỉ từng nút.
 Skip|Bỏ qua
 Well played!|Đánh hay lắm!
 Backup|Sao lưu
@@ -912,3 +910,19 @@ Ad choices|Chọn quảng cáo
 Last day of {0}. Collect your prizes!|Ngày cuối của {0}. Nhớ nhận quà nhé!
 A new league season starts today.|Mùa giải mới bắt đầu hôm nay.
 Evening messages about new challenges and events. You can turn them off in Settings.|Nhắn buổi tối khi có thử thách hoặc sự kiện mới. Bạn tắt được trong Cài đặt.
+PLAY|ĐÁNH
+Controls|Điều khiển
+Swipe|Vuốt
+Buttons|Nút bấm
+Run yourself|Nút, tự chạy
+Swipe up|Vuốt lên
+Swipe up to smash!|Vuốt lên để đập!
+Swipe up: drive. Short: soft. Down: lob.|Vuốt lên: mạnh. Vuốt ngắn: nhẹ. Vuốt xuống: bổng.
+Swipe up to serve. A longer swipe sends the ball deeper.|Vuốt lên để giao bóng. Vuốt càng dài bóng càng sâu.
+Swipe when the ball comes to you. You run on your own.|Vuốt khi bóng bay tới. Nhân vật tự chạy.
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|Vuốt chếch trái hoặc phải để chọn bên. Chạm nhẹ thì bỏ nhỏ vào bên trống.
+A high ball! Swipe up to smash it.|Bóng bổng kìa! Vuốt lên để đập.
+Play a short match to 3 points. Just swipe to hit the ball.|Đánh một trận ngắn 3 điểm. Chỉ cần vuốt để đánh bóng.
+Unlocks at level {0}, or matches played: {1}|Lên cấp {0} hoặc chơi {1} trận để mở
+New: play with one finger|Mới: đánh bằng một ngón tay
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|Vuốt để đánh bóng, nhân vật tự chạy. Đổi lại lúc nào cũng được trong Cài đặt.

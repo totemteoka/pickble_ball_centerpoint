@@ -153,11 +153,24 @@ namespace Pickle
             if (Environment.GetEnvironmentVariable("MOTION") == "lobbed") { yield return Scene(snap, Shot.Lob, 6); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "film") { yield return Film(snap, 60); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "gear") { yield return Gears(); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "nine") { yield return Nine(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "look") { yield return Looks(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "leave") { yield return Leave(snap); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "wide") { yield return Wide(snap, 60); yield break; }
             if (Environment.GetEnvironmentVariable("MOTION") == "trace") { yield return Trace(150); yield break; }
             foreach (var g in (Environment.GetEnvironmentVariable("GIRL") ?? "0,1").Split(',')) yield return Acts(snap, g == "1");
+        }
+
+        /// Cả chín người: mặt thẳng, mặt nghiêng, cả người, và mặt cười.
+        IEnumerator Nine(Action<string> snap)
+        {
+            watch = true; court = 0; tod = 0; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true; foreach (var x in rigs) x.gameObject.SetActive(false); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false); for (int f = 0; f < 10; f++) yield return null;
+            for (int who = 0; who <= GameConfig.Roster.Length; who++)
+            {
+                var l = Wardrobe.Own(who, out int pf, out int pe); var r = HumanRig.Create("nine" + who, l, transform, pf, pe); r.show = true; r.pos = new Vector2(0, -5); r.yaw = 180; r.mood = Mood.Idle; r.lookAt = new Vector3(0, 1.5f, -14); r.Teleport(); for (int f = 0; f < 30; f++) { r.Tick(1 / 60f); } yield return null;
+                float y = 1.60f * l.height; void Shot(string n, float yaw, float h, float dist, float fov) { var at = new Vector3(r.pos.x, h, r.pos.y); cam.fieldOfView = fov; cam.transform.position = at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.05f, -dist); cam.transform.LookAt(at); snap(n + who); }
+                Shot("a", 6, y, 2.2f, 15); yield return null; Shot("b", 42, y, 2.2f, 15); yield return null; Shot("c", 12, 0.95f * l.height, 5f, 27); yield return null; HumanRig.Portrait(r.smr, who); Shot("d", -10, y, 2.2f, 15); yield return null; Destroy(r.gameObject);
+            }
         }
 
         /// Một người làm lần lượt mọi động tác; tên hình bắt đầu bằng M (nam) hoặc F (nữ).
@@ -166,7 +179,7 @@ namespace Pickle
             watch = true; court = 2; tod = 1; NewMatch(false, 5); Go("play"); hud.canvas.enabled = false; yield return null; paused = true;
             cam.enabled = false; int me = Mathf.Max(0, Array.FindIndex(rigs, x => x.fem > 0.5f == girl)); for (int i = 0; i < 4; i++) rigs[i].gameObject.SetActive(i == me); youRing.gameObject.SetActive(false); ring.gameObject.SetActive(false); aimRing.gameObject.SetActive(false);
             void Dump(string f, float[] d) { var b = new byte[d.Length * 4]; Buffer.BlockCopy(d, 0, b, 0, b.Length); System.IO.File.WriteAllBytes("Logs/" + f, b); }
-            if (Environment.GetEnvironmentVariable("MOTION") == "sound") { var tune = new float[Music.Length * 2]; foreach (var _ in Music.Render(tune)) { } Dump("music.raw", tune); for (int s = 0; s < 2; s++) { var band = new float[Bands.Length(s) * 2]; foreach (var _ in Bands.Render(s, band)) { } Dump("band" + s + ".raw", band); } Dump("clap.raw", Sfx.Applause(7, 1.7f)); Dump("ovation.raw", Sfx.Applause(16, 3.6f)); yield break; }
+            if (Environment.GetEnvironmentVariable("MOTION") == "sound") { var tune = new float[Music.Length * 2]; foreach (var _ in Music.Render(tune)) { } Dump("music.raw", tune); for (int s = 0; s < 2; s++) { var band = new float[Bands.Length(s) * 2]; foreach (var _ in Bands.Render(s, band)) { } Dump("band" + s + ".raw", band); } foreach (bool up in new[] { false, true }) { var v = new float[(int)((up ? 1.9f : 1.25f) * 22050)]; foreach (var _ in Sfx.Crowd(v, 22050, up)) { } Dump(up ? "roar.raw" : "ooh.raw", v); } Dump("clap.raw", Sfx.Applause(7, 1.7f)); Dump("ovation.raw", Sfx.Applause(16, 3.6f)); yield break; }
             var r = rigs[me]; int id = 0; string only = Environment.GetEnvironmentVariable("MOTION");
             IEnumerator Play(string name, float secs, int every, float camYaw, Func<float, Vector2> vel, Action<float> each, float skip = 0)
             {

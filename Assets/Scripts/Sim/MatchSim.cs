@@ -18,6 +18,7 @@ namespace Pickle
         public float power;      // 0..1
         public Vector2 aim;      // -1..1, x sang phải, y sâu hơn
         public Vector2 steer;    // cần chỉ hướng khi tự chạy: đổi được tới sát lúc chạm bóng
+        public float keep;       // cú đã thả được chờ bóng thêm bao lâu, dành cho kiểu vuốt
         public static HumanInput None => new HumanInput { held = -1, released = -1 };
     }
 
@@ -95,7 +96,7 @@ namespace Pickle
         readonly System.Random rng, styleRng; int lastStyle = -1;
         int idx;
         /// Trạng thái nút của một người chơi thật. Người thứ hai chỉ có khi hai người chung một máy.
-        class Pad { public float armedFor, armedPower; public int armedBtn = -1; public Vector2 armedAim; public bool aiming, shown, spent; public Vector3 target; }
+        class Pad { public float armedFor, armedPower; public int armedBtn = -1; public Vector2 armedAim; public bool aiming, shown, spent; public Vector3 target; public int ball = -1; }
         readonly Pad[] pads = { new Pad(), new Pad() }; int second = -1; Pad PadOf(Agent a) => pads[a.id == second ? 1 : 0];
         ref float armedFor => ref pads[0].armedFor; ref int armedBtn => ref pads[0].armedBtn; ref float armedPower => ref pads[0].armedPower; ref Vector2 armedAim => ref pads[0].armedAim; ref bool spent => ref pads[0].spent;
         /// Trao một chỗ trên sân cho người chơi thứ hai.
@@ -228,9 +229,10 @@ namespace Pickle
             }
             else if (input.released >= 0)
             {   // thả tay trước khi bóng tới: cú đánh vẫn chờ sẵn một nhịp
-                p.armedBtn = input.released; p.armedPower = input.power; p.armedAim = input.aim; p.armedFor = 0.75f;
+                p.armedBtn = input.released; p.armedPower = input.power; p.armedAim = input.aim; p.armedFor = Mathf.Max(0.75f, input.keep);
+                p.ball = -1; if (input.keep > 0 && phase == Phase.Rally) { p.ball = rules.hitCount; if (responder == me.id && rules.lastTeam != me.team) p.armedFor = 4; }   // vuốt: chờ đúng quả đang bay tới
             }
-            else if (p.armedFor > 0) p.armedFor -= Dt;
+            else if (p.armedFor > 0) { p.armedFor -= Dt; if (p.ball >= 0 && (phase != Phase.Rally || rules.hitCount > p.ball && rules.lastTeam == me.team)) { p.armedFor = 0; p.ball = -1; } }
             if (!p.aiming && (steer || p.armedFor > 0))
             {   // chỉ hướng hoặc đang chờ bóng: vẫn cho thấy điểm nhắm
                 var aim = steer ? input.steer : p.armedAim; p.target = phase == Phase.ServePrep ? ServeTarget(me, p.armedPower, aim) : AimPoint(me, Want(me, p.armedBtn), p.armedPower, aim);

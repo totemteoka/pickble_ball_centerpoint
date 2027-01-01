@@ -94,7 +94,6 @@ Normal|Normal
 Pro|Pro
 Difficulty|Dificuldade
 Points to win|Pontos para vencer
-Auto-run|Corrida automática
 Sound|Som
 On|Sim
 Off|Não
@@ -562,7 +561,6 @@ Sunny splash|Sol de verão
 Santa suit|Roupa de Papai Noel
 Spin|Efeito
 Welcome to the court!|Boas-vindas à quadra!
-Play a short match to 3 points. Tips show you each button.|Jogue uma partida curta até 3 pontos. As dicas mostram cada botão.
 Skip|Pular
 Well played!|Bem jogado!
 Backup|Backup
@@ -912,3 +910,19 @@ Ad choices|Opções de anúncios
 Last day of {0}. Collect your prizes!|Último dia de {0}. Pegue seus prêmios!
 A new league season starts today.|Uma nova temporada da liga começa hoje.
 Evening messages about new challenges and events. You can turn them off in Settings.|Mensagens à noite sobre novos desafios e eventos. Você pode desativar nas Configurações.
+PLAY|JOGAR
+Controls|Controles
+Swipe|Deslizar
+Buttons|Botões
+Run yourself|Correr você
+Swipe up|Deslize para cima
+Swipe up to smash!|Deslize para cima e dê o smash!
+Swipe up: drive. Short: soft. Down: lob.|Cima: forte. Curto: leve. Baixo: lob.
+Swipe up to serve. A longer swipe sends the ball deeper.|Deslize para cima para sacar. Quanto mais longo, mais fundo vai a bola.
+Swipe when the ball comes to you. You run on your own.|Deslize quando a bola vier. A corrida é automática.
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|Deslize para a esquerda ou direita para escolher o lado. Um toque leve joga suave no espaço livre.
+A high ball! Swipe up to smash it.|Bola alta! Deslize para cima para o smash.
+Play a short match to 3 points. Just swipe to hit the ball.|Jogue uma partida curta até 3 pontos. É só deslizar para bater na bola.
+Unlocks at level {0}, or matches played: {1}|Chegue ao nível {0} ou jogue {1} partidas para abrir
+New: play with one finger|Novo: jogue com um dedo
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|Deslize para bater na bola. A corrida é automática. Mude quando quiser em Ajustes.

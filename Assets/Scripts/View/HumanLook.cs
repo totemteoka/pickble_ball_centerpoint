@@ -5,12 +5,13 @@ using Ring = Pickle.View.MeshKit.Ring;
 namespace Pickle.View
 {
     public enum Hat { None, Cap, Band, Conical, Santa, Beanie, Visor, Back, Bucket, Pickle, Crown, Cat, Bunny, Flower }   // từ Crown trở đi: tóc để lộ như không mũ
-    public enum Hair { Short, Pony, Bun, Bob, Twin, Afro, Mohawk, Bald }
+    public enum Hair { Short, Pony, Bun, Bob, Twin, Afro, Mohawk, Bald, Curls }
 
     public class Look
     {
         public int skin = 0xD9A07A, hair = 0x1E1612, shirt = 0xC02A2C, shirt2 = 0x8E1C20, pants = 0x24262C, shoe = 0xE9E9E6, shoe2 = 0xC8302C, hatCol = 0xF2F0EA, emblem = -1;
-        public Hat hat; public Hair hairStyle; public bool skirt, longPants, longSleeve; public float height = 1f, bulk = 1f; public int style, cut, shoeModel, print = -1, extra = -1, art = 103, sock = 0xF3F3EE, eye = 0x4A2A1A, beard, freckles; public bool Bare => hat == Hat.None || hat >= Hat.Crown; public bool Open => Bare || hat == Hat.Band || hat == Hat.Visor;   // kiểu áo (0 trơn, 1 polo, 2 kẻ ngực, 3 vai khác màu) và kiểu tóc nam
+        public Hat hat; public Hair hairStyle; public bool skirt, longPants, longSleeve; public float height = 1f, bulk = 1f; public int style, cut, shoeModel, print = -1, extra = -1, art = 103, sock = 0xF3F3EE, eye = 0x4A2A1A, beard, freckles; /// nét riêng: hàm vuông, mắt to, mũi to, mày dày, cằm dài, má đầy
+        public float jaw, eyes, nose = 1, brow = 1, chin, cheek; public bool Bare => hat == Hat.None || hat >= Hat.Crown; public bool Open => Bare || hat == Hat.Band || hat == Hat.Visor;   // kiểu áo (0 trơn, 1 polo, 2 kẻ ngực, 3 vai khác màu) và kiểu tóc nam
     }
 
     /// Dựng cơ thể người có xương từ các vành loft. Tư thế gốc: đứng thẳng, tay xuôi, mặt nhìn +Z.
@@ -29,12 +30,12 @@ namespace Pickle.View
         /// Váy chia thành các mảnh quanh hông, mỗi mảnh một xương bản lề ở cạp để đùi nhấc tới đâu vải phủ lên tới đó.
         public const int Panel = 20, Panels = 12; public static Vector3 Around(int k) => new Vector3(Mathf.Cos(k * Mathf.PI * 2 / Panels), 0, Mathf.Sin(k * Mathf.PI * 2 / Panels));
         public static Vector3 Hinge(int k) { var u = Around(k); return new Vector3(u.x * 0.142f, 0.985f, u.z * 0.117f); }
-        const float FemHead = 0.038f, FemShoulder = 0.152f, FemSize = 1.07f, ManSize = 1.11f, ManHead = 0.020f, ManShoulder = 0.196f;   // vai nữ hẹp, vai nam rộng và cổ ngắn, dày hơn
+        const float FemHead = 0.038f, FemShoulder = 0.152f, FemSize = 1.32f, ManSize = 1.34f, ManHead = 0.020f, ManShoulder = 0.196f;   // vai nữ hẹp, vai nam rộng và cổ ngắn, dày hơn
         static readonly int[] Parent = { -1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15, 4, 17, 0 };
 
         public static SkinnedMeshRenderer Build(Look L, Transform root, out Transform[] bones)
         {
-            bones = new Transform[Bind.Length + (L.skirt ? Panels : 0)];
+            Shape(L); bones = new Transform[Bind.Length + (L.skirt ? Panels : 0)];
             for (int i = 0; i < Bind.Length; i++)
             {
                 bones[i] = new GameObject("b" + i).transform;
@@ -73,11 +74,12 @@ namespace Pickle.View
                 new Ring(P(0,0.950f,0), 0.130f, 0.105f, sh, O(Hips)),
             } : new List<Ring>
             {
-                new Ring(P(0,1.492f,-0.012f), 0.060f, 0.062f, sh2, O(Neck)),
-                new Ring(P(0,1.478f,-0.012f), 0.074f, 0.070f, sh2, M(Chest,Neck,0.4f)),
-                new Ring(P(0,1.476f,-0.012f), 0.076f, 0.071f, yoke, M(Chest,Neck,0.4f)),
-                new Ring(P(0,1.462f,-0.012f), 0.108f*B, 0.080f, yoke, O(Chest)),
-                new Ring(P(0,1.444f,-0.012f), 0.146f*B, 0.090f, yoke, O(Chest)),
+                new Ring(P(0,1.462f,-0.010f), 0.074f, 0.068f, sh2, O(Chest)){ q = Quaternion.Euler(15,0,0) },
+                new Ring(P(0,1.473f,-0.010f), 0.079f, 0.073f, sh2, O(Chest)){ q = Quaternion.Euler(15,0,0) },
+                new Ring(P(0,1.467f,-0.010f), 0.090f, 0.080f, sh2, O(Chest)){ q = Quaternion.Euler(13,0,0) },
+                new Ring(P(0,1.465f,-0.010f), 0.092f, 0.081f, yoke, O(Chest)){ q = Quaternion.Euler(13,0,0) },
+                new Ring(P(0,1.455f,-0.011f), 0.120f*B, 0.090f, yoke, O(Chest)){ q = Quaternion.Euler(7,0,0) },
+                new Ring(P(0,1.439f,-0.012f), 0.153f*B, 0.097f, yoke, O(Chest)){ q = Quaternion.Euler(3,0,0) },
                 new Ring(P(0,1.416f,-0.011f), 0.178f*B, 0.103f*B, yoke, O(Chest)),
                 new Ring(P(0,1.372f,-0.010f), ch+0.010f, 0.118f*B, yoke, O(Chest), 0.08f),
                 new Ring(P(0,1.370f,-0.010f), ch+0.010f, 0.118f*B, hoop, O(Chest), 0.08f),
@@ -92,17 +94,17 @@ namespace Pickle.View
                 new Ring(P(0,0.905f,0), wa*B+0.010f, 0.110f*B, sh2, O(Hips)),
             };
             var inked = new HashSet<int>(); int t0 = k.v.Count; void Print() { if (printed) for (int i = t0; i < k.v.Count; i++) { k.uv[i] = ShirtUv(k.v[i]); inked.Add(i); } }
-            k.Loft(torso, 22, !fem, false); Print();
+            k.Loft(torso, 28, false, false); Print();
             // cổ
             if (fem) k.Loft(new[]
             {
                 new Ring(P(0,1.58f,0.004f), 0.043f,0.047f, skinD, O(Head)), new Ring(P(0,1.535f,-0.002f), 0.0425f,0.046f, skinD, M(Neck,Head,0.55f)), new Ring(P(0,1.502f,-0.008f), 0.047f,0.049f, skin, O(Neck)),
                 new Ring(P(0,1.478f,-0.010f), 0.066f,0.056f, skin, M(Neck,Chest,0.5f)), new Ring(P(0,1.458f,-0.009f), 0.080f,0.062f, skin, O(Chest)), new Ring(P(0,1.440f,-0.007f), 0.090f,0.070f, skin, O(Chest)), new Ring(P(0,1.420f,-0.006f), 0.096f,0.072f, skin, O(Chest)),
             }, 18, false, false);
-            else k.Loft(new[] { new Ring(P(0,1.60f,0.004f), 0.050f,0.054f, skinD, O(Head)), new Ring(P(0,1.54f,-0.004f), 0.050f,0.054f, skinD, M(Neck,Head,0.5f)), new Ring(P(0,1.50f,-0.010f), 0.054f,0.057f, skin, O(Neck)), new Ring(P(0,1.47f,-0.012f), 0.064f,0.062f, skin, O(Neck)) }, 16, false, false);
+            else k.Loft(new[] { new Ring(P(0,1.60f,0.004f), 0.050f,0.054f, skinD, O(Head)), new Ring(P(0,1.54f,-0.004f), 0.050f,0.054f, skinD, M(Neck,Head,0.5f)), new Ring(P(0,1.505f,-0.010f), 0.055f,0.058f, skin, O(Neck)), new Ring(P(0,1.478f,-0.011f), 0.068f,0.064f, skin, M(Neck,Chest,0.5f)), new Ring(P(0,1.452f,-0.009f), 0.074f,0.066f, skin, O(Chest)), new Ring(P(0,1.420f,-0.008f), 0.080f,0.070f, skin, O(Chest)) }, 20, false, false);
             if (!fem && L.style == 1) k.Loft(new[]
             {   // cổ áo polo bẻ
-                new Ring(P(0,1.484f,-0.012f), 0.060f,0.062f, sh2, O(Neck)), new Ring(P(0,1.512f,-0.014f), 0.060f,0.062f, sh2, O(Neck)), new Ring(P(0,1.515f,-0.014f), 0.064f,0.066f, sh2, O(Neck)), new Ring(P(0,1.478f,-0.010f), 0.088f,0.084f, sh2, M(Chest,Neck,0.4f)), new Ring(P(0,1.474f,-0.010f), 0.080f,0.076f, sh2, M(Chest,Neck,0.4f)),
+                new Ring(P(0,1.462f,-0.010f), 0.074f,0.069f, sh2, O(Chest)){ q = Quaternion.Euler(16,0,0) }, new Ring(P(0,1.498f,-0.013f), 0.070f,0.068f, sh2, M(Chest,Neck,0.4f)){ q = Quaternion.Euler(16,0,0) }, new Ring(P(0,1.502f,-0.013f), 0.074f,0.072f, sh2, M(Chest,Neck,0.4f)){ q = Quaternion.Euler(16,0,0) }, new Ring(P(0,1.468f,-0.010f), 0.103f,0.092f, sh2, O(Chest)){ q = Quaternion.Euler(13,0,0) }, new Ring(P(0,1.463f,-0.010f), 0.097f,0.086f, sh2, O(Chest)){ q = Quaternion.Euler(13,0,0) },
             }, 20, false, false);
 
             // --- tay
@@ -259,47 +261,70 @@ namespace Pickle.View
             return smr;
         }
 
-        /// Hạ đầu xuống sát vai và phóng to quanh khớp cổ cho cân với thân.
-        static Vector3 OnHead(Vector3 p, bool fem) { var o = Bind[Head]; return o + (p - o) * (fem ? FemSize : ManSize) + Vector3.down * (fem ? FemHead : ManHead); }
+        static float fJaw, fEyes, fNose, fChin, fCheek;
+        static void Shape(Look L) { fJaw = L.jaw; fEyes = L.eyes; fNose = L.nose; fChin = L.chin; fCheek = L.cheek; }
+        /// Hạ đầu xuống sát vai và phóng to quanh khớp cổ cho cân với thân; vùng mắt nở thêm theo từng người.
+        static Vector3 OnHead(Vector3 p, bool fem)
+        {
+            if (p.z > 0.03f && fEyes != 0) { var c = new Vector2(Mathf.Sign(p.x) * 0.0325f, 1.6670f); var d = new Vector2(p.x, p.y) - c; d *= fEyes * Mathf.Exp(-d.sqrMagnitude / (0.026f * 0.026f)) * Mathf.Min(1, Mathf.Abs(p.x) / 0.016f); p.x += d.x; p.y += d.y; }
+            if (fChin != 0) p.y -= 0.012f * fChin * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.60f, 1.54f, p.y)) * Mathf.InverseLerp(-0.02f, 0.04f, p.z);
+            var o = Bind[Head]; return o + (p - o) * (fem ? FemSize : ManSize) + Vector3.down * (fem ? FemHead : ManHead);
+        }
 
+        /// Hộp sọ: trán tròn, má đầy, hàm và cằm rõ; gáy thon vào cổ. d là hướng nhìn từ tâm đầu.
         static Vector3 HeadShape(Vector3 d, bool fem)
-        {   // hộp sọ: cằm thon, gáy đầy
-            var c = new Vector3(0, 1.655f, 0.012f); float y = d.y;
-            float jaw = Mathf.InverseLerp(0.1f, -1f, y);
-            var r = new Vector3(0.076f * (1 - jaw * 0.30f), y > 0 ? 0.112f : 0.116f, (d.z > 0 ? 0.094f : 0.100f) * (1 - jaw * (d.z > 0 ? 0.10f : 0.42f)));
-            if (fem) r = new Vector3(0.0765f * (1 - jaw * jaw * 0.38f), y > 0 ? 0.114f : 0.112f, (d.z > 0 ? 0.092f : 0.100f) * (1 - jaw * (d.z > 0 ? 0.13f : 0.46f)));   // mặt trái xoan, cằm nhỏ
+        {
+            var c = new Vector3(0, 1.655f, 0.012f); float y = d.y, jaw = Mathf.InverseLerp(0.1f, -1f, y), kx = 1, kz = 1;
+            if (y < 0) { float q = Mathf.Min(0.995f, -y), old = Mathf.Sqrt(1 - q * q); kx = Mathf.Pow(1 - Mathf.Pow(q, (fem ? 2.35f : 2.75f) + fJaw), 0.5f) / old; kz = Mathf.Lerp(1, Mathf.Pow(1 - Mathf.Pow(q, 3.3f), 0.46f) / old, Mathf.InverseLerp(0.42f, 0.70f, q)); }
+            float side = fem ? 0.0775f * (1 - jaw * jaw * 0.42f) : 0.0775f * (1 - jaw * jaw * 0.34f); side += fCheek * 0.004f * Mathf.Exp(-Mathf.Pow((y + 0.28f) / 0.30f, 2));
+            var r = new Vector3(side * kx, y > 0 ? 0.113f : 0.114f, (d.z > 0 ? (fem ? 0.092f : 0.094f) : 0.101f) * (1 - jaw * (d.z > 0 ? 0.11f : 0.44f)) * (d.z > 0 ? kz : 1));
             return c + Vector3.Scale(d, r) + new Vector3(0, 0, jaw * 0.012f);
+        }
+        static float Bump(float x, float y, float cx, float cy, float sx, float sy) { float a = (x - cx) / sx, b = (y - cy) / sy; return Mathf.Exp(-a * a - b * b); }
+        /// Nặn nét mặt ngay trên lưới da: hốc mắt, gờ mày, sống mũi và cánh mũi, gò má, cằm.
+        static Vector3 Sculpt(Vector3 p, bool fem)
+        {
+            if (p.z < 0.02f) return p; float x = Mathf.Abs(p.x), y = p.y, z = 0;
+            z -= (fem ? 0.0050f : 0.0070f) * Bump(x, y, 0.033f, 1.667f, 0.020f, 0.014f); if (!fem) z += 0.0028f * Bump(x, y, 0.028f, 1.694f, 0.024f, 0.007f);
+            z += 0.0022f * Bump(x, y, 0.050f, 1.640f, 0.016f, 0.013f) + (fem ? 0.0022f : 0.0042f) * Bump(x, y, 0, 1.562f, fem ? 0.014f : 0.022f, 0.012f) - 0.0022f * Bump(x, y, 0, 1.589f, 0.016f, 0.006f);
+            const float tip = 1.6400f; float h = y > tip ? Mathf.Pow(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.6960f, tip, y)), fem ? 1.5f : 1.15f) : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.6265f, tip, y)), w = Mathf.Lerp(0.0062f, fem ? 0.0092f : 0.0112f, h) * Mathf.Lerp(1, fNose, 0.7f);
+            z += (fem ? 0.0150f : 0.0175f) * fNose * h * Mathf.Exp(-x * x / (w * w)) + 0.0052f * fNose * Bump(x, y, fem ? 0.0095f : 0.0118f, 1.6355f, 0.0046f, 0.0055f);
+            p.z += z; return p;
+        }
+        static float Ease(float a, float b, float v) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(a, b, v));
+        /// Râu vẽ thẳng lên da: 1 râu dê, 2 râu quai nón, 3 râu lún phún.
+        static float Beard(int kind, Vector3 p)
+        {
+            if (kind == 0 || p.z < -0.035f) return 0; float x = Mathf.Abs(p.x), y = p.y, lips = Bump(x, y, 0, 1.6065f, 0.026f, 0.0085f), tash = Mathf.Exp(-Mathf.Pow((y - 1.6200f + x * 0.16f) / 0.0058f, 2)) * Ease(0.032f, 0.020f, x);
+            if (kind == 1) return Mathf.Clamp01(Mathf.Max(tash, Bump(x, y, 0, 1.574f, 0.021f, 0.016f) * 1.25f)) * (1 - Mathf.Clamp01(lips * 1.5f));
+            float line = 1.594f + 0.056f * Mathf.Pow(Mathf.Clamp01(x / 0.074f), 2.6f); return Mathf.Clamp01(Mathf.Max(tash, Ease(line + 0.012f, line - 0.011f, y))) * (1 - Mathf.Clamp01(lips * 1.5f)) * Ease(-0.035f, 0.0f, p.z);
         }
 
         static void BuildHead(MeshKit k, Look L, Color32 skin, Color32 hair)
         {
             k.bone = MeshKit.One(Head);
-            bool fem = L.skirt; const int seg = 26, rows = 18; int s0 = k.v.Count;
-            Vector3 D(int i, int j) { float th = Mathf.PI * j / rows, ph = Mathf.PI * 2 * i / seg; return new Vector3(Mathf.Sin(th) * Mathf.Sin(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Cos(ph)); }
-            Color32 lip = Color32.Lerp(skin, MeshKit.Hex(fem ? 0xD23A50 : 0xA03A34), fem ? 0.70f : 0.55f), blush = Color32.Lerp(skin, MeshKit.Hex(fem ? 0xF07A78 : 0xD06A50), fem ? 0.26f : 0.18f);
+            bool fem = L.skirt; const int seg = 60, rows = 48; int s0 = k.v.Count;
+            // lưới dày ở phía mặt, thưa dần ra gáy
+            Vector3 D(int i, int j) { float th = Mathf.PI * j / rows, u = i % seg / (float)seg * Mathf.PI * 2, ph = u - 0.55f * Mathf.Sin(u); return new Vector3(Mathf.Sin(th) * Mathf.Sin(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Cos(ph)); }
+            Color32 lip = Color32.Lerp(skin, MeshKit.Hex(fem ? 0xCF3F55 : 0x9A3C36), fem ? 0.62f : 0.42f), blush = Color32.Lerp(skin, MeshKit.Hex(fem ? 0xF07A78 : 0xD06A50), fem ? 0.42f : 0.30f), low = Color32.Lerp(skin, MeshKit.Hex(0x6A3420), 0.30f);
             for (int j = 0; j <= rows; j++) for (int i = 0; i <= seg; i++)
             {
-                var d = D(i, j); var p = HeadShape(d, fem);
-                if (d.z > 0.5f) { float ey = Mathf.Exp(-Mathf.Pow((d.y - 0.10f) / 0.13f, 2)); p.z -= (fem ? 0.004f : 0.007f) * ey * Mathf.Exp(-Mathf.Pow((Mathf.Abs(d.x) - 0.36f) / 0.18f, 2)); }
-                k.color = d.z > 0.4f && d.y < -0.05f && d.y > -0.4f && Mathf.Abs(d.x) > 0.3f ? blush : skin; k.V(p);
+                var p = HeadShape(D(i, j), fem); float ax = Mathf.Abs(p.x); Color32 co = skin; if (p.z > 0.02f) { co = Color32.Lerp(co, blush, Mathf.Max(Bump(ax, p.y, 0.046f, 1.634f, 0.020f, 0.014f), 0.5f * Bump(ax, p.y, 0, 1.638f, 0.012f, 0.009f))); co = Color32.Lerp(co, low, (fem ? 0.45f : 0.30f) * Bump(ax, p.y, 0.034f, 1.682f, 0.019f, 0.007f)); }
+                co = Color32.Lerp(co, low, 0.55f * Ease(1.560f, 1.543f, p.y)); float bd = Beard(L.beard, p); co = Color32.Lerp(co, hair, bd * (L.beard == 3 ? 0.24f : 0.74f)); k.color = co; p = Sculpt(p, fem); if (L.beard == 1 || L.beard == 2) p += (p - new Vector3(0, 1.64f, 0)).normalized * 0.0028f * bd; k.V(p);
             }
             for (int j = 0; j < rows; j++) for (int i = 0; i < seg; i++) { int a = s0 + j * (seg + 1) + i; k.Quad(a, a + seg + 1, a + seg + 2, a + 1); }
-            Mark(k, Fp.Skin, 0, Vector3.zero, s0);
-            // mũi, tai, mắt, mày, miệng
-            k.color = skin;
-            if (fem) k.Loft(new[] { new Ring(new Vector3(0,1.668f,0.097f),0.0045f,0.006f,skin,k.bone), new Ring(new Vector3(0,1.650f,0.103f),0.0062f,0.008f,skin,k.bone), new Ring(new Vector3(0,1.6365f,0.107f),0.0098f,0.010f,skin,k.bone), new Ring(new Vector3(0,1.629f,0.102f),0.008f,0.007f,skin,k.bone) }, 10);
-            else k.Loft(new[] { new Ring(new Vector3(0,1.678f,0.098f),0.0055f,0.007f,skin,k.bone), new Ring(new Vector3(0,1.656f,0.1025f),0.0078f,0.010f,skin,k.bone), new Ring(new Vector3(0,1.639f,0.1065f),0.0125f,0.0125f,skin,k.bone), new Ring(new Vector3(0,1.630f,0.101f),0.0100f,0.008f,skin,k.bone) }, 10);
+            Mark(k, Fp.Skin, 0, Vector3.zero, s0); k.color = skin;
             var white = MeshKit.Hex(0xFCFAF7); var eyeC = MeshKit.Hex(L.eye); var browC = Color32.Lerp(hair, MeshKit.Hex(0x5A3A2A), fem ? 0.35f : 0.10f);
             for (int s = -1; s <= 1; s += 2)
             {   // mắt to, lòng đen có viền và hai đốm sáng để nhìn từ xa vẫn có hồn
                 float X = fem ? 0.0325f : 0.0315f, E = fem ? 1.24f : 1.20f; var c = new Vector3(s * X, 1.6665f, 0.0895f); var tilt = Quaternion.Euler(0, s * 16, 0);
-                k.color = blush; k.Ellipsoid(new Vector3(s * (fem ? 0.0765f : 0.078f), 1.652f, 0.003f), fem ? new Vector3(0.008f, 0.022f, 0.014f) : new Vector3(0.010f, 0.027f, 0.017f), 8, 6, Quaternion.Euler(0, s * 18, 0));
+                var er = Quaternion.Euler(0, s * 22, s * -8); k.color = skin; k.Ellipsoid(new Vector3(s * (fem ? 0.0790f : 0.0805f), 1.655f, 0.000f), fem ? new Vector3(0.0075f, 0.0215f, 0.0145f) : new Vector3(0.0090f, 0.0250f, 0.0165f), 12, 9, er); k.color = Color32.Lerp(blush, low, 0.45f); k.Ellipsoid(new Vector3(s * (fem ? 0.0835f : 0.0860f), 1.657f, 0.0035f), new Vector3(0.0045f, 0.0140f, 0.0085f), 10, 7, er);
                 if (fem) { k.color = MeshKit.Hex(0xF3E2B0); k.Ellipsoid(new Vector3(s * 0.0795f, 1.626f, 0.006f), Vector3.one * 0.0052f, 8, 6); }
                 int n = k.v.Count; k.color = white; k.Ellipsoid(c, new Vector3(0.0158f, fem ? 0.0118f : 0.0102f, 0.0080f) * E, 14, 10, tilt); Mark(k, Fp.Eye, s, c, n);
                 n = k.v.Count; float ix = s * (X - 0.001f), r = (fem ? 0.0100f : 0.0092f) * E; k.color = Color32.Lerp(eyeC, MeshKit.Hex(0x100806), 0.55f); k.Ellipsoid(new Vector3(ix, 1.6665f, 0.0962f), new Vector3(r, r * 1.08f, 0.0040f), 14, 7); k.color = eyeC; k.Ellipsoid(new Vector3(ix, 1.6660f, 0.0974f), new Vector3(r * 0.80f, r * 0.86f, 0.0036f), 12, 6);
                 k.color = MeshKit.Hex(0x0E0807); k.Ellipsoid(new Vector3(ix, 1.6665f, 0.0990f), new Vector3(r * 0.48f, r * 0.52f, 0.0028f), 10, 5); k.color = MeshKit.Hex(0xFFFFFF); k.Ellipsoid(new Vector3(ix + 0.0038f, 1.6712f, 0.1008f), new Vector3(0.0030f, 0.0033f, 0.0014f), 8, 5); k.Ellipsoid(new Vector3(ix - 0.0032f, 1.6622f, 0.1006f), new Vector3(0.0014f, 0.0015f, 0.0009f), 6, 4); Mark(k, Fp.Iris, s, c, n);
-                n = k.v.Count; k.color = MeshKit.Hex(fem ? 0x1A100E : 0x2A1A14); k.Ellipsoid(new Vector3(s * (X + 0.0012f), fem ? 1.6808f : 1.6783f, 0.0925f), new Vector3(0.0188f * (fem ? 1.13f : 1.06f), fem ? 0.0034f : 0.0028f, 0.0080f), 12, 6, Quaternion.Euler(0, s * 18, s * 1)); if (fem) k.Ellipsoid(new Vector3(s * (X + 0.0195f), 1.6822f, 0.0845f), new Vector3(0.0062f, 0.0022f, 0.0040f), 8, 5, Quaternion.Euler(0, s * 30, s * 28)); Mark(k, Fp.Lash, s, new Vector3(s * X, 1.68f, 0.09f), n);
-                n = k.v.Count; k.color = browC; var at = new Vector3(s * 0.0335f, fem ? 1.7035f : 1.6975f, 0.0905f); k.Ellipsoid(at, fem ? new Vector3(0.0165f, 0.0031f, 0.0052f) : new Vector3(0.0195f, 0.0052f, 0.0060f), 12, 6, Quaternion.Euler(0, s * 19, s * (fem ? 2 : 4))); Mark(k, Fp.Brow, s, at, n);
+                n = k.v.Count; k.color = MeshKit.Hex(fem ? 0x1A100E : 0x2A1A14); k.Ellipsoid(new Vector3(s * (X + 0.0012f), fem ? 1.6822f : 1.6796f, 0.0920f), new Vector3(0.0188f * (fem ? 1.13f : 1.06f), fem ? 0.0034f : 0.0028f, 0.0080f), 12, 6, Quaternion.Euler(0, s * 18, s * 1)); if (fem) k.Ellipsoid(new Vector3(s * (X + 0.0195f), 1.6822f, 0.0845f), new Vector3(0.0062f, 0.0022f, 0.0040f), 8, 5, Quaternion.Euler(0, s * 30, s * 28)); Mark(k, Fp.Lash, s, new Vector3(s * X, 1.68f, 0.09f), n);
+                n = k.v.Count; k.color = browC; var at = new Vector3(s * 0.0335f, fem ? 1.7035f : 1.6975f, 0.0905f); k.Ellipsoid(at, fem ? new Vector3(0.0120f, 0.0028f * L.brow, 0.0046f) : new Vector3(0.0140f, 0.0046f * L.brow, 0.0052f), 12, 6, Quaternion.Euler(0, s * 15, s * 9)); k.Ellipsoid(at + new Vector3(s * 0.0125f, -0.0006f, -0.0045f), fem ? new Vector3(0.0105f, 0.0023f * L.brow, 0.0042f) : new Vector3(0.0115f, 0.0036f * L.brow, 0.0048f), 10, 6, Quaternion.Euler(0, s * 30, s * -14)); Mark(k, Fp.Brow, s, at, n);
             }
             if (L.freckles > 0) for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 5; i++) { k.color = Color32.Lerp(skin, MeshKit.Hex(0x8A4A2A), 0.55f); k.Ellipsoid(OnFace(s * (0.022f + 0.0065f * i), 1.640f + (i % 2) * 0.006f, 0.0002f, fem), new Vector3(0.0017f, 0.0017f, 0.0009f), 6, 4); }
             BuildMouth(k, fem);
@@ -307,56 +332,19 @@ namespace Pickle.View
                 int n = k.v.Count; float m = fem ? 1 : 1.12f; k.color = lip; k.Ellipsoid(new Vector3(0, 1.6085f, 0.0968f), new Vector3(0.0168f * m, fem ? 0.0037f : 0.0030f, 0.0068f), 16, 6); for (int s = -1; s <= 1; s += 2) k.Ellipsoid(new Vector3(s * 0.0165f * m, 1.6097f, 0.0935f), new Vector3(0.0064f, 0.0021f, 0.0050f), 8, 5, Quaternion.Euler(0, s * 16, s * 26)); Mark(k, Fp.LipU, 0, Vector3.zero, n);
                 n = k.v.Count; k.Ellipsoid(new Vector3(0, 1.6030f, 0.0962f), new Vector3(0.0142f * m, fem ? 0.0044f : 0.0036f, 0.0068f), 16, 6); Mark(k, Fp.LipL, 0, Vector3.zero, n);
             }
-            if (!fem && L.beard > 0)
-            {   // ria và râu cằm
-                int n = k.v.Count; k.color = Color32.Lerp(hair, skin, L.beard == 1 ? 0.45f : 0.08f); for (int s = -1; s <= 1; s += 2) k.Ellipsoid(OnFace(s * 0.0105f, 1.6180f, 0.0012f, false), new Vector3(0.0125f, 0.0032f, 0.0042f), 10, 5, Quaternion.Euler(0, s * 14, -s * 10)); Mark(k, Fp.LipU, 0, Vector3.zero, n);
-                n = k.v.Count; int nb = L.beard == 1 ? 9 : 21; for (int i = 0; i < nb; i++) { float q = i * 2f / (nb - 1) - 1; k.Ellipsoid(OnFace(q * (L.beard == 1 ? 0.018f : 0.047f), 1.578f + 0.026f * q * q * (L.beard == 1 ? 0.3f : 1), -0.0015f, false), new Vector3(0.0105f, L.beard == 1 ? 0.0085f : 0.0100f, 0.0070f), 8, 6); } Mark(k, Fp.Skin, 0, Vector3.zero, n);
-            }
-
             // tóc: vỏ phồng quanh sọ, chừa mặt
             // tóc luôn có, nón lá chụp bên ngoài
-            bool afro = L.hairStyle == Hair.Afro, hawk = L.hairStyle == Hair.Mohawk; if (L.hairStyle != Hair.Bald)
-            {
-                float Line(Vector3 d) => d.y - (d.z > 0.35f ? (fem ? 0.56f : 0.50f) : d.z > -0.05f ? Mathf.Lerp(-0.02f, 0.50f, (d.z + 0.05f) / 0.40f) : Mathf.Lerp(-0.62f, -0.02f, Mathf.InverseLerp(-0.75f, -0.05f, d.z)));
-                int h0 = k.v.Count; var hi = Color32.Lerp(hair, MeshKit.Hex(0x7A5A40), 0.18f);
-                for (int j = 0; j <= rows; j++) for (int i = 0; i <= seg; i++)
-                {
-                    var d = D(i, j); float m = Mathf.Clamp01(Line(d) / 0.22f);
-                    float tuft = Mathf.PerlinNoise(i % seg * 0.9f + 3, j * 0.55f + 7);
-                    float puff = (afro ? 0.046f + 0.012f * Mathf.PerlinNoise(i % seg * 1.9f, j * 1.7f) : hawk ? 0.003f : L.hairStyle == Hair.Short ? 0.010f + 0.013f * tuft : 0.009f) * (L.Open ? 1f : afro ? 0.25f : 0.6f);
-                    k.color = Color32.Lerp(hair, hi, tuft); k.V(HeadShape(d, fem) + d * Mathf.Lerp(-0.004f, puff, m));
-                }
-                for (int j = 0; j < rows; j++) for (int i = 0; i < seg; i++)
-                { if (Line(D(i, j)) < -0.05f && Line(D(i, j + 1)) < -0.05f) continue; int a = h0 + j * (seg + 1) + i; k.Quad(a, a + seg + 1, a + seg + 2, a + 1); }
-            }
+            bool afro = L.hairStyle == Hair.Afro, curls = L.hairStyle == Hair.Curls; if (L.hairStyle != Hair.Bald) HairShell(k, L, fem, hair);
             k.color = hair;
-            if (!fem && L.hairStyle == Hair.Short && L.Open)
-            {   // tóc nam có lọn: vuốt ngược, rẽ ngôi hoặc mái ngắn
-                Vector3 On(float x, float y, float off) { float n = x * x + y * y; if (n > 0.97f) { float q = Mathf.Sqrt(0.97f / n); x *= q; y *= q; } var d = new Vector3(x, y, Mathf.Sqrt(1 - x * x - y * y)); return HeadShape(d, false) + d * off; }
-                bool band = L.hat == Hat.Band || L.hat == Hat.Visor; float low = band ? 0.74f : 0.47f;
-                for (int i = 0; i < 11; i++)
-                {
-                    float x = Mathf.Lerp(-0.70f, 0.70f, i / 10f), j = Mathf.PerlinNoise(i * 1.7f, L.cut * 3.1f); float edge = low + 0.10f * x * x + 0.05f * j; k.color = Color32.Lerp(hair, MeshKit.Hex(0x7A5A40), 0.16f * j);
-                    if (L.cut == 0) k.Tube(new[] { On(x, edge, 0.004f), On(x * 0.94f, edge + 0.13f, 0.024f + 0.008f * j), On(x * 0.80f, Mathf.Min(0.90f, edge + 0.30f), 0.026f), On(x * 0.62f, 0.95f, 0.014f) }, q => 0.0150f * (1 - 0.35f * q), 7);
-                    else if (L.cut == 1) k.Tube(new[] { On(-0.42f, 0.86f, 0.012f), On(Mathf.Lerp(-0.42f, x, 0.5f), 0.80f, 0.022f), On(Mathf.Lerp(-0.42f, x, 0.85f), edge + 0.16f, 0.022f), On(x + 0.05f, edge, 0.007f) }, q => 0.0155f * (1 - 0.55f * q * q), 7);
-                    else k.Tube(new[] { On(x * 0.55f, 0.93f, 0.012f), On(x * 0.80f, edge + 0.28f, 0.018f), On(x + 0.04f, edge + 0.10f, 0.014f), On(x + 0.09f, edge - 0.03f - 0.06f * j, 0.008f) }, q => 0.0150f * (1 - 0.70f * q * q), 7);
-                }
-                k.color = hair;
-            }
             MoreHair(k, L, fem, hair);
-            if (fem && !afro)
+            if (fem && !afro && !curls)
             {   // tóc mai ôm mặt và mái lệch
-                bool bare = L.Bare; Vector3 On(float x, float y, float off) { var d = new Vector3(x, y, Mathf.Sqrt(Mathf.Max(0.02f, 1 - x * x - y * y))); return HeadShape(d, true) + d * off; }
+                Vector3 On(float x, float y, float off) { var d = new Vector3(x, y, Mathf.Sqrt(Mathf.Max(0.02f, 1 - x * x - y * y))); return HeadShape(d, true) + d * off; }
                 for (int s = -1; s <= 1; s += 2)
                 {
                     float w = s < 0 ? 1f : 0.85f;
                     k.Tube(new[] { On(s * 0.70f, 0.60f, 0.004f), On(s * 0.88f, 0.30f, 0.008f), On(s * 0.93f, 0.02f, 0.009f), On(s * 0.93f, -0.20f, 0.010f), On(s * 0.90f, -0.38f, 0.011f) }, q => 0.0105f * w * (1 - 0.85f * q * q), 7);
                     k.Tube(new[] { On(s * 0.78f, 0.58f, 0.002f), On(s * 0.93f, 0.32f, 0.004f), On(s * 0.98f, 0.10f, 0.003f), On(s * 0.985f, -0.04f, 0.002f) }, q => 0.0140f * (1 - 0.55f * q), 7);
-                }
-                if (bare) foreach (float e in new[] { -0.84f, -0.68f, -0.50f, -0.30f, -0.08f, 0.56f, 0.74f, 0.86f })
-                {
-                    float a = Mathf.Abs(e), end = Mathf.Lerp(0.42f, 0.16f, Mathf.InverseLerp(0.05f, 0.86f, a));
-                    k.Tube(new[] { On(0.30f, 0.90f, 0.004f), On(Mathf.Lerp(0.30f, e, 0.5f), 0.74f, 0.009f), On(Mathf.Lerp(0.30f, e, 0.85f), Mathf.Min(0.60f, end + 0.20f), 0.010f), On(e, end, 0.007f) }, q => 0.0150f * (1 - 0.72f * q * q), 7);
                 }
                 k.color = MeshKit.Hex(L.hatCol);
                 if (L.hairStyle == Hair.Pony) k.Ellipsoid(new Vector3(0, 1.722f, -0.103f), new Vector3(0.023f, 0.023f, 0.012f), 10, 6);
@@ -376,11 +364,11 @@ namespace Pickle.View
             if (L.hat == Hat.Cap)
             {
                 int c0 = k.v.Count; var hd = Color32.Lerp(hc, Color.black, 0.16f);
-                k.Loft(new[] { new Ring(new Vector3(0,1.788f,-0.002f),0.014f,0.016f,hd,k.bone), new Ring(new Vector3(0,1.783f,-0.002f),0.040f,0.050f,hc,k.bone), new Ring(new Vector3(0,1.762f,0),0.068f,0.086f,hc,k.bone), new Ring(new Vector3(0,1.730f,0.002f),0.085f,0.107f,hc,k.bone), new Ring(new Vector3(0,1.695f,0.002f),0.089f,0.113f,hd,k.bone), new Ring(new Vector3(0,1.697f,0.002f),0.080f,0.102f,hd,k.bone) }, 22, true, false);
+                k.Loft(new[] { new Ring(new Vector3(0,1.7965f,-0.004f),0.006f,0.006f,hd,k.bone), new Ring(new Vector3(0,1.7945f,-0.004f),0.009f,0.009f,hd,k.bone), new Ring(new Vector3(0,1.7915f,-0.004f),0.010f,0.011f,hc,k.bone), new Ring(new Vector3(0,1.788f,-0.004f),0.028f,0.034f,hc,k.bone), new Ring(new Vector3(0,1.778f,-0.003f),0.049f,0.061f,hc,k.bone), new Ring(new Vector3(0,1.763f,-0.001f),0.066f,0.083f,hc,k.bone), new Ring(new Vector3(0,1.744f,0),0.079f,0.099f,hc,k.bone), new Ring(new Vector3(0,1.720f,0.002f),0.0875f,0.1095f,hc,k.bone), new Ring(new Vector3(0,1.702f,0.002f),0.0905f,0.1140f,hc,k.bone), new Ring(new Vector3(0,1.692f,0.002f),0.0905f,0.1145f,hd,k.bone), new Ring(new Vector3(0,1.694f,0.002f),0.080f,0.102f,hd,k.bone) }, 36, true, false);
                 for (int under = 0; under < 2; under++)
                 {   // lưỡi trai: mặt trên và mặt dưới riêng, cong hai bên
                     int s1 = k.v.Count; k.color = under == 0 ? hc : hd; float dy = under * -0.004f;
-                    for (int i = 0; i <= 16; i++) { float a = Mathf.Lerp(-1.15f, 1.15f, i / 16f); float x = Mathf.Sin(a), z = Mathf.Cos(a); k.V(new Vector3(x * 0.086f, 1.704f - x * x * 0.004f + dy, 0.002f + z * 0.108f)); k.V(new Vector3(x * 0.082f, 1.701f - x * x * 0.018f + dy, 0.032f + z * 0.150f)); }
+                    for (int i = 0; i <= 16; i++) { float a = Mathf.Lerp(-1.15f, 1.15f, i / 16f); float x = Mathf.Sin(a), z = Mathf.Cos(a); k.V(new Vector3(x * 0.086f, 1.704f - x * x * 0.004f + dy, 0.002f + z * 0.108f)); k.V(new Vector3(x * 0.080f, 1.699f - x * x * 0.022f + dy, 0.030f + z * 0.168f)); }
                     for (int i = 0; i < 16; i++) { int a = s1 + i * 2; if (under == 0) k.Quad(a, a + 1, a + 3, a + 2); else k.Quad(a + 2, a + 3, a + 1, a); }
                 }
                 for (int i = c0; i < k.v.Count; i++) k.v[i] += new Vector3(0, 0.012f + Mathf.Max(0, k.v[i].z) * 0.06f, 0);   // đội cao lên cho lộ mày mắt

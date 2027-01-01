@@ -36,4 +36,10 @@ void Pk_Quiet(void)
 {
     [UNUserNotificationCenter.currentNotificationCenter removeAllPendingNotificationRequests]; [UNUserNotificationCenter.currentNotificationCenter removeAllDeliveredNotifications];
 }
+
+void Pk_Buzz(int k)
+{
+    static UIImpactFeedbackGenerator* g[3]; if (!g[k]) g[k] = [[UIImpactFeedbackGenerator alloc] initWithStyle:k == 2 ? UIImpactFeedbackStyleHeavy : k == 1 ? UIImpactFeedbackStyleMedium : UIImpactFeedbackStyleLight];
+    [g[k] impactOccurred]; [g[k] prepare];
+}
 }

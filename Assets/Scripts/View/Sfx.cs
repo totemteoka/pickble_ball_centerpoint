@@ -35,7 +35,7 @@ namespace Pickle.View
             int x = SR / 2; for (int i = 0; i < x; i++) w[i] = Mathf.Lerp(w[w.Length - x + i], w[i], i / (float)x);
             var wc = AudioClip.Create("waves", w.Length - x, 1, SR, false); var ww = new float[w.Length - x]; Array.Copy(w, ww, ww.Length); wc.SetData(ww, 0);
             s.waves = s.gameObject.AddComponent<AudioSource>(); s.waves.clip = wc; s.waves.loop = true; s.waves.volume = 0.10f; s.waves.Play();
-            s.StartCoroutine(s.Compose()); return s;
+            s.StartCoroutine(s.Compose()); s.StartCoroutine(s.Voices()); return s;
         }
         /// Vỗ tay thật là từng tiếng "bốp" rất ngắn của từng người, không phải tiếng xì liên tục: ít người, mỗi người một chất tay, một chỗ ngồi trái phải.
         public static float[] Applause(int people, float len)
@@ -132,7 +132,35 @@ namespace Pickle.View
             var want = s == Sky.Rain ? rainC ? rainC : rainC = Make(true) : windC ? windC : windC = Make(false); if (air.clip != want) air.clip = want; air.volume = s == Sky.Rain ? 0.30f : 0.34f; if (!air.isPlaying) air.Play();
         }
         void P(AudioClip c, float v, float pitch = 1) { src.pitch = pitch; src.PlayOneShot(c, v); }
-        public void Hit(Shot s, float k) { if (s == Shot.Smash) P(smash, 1f); else if (s == Shot.Soft || s == Shot.Lob) P(soft, 0.75f); else P(pop, 0.45f + k * 0.45f, 1 + (float)r.NextDouble() * 0.05f); }
+        public void Hit(Shot s, float k) { if (s == Shot.Smash) P(smash, 1f, 0.96f + 0.08f * (float)r.NextDouble()); else if (s == Shot.Soft || s == Shot.Lob) P(soft, 0.75f, 0.95f + 0.1f * (float)r.NextDouble()); else { P(pop, 0.45f + k * 0.5f, 1.06f - 0.12f * k + (float)r.NextDouble() * 0.05f); if (k > 0.6f) src.PlayOneShot(smash, (k - 0.6f) * 0.7f); } }
+        // ---------- Khán giả ----------
+        AudioClip ooh, roar; float calm;
+        /// Nhiều giọng người ngân cùng lúc, mỗi giọng lệch nhau một chút: "ồ" trầm dần xuống, "yeah" vút lên rồi tan.
+        public static System.Collections.IEnumerable Crowd(float[] o, int sr, bool up)
+        {
+            var q = new System.Random(up ? 21 : 17); float U() => (float)q.NextDouble(); int n = o.Length; float len = n / (float)sr; var sum = new float[n];
+            for (int v = 0; v < (up ? 22 : 18); v++)
+            {
+                bool girl = v % 3 == 0; float f0 = (girl ? 255 : 138) * (0.86f + 0.3f * U()), late = (up ? 0.10f : 0.16f) * U(), g = 0.5f + 0.5f * U(), vib = 4.5f + 2 * U(), ph0 = U() * 6.28f, F1 = (up ? 720 : 470) * (girl ? 1.15f : 1), F2 = (up ? 1230 : 830) * (girl ? 1.15f : 1); int H = Mathf.Min(14, (int)(2600 / f0)); var amp = new float[H + 1]; var ph = new double[H + 1];
+                for (int h = 1; h <= H; h++) { float f = f0 * h, a = (f - F1) / 150, b = (f - F2) / 190, c = (f - 2500) / 300; amp[h] = (Mathf.Exp(-a * a) + 0.55f * Mathf.Exp(-b * b) + 0.10f * Mathf.Exp(-c * c) + 0.05f) * g; ph[h] = U() * 6.28; }
+                for (int i = (int)(late * sr); i < n; i++)
+                {
+                    float t = i / (float)sr - late, k = t / (len - late), glide = up ? 0.92f + 0.22f * Mathf.Clamp01(t * 4) - 0.14f * k : 1.10f - 0.24f * k, env = Mathf.Clamp01(t * (up ? 16 : 9)) * Mathf.Pow(1 - Mathf.Clamp01(k), up ? 1.5f : 1.9f), w = 6.28318f * f0 * glide * (1 + 0.012f * Mathf.Sin(t * 6.28f * vib + ph0)) / sr, s = 0;
+                    for (int h = 1; h <= H; h++) { ph[h] += w * h; s += amp[h] * (float)Math.Sin(ph[h]); } sum[i] += s * env; if ((i & 255) == 0) yield return null;
+                }
+                yield return null;
+            }
+            float l1 = 0, l2 = 0; for (int i = 0; i < n; i++) { float t = i / (float)sr, w = U() * 2 - 1; l1 += (w - l1) * 0.22f; l2 += (l1 - l2) * 0.05f; sum[i] += (l1 - l2) * (up ? 5.5f : 2.2f) * Mathf.Clamp01(t * 8) * Mathf.Pow(1 - t / len, 2); }
+            int e1 = (int)(0.031f * sr), e2 = (int)(0.047f * sr); for (int i = n - 1; i >= 0; i--) { if (i >= e1) sum[i] += 0.35f * sum[i - e1]; if (i >= e2) sum[i] += 0.25f * sum[i - e2]; }
+            float top = 0.001f; foreach (var x in sum) top = Mathf.Max(top, Mathf.Abs(x)); for (int i = 0; i < n; i++) o[i] = sum[i] / top * 0.8f;
+        }
+        System.Collections.IEnumerator Voices()
+        {
+            const int sr = 22050; yield return new WaitForSecondsRealtime(1.5f); for (int k = 0; k < 2; k++) { var d = new float[(int)((k == 0 ? 1.25f : 1.9f) * sr)]; var w = System.Diagnostics.Stopwatch.StartNew(); foreach (var _ in Crowd(d, sr, k == 1)) if (w.ElapsedMilliseconds > 2) { yield return null; w.Restart(); } var c = AudioClip.Create(k == 0 ? "ooh" : "roar", d.Length, 1, sr, false); c.SetData(d, 0); if (k == 0) ooh = c; else roar = c; }
+        }
+        bool Loud(float gap) { if (Time.unscaledTime < calm) return false; calm = Time.unscaledTime + gap; return true; }
+        public void Ooh(float v) { if (ooh && Loud(0.9f)) crowd.PlayOneShot(ooh, v); }
+        public void Roar(float v) { if (roar && Loud(1.2f)) crowd.PlayOneShot(roar, v); }
         public void Bounce(float k) => P(bounce, 0.25f + k * 0.5f);
         AudioClip thud;
         /// Người ngã xuống sân: một tiếng bịch trầm rồi tiếng áo quần trượt trên mặt sân.

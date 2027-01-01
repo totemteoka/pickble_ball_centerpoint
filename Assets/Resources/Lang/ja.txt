@@ -94,7 +94,6 @@ Normal|ふつう
 Pro|プロ
 Difficulty|難易度
 Points to win|勝利点
-Auto-run|自動移動
 Sound|サウンド
 On|オン
 Off|オフ
@@ -562,7 +561,6 @@ Sunny splash|夏の太陽
 Santa suit|サンタの服
 Spin|スピン
 Welcome to the court!|コートへようこそ！
-Play a short match to 3 points. Tips show you each button.|3点の短い試合をしましょう。 ボタンの使い方はヒントで教えます。
 Skip|スキップ
 Well played!|ナイスプレー！
 Backup|バックアップ
@@ -912,3 +910,19 @@ Ad choices|広告の設定
 Last day of {0}. Collect your prizes!|{0}は今日が最終日。賞品を受け取ろう!
 A new league season starts today.|今日から新しいリーグシーズンです。
 Evening messages about new challenges and events. You can turn them off in Settings.|新しいチャレンジやイベントを夜にお知らせします。設定でオフにできます。
+PLAY|プレイ
+Controls|操作
+Swipe|スワイプ
+Buttons|ボタン
+Run yourself|自分で走る
+Swipe up|上にスワイプ
+Swipe up to smash!|上にスワイプでスマッシュ！
+Swipe up: drive. Short: soft. Down: lob.|上：ドライブ　短く：ソフト　下：ロブ
+Swipe up to serve. A longer swipe sends the ball deeper.|上にスワイプしてサーブ。長いほど深く飛びます。
+Swipe when the ball comes to you. You run on your own.|ボールが来たらスワイプ。走るのは自動です。
+Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.|左右にスワイプしてコースを選びます。軽くタップで空いた側へソフトに返します。
+A high ball! Swipe up to smash it.|高いボール！上にスワイプでスマッシュ。
+Play a short match to 3 points. Just swipe to hit the ball.|3点の短い試合をしましょう。スワイプするだけで打てます。
+Unlocks at level {0}, or matches played: {1}|レベル{0}か{1}試合プレイで解放
+New: play with one finger|新登場：指1本でプレイ
+Swipe to hit the ball. You run on your own. Change it any time in Settings.|スワイプでボールを打ちます。走るのは自動。設定でいつでも変更できます。

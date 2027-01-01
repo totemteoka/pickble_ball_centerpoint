@@ -67,7 +67,7 @@ namespace Pickle
         void ShowSuper(SimEvent e)
         {
             if (e.strength > 0) { trick = true; fx = sim.super; shake = Mathf.Max(shake, 0.8f); Burst(e.pos, true); return; }
-            hud.Toast(Lang.T(Supers.Info[sim.super].name) + "!", 1.6f); sfx.Chime(); world.Cheer(0.5f); Burst(new Vector3(rigs[0].pos.x, 0, rigs[0].pos.y), false); if (!shooting) Haptic();
+            hud.Toast(Lang.T(Supers.Info[sim.super].name) + "!", 1.6f); sfx.Chime(); world.Cheer(0.5f); Burst(new Vector3(rigs[0].pos.x, 0, rigs[0].pos.y), false); if (!shooting) Phone.Buzz(2);
         }
         void SuperTick()
         {

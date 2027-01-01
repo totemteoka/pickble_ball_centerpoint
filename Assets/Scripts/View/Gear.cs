@@ -140,10 +140,10 @@ namespace Pickle.View
         static void MoreHair(MeshKit k, Look L, bool fem, Color32 hair)
         {
             k.color = hair; k.bone = MeshKit.One(Head); var hi = Color32.Lerp(hair, X(0x7A5A40), 0.18f);
-            if (L.hairStyle == Hair.Bob) for (int i = 0; i < 19; i++)
-                {   // từng lọn dài tới cằm, ôm vòng sau gáy
-                    float a = Mathf.Lerp(62, 298, i / 18f) * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a), side = Mathf.Abs(s), end = Mathf.Lerp(1.545f, 1.565f, side); k.color = i % 2 == 0 ? hair : hi;
-                    k.Tube(new[] { new Vector3(s * 0.045f, 1.765f, c * 0.055f), new Vector3(s * 0.082f, 1.715f, c * 0.100f + 0.004f), new Vector3(s * 0.092f, 1.655f, c * 0.112f + 0.004f), new Vector3(s * 0.090f, 1.600f, c * 0.108f + 0.002f), new Vector3(s * 0.076f, end, c * 0.092f + 0.004f) }, q => 0.0195f * (1 - 0.45f * q * q), 7);
+            if (L.hairStyle == Hair.Bob) for (int i = 0; i < 31; i++)
+                {   // tóc ngang cằm: các lọn mảnh phủ chồng lên nhau, đuôi cong vào trong
+                    float a = Mathf.Lerp(56, 304, i / 30f) * Mathf.Deg2Rad, s = Mathf.Sin(a), c = Mathf.Cos(a), side = Mathf.Abs(s), end = 1.556f + 0.006f * side + 0.004f * Mathf.Sin(i * 2.3f); k.color = Color32.Lerp(hair, hi, 0.5f + 0.5f * Mathf.Sin(i * 1.9f)); bool open = L.Open;
+                    k.Tube(new[] { new Vector3(s * (open ? 0.045f : 0.066f), open ? 1.765f : 1.706f, c * (open ? 0.055f : 0.080f)), new Vector3(s * 0.078f, open ? 1.715f : 1.690f, c * 0.094f + 0.004f), new Vector3(s * 0.085f, 1.655f, c * 0.103f + 0.004f), new Vector3(s * 0.085f, 1.608f, c * 0.101f + 0.003f), new Vector3(s * 0.078f, 1.574f, c * 0.092f + 0.003f), new Vector3(s * 0.066f, end, c * 0.078f + 0.004f) }, q => 0.0185f * (1 - 0.30f * q * q), 8);
                 }
             else if (L.hairStyle == Hair.Twin) for (int s = -1; s <= 1; s += 2)
                 {
