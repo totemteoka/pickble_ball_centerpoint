@@ -927,10 +927,8 @@ Unlocks at level {0}, or matches played: {1}|レベル{0}か{1}試合プレイ�
 New: play with one finger|新登場：指1本でプレイ
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|スワイプでボールを打ちます。走るのは自動。設定でいつでも変更できます。
 Online|オンライン
-One against one with a friend, wherever they are.|離れた友だちと1対1で対戦。
 Play with a friend|友だちと対戦
 Invite a friend|友だちを招待
-Get a code and send it to your friend.|コードを受け取って友だちに送ろう。
 Create room|部屋を作る
 Join a friend|友だちの部屋に入る
 Type the 6 numbers your friend sent you.|友だちから届いた6けたの数字を入力。
@@ -958,3 +956,10 @@ Nice shot!|ナイスショット！
 Good game!|いい試合！
 A fair match: skills and gear do not count here.|公平な試合：スキルと装備の効果はありません。
 Make a new room to play again.|もう一度遊ぶには新しい部屋を作ってください。
+Play with a friend, wherever they are.|どこにいても友だちと遊べます。
+Doubles as rivals|ダブルス・対戦
+Doubles as a team|ダブルス・協力
+Four players|4人プレイ
+You and your friend each get an AI partner.|あなたと友だちに、それぞれAIのパートナーがつきます。
+You and your friend against two AI players.|友だちと組んで、2人のAIと対戦します。
+Four real players on one court. Coming soon!|4人のプレイヤーが1つのコートに。近日公開！

@@ -101,7 +101,7 @@ namespace Pickle
         ref float armedFor => ref pads[0].armedFor; ref int armedBtn => ref pads[0].armedBtn; ref float armedPower => ref pads[0].armedPower; ref Vector2 armedAim => ref pads[0].armedAim; ref bool spent => ref pads[0].spent;
         /// Trao một chỗ trên sân cho người chơi thứ hai.
         public void AddSecond(int id) { second = id; var a = agents[id]; a.human = true; a.maxSpeed = agents[0].maxSpeed / agents[0].skill.speed * a.skill.speed; }
-        bool duelPop; public bool Duel => second >= 0 && agents[second].team == 1;
+        bool duelPop; public bool Duel => second >= 0 && agents[second].team == 1; public int Second => second; public int Kind => singles ? Wire.Single : second == 1 ? Wire.Mates : Wire.Rivals; const float IdleAt = 0.32f;
         /// Vào trận giữa chừng với tỉ số cho sẵn.
         public void Begin(int a, int b, int serving)
         {
@@ -142,7 +142,7 @@ namespace Pickle
         void Emit(SimEvent e) => onEvent?.Invoke(e);
         /// 0 = rất chuẩn, càng lớn càng dễ hỏng.
         float Sloppy(Agent a) => Mathf.Lerp(BaseSloppy(a), Mathf.Min(BaseSloppy(a), a.team == 1 && level == Level.Easy ? 0.36f : 0.24f), a.skill.edge) * a.skill.sloppy * (Under(a, Super.Wall) ? 0.4f : Under(a, Super.Dive) ? 0.7f : Under(a, Super.Wind) ? 0.55f : Under(a, Super.Magnet) ? 0.45f : a.team == 1 && superFor > 0 && On(Super.Honey) ? 1.8f : 1);
-        bool Mate(Agent a) => a.team == 0 && !showcase && !singles;
+        bool Mate(Agent a) => (a.team == 0 || Duel) && !showcase && !singles;   // hai người thật khác đội: đồng đội máy hai bên như nhau
         float Eager(Agent a) => a.human ? 1f : Mate(a) ? 0.95f : (level == Level.Easy ? 0.35f : level == Level.Normal ? 0.5f : 0.75f) + 0.2f * a.skill.edge;
         public const float GetUp = 1.05f, QuickUp = 0.70f;   // giây từ lúc chạm bóng tới lúc chạy lại được
         float ReachOf(Agent a) => Reach + a.skill.reach + (Under(a, Super.Dive) ? 0.55f : Under(a, Super.Wall) ? 0.2f : Under(a, Super.Magnet) ? 0.45f : 0);
@@ -358,7 +358,7 @@ namespace Pickle
             if (!h.human || h.swinging || planLeave || rules.hitCount < 2 || (coverIn -= Dt) > 0) return;
             coverIn = 0.06f; var m = agents[h.id ^ 1]; if (m.swinging) return;
             var ho = BestIntercept(h); var mo = BestIntercept(m); if (mo.i < 0) return;
-            var p = PadOf(h); bool cannot = ho.i < 0 || ho.shortage > 0.2f, idle = !m.human && !p.aiming && p.armedFor <= 0 && ho.i * Dt < 0.32f;
+            var p = PadOf(h); bool cannot = ho.i < 0 || ho.shortage > 0.2f, idle = !m.human && !p.aiming && p.armedFor <= 0 && ho.i * Dt < IdleAt && !(awaiting && h.id == second);
             if (cannot && mo.shortage < (ho.i < 0 ? 9f : ho.shortage) - 0.05f || idle && mo.shortage < 0.03f) { responder = m.id; plannedFor = -1; thinkIn = 0; }
         }
 
@@ -601,7 +601,7 @@ namespace Pickle
             bool net = showcase && GameConfig.NetPush > 0 && rules.hitCount > 2 && Mathf.Abs(ballPos.z) < 3.8f && (a.shot == Shot.Soft || a.shot == Shot.Drive);
             margin += Gauss() * e * (a.shot == Shot.Lob ? 0.1f : 0.42f) * (net ? GameConfig.NetShake : 1); if (net) margin -= 0.05f;
             // đối thủ đỡ bóng hay bị nẩy bổng, ngắn: cơ hội cho bạn đập
-            if (a.team == 1 && !a.human && agents[0].human && rules.hitCount > 2 && a.shot != Shot.Lob && a.shot != Shot.Smash && R < (Seven ? 0.03f : singles ? GameConfig.SoloPop[(int)level] : level == Level.Easy ? 0.62f : level == Level.Normal ? 0.36f : 0.24f) * (1f - 0.6f * a.skill.edge))
+            if (a.team == 1 && !a.human && !Duel && agents[0].human && rules.hitCount > 2 && a.shot != Shot.Lob && a.shot != Shot.Smash && R < (Seven ? 0.03f : singles ? GameConfig.SoloPop[(int)level] : level == Level.Easy ? 0.62f : level == Level.Normal ? 0.36f : 0.24f) * (1f - 0.6f * a.skill.edge))
             { target.z = Court.SideSign(0) * (3.6f + R * 1.5f); speed = 7f; margin = 1.0f + R * 0.7f; }
             if (duelPop) { duelPop = false; if (a.shot != Shot.Lob && a.shot != Shot.Smash) { target.z = Mathf.Sign(target.z) * (3.6f + R * 1.5f); speed = 7f; margin = 1.0f + R * 0.7f; } }
             // thỉnh thoảng thả bóng nhẹ bị bổng: cơ hội cho đối thủ đập

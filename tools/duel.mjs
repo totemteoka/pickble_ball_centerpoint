@@ -1,5 +1,6 @@
 // Hai cửa sổ game thật đấu nhau qua máy chủ phòng chạy trong máy, có giả lập đường truyền xa.
 // node tools/duel.mjs <url bản web> <thư mục ảnh> <trễ một chiều ms> <giật ms> "kịch bản"   (máy chủ: bun server/room.mjs, cổng 8790)
+// KIND=0|1|2: một chọi một, đánh đôi khác đội, đánh đôi cùng đội.
 // Bước: "@tên" chụp cả hai; "~ms" chờ; "a:hành động" "b:hành động"; "cut:a" rút mạng, "join:a" cắm lại; "auto" máy tự bấm cả hai; "a!x y" chạm.
 import {spawn} from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import net from 'node:net';
 const [,,url,out,lag='0',shake='0',steps='']=process.argv, sl=ms=>new Promise(r=>setTimeout(r,ms)); fs.mkdirSync(out,{recursive:true}); const SIZE={a:(process.env.A||'440x956').split('x').map(Number),b:(process.env.B||'956x440').split('x').map(Number)};
@@ -7,7 +8,7 @@ const [,,url,out,lag='0',shake='0',steps='']=process.argv, sl=ms=>new Promise(r=
 const off={a:false,b:false}, live={a:new Set(),b:new Set()};
 const proxy=w=>new Promise(r=>{const s=net.createServer(c=>{ if(off[w]) return c.destroy(); const u=net.connect(8790,'127.0.0.1'); live[w].add(c); const pipe=(x,y)=>{let free=0; x.on('data',d=>{const t=Math.max(free,Date.now()+ +lag+Math.random()*Math.random()* +shake); free=t; setTimeout(()=>{ if(!y.destroyed) y.write(d) },t-Date.now())}); x.on('close',()=>{live[w].delete(c);y.destroy()}); x.on('error',()=>{})}; c.setNoDelay(true);u.setNoDelay(true); pipe(c,u);pipe(u,c)}); s.listen(0,'127.0.0.1',()=>r(s.address().port))});
 async function open(w,query){
-  const port=9300+Math.floor(Math.random()*600), dir=fs.mkdtempSync(path.join(os.tmpdir(),'pkd_')), [W,H]=SIZE[w]; const p=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+dir,'--no-first-run','--mute-audio',`--window-size=${W},${H}`,'about:blank'],{stdio:'ignore'});
+  const port=await new Promise(r=>{const t=net.createServer().listen(0,'127.0.0.1',()=>{const n=t.address().port; t.close(()=>r(n))})}), dir=fs.mkdtempSync(path.join(os.tmpdir(),'pkd_')), [W,H]=SIZE[w]; const p=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+dir,'--no-first-run','--mute-audio',`--window-size=${W},${H}`,'about:blank'],{stdio:'ignore'});
   let t; for(let i=0;i<60&&!t;i++){await sl(250);try{t=(await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type=='page')}catch{}} const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let id=0; const wait={},logs=[];
   ws.onmessage=m=>{const d=JSON.parse(m.data); if(d.method=='Page.javascriptDialogOpening')ws.send(JSON.stringify({id:++id,method:'Page.handleJavaScriptDialog',params:{accept:true}})); if(d.id)wait[d.id]?.(d.result||d.error); else if(d.method=='Runtime.exceptionThrown')logs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text); else if(d.method=='Runtime.consoleAPICalled'&&(d.params.type=='error'||String(d.params.args[0]?.value).startsWith('[NET')))logs.push(String(d.params.args[0]?.value).slice(0,300))};
   const c=(method,params={})=>new Promise(r=>{wait[++id]=r;ws.send(JSON.stringify({id,method,params}))}), ev=async e=>(await c('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true})).result?.value;
@@ -16,7 +17,7 @@ async function open(w,query){
 }
 const pa=await proxy('a'), pb=await proxy('b'), real=!!process.env.REAL, q=p=>real?'?r=1':'?net='+encodeURIComponent(`ws://127.0.0.1:${p}/ws`);   // REAL=1: qua máy chủ thật
 const g={}; g.a=await open('a',q(pa)); await sl(1500);
-const L=(process.env.L||'en').split(','); await g.a.send('Act','lang:'+L[0]); await g.a.send('Act','online'); await sl(500); await g.a.shot('0pick'); await g.a.send('Act','makeroom'); await sl(1500); await g.a.shot('1room');
+const L=(process.env.L||'en').split(','); await g.a.send('Act','lang:'+L[0]); await g.a.send('Act','online'); await sl(500); if(process.env.KIND) await g.a.send('Act','netkind:'+process.env.KIND); await sl(200); await g.a.shot('0pick'); await g.a.send('Act','makeroom'); await sl(1500); await g.a.shot('1room');
 const code=await g.a.ev(`window.pkRoom||''`), h=await (await fetch(real?'https://play.pickleballcenterpoint.online/health':'http://127.0.0.1:8790/health')).json(); fs.writeFileSync(out+'/code.txt',code); console.log('phòng',code,JSON.stringify(h));
 if(process.env.SOLO) g.b={logs:[],shot(){},send(){},tap(){},kill(){}};   // SOLO=1: người thứ hai là điện thoại thật, tự gõ mã
 else { g.b=await open('b',q(pb)+'&room='+code); await sl(2500); if(L[1]) await g.b.send('Act','lang:'+L[1]); }

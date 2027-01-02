@@ -5,22 +5,25 @@ using Pickle.View;
 
 namespace Pickle
 {
-    /// Đấu một chọi một với bạn qua mạng. Người mở phòng (host) tính trận, người vào phòng nhận ảnh chụp và vẽ lại; ai cũng thấy mình ở phía gần.
+    /// Chơi với bạn qua mạng: một chọi một, đánh đôi khác đội hoặc cùng đội, chỗ trống do máy đánh. Người mở phòng (host) tính trận, người vào phòng nhận ảnh chụp và vẽ lại; ai cũng thấy mình ở phía gần.
     public partial class Game
     {
         Link link; string room, key, asking; int seat, serial, netGot; bool host, peer, begun, again, theirs, gone; float retryAt, lostAt = -1, pingAt, rtt; NetStart deal; NetCard foe = new NetCard(); Playback film; readonly Queue<(HumanInput, float)> foeQ = new Queue<(HumanInput, float)>(); HumanInput foeIn = HumanInput.None; readonly List<SimEvent> evs = new List<SimEvent>(); float dealtAt; float heardAt, askedAt, frameAt; Pacer pace = new Pacer(); HumanInput lastIn; readonly float[] chatT = new float[4]; readonly string[] chat = new string[4]; float chatNext;
-        bool Online => sp == Sp.Online && !demo; bool AutoRun => autoRun || Online;
+        bool Online => sp == Sp.Online && !demo; int netKind = -1; int NetKind => netKind >= 0 ? netKind : netKind = Mathf.Clamp(PlayerPrefs.GetInt("netkind", 0), 0, Wire.Kinds - 1);
+        /// Bạn ở máy bên kia đứng chỗ nào trên sân của mình.
+        int Pal => Wire.GuestSeat(deal.kind); bool Bot(int seat) => Online && deal.kind != Wire.Single && seat != 0 && seat != Pal; bool AutoRun => autoRun || Online;
         /// Đến lượt bạn giao, không phải người ở máy bên kia.
         bool MyServe => sim.HumanServing && (!Online || sim.Server.id == 0);
         static float Clock => Time.realtimeSinceStartup; const float GiveUp = 60;
 
         bool NetAct(string a)
         {
+            if (a.StartsWith("netkind:")) { int n = a[8] - '0'; if (n >= Wire.Kinds) hud.Toast(Lang.T("Four real players on one court. Coming soon!"), 3); else { netKind = n; PlayerPrefs.SetInt("netkind", n); hud.NetKind(n); } return true; }
             if (a.StartsWith("code:")) { NetOpen("join|" + Wire.Version + "|" + a.Substring(5)); hud.RoomNote("Connecting…", false); return true; }
             if (a.StartsWith("say:")) { int n = Mathf.Clamp(a[4] - '0', 0, Hud.Says.Length - 1); if (!Online || Clock < chatNext) return true; chatNext = Clock + 1.5f; Chat(0, n); Tell(Wire.Pack(Wire.Emote, w => w.Write((byte)n))); return true; }
             switch (a)
             {
-                case "online": Leave(); if (link != null) NetBye(); hud.ShowOnline(); Go("online"); return true;
+                case "online": Leave(); if (link != null) NetBye(); hud.ShowOnline(NetKind); Go("online"); return true;
                 case "makeroom": NetOpen("new|" + Wire.Version); hud.RoomNote("Connecting…", false); return true;
                 case "invite": if (room == null) return true; if (!Phone.Invite(string.Format(Lang.T("Play pickleball with me! Room code: {0}"), room), GameConfig.SiteUrl + "?room=" + room)) hud.Toast(Lang.T("Copied. Send it to your friend."), 2.5f); return true;
                 case "netagain": if (gone || again) return true; again = true; Tell(Wire.Pack(Wire.Again)); hud.AgainWait(); if (theirs && host) Deal(); return true;
@@ -52,7 +55,7 @@ namespace Pickle
             var a = t.Split('|'); switch (a[0])
             {
                 case "pong": { float d = Mathf.RoundToInt(Clock * 1000) % 10000000 - int.Parse(a[1]); if (d >= 0) rtt = Mathf.Lerp(rtt, d, rtt == 0 ? 1 : 0.3f); break; }
-                case "room": room = a[1]; key = a[2]; seat = 0; host = true; sfx.Chime(); hud.Room(room, VenueName() + "  ·  " + points + " " + Lang.T("points")); break;
+                case "room": room = a[1]; key = a[2]; seat = 0; host = true; sfx.Chime(); hud.Room(room, VenueName() + "  ·  " + points + " " + Lang.T("points") + "  ·  " + Lang.T(Hud.KindNames[NetKind])); break;
                 case "in": room = a[1]; key = a[2]; seat = 1; host = false; break;
                 case "back": lostAt = -1; Met(a[1] == "1"); break;
                 case "peer": Met(a[1] == "1"); break;
@@ -71,31 +74,32 @@ namespace Pickle
                 switch (b[0])
                 {
                     case Wire.Frame: if (!host && begun && film != null) film.Add(Wire.ReadFrame(b), Clock); break;
-                    case Wire.Input: if (host && begun && foeQ.Count < 90) { foeQ.Enqueue((Wire.ReadInput(b, out float seen), seen)); pace.Heard(Clock - dealtAt, seen); } break;
+                    case Wire.Input: if (host && begun && foeQ.Count < 90) { foeQ.Enqueue((Wire.ReadInput(b, out float seen, deal.kind), seen)); pace.Heard(Clock - dealtAt, seen); } break;
                     case Wire.Hello: if (host && !begun) { foe = Wire.ReadHello(b); Deal(); } break;
                     case Wire.Start: if (!host) { var s = Wire.ReadStart(b); if (begun && s.serial == netGot) break; netGot = s.serial; deal = s; foe = s.card; NetPlay(); } break;
                     case Wire.Again: if (theirs) break; theirs = true; if (again) { if (host) Deal(); } else if (screen == "result") { sfx.Chime(); hud.Toast(Lang.T("Your friend wants to play again!"), 4); } break;
-                    case Wire.Emote: if (b.Length > 1 && Online) Chat(2, Mathf.Min(b[1], Hud.Says.Length - 1)); break;
+                    case Wire.Emote: if (b.Length > 1 && Online) Chat(Pal, Mathf.Min(b[1], Hud.Says.Length - 1)); break;
                 }
             }
             catch (System.Exception e) { Debug.Log("[NET] gói lạ: " + e.Message); }   // gói hỏng thì bỏ qua, không làm sập trận
         }
-        void Deal() { deal = new NetStart { serial = serial = serial % 250 + 1, court = court, time = tod, target = points, card = MyCard() }; Tell(Wire.PackStart(deal)); NetPlay(); }
+        int[] PickBots() { var o = new List<int>(); for (int i = 0; i < GameConfig.Roster.Length; i++) if (!GameConfig.Roster[i].alt && i != youAre && i != foe.who) o.Add(i); var r = new int[2]; for (int k = 0; k < 2; k++) { int n = Random.Range(0, o.Count); r[k] = o[n]; o.RemoveAt(n); } return r; }
+        void Deal() { deal = new NetStart { kind = NetKind, bots = PickBots(), serial = serial = serial % 250 + 1, court = court, time = tod, target = points, card = MyCard() }; Tell(Wire.PackStart(deal)); NetPlay(); }
         void NetPlay()
         {
-            StopAllCoroutines(); begun = true; again = theirs = false; foeQ.Clear(); foeIn = HumanInput.None; evs.Clear(); dealtAt = Clock; frameAt = 0; pace = new Pacer(); heardAt = Clock; chat[0] = chat[2] = null; GameConfig.Rival = foe.me; Fresh(Sp.Online); one = true; cast = new[] { youAre, 0, foe.who == Persona.Id ? Persona.Foe : foe.who, 0 }; for (int k = 1; k < 4; k += 2) cast[k] = Spare(k / 2);
-            NewMatch(false); if (!host) { film = new Playback(); film.Begin(Clock); sim.phaseTime = 0; } else sim.onEvent = e => { evs.Add(e); OnEvent(e); }; Go("play"); hud.Chats(true); sfx.Whistle(); if (tips == 0 || !PlayerPrefs.HasKey("welcome")) Greeted();
+            StopAllCoroutines(); begun = true; again = theirs = false; foeQ.Clear(); foeIn = HumanInput.None; evs.Clear(); dealtAt = Clock; frameAt = 0; pace = new Pacer(); heardAt = Clock; System.Array.Clear(chat, 0, 4); GameConfig.Rival = foe.me; Fresh(Sp.Online); one = deal.kind == Wire.Single; int them = foe.who == Persona.Id ? Persona.Foe : foe.who, b0 = deal.bots[0], b1 = deal.bots[1]; cast = deal.kind == Wire.Mates ? new[] { youAre, them, b0, b1 } : host ? new[] { youAre, b0, them, b1 } : new[] { youAre, b1, them, b0 }; if (one) for (int k = 1; k < 4; k += 2) cast[k] = Spare(k / 2);
+            NewMatch(false); if (!host) { film = new Playback(); film.Begin(Clock); sim.phaseTime = 0; } else sim.onEvent = e => { evs.Add(e); OnEvent(e); }; Go("play"); hud.Chats(true); sfx.Whistle(); if (!one && deal.serial == 1) hud.Toast(Lang.T(Hud.KindHelp[deal.kind]), 5); if (tips == 0 || !PlayerPrefs.HasKey("welcome")) Greeted();
         }
         /// Bạn bấm rời phòng hoặc mất mạng quá lâu.
         void NetGone()
         {
-            bool inRoom = begun, done = sim != null && Online && sim.phase == Phase.MatchOver; NetBye(); gone = true; if (!inRoom) { if (screen == "online") { hud.ShowOnline(); hud.RoomNote("The room was closed. Please make a new one.", true); } return; }
+            bool inRoom = begun, done = sim != null && Online && sim.phase == Phase.MatchOver; NetBye(); gone = true; if (!inRoom) { if (screen == "online") { hud.ShowOnline(NetKind); hud.RoomNote("The room was closed. Please make a new one.", true); } return; }
             if (!Online) return; if (done) { hud.Toast(Lang.T("Your friend has left"), 3); hud.NoAgain(); return; } hud.Ask(Lang.T("Your friend has left"), Lang.T("Make a new room to play again."), "OK", null, () => Act("menu"), icon: "duel");
         }
 
         // ---------- Trong trận ----------
-        void Chat(int who, int n) { chat[who] = Hud.Says[n]; chatT[who] = Clock + 2.6f; if (who == 2) sfx.Tick(); }
-        void ChatShow() { for (int i = 0; i < 4; i += 2) { bool on = Online && chat[i] != null && Clock < chatT[i] && (screen == "play"); hud.Say(i, on ? Lang.T(chat[i]) : null, on ? cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.36f) : default); } }
+        void Chat(int who, int n) { chat[who] = Hud.Says[n]; chatT[who] = Clock + 2.6f; if (who != 0) sfx.Tick(); }
+        void ChatShow() { for (int i = 0; i < 4; i++) { bool on = Online && chat[i] != null && Clock < chatT[i] && (screen == "play"); hud.Say(i, on ? Lang.T(chat[i]) : null, on ? cam.WorldToViewportPoint(rigs[i].b[HumanBuilder.Head].position + Vector3.up * 0.36f) : default); } }
         bool NetWaiting => !gone && (link == null || link.Now != Link.State.On || !peer || (host ? Clock - heardAt > 1.6f : film == null || film.Silent(Clock) > 1.2f));
         void NetStep()
         {

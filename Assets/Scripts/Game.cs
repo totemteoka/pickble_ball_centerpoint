@@ -108,14 +108,15 @@ namespace Pickle
         /// Dựng bốn người theo đội hình đã chọn, thay đồ mỗi trận.
         void MakePlayers()
         {
-            var used = new System.Collections.Generic.HashSet<int>(); var rng = new System.Random();
-            for (int i = 0; i < 4; i++)
+            var used = new System.Collections.Generic.HashSet<int>(); var rng = Online ? new System.Random((int.TryParse(room, out int rn) ? rn : 0) + deal.serial * 97) : new System.Random();
+            for (int n = 0; n < 4; n++)
             {
+                int i = Online && !host ? Wire.Seat(deal.kind, n) : n;   // qua mạng: hai máy chọn đồ theo cùng một thứ tự nên ai cũng mặc giống nhau trên cả hai màn hình
                 if (rigs[i]) { foreach (var m in rigs[i].GetComponentsInChildren<SkinnedMeshRenderer>(true)) Destroy(m.sharedMesh); foreach (var m in rigs[i].GetComponentsInChildren<MeshFilter>(true)) Destroy(m.sharedMesh); rigs[i].gameObject.SetActive(false); Destroy(rigs[i].gameObject); }
-                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (air.sky == Sky.Snow) look = Wardrobe.Warm(look, fest.kind); if ((sp == Sp.Crew && i < 2 || sp == Sp.Grad && i == 1) && !demo) look = Wardrobe.Uniform(cast[i], Decor.Paint[3][prog.decor[3]], out face, out edge); else if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, Worn, ref face, ref edge); else if (i == 2 && Online) look = Wardrobe.Wearing(cast[2], look, foe.wear, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
+                var look = Wardrobe.ForMatch(cast[i], used, rng, out int face, out int edge); if (air.sky == Sky.Snow) look = Wardrobe.Warm(look, fest.kind); if ((sp == Sp.Crew && i < 2 || sp == Sp.Grad && i == 1) && !demo) look = Wardrobe.Uniform(cast[i], Decor.Paint[3][prog.decor[3]], out face, out edge); else if (i == 0 && !watch && !demo) look = Wardrobe.Wearing(cast[0], look, Worn, ref face, ref edge); else if (Online && i == Pal) look = Wardrobe.Wearing(cast[i], look, foe.wear, ref face, ref edge); rigs[i] = HumanRig.Create("Player" + i, look, transform, face, edge); rigs[i].yaw = i < 2 ? 0 : 180;
             }
             string N(int i) => NameOf(i);
-            bool solo = one && !demo; for (int i = 0; i < 4; i++) hud.Tags(i, solo && i % 2 == 1 ? null : N(i), i == 0 && !watch); opening = true;
+            bool solo = one && !demo; for (int i = 0; i < 4; i++) hud.Tags(i, solo && i % 2 == 1 ? null : Bot(i) ? N(i) + " · AI" : N(i), i == 0 && !watch); opening = true;
             if (solo) hud.Names(N(0), N(2)); else hud.Names(N(0) + " · " + N(1), N(2) + " · " + N(3));
         }
 
@@ -311,7 +312,7 @@ namespace Pickle
 
         readonly bool[] star = new bool[4];
         /// Điệu ăn mừng: bạn theo món đã chọn, người khác mỗi người một điệu quen.
-        int MoveOf(int i) => i == 1 && sp == Sp.Grad && !demo ? 3 : i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : i == 2 && Online && foe.wear[5] >= 0 ? foe.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
+        int MoveOf(int i) => i == 1 && sp == Sp.Grad && !demo ? 3 : i == 0 && !watch && !demo && prog.wear[5] >= 0 ? prog.wear[5] : Online && i == Pal && foe.wear[5] >= 0 ? foe.wear[5] : (cast[i] * 3 + (cast[i] > 7 ? 2 : 0)) % HumanRig.CheerCount;
         readonly float[] fiveT = new float[2];
         /// Thắng trận: hai đồng đội chạy lại đập tay rồi quay ra khán giả ăn mừng.
         bool Meet(int i, Agent a, HumanRig r, float dt)

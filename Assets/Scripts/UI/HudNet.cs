@@ -12,8 +12,8 @@ namespace Pickle.UI
         {
             var b = PageBox("online", "Play with a friend", "duo"); rmNote = Tx(b, "", 21, Color.white, Mid, new Vector2(0, -198), new Vector2(880, 30), shadow: false); var nb = rmNote.rectTransform; Tall(rmNote, 0, -418, 1, 440, 60); Wrap(rmNote, 21);
             // chọn: mời bạn hoặc vào phòng của bạn
-            var p = R("pick", b, Mid, Vector2.zero, new Vector2(940, 400)); rmPick = p.gameObject; var c = R("make", p, Mid, new Vector2(-222, -12), new Vector2(420, 336)); Img(c, "round", Coral); Img(R("i", c, Mid, new Vector2(0, 92), Vector2.one * 124), "duel", Gold); Tx(c, "Invite a friend", 34, Color.white, Mid, new Vector2(0, 10), new Vector2(390, 44), shadow: false);
-            var t = Tx(c, "Get a code and send it to your friend.", 22, Color.white, Mid, new Vector2(0, -42), new Vector2(370, 56), shadow: false); Wrap(t, 22); Icon(c, "Create room", new Vector2(0, -116), new Vector2(310, 68), null, Gold, () => Do("makeroom"), 29); Tall(c, 0, 186);
+            var p = R("pick", b, Mid, Vector2.zero, new Vector2(940, 400)); rmPick = p.gameObject; var c = R("make", p, Mid, new Vector2(-222, -12), new Vector2(420, 336)); Img(c, "round", Coral); Tx(c, "Invite a friend", 32, Color.white, Mid, new Vector2(0, 138), new Vector2(390, 40), shadow: false);
+            for (int i = 0; i < 4; i++) KindRow(c, i); Icon(c, "Create room", new Vector2(0, -124), new Vector2(310, 64), null, Gold, () => Do("makeroom"), 29); Tall(c, 0, 186);
             var j = R("join", p, Mid, new Vector2(222, -12), new Vector2(420, 336)); Img(j, "round", Teal); Tx(j, "Join a friend", 32, Color.white, Mid, new Vector2(0, 138), new Vector2(390, 40), shadow: false); var h = Tx(j, "Type the 6 numbers your friend sent you.", 20, Color.white, Mid, new Vector2(0, 104), new Vector2(390, 28), shadow: false); Tall(j, 0, -170);
             for (int i = 0; i < 6; i++) { var r = R("d" + i, j, Mid, new Vector2((i - 2.5f) * 62, 54), new Vector2(54, 58)); Img(r, "round", new Color(0.02f, 0.10f, 0.20f, 0.85f)); rmDig[i] = Tx(r, "", 40, Gold, Mid, Vector2.zero, new Vector2(54, 54), shadow: false); }
             for (int i = 0; i < 11; i++) { int k = i; string s = i < 10 ? ((i + 1) % 10).ToString() : ""; var r = R("k" + i, j, Mid, new Vector2((i % 6 - 2.5f) * 65, -28 - i / 6 * 74), new Vector2(60, 66)); if (i == 10) { r.sizeDelta = new Vector2(125, 66); r.anchoredPosition += new Vector2(32.5f, 0); } Img(r, "round", i == 10 ? Coral : Panel, true); if (i == 10) { var a = R("i", r, Mid, new Vector2(-2, 3), Vector2.one * 30); Img(a, "arrow", Color.white); a.localScale = new Vector3(-1, 1, 1); } else Tx(r, s, 34, Color.white, Mid, new Vector2(0, 3), new Vector2(58, 44)); r.gameObject.AddComponent<Button>().onClick.AddListener(() => Digit(k == 10 ? "" : s)); }
@@ -23,7 +23,17 @@ namespace Pickle.UI
         }
         void Digit(string s) { if (s == "") { if (rmTyped.Length > 0) rmTyped = rmTyped.Substring(0, rmTyped.Length - 1); } else if (rmTyped.Length < 6) rmTyped += s; Do("tick"); rmNote.text = ""; Typed(); if (s != "" && rmTyped.Length == 6) Do("code:" + rmTyped); }
         void Typed() { for (int i = 0; i < 6; i++) rmDig[i].text = i < rmTyped.Length ? rmTyped[i].ToString() : ""; }
-        public void ShowOnline() { rmPick.SetActive(true); rmWait.SetActive(false); rmTyped = ""; Typed(); rmNote.color = Pale; rmNote.text = Lang.T("A fair match: skills and gear do not count here."); }
+        /// Bốn kiểu chơi: ba kiểu chạy được, kiểu bốn người thật còn khoá tới khi có máy chủ lớn hơn.
+        public static readonly string[] KindNames = { "One on one", "Doubles as rivals", "Doubles as a team", "Four players" }, KindHelp = { "A fair match: skills and gear do not count here.", "You and your friend each get an AI partner.", "You and your friend against two AI players." };
+        readonly Image[] rmKind = new Image[4]; readonly Text[] rmKindT = new Text[4];
+        void KindRow(RectTransform c, int i)
+        {
+            bool soon = i == 3; var r = R("kind" + i, c, Mid, new Vector2(0, 92 - i * 52), new Vector2(392, 47)); rmKind[i] = Img(r, "round", new Color(0.02f, 0.10f, 0.20f, 0.55f), true); Img(R("i", r, Mid, new Vector2(-168, 2), Vector2.one * 34), soon ? "lock" : new[] { "duel", "court", "duo" }[i], Color.white);
+            var t = rmKindT[i] = Tx(r, KindNames[i], 23, Color.white, Mid, new Vector2(soon ? -48 : 22, 2), new Vector2(soon ? 190 : 330, 34), shadow: false); t.alignment = TextAnchor.MiddleLeft; r.gameObject.AddComponent<Button>().onClick.AddListener(() => Do("netkind:" + i));
+            if (soon) { var g = R("soon", r, Mid, new Vector2(120, 1), new Vector2(140, 32)); Img(g, "round", Gold); Tx(g, "Coming soon", 18, Ink, Mid, new Vector2(0, 1), new Vector2(126, 26), shadow: false); }
+        }
+        public void NetKind(int n) { for (int i = 0; i < 4; i++) { rmKind[i].color = i == n ? Gold : new Color(0.02f, 0.10f, 0.20f, 0.55f); rmKindT[i].color = i == n ? Ink : i == 3 ? Pale : Color.white; } rmNote.color = Pale; rmNote.text = Lang.T(KindHelp[n]); }
+        public void ShowOnline(int kind) { rmPick.SetActive(true); rmWait.SetActive(false); rmTyped = ""; Typed(); NetKind(kind); }
         /// Dòng chữ dưới trang; sai thì xoá mã đã gõ để gõ lại.
         public void RoomNote(string s, bool bad) { rmNote.text = Lang.T(s); rmNote.color = bad ? new Color(1f, 0.78f, 0.42f) : Color.white; if (bad) { rmTyped = ""; Typed(); rmPick.SetActive(true); rmWait.SetActive(false); } }
         public void Room(string code, string info) { rmPick.SetActive(false); rmWait.SetActive(true); rmCode.text = code.Substring(0, 3) + " " + code.Substring(3); rmInfo.text = info; rmNote.text = ""; }

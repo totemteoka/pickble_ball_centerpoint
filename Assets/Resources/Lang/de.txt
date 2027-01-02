@@ -927,10 +927,8 @@ Unlocks at level {0}, or matches played: {1}|Ab Level {0} oder nach {1} Matches 
 New: play with one finger|Neu: Spielen mit einem Finger
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Wische, um den Ball zu schlagen. Du läufst von allein. Jederzeit in den Einstellungen änderbar.
 Online|Online
-One against one with a friend, wherever they are.|Eins gegen eins mit einem Freund, egal wo.
 Play with a friend|Mit einem Freund spielen
 Invite a friend|Freund einladen
-Get a code and send it to your friend.|Hol dir einen Code und schick ihn deinem Freund.
 Create room|Raum erstellen
 Join a friend|Freund beitreten
 Type the 6 numbers your friend sent you.|Gib die 6 Ziffern von deinem Freund ein.
@@ -958,3 +956,10 @@ Nice shot!|Toller Schlag!
 Good game!|Gutes Spiel!
 A fair match: skills and gear do not count here.|Faires Spiel: Fähigkeiten und Ausrüstung zählen hier nicht.
 Make a new room to play again.|Erstelle einen neuen Raum, um wieder zu spielen.
+Play with a friend, wherever they are.|Spiel mit einem Freund, egal wo er ist.
+Doubles as rivals|Doppel, Gegner
+Doubles as a team|Doppel, ein Team
+Four players|Vier Spieler
+You and your friend each get an AI partner.|Du und dein Freund bekommt je einen KI-Partner.
+You and your friend against two AI players.|Du und dein Freund gegen zwei KI-Spieler.
+Four real players on one court. Coming soon!|Vier echte Spieler auf einem Platz. Demnächst!

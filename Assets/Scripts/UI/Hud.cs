@@ -139,7 +139,9 @@ namespace Pickle.UI
             }
             tags[i].gameObject.SetActive(name != null); tagT[i].text = name ?? ""; tagT[i].color = me ? new Color(1f, 0.83f, 0.30f) : Color.white; tags[i].sizeDelta = new Vector2(tagT[i].preferredWidth + 30, 42); tagG.alpha = 0;
         }
-        public void TagAt(int i, Vector3 view) { tags[i].anchorMin = tags[i].anchorMax = new Vector2(view.x, view.y); tags[i].anchoredPosition = Vector2.zero; tags[i].localScale = Vector3.one * Mathf.Min(tagBox.rect.width, tagBox.rect.height) / 868f; }
+        public void TagAt(int i, Vector3 view) { tags[i].anchorMin = tags[i].anchorMax = new Vector2(view.x, view.y); tags[i].anchoredPosition = Vector2.zero; float k = Mathf.Min(tagBox.rect.width, tagBox.rect.height) / 868f; tags[i].localScale = Vector3.one * k;
+            // hai bảng tên phía xa dài quá thì đè nhau: bảng sau nhích lên trên
+            if (i == 3 && tags[2].gameObject.activeSelf) { var d = Vector2.Scale(tags[3].anchorMin - tags[2].anchorMin, tagBox.rect.size); if (Mathf.Abs(d.x) < (tags[2].sizeDelta.x + tags[3].sizeDelta.x) * 0.5f * k + 4 && Mathf.Abs(d.y) < 44 * k) tags[3].anchoredPosition = new Vector2(0, 46 * k - d.y); } }
         /// Trả về true khi còn thấy tên trên màn hình.
         public bool TagsVisible(bool on) { tagG.alpha = Mathf.MoveTowards(tagG.alpha, on ? 1 : 0, Time.deltaTime * (on ? 4f : 2.5f)); return tagG.alpha > 0; }
 

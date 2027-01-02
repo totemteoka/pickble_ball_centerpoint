@@ -927,10 +927,8 @@ Unlocks at level {0}, or matches played: {1}|레벨 {0} 또는 {1}경기를 하�
 New: play with one finger|새 기능: 한 손가락으로 플레이
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|밀어서 공을 치세요. 달리기는 자동이에요. 설정에서 언제든 바꿀 수 있어요.
 Online|온라인
-One against one with a friend, wherever they are.|멀리 있는 친구와 1대1 대결.
 Play with a friend|친구와 대결
 Invite a friend|친구 초대
-Get a code and send it to your friend.|코드를 받아 친구에게 보내세요.
 Create room|방 만들기
 Join a friend|친구 방에 들어가기
 Type the 6 numbers your friend sent you.|친구가 보낸 숫자 6개를 입력하세요.
@@ -958,3 +956,10 @@ Nice shot!|나이스 샷!
 Good game!|좋은 경기였어!
 A fair match: skills and gear do not count here.|공평한 경기: 기술과 장비 효과는 적용되지 않아요.
 Make a new room to play again.|다시 하려면 새 방을 만들어 주세요.
+Play with a friend, wherever they are.|어디에 있든 친구와 함께 즐겨요.
+Doubles as rivals|복식, 상대 팀
+Doubles as a team|복식, 같은 팀
+Four players|4인 플레이
+You and your friend each get an AI partner.|나와 친구에게 각각 AI 파트너가 생겨요.
+You and your friend against two AI players.|친구와 한 팀이 되어 AI 두 명과 겨뤄요.
+Four real players on one court. Coming soon!|실제 플레이어 네 명이 한 코트에. 곧 만나요!

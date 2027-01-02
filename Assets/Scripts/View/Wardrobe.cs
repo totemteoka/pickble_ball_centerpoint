@@ -98,10 +98,10 @@ namespace Pickle.View
         /// Bốn người trong một trận không ai trùng đồ.
         public static Look ForMatch(int who, HashSet<int> used, System.Random rng, out int face, out int edge)
         {
-            int k = KitOf(who);
-            if (GameConfig.Outfits == OutfitMode.Random && who != Persona.Id) do k = rng.Next(Kits.Length); while (used.Contains(k));
+            bool own = who == Persona.Id || who == Persona.Foe; int k = KitOf(own ? Persona.Id : who);   // nhân vật tự tạo giữ bộ của mình, trừ khi người kia cũng đang mặc
+            if (GameConfig.Outfits == OutfitMode.Random && (!own || used.Contains(k))) do k = rng.Next(Kits.Length); while (used.Contains(k));
             used.Add(k); var l = Dress(who, Kits[k], out face, out edge);
-            if (GameConfig.Outfits == OutfitMode.Random && who != Persona.Id) { int h = rng.Next(3); l.hat = h == 0 ? Hat.None : h == 1 ? Hat.Band : Hat.Cap; }
+            if (GameConfig.Outfits == OutfitMode.Random && !own) { int h = rng.Next(3); l.hat = h == 0 ? Hat.None : h == 1 ? Hat.Band : Hat.Cap; }
             return l;
         }
     }

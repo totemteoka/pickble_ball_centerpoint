@@ -927,10 +927,8 @@ Unlocks at level {0}, or matches played: {1}|Capai level {0} atau mainkan {1} la
 New: play with one finger|Baru: main dengan satu jari
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Usap untuk memukul bola. Kamu berlari sendiri. Bisa diubah kapan saja di Pengaturan.
 Online|Online
-One against one with a friend, wherever they are.|Satu lawan satu dengan teman, di mana pun dia.
 Play with a friend|Main dengan teman
 Invite a friend|Undang teman
-Get a code and send it to your friend.|Dapatkan kode lalu kirim ke temanmu.
 Create room|Buat ruang
 Join a friend|Gabung teman
 Type the 6 numbers your friend sent you.|Ketik 6 angka dari temanmu.
@@ -958,3 +956,10 @@ Nice shot!|Pukulan bagus!
 Good game!|Permainan bagus!
 A fair match: skills and gear do not count here.|Pertandingan adil: skill dan perlengkapan tidak dihitung di sini.
 Make a new room to play again.|Buat ruang baru untuk main lagi.
+Play with a friend, wherever they are.|Main bersama teman, di mana pun dia berada.
+Doubles as rivals|Ganda, beda tim
+Doubles as a team|Ganda, satu tim
+Four players|Empat pemain
+You and your friend each get an AI partner.|Kamu dan temanmu masing-masing mendapat rekan AI.
+You and your friend against two AI players.|Kamu dan temanmu melawan dua pemain AI.
+Four real players on one court. Coming soon!|Empat pemain sungguhan di satu lapangan. Segera hadir!

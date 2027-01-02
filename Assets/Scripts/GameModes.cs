@@ -14,7 +14,7 @@ namespace Pickle
         const int Guest = 100; static Character Who(int c) => c < Guest ? GameConfig.Of(c) : c > Pupil ? new Character(Persona.Names[c - Pupil - 1], 6, 6, 6) : Crew.Guests[c - Guest];
         /// Mã từ 121 trở lên là học trò: 121 cộng số thứ tự tên.
         const int Pupil = Wardrobe.Pupil; Club.Kid gradKid; Club.Kid[] gradFoe;
-        string NameOf(int seat) => Online && seat == 0 && Who(cast[0]).name == Who(cast[2]).name ? Lang.T("You") : sp == Sp.Duo && !demo && (duoTeam ? seat < 2 : seat == 0 || seat == 2) ? string.Format(Lang.T("Player {0}"), seat == 0 ? 1 : 2) : Lang.T(Who(cast[seat]).name);
+        string NameOf(int seat) => Online && seat == 0 && Who(cast[0]).name == Who(cast[Pal]).name ? Lang.T("You") : sp == Sp.Duo && !demo && (duoTeam ? seat < 2 : seat == 0 || seat == 2) ? string.Format(Lang.T("Player {0}"), seat == 0 ? 1 : 2) : Lang.T(Who(cast[seat]).name);
         static int DaysLeft => Season.DaysLeft(System.DateTime.Now); int Second => duoTeam ? 1 : 2;
 
         bool ModeAct(string a)
@@ -56,22 +56,22 @@ namespace Pickle
         // ---------- Dựng trận ----------
         Skill SkillOf(int seat, bool isDemo)
         {
-            if (sp == Sp.Grad && !isDemo && seat > 0) return (seat == 1 ? gradKid : gradFoe[seat - 2]).Play; if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Skill.Of(Who(cast[seat]), one && !isDemo);
+            if (sp == Sp.Grad && !isDemo && seat > 0) return (seat == 1 ? gradKid : gradFoe[seat - 2]).Play; if (sp != Sp.Crew || isDemo) return watch && !isDemo ? Skill.Master(Who(cast[seat])) : Bot(seat) && !isDemo && deal.kind == Wire.Rivals ? new Skill() : Skill.Of(Who(cast[seat]), (one || Online && !Bot(seat)) && !isDemo);
             var w = prog.crew; int id = cast[seat] - Guest; return Skill.Of(seat < 2 ? w.Of(id) : Crew.At(id, w.FoeLevel));
         }
         int TargetOf(int usual) => sp == Sp.Online ? deal.target : sp == Sp.Show ? 21 : sp == Sp.First || sp == Sp.Try ? 3 : sp == Sp.Daily ? daily.target : sp == Sp.League ? prog.season.Target : sp == Sp.Crew ? prog.crew.Target : sp == Sp.Grad ? 7 : usual;
-        Level LevelOf(Level usual) => sp == Sp.First || sp == Sp.Try || sp == Sp.Show ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus || sp == Sp.Online ? Level.Normal : usual;
+        Level LevelOf(Level usual) => sp == Sp.First || sp == Sp.Try || sp == Sp.Show ? Level.Easy : sp == Sp.Daily ? daily.level : sp == Sp.League ? prog.season.Level : sp == Sp.Crew ? watch ? Level.Normal : prog.crew.Level : Versus || sp == Sp.Online && deal.kind != Wire.Mates ? Level.Normal : usual;
         (int, int) VenueOf() => sp == Sp.Online ? (deal.court, deal.time) : sp == Sp.Fest ? fest.kind == Fest.NewYear ? (2, 2) : fest.kind == Fest.Tet ? (3, 0) : fest.kind == Fest.Summer ? (0, 0) : (2, 1) : sp == Sp.Daily ? (daily.venue, daily.time) : sp == Sp.League ? (prog.season.Venue, prog.season.Time) : sp == Sp.Crew ? (prog.crew.Venue, 0) : sp == Sp.Grad ? (3, 0) : (court, tod);
         void BeginMode(bool isDemo)
         {
-            EndReplay(); wantReplay = false; tapeN = 0; hitAt = -1; if (!isDemo && sp == Sp.Daily && daily.a + daily.b > 0) { sim.Begin(daily.a, daily.b, 0); } if (!isDemo && sp == Sp.Duo) { sim.AddSecond(Second); if (Versus) sim.drama = false; } if (!isDemo && sp == Sp.Online) { sim.AddSecond(2); sim.drama = false; } pad[0].btn = pad[1].btn = -1; cam.nearClipPlane = 0.3f;
+            EndReplay(); wantReplay = false; tapeN = 0; hitAt = -1; if (!isDemo && sp == Sp.Daily && daily.a + daily.b > 0) { sim.Begin(daily.a, daily.b, 0); } if (!isDemo && sp == Sp.Duo) { sim.AddSecond(Second); if (Versus) sim.drama = false; } if (!isDemo && sp == Sp.Online) { sim.AddSecond(Pal); sim.drama = false; } pad[0].btn = pad[1].btn = -1; cam.nearClipPlane = 0.3f;
         }
         void AfterMode(bool isDemo) { hud.Duo(isDemo || sp != Sp.Duo ? 0 : duoTeam ? 2 : 1); if (!isDemo && sp == Sp.Crew && watch) hud.WatchText("Your team on tour"); if (!isDemo && sp == Sp.Grad) hud.Toast(string.Format(Lang.T("{0} is on your side today!"), Lang.T(Persona.Names[gradKid.name])), 3.5f); youRing2.gameObject.SetActive(!isDemo && sp == Sp.Duo); aimRing2.gameObject.SetActive(false); }
 
         // ---------- Hai người chung một máy ----------
         class PadIn { public int btn = -1; public float hold; public Vector2 aim; }
         readonly PadIn[] pad = { new PadIn(), new PadIn() }; Transform youRing2, aimRing2; static readonly KeyCode[][] PadKeys = { new[] { KeyCode.A, KeyCode.S, KeyCode.D }, new[] { KeyCode.J, KeyCode.K, KeyCode.L } };
-        bool Holding(Agent a) => Online && a.id == 2 ? sim.puppet ? sim.wireHold[a.id] : foeIn.held >= 0 : sp == Sp.Duo && !demo ? pad[a.id == 0 ? 0 : 1].btn >= 0 : heldBtn >= 0;
+        bool Holding(Agent a) => Online && a.id == Pal ? sim.puppet ? sim.wireHold[a.id] : foeIn.held >= 0 : sp == Sp.Duo && !demo ? pad[a.id == 0 ? 0 : 1].btn >= 0 : heldBtn >= 0;
         /// Hướng trượt ngón tay trên màn hình đổi sang hướng trên sân, theo góc nhìn của từng người.
         Vector2 PadAim(int k, Vector2 v) => !Versus ? v : cam.aspect < 1 ? (k == 0 ? v : new Vector2(v.x, -v.y)) : new Vector2(-v.y, k == 0 ? v.x : -v.x);
         HumanInput PadInput(int k)

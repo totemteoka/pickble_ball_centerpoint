@@ -927,10 +927,8 @@ Unlocks at level {0}, or matches played: {1}|Chegue ao nível {0} ou jogue {1} p
 New: play with one finger|Novo: jogue com um dedo
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Deslize para bater na bola. A corrida é automática. Mude quando quiser em Ajustes.
 Online|Online
-One against one with a friend, wherever they are.|Um contra um com um amigo, onde quer que esteja.
 Play with a friend|Jogar com um amigo
 Invite a friend|Convidar um amigo
-Get a code and send it to your friend.|Pegue um código e envie ao seu amigo.
 Create room|Criar sala
 Join a friend|Entrar com um amigo
 Type the 6 numbers your friend sent you.|Digite os 6 números que seu amigo enviou.
@@ -958,3 +956,10 @@ Nice shot!|Bela jogada!
 Good game!|Bom jogo!
 A fair match: skills and gear do not count here.|Partida justa: habilidades e itens não contam aqui.
 Make a new room to play again.|Crie uma nova sala para jogar de novo.
+Play with a friend, wherever they are.|Jogue com um amigo, onde quer que ele esteja.
+Doubles as rivals|Duplas, rivais
+Doubles as a team|Duplas, mesmo time
+Four players|Quatro jogadores
+You and your friend each get an AI partner.|Você e seu amigo têm, cada um, um parceiro de IA.
+You and your friend against two AI players.|Você e seu amigo contra dois jogadores de IA.
+Four real players on one court. Coming soon!|Quatro jogadores reais em uma quadra. Em breve!

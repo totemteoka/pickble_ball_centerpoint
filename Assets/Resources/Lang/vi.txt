@@ -927,10 +927,8 @@ Unlocks at level {0}, or matches played: {1}|Lên cấp {0} hoặc chơi {1} tr�
 New: play with one finger|Mới: đánh bằng một ngón tay
 Swipe to hit the ball. You run on your own. Change it any time in Settings.|Vuốt để đánh bóng, nhân vật tự chạy. Đổi lại lúc nào cũng được trong Cài đặt.
 Online|Qua mạng
-One against one with a friend, wherever they are.|Một chọi một với bạn, dù bạn ở đâu.
 Play with a friend|Chơi với bạn
 Invite a friend|Mời bạn
-Get a code and send it to your friend.|Lấy mã rồi gửi cho bạn của bạn.
 Create room|Mở phòng
 Join a friend|Vào phòng của bạn
 Type the 6 numbers your friend sent you.|Gõ 6 số mà bạn đã gửi.
@@ -958,3 +956,10 @@ Nice shot!|Cú đánh đẹp!
 Good game!|Trận hay lắm!
 A fair match: skills and gear do not count here.|Trận công bằng: kỹ năng và đồ không tính ở đây.
 Make a new room to play again.|Mở phòng mới để chơi lại nhé.
+Play with a friend, wherever they are.|Chơi với bạn, dù bạn ở đâu.
+Doubles as rivals|Đánh đôi, khác đội
+Doubles as a team|Đánh đôi, cùng đội
+Four players|Bốn người
+You and your friend each get an AI partner.|Bạn và bạn của bạn đấu nhau, mỗi người có một đồng đội AI.
+You and your friend against two AI players.|Hai bạn cùng đội, đấu với hai người máy.
+Four real players on one court. Coming soon!|Bốn người thật trên một sân. Sắp có!
