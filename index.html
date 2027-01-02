@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pickleball Center Point</title>
-<link rel="icon" type="image/png" href="icon.png?v=270101184331"><link rel="apple-touch-icon" href="icon.png?v=270101184331"><link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png?v=270102075506"><link rel="apple-touch-icon" href="icon.png?v=270102075506"><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d2a45"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Center Point">
 <style>
 html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:none}
@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
-<div id="l"><img src="logo.png?v=270101184331" alt="Pickleball Center Point" style="width:min(420px,70vw,90vh);height:auto"><span id="t">Đang tải…</span><div id="b"><div id="f"></div></div></div>
+<div id="l"><img src="logo.png?v=270102075506" alt="Pickleball Center Point" style="width:min(420px,70vw,90vh);height:auto"><span id="t">Đang tải…</span><div id="b"><div id="f"></div></div></div>
 <button id="x" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="i" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span></span></button>
 <div id="h" hidden><div><b></b><ol><li></li><li></li><li></li></ol><button type="button"></button></div></div><div id="e"></div>
 <script>
@@ -62,10 +62,10 @@ html,body{margin:0;height:100%;background:#0d2a45;overflow:hidden;touch-action:n
   draw();
 })();
 </script>
-<script src="Build/WebGL.loader.js?v=270101184331"></script>
+<script src="Build/WebGL.loader.js?v=270102075506"></script>
 <script>
 createUnityInstance(document.getElementById('c'),{
-  dataUrl:'Build/WebGL.data?v=270101184331',frameworkUrl:'Build/WebGL.framework.js?v=270101184331',codeUrl:'Build/WebGL.wasm?v=270101184331',
+  dataUrl:'Build/WebGL.data?v=270102075506',frameworkUrl:'Build/WebGL.framework.js?v=270102075506',codeUrl:'Build/WebGL.wasm?v=270102075506',
   streamingAssetsUrl:'StreamingAssets',companyName:"Hong Hoa",productName:"Pickleball Center Point",productVersion:"1.2.0",
   cacheControl:function(u){return /\?v=/.test(u)?'immutable':'must-revalidate'},matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
 },function(p){document.getElementById('f').style.width=p*100+'%';document.getElementById('t').textContent=p<0.9?'Đang tải… '+Math.round(p/0.9*100)+'%':'Sắp vào sân…'}).then(function(g){window.unity=g;document.getElementById('l').remove()}).catch(function(e){document.getElementById('t').textContent='Không tải được game: '+e});
