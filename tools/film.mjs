@@ -1,5 +1,5 @@
 // Quay video từ bản web thật, có tiếng: node tools/film.mjs <url> <thư mục ra> <rộng> <cao> <hệ số> "bước;bước;…"
-// Bước: "[tên" bắt đầu quay, "]" dừng và lưu tên.webm; "*sân,giờ,trời,kỹ năng,nút" dựng cảnh (Game.Film); "~mili giây"; "!x y" chạm; ">x y x2 y2 mili giây" vuốt; "@tên" chụp ảnh; "?0 Smash" đợi người 0 đập bóng; "^ngày"; còn lại là tên hành động.
+// Bước: "[tên" bắt đầu quay, "]" dừng và lưu tên.webm; "*sân,giờ,trời,kỹ năng,nút" dựng cảnh (Game.Film); "~mili giây"; "!x y" chạm; ">x y x2 y2 mili giây" vuốt; "@tên" chụp ảnh; "=5-11" kết thúc trận với tỉ số đó; "?0 Smash" đợi người 0 đập bóng; "^ngày"; còn lại là tên hành động.
 import {spawn} from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const [,,url,out,W,H,K,steps]=process.argv, port=9300+Math.floor(Math.random()*600); fs.mkdirSync(out,{recursive:true}); const dir=fs.mkdtempSync(path.join(os.tmpdir(),'pk_'));
 const p=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+dir,'--no-first-run','--mute-audio','--autoplay-policy=no-user-gesture-required','--window-size='+W+','+H,'about:blank'],{stdio:'ignore'});
@@ -16,7 +16,7 @@ await c('Page.navigate',{url}); for(let i=0;i<160;i++){await sl(250);if(await ev
 await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:3,y:3}]});await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 await send('Act','lang:'+(process.env.L||'en')); if(process.env.PACK)await send('Demo',process.env.PACK); await sl(600); let cur='';
 for(const q of steps.split(';')){
-  if(q[0]=='~')await sl(+q.slice(1)); else if(q[0]=='*')await send('Film',q.slice(1)); else if(q[0]=='%')await send('Stand',q.slice(1)); else if(q[0]=='^')await send('When',q.slice(1));
+  if(q[0]=='~')await sl(+q.slice(1)); else if(q[0]=='*')await send('Film',q.slice(1)); else if(q[0]=='%')await send('Stand',q.slice(1)); else if(q[0]=='^')await send('When',q.slice(1)); else if(q[0]=='=')await send('Over',q.slice(1));
   else if(q[0]=='@'){const r=await c('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`${out}/${q.slice(1)}.png`,Buffer.from(r.data,'base64'))}
   else if(q[0]=='?'){hits=[];for(let i=0;i<2500&&!hits.some(h=>h.includes(q.slice(1)));i++)await sl(8)}
   else if(q[0]=='!'){const [x,y]=q.slice(1).split(' ').map(Number);await c('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await sl(70);await c('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}

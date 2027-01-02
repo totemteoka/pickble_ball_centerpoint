@@ -8,12 +8,12 @@ namespace Pickle
     {
         partial void FilmCam(ref Vector3 p, ref float pitch, ref float yaw); partial void FilmHit(int who, Shot shot); partial void FilmPads(ref HumanInput a, ref HumanInput b);
 #if UNITY_WEBGL || UNITY_EDITOR
-        int filmMode, filmWho; Vector3 filmAt, filmTo; bool filmCut, filmHit;
-        /// "sân,giờ,trời,kỹ năng,hiện nút,kiểu máy quay,quay ai". Kỹ năng -1: bốn máy đánh đôi; -2: chỉ đổi sân; -3: chỉ đổi máy quay; -4: bài tập đập bóng; -6: chỉ bật máy tự bấm; -5: hai người một máy (hai kiểu này máy tự bấm).
+        int filmMode, filmWho; Vector3 filmAt, filmTo; bool filmCut, filmHit, filmBad;
+        /// "sân,giờ,trời,kỹ năng,hiện nút,kiểu máy quay,quay ai". Kỹ năng -1: bốn máy đánh đôi; -2: chỉ đổi sân; -3: chỉ đổi máy quay; -4: bài tập đập bóng; -6: chỉ bật máy tự bấm; -7: máy tự bấm nhưng đánh vụng, để mất điểm; -8: cất hai pha mẫu từ cú vừa đánh để soi màn xem lại; -5: hai người một máy (hai kiểu này máy tự bấm).
         /// Kiểu máy quay: 0 như trong trận, 1 bám sau lưng, 2 đón trước mặt, 3 sát mép lưới, 4 bay vòng trên cao.
         [UnityEngine.Scripting.Preserve] void Film(string s)
         {
-            var v = System.Array.ConvertAll(s.Split(','), int.Parse); hud.canvas.enabled = v[4] == 1; filmMode = v.Length > 5 ? v[5] : 0; filmWho = v.Length > 6 ? v[6] : 0; filmCut = true; if (v[3] == -3) return; filmHit = v[3] <= -4; if (v[3] == -6) return;
+            var v = System.Array.ConvertAll(s.Split(','), int.Parse); hud.canvas.enabled = v[4] == 1; filmMode = v.Length > 5 ? v[5] : 0; filmWho = v.Length > 6 ? v[6] : 0; filmCut = true; if (v[3] == -3) return; if (v[3] == -8) { if (myHitAt < 0) return; var at = tape[myHitAt % Tape].ball; sim.look = new Look { slip = Slip.DriveAtNet, lesson = 1, from = at, better = new Vector3(-0.8f, Court.BallR, 1.6f), use = Shot.Soft, line = true }; KeepLook(); sim.look = new Look { slip = Slip.ToThem, lesson = 6, from = at, better = new Vector3(2.1f, Court.BallR, 5.2f), use = Shot.Drive, line = true }; KeepLook(); return; } filmHit = v[3] <= -4; filmBad = v[3] == -7; if (v[3] == -6 || filmBad) return;
             skyOpt = v[2]; court = v[0]; tod = v[1]; Place(court, tod);
             if (v[3] == -5) { Leave(); Fresh(Sp.Duo); duoTeam = false; one = true; cast = new[] { 1, 0, 2, 3 }; NewMatch(false); Go("play"); } else if (filmHit) { autoRun = true; Act("drill1"); } else if (v[3] >= 0) Preview(v[3]); else if (v[3] == -1) { Leave(); Fresh(Sp.None); watch = true; NewMatch(true); Go("play"); }
         }
@@ -22,7 +22,7 @@ namespace Pickle
         partial void FilmPads(ref HumanInput a, ref HumanInput b) { if (filmHit) { a = FilmPad(0); b = FilmPad(2); } }
         HumanInput FilmPad(int id)
         {
-            var i = HumanInput.None; i.power = 0.8f; if (sim.phase == Phase.Rally && sim.responder == id) i.held = 0;
+            var i = HumanInput.None; i.power = 0.8f; if (sim.phase == Phase.Rally && sim.responder == id) i.held = !filmBad ? 0 : tapeN / 2200 % 2 == 0 ? 2 : -1; if (filmBad && sim.phase == Phase.Rally) i.power = 0.05f;
             else if (sim.phase == Phase.ServePrep && sim.phaseTime > 1.2f) { if (sim.phaseTime % 1 < 0.6f) i.held = 0; else i.released = 0; } return i;
         }
         partial void FilmHit(int who, Shot shot) { if (filmMode > 0) Debug.Log("[FILM] " + who + " " + shot); }

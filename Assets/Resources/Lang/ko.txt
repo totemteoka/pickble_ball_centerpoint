@@ -963,3 +963,87 @@ Four players|4인 플레이
 You and your friend each get an AI partner.|나와 친구에게 각각 AI 파트너가 생겨요.
 You and your friend against two AI players.|친구와 한 팀이 되어 AI 두 명과 겨뤄요.
 Four real players on one court. Coming soon!|실제 플레이어 네 명이 한 코트에. 곧 만나요!
+A high ball drops close to your baseline.|높은 공이 베이스라인 근처에 떨어져요.
+A high ball gives you time to get back into the court.|높은 공은 코트로 돌아올 시간을 벌어 줘요.
+A lob lands where they already stand.|로브가 상대가 서 있는 곳에 떨어져요.
+A short return lets them walk in and attack.|짧은 리턴은 상대가 들어와 공격하게 해요.
+Best choice!|최고의 선택!
+Better|이렇게 하세요
+Block it softly|가볍게 막기
+Both rivals are stuck at the back. You are close to the net.|두 상대는 뒤에 묶여 있고, 당신은 네트 가까이에 있어요.
+Deep on the line|라인 근처 깊은 공
+Dink it across|대각선으로 딩크
+Dink it again|한 번 더 딩크
+Dink it straight ahead|똑바로 딩크
+Drive down the line|라인을 따라 강하게
+Drive it at a rival|한 명에게 강하게
+Drive it at them|상대에게 강하게
+Drive it deep|깊고 강하게
+Drive it hard|세게 치기
+Drive it into the gap|빈 곳으로 강하게
+Drop it in the kitchen|키친에 떨어뜨리기
+Drop it in the middle|가운데에 떨어뜨리기
+Drop it short|짧게 떨어뜨리기
+Drop it softly|부드럽게 떨어뜨리기
+From so deep it is a hard shot, and one that sits up is easy to attack.|그렇게 뒤에서는 어렵고, 뜨면 바로 공격당해요.
+Hit a little softer, or aim closer to the middle.|조금 더 약하게 치거나 가운데 쪽을 노리세요.
+Hit it back hard|강하게 받아치기
+It can work, but from so far back it is easy to reach.|통할 수도 있지만, 너무 뒤라서 쉽게 따라잡혀요.
+It can work, but you have little time to run back.|통할 수도 있지만, 돌아올 시간이 거의 없어요.
+It gives you time to come forward, but a short lob gets smashed.|앞으로 나올 시간은 생기지만, 짧으면 스매시를 맞아요.
+It is safe, but they are already waiting for it.|안전하지만 상대가 이미 기다리고 있어요.
+It keeps them back, but they stand right there to return it.|뒤에 묶어 두지만, 바로 그 자리에서 받아쳐요.
+It lands inside the line. When in doubt, play the ball.|라인 안에 떨어져요. 애매하면 치세요.
+It works, but there is better|괜찮지만 더 좋은 방법이 있어요
+Let it bounce, drive deep|튀긴 뒤 깊고 강하게
+Lift it softly|부드럽게 띄우기
+Lob it|로브 올리기
+Lob it back|로브로 돌려주기
+Lob it deep across|대각선 깊은 로브
+Lob it high and deep|높고 깊은 로브
+Lob it over them|머리 위로 로브
+Next|다음
+Next point|다음 포인트
+Not here|여기선 아니에요
+Now they have the high ball instead of you.|이제 높은 공은 상대 차지예요.
+One block into the open court and you cannot get there.|빈 곳으로 막기만 해도 따라갈 수 없어요.
+Pick the best play|최선의 수 고르기
+Point to review|다시 볼 포인트
+Practice this|연습하기
+Pulled wide|옆으로 끌려감
+Punch it at one rival|한 명에게 펀치
+Punch it between them|둘 사이로 펀치
+Review|다시 보기
+Rivals at the back|상대가 뒤에 있을 때
+Safer than a hard shot, but from down there it often falls short.|강타보다 안전하지만, 낮은 데서는 짧아지기 쉬워요.
+See this one|이것도 보기
+Smash it|스매시
+That ball was going out. You gave them a second chance.|나가는 공이었어요. 상대에게 기회를 다시 줬네요.
+The ball got past you before you swung.|휘두르기 전에 공이 지나갔어요.
+The ball is below the net. Hit hard, it has nowhere to go.|공이 네트보다 낮아요. 세게 치면 걸려요.
+The ball stops. You choose.|공이 멈추면 고르세요.
+The path is shorter and the net is higher there, so you have less room.|거리가 짧고 그쪽 네트가 더 높아 여유가 적어요.
+The rival near the net gets there first and attacks.|네트 쪽 상대가 먼저 와서 공격해요.
+They must run forward and lift the ball up to you.|상대는 뛰어나와 공을 띄워 줄 수밖에 없어요.
+They only need to hold the paddle still to block it.|상대는 패들만 대고 있어도 막아요.
+They stand deep, so the lob drops right to them.|상대가 깊이 서 있어 로브가 그대로 떨어져요.
+They stand so close that they block it down at your feet.|너무 가까이 있어 발밑으로 막아 내려요.
+They wait at the net and punch it back past you.|네트에서 기다렸다가 당신 옆으로 받아쳐요.
+Watch again|다시 보기
+You drove the ball at two rivals waiting at the net.|네트에서 기다리던 두 상대에게 강하게 쳤어요.
+You had a high ball but did not smash it.|높은 공이었는데 스매시하지 않았어요.
+You have time, and a deep ball keeps them back too.|시간이 있고, 깊은 공은 상대도 뒤에 묶어 둬요.
+You hit a ball that was flying out.|나가는 공을 쳤어요.
+You hit a low ball hard, into the net.|낮은 공을 세게 쳐서 네트에 걸렸어요.
+You hit in the air with your feet in the kitchen.|발이 키친 안에 있는데 공중에서 쳤어요.
+You hit it where they already stand, so nobody has to run.|상대가 서 있는 곳이라 아무도 뛸 필요가 없어요.
+You hit the ball right to them.|상대에게 바로 쳐 줬어요.
+You keep the rally going, but you let them off the hook.|랠리는 이어지지만, 상대를 놓아준 셈이에요.
+You stay in the rally, but the point was already yours.|랠리는 이어지지만, 이미 딴 점수였어요.
+You were pulled far off to the side. Your court is open.|옆으로 멀리 끌려가 코트가 비었어요.
+Your ball floated up and they attacked it.|공이 떠서 공격당했어요.
+Your lob was too short and they attacked it.|로브가 짧아 공격당했어요.
+Your shot did not clear the net.|공이 네트를 넘지 못했어요.
+Your shot flew out.|공이 밖으로 나갔어요.
+Leave the ball|공 보내기
+No button|버튼 없음

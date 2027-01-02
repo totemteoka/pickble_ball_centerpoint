@@ -40,7 +40,7 @@ namespace Pickle
             (Task.Serve, 30, 35), (Task.Lesson, 1, 30), (Task.Pro, 2, 35), (Task.Upgrade, 1, 30), (Task.Team, 1, 35), (Task.Challenge, 1, 40) };   // bản lưu giữ số thứ tự: chỉ nối thêm vào cuối
         public static readonly int[] Gift = { 20, 25, 30, 40, 50, 60, 100 };
 
-        public int coins; public int[] stars = new int[Career.Count], wear = { -1, -1, -1, -1, -1, -1 }, best = new int[2], lesson = new int[Lesson.Count + 1], pro = new int[ProDrill.Count], proBest = new int[ProDrill.Count], self = new int[4]; public Club club = new Club();
+        public int coins; public int[] stars = new int[Career.Count], wear = { -1, -1, -1, -1, -1, -1 }, best = new int[2], lesson = new int[Lesson.Count + 2], pro = new int[ProDrill.Count], proBest = new int[ProDrill.Count], self = new int[4]; public Club club = new Club();
         public readonly HashSet<string> owned = new HashSet<string>();
         public int day, giftDay, giftRun; public int[] task = new int[3], got = new int[3], paid = new int[3];
 
@@ -93,7 +93,7 @@ namespace Pickle
                 var g = A(f[6], 3); var q = new Progress { coins = Math.Max(0, int.Parse(f[1])), stars = A(f[2], Career.Count), wear = Worn(A(f[3], 6, 3), f[3]), best = A(f[4], 2), day = g[0], giftDay = g[1], giftRun = g[2], task = A(f[7], 3), got = A(f[8], 3), paid = A(f[9], 3) };
                 if (f.Length >= 23) q.LoadMe(A(f[22], MeFields)); if (f.Length >= 24) q.LoadGrowth(A(f[23], GrowFields));
                 if (f.Length >= 22) { var fe = A(f[21], 3); q.festId = Math.Max(0, fe[0]); q.festPts = Math.Max(0, Math.Min(Festival.Need[2], fe[1])); q.festGot = fe[2] & 7; }
-                if (f.Length >= 21) { q.crew = Crew.Load(A(f[17], Crew.Fields)); q.season = Season.Load(A(f[18], Season.Fields)); var dy = A(f[19], 2); q.dailyDay = dy[0]; q.dailyRun = dy[1]; q.LoadDecor(A(f[20], Decor.Kinds * 2)); } if (f.Length >= 17) { q.club = Club.Load(A(f[15], Club.Fields, Club.OldFields)); if (f.Length >= 25) q.club.Call(f[24]); q.self = A(f[16], 4).Select(x => Math.Max(0, Math.Min(Training.Max, x))).ToArray(); q.lesson = A(f[12], Lesson.Count + 1); q.pro = A(f[13], ProDrill.Count); q.proBest = A(f[14], ProDrill.Count); } if (f.Length >= 12) { q.total = A(f[10], Counted, 7); q.medal = A(f[11], Medals.Length, 12); }   // bản cũ chưa có danh hiệu
+                if (f.Length >= 21) { q.crew = Crew.Load(A(f[17], Crew.Fields)); q.season = Season.Load(A(f[18], Season.Fields)); var dy = A(f[19], 2); q.dailyDay = dy[0]; q.dailyRun = dy[1]; q.LoadDecor(A(f[20], Decor.Kinds * 2)); } if (f.Length >= 17) { q.club = Club.Load(A(f[15], Club.Fields, Club.OldFields)); if (f.Length >= 25) q.club.Call(f[24]); q.self = A(f[16], 4).Select(x => Math.Max(0, Math.Min(Training.Max, x))).ToArray(); q.lesson = A(f[12], Lesson.Count + 2, Lesson.Count + 1); q.pro = A(f[13], ProDrill.Count); q.proBest = A(f[14], ProDrill.Count); } if (f.Length >= 12) { q.total = A(f[10], Counted, 7); q.medal = A(f[11], Medals.Length, 12); }   // bản cũ chưa có danh hiệu
                 foreach (var o in f[5].Split(',')) if (Shop.Any(i => i.Key == o) || Prizes.Any(i => i.Key == o)) q.owned.Add(o);
                 for (int k = 0; k < q.wear.Length; k++) if (!q.owned.Contains(k + "." + q.wear[k])) q.wear[k] = -1;
                 if (q.task.Any(t => t < 0 || t >= Pool.Length)) q.day = 0;

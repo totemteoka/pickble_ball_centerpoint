@@ -963,3 +963,87 @@ Four players|Empat pemain
 You and your friend each get an AI partner.|Kamu dan temanmu masing-masing mendapat rekan AI.
 You and your friend against two AI players.|Kamu dan temanmu melawan dua pemain AI.
 Four real players on one court. Coming soon!|Empat pemain sungguhan di satu lapangan. Segera hadir!
+A high ball drops close to your baseline.|Bola tinggi jatuh dekat garis belakangmu.
+A high ball gives you time to get back into the court.|Bola tinggi memberimu waktu kembali ke lapangan.
+A lob lands where they already stand.|Lob jatuh tepat di tempat mereka berdiri.
+A short return lets them walk in and attack.|Pengembalian pendek membuat mereka maju dan menyerang.
+Best choice!|Pilihan terbaik!
+Better|Lebih baik
+Block it softly|Blok pelan
+Both rivals are stuck at the back. You are close to the net.|Kedua lawan tertahan di belakang. Kamu dekat net.
+Deep on the line|Dalam di garis
+Dink it across|Dink menyilang
+Dink it again|Dink lagi
+Dink it straight ahead|Dink lurus
+Drive down the line|Keras menyusuri garis
+Drive it at a rival|Keras ke satu lawan
+Drive it at them|Keras ke arah mereka
+Drive it deep|Keras dan dalam
+Drive it hard|Pukul keras
+Drive it into the gap|Keras ke celah
+Drop it in the kitchen|Jatuhkan di dapur
+Drop it in the middle|Jatuhkan di tengah
+Drop it short|Jatuhkan pendek
+Drop it softly|Jatuhkan pelan
+From so deep it is a hard shot, and one that sits up is easy to attack.|Dari sejauh itu sulit, dan bola yang naik mudah diserang.
+Hit a little softer, or aim closer to the middle.|Pukul sedikit lebih pelan, atau arahkan lebih ke tengah.
+Hit it back hard|Balas dengan keras
+It can work, but from so far back it is easy to reach.|Bisa berhasil, tapi dari sejauh itu mudah dikejar.
+It can work, but you have little time to run back.|Bisa berhasil, tapi waktumu sedikit untuk kembali.
+It gives you time to come forward, but a short lob gets smashed.|Kamu sempat maju, tapi lob pendek akan di-smash.
+It is safe, but they are already waiting for it.|Aman, tapi mereka sudah menunggunya.
+It keeps them back, but they stand right there to return it.|Mereka tertahan di belakang, tapi pas di posisi untuk membalas.
+It lands inside the line. When in doubt, play the ball.|Bolanya masuk. Kalau ragu, pukul saja.
+It works, but there is better|Bisa, tapi ada yang lebih baik
+Let it bounce, drive deep|Biarkan memantul, pukul dalam
+Lift it softly|Angkat pelan
+Lob it|Lob
+Lob it back|Balas dengan lob
+Lob it deep across|Lob dalam menyilang
+Lob it high and deep|Lob tinggi dan dalam
+Lob it over them|Lob melewati mereka
+Next|Lanjut
+Next point|Poin berikutnya
+Not here|Jangan di sini
+Now they have the high ball instead of you.|Sekarang merekalah yang dapat bola tinggi.
+One block into the open court and you cannot get there.|Satu blok ke ruang kosong dan kamu tak terkejar.
+Pick the best play|Pilih pukulan terbaik
+Point to review|Poin ditinjau
+Practice this|Latih ini
+Pulled wide|Tertarik ke samping
+Punch it at one rival|Dorong ke satu lawan
+Punch it between them|Dorong di antara mereka
+Review|Tinjau
+Rivals at the back|Lawan di belakang
+Safer than a hard shot, but from down there it often falls short.|Lebih aman daripada keras, tapi dari serendah itu sering pendek.
+See this one|Lihat yang ini
+Smash it|Smash
+That ball was going out. You gave them a second chance.|Bola itu akan keluar. Kamu memberi mereka kesempatan kedua.
+The ball got past you before you swung.|Bola lewat sebelum kamu mengayun.
+The ball is below the net. Hit hard, it has nowhere to go.|Bola di bawah bibir net. Dipukul keras pasti tersangkut.
+The ball stops. You choose.|Bola berhenti. Kamu pilih.
+The path is shorter and the net is higher there, so you have less room.|Jalurnya lebih pendek dan net di sana lebih tinggi, jadi ruangnya sempit.
+The rival near the net gets there first and attacks.|Lawan di dekat net sampai lebih dulu dan menyerang.
+They must run forward and lift the ball up to you.|Mereka harus lari ke depan dan mengangkat bola untukmu.
+They only need to hold the paddle still to block it.|Mereka cukup menahan paddle untuk memblok.
+They stand deep, so the lob drops right to them.|Mereka berdiri jauh di belakang, jadi lob jatuh ke mereka.
+They stand so close that they block it down at your feet.|Mereka begitu dekat sehingga memblok bola ke kakimu.
+They wait at the net and punch it back past you.|Mereka menunggu di net dan membalas melewatimu.
+Watch again|Lihat lagi
+You drove the ball at two rivals waiting at the net.|Kamu memukul keras ke dua lawan yang menunggu di net.
+You had a high ball but did not smash it.|Ada bola tinggi, tapi tidak kamu smash.
+You have time, and a deep ball keeps them back too.|Kamu punya waktu, dan bola dalam menahan mereka juga.
+You hit a ball that was flying out.|Kamu memukul bola yang akan keluar.
+You hit a low ball hard, into the net.|Kamu memukul keras bola rendah ke net.
+You hit in the air with your feet in the kitchen.|Kamu memukul bola di udara saat kaki di dapur.
+You hit it where they already stand, so nobody has to run.|Kamu mengarahkan ke tempat mereka, jadi tak ada yang berlari.
+You hit the ball right to them.|Kamu memukul bola tepat ke mereka.
+You keep the rally going, but you let them off the hook.|Reli berlanjut, tapi kamu melepaskan mereka.
+You stay in the rally, but the point was already yours.|Reli berlanjut, padahal poin itu sudah milikmu.
+You were pulled far off to the side. Your court is open.|Kamu tertarik jauh ke samping. Lapanganmu terbuka.
+Your ball floated up and they attacked it.|Bolamu melambung dan mereka menyerang.
+Your lob was too short and they attacked it.|Lob-mu terlalu pendek dan mereka menyerang.
+Your shot did not clear the net.|Pukulanmu tidak melewati net.
+Your shot flew out.|Pukulanmu keluar.
+Leave the ball|Biarkan bolanya
+No button|Tanpa tombol

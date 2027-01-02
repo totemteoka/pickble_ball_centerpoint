@@ -26,7 +26,7 @@ namespace Pickle
         void StartLesson(int k, bool card)
         {
             watch = inCup = one = false; stage = -1; drill = CoachDrill; lessonAt = k; NewMatch(false); hud.Tags(0, null, false); hud.Tags(1, Lang.T("Coach"), true); hud.Tags(2, null, false); hud.Tags(3, null, false);
-            if (card) { hud.ShowLesson(k); Go("lesson"); } else { sim.CoachGo(false); Brief(); Go("play"); }
+            if (sim.pick != null) { StartChoose(); return; } if (card) { hud.ShowLesson(k); Go("lesson"); } else { sim.CoachGo(false); Brief(); Go("play"); }
         }
         /// Dòng nhắc trên đầu màn hình khi chuẩn bị nhận bóng.
         void Brief()
@@ -45,7 +45,7 @@ namespace Pickle
         }
         void FinishCoach()
         {
-            int k = lessonAt; bool test = sim.coachTest; int st = Lesson.Stars(test, sim.coachGood, sim.coachTries), pay = prog.Learned(k, st); if (st == 3) Confetti.Burst(transform, 7); if (sim.coachGood > 0) prog.Track(Task.Drill, sim.coachGood * 5); Keep();
+            int k = lessonAt; bool test = sim.coachTest; int st = sim.pick != null ? Pick.Stars(sim.coachGood) : Lesson.Stars(test, sim.coachGood, sim.coachTries), pay = prog.Learned(k, st); if (st == 3) Confetti.Burst(transform, 7); if (sim.coachGood > 0) prog.Track(Task.Drill, sim.coachGood * 5); Keep();
             hud.Result(true, 0, 0, 0, 0, 0, 0, 0); hud.CoachResult(test, sim.coachGood, sim.coachTries, st); hud.Prize((pay > 0 ? "+" + pay + " " + Lang.T("coins") : "") + (sim.coachGood > 0 ? DrillExp(st) : "")); StartCoroutine(ResultSoon());
         }
         LineRenderer Path3(string n, Color c)
@@ -56,15 +56,15 @@ namespace Pickle
         void CoachPresent(float dt)
         {
             bool on = sim.coach && !demo; if (!on) { if (sim.pro != null && !demo) { if (inLine) inLine.enabled = outLine.enabled = false; return; } if (inLine) { inLine.enabled = outLine.enabled = false; } hud.Point(-1); return; }
-            if (!sim.coachLive || marked == null) { if (!said) marked = sim.lesson; }
+            if (sim.pick != null) { ChoosePresent(); return; } if (!sim.coachLive || marked == null) { if (!said) marked = sim.lesson; }
             if (said && !sim.coachLive && sim.agents[2].swinging) Brief();   // thầy bơm quả mới: đổi từ nhận xét sang lời nhắc
             if (!said) marked = sim.lesson;
-            if (!inLine) { inLine = Path3("InPath", new Color(1f, 1f, 1f, 0.75f)); outLine = Path3("OutPath", new Color(2.2f, 1.4f, 0.25f, 0.95f)); }
+            if (!inLine) { Lines(); }
             bool show = !sim.coachTest && sim.phase == Phase.Rally && (screen == "lesson" || sim.coachDemo || !said && sim.coachTries < 2); inLine.enabled = show && (screen == "lesson" || sim.coachDemo || !sim.coachLive); outLine.enabled = show && !sim.lesson.leave;
             if (show && (lined != sim.lesson || linedM != sim.mirror)) { lined = sim.lesson; linedM = sim.mirror; sim.CoachLines(inP, outP); inLine.positionCount = inP.Count; inLine.SetPositions(inP.ToArray()); outLine.positionCount = outP.Count; outLine.SetPositions(outP.ToArray()); }
             bubble -= dt; string b = bubble > 0 ? bubbleT : screen == "play" && sim.coachDemo && !sim.coachLive ? Lang.T("Watch first") : null; hud.Say(1, b, b == null ? default : cam.WorldToViewportPoint(rigs[1].b[HumanBuilder.Head].position + Vector3.up * 0.36f));
         }
         /// Đánh mẫu và quả đầu tiên chạy chậm để kịp nhìn.
-        float CoachPace => Showing && fx >= 0 ? 0.6f : !sim.coach || demo || !sim.coachLive ? 1 : sim.coachDemo ? 0.5f : !sim.coachTest && sim.coachTries == 0 && sim.rules.lastTeam == 1 ? 0.65f : 1;
+        float CoachPace => sim.pick != null && !demo ? sim.PickFrozen ? 0 : sim.pickAt == PickAt.Play ? 0.75f : 0.85f : Showing && fx >= 0 ? 0.6f : !sim.coach || demo || !sim.coachLive ? 1 : sim.coachDemo ? 0.5f : !sim.coachTest && sim.coachTries == 0 && sim.rules.lastTeam == 1 ? 0.65f : 1;
     }
 }

@@ -963,3 +963,87 @@ Four players|Bốn người
 You and your friend each get an AI partner.|Bạn và bạn của bạn đấu nhau, mỗi người có một đồng đội AI.
 You and your friend against two AI players.|Hai bạn cùng đội, đấu với hai người máy.
 Four real players on one court. Coming soon!|Bốn người thật trên một sân. Sắp có!
+A high ball drops close to your baseline.|Bóng bổng rơi gần vạch cuối sân bạn.
+A high ball gives you time to get back into the court.|Bóng bổng cho bạn thời gian chạy về sân.
+A lob lands where they already stand.|Bóng bổng rơi đúng chỗ họ đang đứng.
+A short return lets them walk in and attack.|Trả bóng ngắn là mời họ bước lên tấn công.
+Best choice!|Chọn chuẩn nhất!
+Better|Nên đánh
+Block it softly|Chặn nhẹ
+Both rivals are stuck at the back. You are close to the net.|Hai đối thủ kẹt ở cuối sân. Bạn đang gần lưới.
+Deep on the line|Bóng sâu sát vạch
+Dink it across|Thả chéo sân
+Dink it again|Thả nhẹ tiếp
+Dink it straight ahead|Thả thẳng
+Drive down the line|Đánh mạnh dọc biên
+Drive it at a rival|Đánh mạnh vào một người
+Drive it at them|Đánh mạnh vào họ
+Drive it deep|Đánh mạnh, thật sâu
+Drive it hard|Đánh thật mạnh
+Drive it into the gap|Đánh mạnh vào chỗ trống
+Drop it in the kitchen|Thả vào khu bếp
+Drop it in the middle|Thả nhẹ vào giữa
+Drop it short|Thả ngắn sát lưới
+Drop it softly|Thả nhẹ
+From so deep it is a hard shot, and one that sits up is easy to attack.|Từ sâu thế này rất khó thả, hơi cao là bị tấn công ngay.
+Hit a little softer, or aim closer to the middle.|Đánh nhẹ tay hơn một chút, hoặc nhắm gần giữa sân hơn.
+Hit it back hard|Đánh trả thật mạnh
+It can work, but from so far back it is easy to reach.|Có thể ổn, nhưng đánh từ xa thế này họ dễ đuổi kịp.
+It can work, but you have little time to run back.|Có thể ổn, nhưng bạn có rất ít thời gian chạy về.
+It gives you time to come forward, but a short lob gets smashed.|Bạn có thời gian tiến lên, nhưng bổng mà ngắn là bị đập.
+It is safe, but they are already waiting for it.|An toàn, nhưng họ đang chờ sẵn quả đó.
+It keeps them back, but they stand right there to return it.|Giữ được họ ở sau, nhưng họ đứng ngay đó để trả bóng.
+It lands inside the line. When in doubt, play the ball.|Bóng rơi trong vạch. Chưa chắc thì cứ đánh.
+It works, but there is better|Được, nhưng có cách hay hơn
+Let it bounce, drive deep|Chờ nảy, đánh mạnh thật sâu
+Lift it softly|Nâng nhẹ qua lưới
+Lob it|Đánh bổng
+Lob it back|Đánh bổng trả lại
+Lob it deep across|Đánh bổng sâu chéo sân
+Lob it high and deep|Đánh bổng cao và sâu
+Lob it over them|Đánh bổng qua đầu họ
+Next|Tiếp
+Next point|Pha tiếp
+Not here|Ở đây thì không nên
+Now they have the high ball instead of you.|Giờ quả bóng ngon lại thuộc về họ.
+One block into the open court and you cannot get there.|Họ chỉ cần chặn vào chỗ trống là bạn không kịp về.
+Pick the best play|Chọn cách xử lý
+Point to review|Pha xem lại
+Practice this|Tập cú này
+Pulled wide|Bị kéo ra biên
+Punch it at one rival|Đấm bóng vào một người
+Punch it between them|Đấm bóng vào giữa họ
+Review|Xem lại
+Rivals at the back|Đối thủ ở cuối sân
+Safer than a hard shot, but from down there it often falls short.|An toàn hơn đánh mạnh, nhưng bóng thấp thế này hay bị ngắn.
+See this one|Xem cách này
+Smash it|Đập bóng
+That ball was going out. You gave them a second chance.|Quả đó đang bay ra ngoài. Bạn lại cho họ thêm cơ hội.
+The ball got past you before you swung.|Bóng qua người rồi bạn mới vung vợt.
+The ball is below the net. Hit hard, it has nowhere to go.|Bóng đang thấp hơn mép lưới. Đánh mạnh là rúc lưới.
+The ball stops. You choose.|Bóng dừng lại, bạn chọn.
+The path is shorter and the net is higher there, so you have less room.|Đường bóng ngắn hơn, lưới chỗ đó lại cao hơn nên dễ hỏng.
+The rival near the net gets there first and attacks.|Người đứng gần lưới tới trước và tấn công.
+They must run forward and lift the ball up to you.|Họ phải lao lên và nâng bóng cho bạn.
+They only need to hold the paddle still to block it.|Họ chỉ cần giữ yên vợt là chặn được.
+They stand deep, so the lob drops right to them.|Họ đứng lùi sâu nên bóng bổng rơi đúng tay họ.
+They stand so close that they block it down at your feet.|Họ đứng sát lưới, chặn bóng cắm xuống chân bạn.
+They wait at the net and punch it back past you.|Họ chờ sẵn ở lưới và đấm trả qua người bạn.
+Watch again|Xem lại cách này
+You drove the ball at two rivals waiting at the net.|Bạn đánh mạnh vào hai đối thủ đang chờ sẵn ở lưới.
+You had a high ball but did not smash it.|Bóng bổng ngon ăn mà bạn không đập.
+You have time, and a deep ball keeps them back too.|Bạn có thời gian, và bóng sâu cũng giữ họ ở phía sau.
+You hit a ball that was flying out.|Bạn đánh vào quả đang bay ra ngoài.
+You hit a low ball hard, into the net.|Bóng thấp mà bạn đánh mạnh nên rúc lưới.
+You hit in the air with your feet in the kitchen.|Bạn đánh bóng chưa nảy khi chân còn trong khu bếp.
+You hit it where they already stand, so nobody has to run.|Bạn đánh vào chỗ họ đang đứng, chẳng ai phải chạy.
+You hit the ball right to them.|Bạn đánh bóng đúng vào tay họ.
+You keep the rally going, but you let them off the hook.|Bóng vẫn trong cuộc, nhưng bạn đã tha cho họ.
+You stay in the rally, but the point was already yours.|Bóng vẫn trong cuộc, nhưng điểm đó vốn đã là của bạn.
+You were pulled far off to the side. Your court is open.|Bạn bị kéo ra tận biên. Sân bên bạn đang trống.
+Your ball floated up and they attacked it.|Bóng của bạn nổi cao nên bị họ tấn công.
+Your lob was too short and they attacked it.|Quả bổng của bạn ngắn quá nên bị họ tấn công.
+Your shot did not clear the net.|Bóng của bạn không qua được lưới.
+Your shot flew out.|Bóng của bạn bay ra ngoài.
+Leave the ball|Để bóng đi
+No button|Không bấm nút

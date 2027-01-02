@@ -963,3 +963,87 @@ Four players|Cuatro jugadores
 You and your friend each get an AI partner.|Tú y tu amigo tenéis cada uno un compañero de IA.
 You and your friend against two AI players.|Tú y tu amigo contra dos jugadores de IA.
 Four real players on one court. Coming soon!|Cuatro jugadores reales en una pista. ¡Muy pronto!
+A high ball drops close to your baseline.|Una bola alta cae cerca de tu línea de fondo.
+A high ball gives you time to get back into the court.|Una bola alta te da tiempo para volver a la pista.
+A lob lands where they already stand.|El globo cae justo donde ya están.
+A short return lets them walk in and attack.|Un resto corto les deja entrar y atacar.
+Best choice!|¡La mejor opción!
+Better|Mejor así
+Block it softly|Bloquéala suave
+Both rivals are stuck at the back. You are close to the net.|Los dos rivales están atrás. Tú estás cerca de la red.
+Deep on the line|Profunda a la línea
+Dink it across|Dejada cruzada
+Dink it again|Otra dejada
+Dink it straight ahead|Dejada recta
+Drive down the line|Fuerte por la línea
+Drive it at a rival|Fuerte a un rival
+Drive it at them|Fuerte hacia ellos
+Drive it deep|Fuerte y profunda
+Drive it hard|Pégale fuerte
+Drive it into the gap|Fuerte al hueco
+Drop it in the kitchen|Déjala en la cocina
+Drop it in the middle|Déjala en el medio
+Drop it short|Déjala corta
+Drop it softly|Déjala suave
+From so deep it is a hard shot, and one that sits up is easy to attack.|Desde tan atrás es difícil, y si queda alta la atacan.
+Hit a little softer, or aim closer to the middle.|Pega un poco más suave o apunta más al centro.
+Hit it back hard|Devuélvela fuerte
+It can work, but from so far back it is easy to reach.|Puede salir, pero desde tan atrás es fácil de alcanzar.
+It can work, but you have little time to run back.|Puede salir, pero tienes poco tiempo para volver.
+It gives you time to come forward, but a short lob gets smashed.|Te da tiempo para subir, pero un globo corto acaba en remate.
+It is safe, but they are already waiting for it.|Es seguro, pero ya lo están esperando.
+It keeps them back, but they stand right there to return it.|Los mantiene atrás, pero están justo ahí para devolverla.
+It lands inside the line. When in doubt, play the ball.|Cae dentro. Si dudas, juega la bola.
+It works, but there is better|Vale, pero hay algo mejor
+Let it bounce, drive deep|Deja que bote y pega profundo
+Lift it softly|Levántala suave
+Lob it|Haz un globo
+Lob it back|Devuelve un globo
+Lob it deep across|Globo profundo cruzado
+Lob it high and deep|Globo alto y profundo
+Lob it over them|Globo por encima
+Next|Siguiente
+Next point|Otro punto
+Not here|Aquí no
+Now they have the high ball instead of you.|Ahora la bola alta la tienen ellos.
+One block into the open court and you cannot get there.|Un bloqueo al espacio libre y no llegas.
+Pick the best play|Elige la mejor jugada
+Point to review|Punto a revisar
+Practice this|Practicar esto
+Pulled wide|Fuera de la pista
+Punch it at one rival|Golpe corto a un rival
+Punch it between them|Golpe corto entre ellos
+Review|Revisar
+Rivals at the back|Rivales al fondo
+Safer than a hard shot, but from down there it often falls short.|Más seguro que pegar fuerte, pero desde tan abajo suele quedar corto.
+See this one|Ver esta
+Smash it|Remátala
+That ball was going out. You gave them a second chance.|Esa bola se iba fuera. Les diste otra oportunidad.
+The ball got past you before you swung.|La bola te pasó antes de golpear.
+The ball is below the net. Hit hard, it has nowhere to go.|La bola está por debajo de la red. Si le pegas fuerte, se queda ahí.
+The ball stops. You choose.|La bola se para. Tú eliges.
+The path is shorter and the net is higher there, so you have less room.|El camino es más corto y la red más alta ahí: menos margen.
+The rival near the net gets there first and attacks.|El rival cerca de la red llega antes y ataca.
+They must run forward and lift the ball up to you.|Tienen que correr y levantarte la bola.
+They only need to hold the paddle still to block it.|Les basta con dejar la pala quieta para bloquearla.
+They stand deep, so the lob drops right to them.|Están atrás, así que el globo les cae encima.
+They stand so close that they block it down at your feet.|Están tan cerca que la bloquean a tus pies.
+They wait at the net and punch it back past you.|Esperan en la red y te la devuelven lejos.
+Watch again|Ver otra vez
+You drove the ball at two rivals waiting at the net.|Pegaste fuerte a dos rivales que esperaban en la red.
+You had a high ball but did not smash it.|Tenías una bola alta y no la remataste.
+You have time, and a deep ball keeps them back too.|Tienes tiempo, y una bola profunda también los deja atrás.
+You hit a ball that was flying out.|Golpeaste una bola que se iba fuera.
+You hit a low ball hard, into the net.|Pegaste fuerte a una bola baja y fue a la red.
+You hit in the air with your feet in the kitchen.|Golpeaste en el aire con los pies en la cocina.
+You hit it where they already stand, so nobody has to run.|La mandas donde ya están, así nadie tiene que correr.
+You hit the ball right to them.|Les mandaste la bola justo a ellos.
+You keep the rally going, but you let them off the hook.|Sigues en el punto, pero los dejas escapar.
+You stay in the rally, but the point was already yours.|Sigues en el punto, pero ya era tuyo.
+You were pulled far off to the side. Your court is open.|Te sacaron muy a un lado. Tu pista está abierta.
+Your ball floated up and they attacked it.|Tu bola quedó alta y la atacaron.
+Your lob was too short and they attacked it.|Tu globo quedó corto y lo atacaron.
+Your shot did not clear the net.|Tu golpe no pasó la red.
+Your shot flew out.|Tu golpe se fue fuera.
+Leave the ball|Déjala pasar
+No button|Sin botón

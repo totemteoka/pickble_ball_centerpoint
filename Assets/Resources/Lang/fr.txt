@@ -963,3 +963,87 @@ Four players|Quatre joueurs
 You and your friend each get an AI partner.|Vous et votre ami avez chacun un partenaire IA.
 You and your friend against two AI players.|Vous et votre ami contre deux joueurs IA.
 Four real players on one court. Coming soon!|Quatre vrais joueurs sur un terrain. Bientôt !
+A high ball drops close to your baseline.|Une balle haute tombe près de votre ligne de fond.
+A high ball gives you time to get back into the court.|Une balle haute vous laisse le temps de revenir.
+A lob lands where they already stand.|Le lob tombe là où ils sont déjà.
+A short return lets them walk in and attack.|Un retour court les laisse avancer et attaquer.
+Best choice!|Meilleur choix !
+Better|Mieux
+Block it softly|Bloquez en douceur
+Both rivals are stuck at the back. You are close to the net.|Les deux rivaux sont coincés au fond. Vous êtes près du filet.
+Deep on the line|Profonde sur la ligne
+Dink it across|Dink croisé
+Dink it again|Encore un dink
+Dink it straight ahead|Dink tout droit
+Drive down the line|Fort le long de la ligne
+Drive it at a rival|Fort sur un rival
+Drive it at them|Fort sur eux
+Drive it deep|Fort et profond
+Drive it hard|Frappez fort
+Drive it into the gap|Fort dans l'espace libre
+Drop it in the kitchen|Posez-la dans la cuisine
+Drop it in the middle|Posez-la au milieu
+Drop it short|Posez-la court
+Drop it softly|Posez-la en douceur
+From so deep it is a hard shot, and one that sits up is easy to attack.|D'aussi loin c'est difficile, et trop haute elle sera attaquée.
+Hit a little softer, or aim closer to the middle.|Frappez un peu moins fort ou visez plus au centre.
+Hit it back hard|Renvoyez fort
+It can work, but from so far back it is easy to reach.|Ça peut marcher, mais d'aussi loin c'est facile à rattraper.
+It can work, but you have little time to run back.|Ça peut marcher, mais vous avez peu de temps pour revenir.
+It gives you time to come forward, but a short lob gets smashed.|Vous avez le temps d'avancer, mais un lob court se fait smasher.
+It is safe, but they are already waiting for it.|C'est sûr, mais ils l'attendent déjà.
+It keeps them back, but they stand right there to return it.|Ils restent au fond, mais ils sont bien placés pour la renvoyer.
+It lands inside the line. When in doubt, play the ball.|Elle tombe dans le terrain. Dans le doute, jouez-la.
+It works, but there is better|Ça passe, mais il y a mieux
+Let it bounce, drive deep|Laissez rebondir, frappez profond
+Lift it softly|Relevez en douceur
+Lob it|Lobez
+Lob it back|Renvoyez un lob
+Lob it deep across|Lob profond croisé
+Lob it high and deep|Lob haut et profond
+Lob it over them|Lobez par-dessus
+Next|Suivant
+Next point|Point suivant
+Not here|Pas ici
+Now they have the high ball instead of you.|C'est eux qui ont la balle haute, maintenant.
+One block into the open court and you cannot get there.|Un simple bloc dans le vide et vous n'y êtes plus.
+Pick the best play|Choisissez le bon coup
+Point to review|Point à revoir
+Practice this|S'entraîner
+Pulled wide|Écarté sur le côté
+Punch it at one rival|Coup court sur un rival
+Punch it between them|Coup court entre eux
+Review|Revoir
+Rivals at the back|Rivaux au fond
+Safer than a hard shot, but from down there it often falls short.|Plus sûr qu'un coup fort, mais de si bas il est souvent trop court.
+See this one|Voir celle-ci
+Smash it|Smashez
+That ball was going out. You gave them a second chance.|Cette balle sortait. Vous leur avez donné une seconde chance.
+The ball got past you before you swung.|La balle est passée avant votre frappe.
+The ball is below the net. Hit hard, it has nowhere to go.|La balle est sous le filet. Frappée fort, elle finit dedans.
+The ball stops. You choose.|La balle s'arrête. À vous.
+The path is shorter and the net is higher there, so you have less room.|Le trajet est plus court et le filet plus haut : moins de marge.
+The rival near the net gets there first and attacks.|Le rival près du filet arrive le premier et attaque.
+They must run forward and lift the ball up to you.|Ils doivent courir et vous relever la balle.
+They only need to hold the paddle still to block it.|Il leur suffit de tenir la raquette immobile pour bloquer.
+They stand deep, so the lob drops right to them.|Ils sont loin derrière, le lob leur tombe dessus.
+They stand so close that they block it down at your feet.|Ils sont si près qu'ils la bloquent dans vos pieds.
+They wait at the net and punch it back past you.|Ils attendent au filet et vous passent d'un coup sec.
+Watch again|Revoir
+You drove the ball at two rivals waiting at the net.|Vous avez frappé fort sur deux rivaux postés au filet.
+You had a high ball but did not smash it.|Vous aviez une balle haute sans la smasher.
+You have time, and a deep ball keeps them back too.|Vous avez le temps, et une balle profonde les garde au fond.
+You hit a ball that was flying out.|Vous avez frappé une balle qui sortait.
+You hit a low ball hard, into the net.|Vous avez frappé fort une balle basse, dans le filet.
+You hit in the air with your feet in the kitchen.|Vous avez frappé de volée, les pieds dans la cuisine.
+You hit it where they already stand, so nobody has to run.|Vous jouez là où ils sont déjà : personne ne court.
+You hit the ball right to them.|Vous leur avez envoyé la balle dessus.
+You keep the rally going, but you let them off the hook.|L'échange continue, mais vous les laissez s'en tirer.
+You stay in the rally, but the point was already yours.|L'échange continue, mais le point était déjà à vous.
+You were pulled far off to the side. Your court is open.|Vous êtes très écarté. Votre terrain est ouvert.
+Your ball floated up and they attacked it.|Votre balle est montée et ils l'ont attaquée.
+Your lob was too short and they attacked it.|Votre lob était trop court et ils l'ont attaqué.
+Your shot did not clear the net.|Votre coup n'a pas passé le filet.
+Your shot flew out.|Votre coup est sorti.
+Leave the ball|Laissez passer
+No button|Aucun bouton

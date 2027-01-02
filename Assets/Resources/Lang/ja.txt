@@ -963,3 +963,87 @@ Four players|4人プレイ
 You and your friend each get an AI partner.|あなたと友だちに、それぞれAIのパートナーがつきます。
 You and your friend against two AI players.|友だちと組んで、2人のAIと対戦します。
 Four real players on one court. Coming soon!|4人のプレイヤーが1つのコートに。近日公開！
+A high ball drops close to your baseline.|高い球がベースライン近くに落ちる。
+A high ball gives you time to get back into the court.|高い球なら、 コートへ戻る時間ができる。
+A lob lands where they already stand.|ロブは相手がいる場所に落ちる。
+A short return lets them walk in and attack.|短い返球だと、 前に出て攻められる。
+Best choice!|ベストな選択！
+Better|こうしよう
+Block it softly|軽くブロック
+Both rivals are stuck at the back. You are close to the net.|相手2人は後ろ。 あなたはネットの近く。
+Deep on the line|ライン際の深い球
+Dink it across|クロスにディンク
+Dink it again|もう一度ディンク
+Dink it straight ahead|まっすぐディンク
+Drive down the line|ストレートに強打
+Drive it at a rival|1人に向けて強打
+Drive it at them|相手に向けて強打
+Drive it deep|深く強打
+Drive it hard|思いきり強打
+Drive it into the gap|空いた所へ強打
+Drop it in the kitchen|キッチンに落とす
+Drop it in the middle|真ん中に落とす
+Drop it short|短く落とす
+Drop it softly|そっと落とす
+From so deep it is a hard shot, and one that sits up is easy to attack.|この深さからは難しく、 浮けば攻められる。
+Hit a little softer, or aim closer to the middle.|少し弱く打つか、 もっと中央を狙おう。
+Hit it back hard|強く打ち返す
+It can work, but from so far back it is easy to reach.|決まることもあるが、 遠いので追いつかれやすい。
+It can work, but you have little time to run back.|決まることもあるが、 戻る時間が少ない。
+It gives you time to come forward, but a short lob gets smashed.|前に出る時間はできるが、 短いと強打される。
+It is safe, but they are already waiting for it.|安全だが、 相手は待ち構えている。
+It keeps them back, but they stand right there to return it.|後ろに留められるが、 そこにいるので返される。
+It lands inside the line. When in doubt, play the ball.|ラインの内側に落ちる。 迷ったら打とう。
+It works, but there is better|悪くないが、 もっと良い手がある
+Let it bounce, drive deep|弾ませて深く強打
+Lift it softly|そっと持ち上げる
+Lob it|ロブを上げる
+Lob it back|ロブで返す
+Lob it deep across|クロスへ深いロブ
+Lob it high and deep|高く深いロブ
+Lob it over them|頭上を越すロブ
+Next|次へ
+Next point|次のポイント
+Not here|ここではダメ
+Now they have the high ball instead of you.|今度は相手がチャンスボールを打てる。
+One block into the open court and you cannot get there.|空いた所へ止められたら、 もう届かない。
+Pick the best play|最善の一手を選ぶ
+Point to review|見直しポイント
+Practice this|これを練習
+Pulled wide|外に振られた
+Punch it at one rival|1人に向けてパンチ
+Punch it between them|2人の間へパンチ
+Review|見直す
+Rivals at the back|相手が後ろ
+Safer than a hard shot, but from down there it often falls short.|強打より安全だが、 低い位置からは短くなりやすい。
+See this one|これも見る
+Smash it|スマッシュ
+That ball was going out. You gave them a second chance.|あの球はアウトだった。 相手を助けてしまった。
+The ball got past you before you swung.|振る前に抜かれた。
+The ball is below the net. Hit hard, it has nowhere to go.|球はネットより低い。 強く打てばネットにかかる。
+The ball stops. You choose.|球が止まる。 選ぶのはあなた。
+The path is shorter and the net is higher there, so you have less room.|距離が短く、 ネットも高いので余裕がない。
+The rival near the net gets there first and attacks.|ネット近くの相手が先に届いて攻めてくる。
+They must run forward and lift the ball up to you.|相手は走り込み、 球を浮かせるしかない。
+They only need to hold the paddle still to block it.|相手はパドルを構えるだけで止められる。
+They stand deep, so the lob drops right to them.|相手は深い位置。 ロブは手元に落ちる。
+They stand so close that they block it down at your feet.|近くにいるので、 足元に止め返される。
+They wait at the net and punch it back past you.|ネットで待ち構え、 横を抜かれる。
+Watch again|もう一度見る
+You drove the ball at two rivals waiting at the net.|ネットで待つ2人に向けて強打した。
+You had a high ball but did not smash it.|高い球をスマッシュしなかった。
+You have time, and a deep ball keeps them back too.|時間があるし、 深い球なら相手も下がったまま。
+You hit a ball that was flying out.|アウトになる球を打った。
+You hit a low ball hard, into the net.|低い球を強打してネットにかけた。
+You hit in the air with your feet in the kitchen.|キッチン内でノーバウンドの球を打った。
+You hit it where they already stand, so nobody has to run.|相手がいる所に打つので、 誰も走らされない。
+You hit the ball right to them.|相手の正面に打った。
+You keep the rally going, but you let them off the hook.|ラリーは続くが、 チャンスを逃した。
+You stay in the rally, but the point was already yours.|ラリーは続くが、 もう取れていた1点。
+You were pulled far off to the side. Your court is open.|大きく横に振られ、 自分のコートが空いた。
+Your ball floated up and they attacked it.|球が浮いて攻められた。
+Your lob was too short and they attacked it.|ロブが短く攻められた。
+Your shot did not clear the net.|ネットを越えなかった。
+Your shot flew out.|打球がアウトになった。
+Leave the ball|見送る
+No button|ボタンなし

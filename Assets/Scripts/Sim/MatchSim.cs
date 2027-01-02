@@ -179,7 +179,7 @@ namespace Pickle
         public void Step(HumanInput input) => Step(input, HumanInput.None);
         public void Step(HumanInput input, HumanInput other)
         {
-            phaseTime += Dt; SuperClock();
+            if (PickFrozen) return; phaseTime += Dt; SuperClock();
             HandleHumanButtons(pads[0], agents[0], input); if (second >= 0) HandleHumanButtons(pads[1], agents[second], other);
             if (pro == null || !ProClock()) switch (phase)
             {
@@ -421,9 +421,9 @@ namespace Pickle
         public float pointPause = 2.2f;
         void End(int winner, Fault f, int by = -1)
         {
-            if (coach) { Rule(Mark.Kitchen); return; } if (drill && pro != null) { ProScore(Mark.Kitchen); Refeed(); return; } if (drill) { Miss(); return; }
+            if (coach) { if (pick != null) pickOdd = true; else Rule(Mark.Kitchen); return; } if (drill && pro != null) { ProScore(Mark.Kitchen); Refeed(); return; } if (drill) { Miss(); return; }
             pointPause = f == Fault.DoubleBounce ? 2.2f : 1.5f;
-            int servedBy = rules.servingTeam;
+            int servedBy = rules.servingTeam; Judge(winner, f, by);
             longestRally = Mathf.Max(longestRally, rules.hitCount);
             Emit(new SimEvent { kind = EvKind.Fault, agent = by, team = 1 - winner, fault = f, pos = ballPos });
             if (winner == 0) Charge(Worn(Trait.Point) ? 3 : 1); var res = rules.EndRally(winner);
@@ -576,7 +576,7 @@ namespace Pickle
             }
             if (rules.bounces == 0 && rules.hitCount > 1) a.momentum = 0.45f;
             if (pro != null && drill && a.human) spent = true;   // bài tập: mỗi quả phải bấm lại, giữ nút mãi không tính
-            if (Wall) { HitWall(a); return; }
+            if (Wall) { HitWall(a); return; } if (pick != null) { Strike(a); return; }
             var target = Target(a, a.shot, a.power, a.aim, a.hasAim);
             float stretch = Mathf.Clamp01((d - 0.75f) / 0.55f), low = Mathf.Clamp01((0.35f - ballPos.y) * 4f);
             float incoming = Mathf.Clamp01(ballVel.magnitude / 16f);
@@ -662,7 +662,7 @@ namespace Pickle
         float bendTo;
         void Launch(Agent a, Vector3 from, Vector3 target, float speed, float margin, Shot shot, float push = 0, float top = 0)
         {
-            var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
+            NoteHit(a, from, shot); var fault = rules.OnHit(a.team, Court.InKitchen(a.pos) || a.outFor < 0.05f);
             var v = BallPath.SolveOverNet(from, target, speed, margin, top > 0 ? top : shot == Shot.Lob ? 5.2f : 3.6f, push);
             BallPath.Compute(from, v, path, 5, air.Push + bend, air.Bounce * dead);
             for (int k = 0; k < 2 && bend != Vector3.zero; k++)
@@ -677,6 +677,7 @@ namespace Pickle
             }
             spinOn = (shot == Shot.Smash ? 0 : a.skill.spin) + trick; float late = trick * 0.07f + chill; trick = chill = 0; Snake(); dead = 1; bend = Vector3.zero;
             idx = 0; bounced = false; ballPos = from; ballVel = v; lastShot = shot;
+            if (a.team == 1) NoteChance();
             Emit(new SimEvent { kind = EvKind.Hit, agent = a.id, team = a.team, shot = shot, pos = from, strength = Mathf.Clamp01(v.magnitude / 18f) });
             if (fault != Fault.None) { End(1 - a.team, fault, a.id); return; }
 

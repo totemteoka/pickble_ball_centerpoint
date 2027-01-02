@@ -45,9 +45,9 @@ namespace Pickle
         public bool coach, coachTest, coachDemo, coachHold = true; public bool coachLive => live; public Lesson lesson; public int mirror = 1, coachGood, coachTries; public bool CoachDone => !coachDemo && (coachTest ? coachTries >= Lesson.TestBalls : coachGood >= Lesson.Need);
         public static readonly Vector2 CoachSpot = new Vector2(-4.0f, -3.4f); int[] order;
         /// k = Lesson.Count là bài kiểm tra: trộn đủ các tình huống.
-        public void BeginCoach(int k)
+        public void BeginCoach(int k, int only = -1)
         {
-            drill = coach = true; coachTest = k >= Lesson.Count; phase = Phase.Rally; phaseTime = 0; ballInHand = false; hasLanding = false; responder = -1; rules.BeginRally();
+            drill = coach = true; coachTest = k >= Lesson.Count; phase = Phase.Rally; phaseTime = 0; ballInHand = false; hasLanding = false; responder = -1; rules.BeginRally(); if (k > Lesson.Count) { coachTest = true; BeginPick(only); return; }
             if (coachTest) { order = new int[Lesson.TestBalls]; for (int i = 0; i < order.Length; i++) order[i] = i % Lesson.Count; for (int i = order.Length - 1; i > 0; i--) { int j = rng.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); } }
             lesson = Lesson.All[coachTest ? order[0] : k]; if (coachTest) mirror = rng.Next(2) * 2 - 1; Setup(); feedIn = 1.6f; foreach (var a in agents) { a.pos = a.home; a.vel = Vector2.zero; } HoldBall();
         }
@@ -62,18 +62,24 @@ namespace Pickle
         Vector3 FeedFrom => new Vector3(lesson.foe.x * mirror - 0.45f, lesson.fromY, lesson.foe.y - 0.42f);
         void HoldBall() { var c = agents[2]; ballPos = new Vector3(c.pos.x - 0.35f, 0.95f, c.pos.y - 0.42f); ballVel = Vector3.zero; }
 
+        /// Người bơm bóng vung vợt rồi thả quả bóng của tình huống.
+        void Feeding()
+        {
+            var c = agents[2]; var l = lesson; if (coachHold) { HoldBall(); return; }
+            bool ready = true; for (int i = 0; i < 4; i++) ready &= (agents[i].pos - agents[i].home).magnitude < 0.45f; if (feedIn > 0.5f || ready) feedIn -= Dt; if (feedIn > 0.5f) { HoldBall(); return; }
+            if (!c.swinging) { if (!ready) { HoldBall(); return; } c.swinging = true; c.shot = l.feed; c.backhand = false; c.swingTime = 0; c.contactPos = FeedFrom; }
+            c.swingTime += Dt; c.contactIn = feedIn; ballPos = Vector3.Lerp(ballPos, c.contactPos, 0.1f); if (feedIn > 0) return;
+            c.swinging = false; live = true; rules.BeginRally(); rules.hitCount = l.bounce ? 1 : 4; rules.lastTeam = 0; rules.bounces = 1;
+            Launch(c, FeedFrom, new Vector3(l.to.x * mirror, Court.BallR, l.to.y), l.speed, l.margin, l.feed); landingIn = !l.leave; responder = 0; planLeave = l.leave; return;
+        }
         void StepCoach()
         {
+            if (pick != null) { StepPick(); return; }
             var a = agents[0]; var c = agents[2]; var l = lesson; if (a.recover > 0) a.recover -= Dt; if (c.recover > 0) c.recover -= Dt;
             if (!live)
             {
                 if (CoachDone && feedIn < 0.9f) { phase = Phase.MatchOver; phaseTime = 0; rules.score[0] = 99; Emit(new SimEvent { kind = EvKind.MatchOver, team = 0 }); return; }
-                if (coachHold) { HoldBall(); return; }
-                bool ready = true; for (int i = 0; i < 4; i++) ready &= (agents[i].pos - agents[i].home).magnitude < 0.45f; if (feedIn > 0.5f || ready) feedIn -= Dt; if (feedIn > 0.5f) { HoldBall(); return; }
-                if (!c.swinging) { if (!ready) { HoldBall(); return; } c.swinging = true; c.shot = l.feed; c.backhand = false; c.swingTime = 0; c.contactPos = FeedFrom; }
-                c.swingTime += Dt; c.contactIn = feedIn; ballPos = Vector3.Lerp(ballPos, c.contactPos, 0.1f); if (feedIn > 0) return;
-                c.swinging = false; live = true; rules.BeginRally(); rules.hitCount = l.bounce ? 1 : 4; rules.lastTeam = 0; rules.bounces = 1;
-                Launch(c, FeedFrom, new Vector3(l.to.x * mirror, Court.BallR, l.to.y), l.speed, l.margin, l.feed); landingIn = !l.leave; responder = 0; planLeave = l.leave; return;
+                Feeding(); return;
             }
             if (coachDemo && rules.lastTeam == 1 && !l.leave) { armedFor = 0.12f; armedBtn = l.use == Shot.Soft ? 1 : l.use == Shot.Lob ? 2 : 0; armedPower = 0.5f; armedAim = Vector2.zero; }
             AdvanceBall(false); var s = path[idx]; bool mine = rules.lastTeam == 0;
