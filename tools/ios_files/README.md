@@ -9,6 +9,6 @@ bash setup.sh
 open Unity-iPhone.xcodeproj
 ```
 
-Nhớ chạy `setup.sh` trước khi mở Xcode. Trong Xcode: target Unity-iPhone > Signing & Capabilities, chọn Team. Lần đầu mở, đợi Xcode tải xong các Swift Package (Google Mobile Ads, Firebase); cần có mạng. Mục Push Notifications đã bật sẵn, chọn Team xong Xcode tự đăng ký. Chọn Any iOS Device (arm64) > Product > Archive.
+Trước tiên tải `GoogleService-Info.plist` từ Firebase (Cài đặt dự án > app iOS) về thư mục Tải về của máy Mac: file này không để trên GitHub, `setup.sh` tự chép vào. Nhớ chạy `setup.sh` trước khi mở Xcode. Trong Xcode: target Unity-iPhone > Signing & Capabilities, chọn Team. Lần đầu mở, đợi Xcode tải xong các Swift Package (Google Mobile Ads, Firebase); cần có mạng. Mục Push Notifications đã bật sẵn, chọn Team xong Xcode tự đăng ký. Chọn Any iOS Device (arm64) > Product > Archive.
 
 Đừng sửa mã trong nhánh này: mỗi lần xuất lại từ Unity sẽ ghi đè.

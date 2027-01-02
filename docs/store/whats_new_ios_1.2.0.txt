@@ -1,0 +1,117 @@
+<en-US>
+A big update!
+• Play online with a friend: 1 vs 1, as rivals or as a team
+• Try padel: a glass court where the ball bounces off the walls
+• Create your own player, level up and learn 16 skills
+• Run your own club: guests, staff, events and new courts
+• 1 vs 1 and two players on one phone
+• Monthly league and daily challenge
+• Coach lessons and 14 pro-style drills
+• Wind, rain and snow
+• New gear and smoother player movement
+• New faces, one-finger play and stronger hits
+</en-US>
+<vi>
+Bản cập nhật lớn!
+• Chơi qua mạng với bạn bè: 1 vs 1, khác đội hoặc cùng đội
+• Chơi thử padel: sân kính, bóng bật tường
+• Tạo nhân vật riêng, lên cấp và học 16 kĩ năng
+• Quản lý sân: khách, nhân viên, hoạt động và mở thêm sân
+• 1 vs 1 và hai người chung một máy
+• Mùa giải mỗi tháng, thử thách mỗi ngày
+• Thầy dạy và 14 bài tập kiểu pro
+• Gió, mưa và tuyết
+• Thêm đồ mới, nhân vật di chuyển mượt hơn
+• Nhân vật mới, chơi bằng một ngón, cú đánh đã tay hơn
+</vi>
+<es-ES>
+¡Gran actualización!
+• Juega en línea con un amigo: 1 vs 1, como rivales o en equipo
+• Prueba el pádel: pista de cristal con rebotes en la pared
+• Crea tu jugador, sube de nivel y aprende 16 habilidades
+• Dirige tu club: visitantes, personal, eventos y nuevas canchas
+• 1 vs 1 y dos jugadores en un teléfono
+• Liga mensual y reto diario
+• Lecciones y 14 ejercicios de estilo pro
+• Viento, lluvia y nieve
+• Nuevo equipamiento y movimientos más fluidos
+• Caras nuevas, juego con un dedo y golpes con más fuerza
+</es-ES>
+<pt-BR>
+Uma grande atualização!
+• Jogue online com um amigo: 1 vs 1, como rivais ou no mesmo time
+• Experimente padel: quadra de vidro com rebote na parede
+• Crie seu jogador, suba de nível e aprenda 16 habilidades
+• Cuide do seu clube: visitantes, equipe, eventos e novas quadras
+• 1 vs 1 e dois jogadores em um celular
+• Liga mensal e desafio diário
+• Aulas e 14 exercícios no estilo profissional
+• Vento, chuva e neve
+• Novos itens e movimentos mais suaves
+• Novos rostos, jogo com um dedo e batidas mais fortes
+</pt-BR>
+<fr-FR>
+Une grande mise à jour !
+• Jouez en ligne avec un ami : 1 vs 1, en rivaux ou en équipe
+• Essayez le padel : terrain vitré, balle qui rebondit sur les parois
+• Créez votre joueur, montez de niveau et apprenez 16 talents
+• Gérez votre club : visiteurs, personnel, événements, nouveaux terrains
+• 1 vs 1 et deux joueurs sur un téléphone
+• Ligue mensuelle et défi du jour
+• Leçons et 14 exercices de style pro
+• Vent, pluie et neige
+• Nouvel équipement, mouvements plus fluides
+• Nouveaux visages, jeu à un doigt, frappes plus intenses
+</fr-FR>
+<de-DE>
+Ein großes Update!
+• Online mit einem Freund: 1 vs 1, als Gegner oder im Team
+• Probiere Padel: Glasplatz, der Ball prallt von den Wänden ab
+• Erstelle deinen Spieler, steige auf und lerne 16 Fähigkeiten
+• Führe deinen Club: Gäste, Personal, Events und neue Plätze
+• 1 vs 1 und zu zweit an einem Handy
+• Monatsliga und Tagesaufgabe
+• Lektionen und 14 Übungen im Profistil
+• Wind, Regen und Schnee
+• Neue Ausrüstung, flüssigere Bewegungen
+• Neue Gesichter, Spielen mit einem Finger, kräftigere Schläge
+</de-DE>
+<id>
+Pembaruan besar!
+• Main online bersama teman: 1 vs 1, sebagai lawan atau satu tim
+• Coba padel: lapangan kaca, bola memantul dari dinding
+• Buat pemainmu, naik level, dan pelajari 16 jurus
+• Kelola klubmu: tamu, staf, acara, dan lapangan baru
+• 1 vs 1 dan berdua di satu ponsel
+• Liga bulanan dan tantangan harian
+• Pelajaran dan 14 latihan bergaya pro
+• Angin, hujan, dan salju
+• Perlengkapan baru, gerakan lebih mulus
+• Wajah baru, main satu jari, dan pukulan lebih mantap
+</id>
+<ja-JP>
+大型アップデート!
+• 友だちとオンラインで遊べる:1 vs 1、対戦、協力
+• パデル体験:壁ではね返るガラスのコート
+• 自分の選手を作ってレベルアップ、16のスキルを習得
+• クラブ経営:お客さん、スタッフ、イベント、新しいコート
+• 1 vs 1と、1台での2人プレイ
+• 毎月のリーグと毎日のチャレンジ
+• コーチのレッスンとプロ風の練習14種類
+• 風、雨、雪
+• 新しい装備と、よりなめらかな動き
+• 新しい顔、指1本の操作、打球の迫力アップ
+</ja-JP>
+<ko-KR>
+대규모 업데이트!
+• 친구와 온라인 플레이: 1 vs 1, 상대 팀 또는 같은 팀
+• 파델 체험: 공이 벽에 튕기는 유리 코트
+• 나만의 선수를 만들고 레벨을 올려 16가지 기술 배우기
+• 클럽 운영: 손님, 직원, 행사, 새 코트
+• 1 vs 1, 휴대폰 한 대로 둘이서
+• 월간 리그와 일일 도전
+• 코치 수업과 프로 스타일 훈련 14가지
+• 바람, 비, 눈
+• 새 장비와 더 부드러운 움직임
+• 새로운 얼굴, 한 손가락 플레이, 더 강한 타구
+</ko-KR>

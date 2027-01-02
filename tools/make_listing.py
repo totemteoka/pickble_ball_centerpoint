@@ -158,10 +158,12 @@ if NEXT:
 'ko':('3D 피클볼. 오프라인으로, 또는 친구와 온라인으로 즐기세요.',['한 손가락 플레이: 위로 밀면 강타, 짧게 밀면 소프트 샷, 아래로 밀면 로브','좌우로 밀어 방향 선택','선수가 알아서 공으로 달려가며, 설정에서 버튼으로 바꿀 수 있음','첫 경기에서 필요한 순간에 팁 표시'],
 '친구와 온라인 플레이: 1 vs 1, 상대 팀 또는 같은 팀 복식','유리 코트에서 짧은 파델 경기 체험',
 ['친구와 온라인 플레이: 1 vs 1, 상대 팀 또는 같은 팀','친구의 연결이 끊기면 돌아올 때까지 AI가 대신 플레이','코치: 최고의 샷을 고르고 무엇이 잘못됐는지 확인','파델 체험: 공이 벽에 튕기는 유리 코트','새로운 얼굴, 한 손가락 플레이, 더 강한 타구','포인트가 끝난 뒤 이어지던 바운드 소리 제거'])}
+    BIG={k:v[3].split('\n') for k,v in V11.items()}   # iPhone đi thẳng từ 1.0 lên 1.2 nên gộp cả phần mới của 1.1
     for k,(sh,easy,on,pad,news) in N25.items():
         v=list(L[k]); v[5]=sh; v[8]=[(v[8][0][0],easy)]+v[8][1:]; L[k]=tuple(v); pr,todo,mine,_=V11[k]; V11[k]=(pr,[on]+todo+[pad],mine,'\n'.join('• '+x for x in news))
     TAG={'en':'en-US','vi':'vi','es':'es-ES','pt':'pt-BR','fr':'fr-FR','de':'de-DE','id':'id','ja':'ja-JP','ko':'ko-KR'}
     open('docs/store/whats_new_2.5.0.txt','w',encoding='utf-8',newline='\n').write('\n'.join(f'<{TAG[k]}>\n{V11[k][3]}\n</{TAG[k]}>' for k in V11)+'\n')
+    open('docs/store/whats_new_ios_1.2.0.txt','w',encoding='utf-8',newline='\n').write('\n'.join(f'<{TAG[k]}>\n'+'\n'.join([BIG[k][0],'• '+N25[k][4][0],'• '+N25[k][4][3],*BIG[k][1:-2],'• '+N25[k][4][4]])+f'\n</{TAG[k]}>' for k in V11)+'\n')
 # mã gói: tên (<=55) và mô tả (<=200) dán vào Play Console
 PACK=[('pack.icefire','Ice and fire','Ice shot and Dragon fire, with all the gear needed to use them. Buy once, keep forever.'),
 ('pack.magic','Magic tricks','Ghost ball and Copycat balls, with all the gear needed to use them. Buy once, keep forever.'),
