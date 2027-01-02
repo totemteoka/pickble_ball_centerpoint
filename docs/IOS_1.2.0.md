@@ -41,7 +41,7 @@ open Unity-iPhone.xcodeproj
 - [ ] Nếu 1.1.0 chưa nộp: đổi số phiên bản thành 1.2.0. Nếu đang chờ duyệt: gỡ khỏi hàng duyệt rồi đổi.
 - [ ] What's New: `docs/store/whats_new_ios_1.2.0.txt`. Mô tả, từ khoá: `docs/store/next/`.
 - [ ] Ảnh: các thư mục `iphone_*` và `ipad_13` trong `store_screenshots/`.
-- [ ] Gói mua: thêm `pack.noads` (2.99 USD), sửa giá `pack.all` thành 4.99 USD. Chữ ở `docs/store/next/app_store_packs.md`. Chọn cả 4 gói vào lần nộp này.
+- [ ] Gói mua: chưa có gói nào, tạo cả 4 theo mục 6, rồi chọn cả 4 vào lần nộp này.
 - [ ] App Privacy: theo bảng ở mục 5 của `docs/ADS_RELEASE.md`. Chơi qua mạng không thêm mục nào: dữ liệu chỉ chuyển qua trong lúc đấu, không lưu.
 - [ ] Age Ratings: Advertising **Yes**. Messaging and Chat **Yes** (người chơi bấm câu có sẵn cho nhau). User-Generated Content **No**.
 - [ ] Ghi chú cho người duyệt, dán cả đoạn:
@@ -61,3 +61,20 @@ Push notifications are sent only to players who turn on Reminders in Settings.
 ## 5. Làm sau được
 
 - [ ] Khoá APNs (`.p8`) cho thông báo sự kiện: Apple Developer > Keys, rồi tải lên Firebase. Thiếu thì game vẫn chạy, chỉ chưa nhận được tin.
+
+## 6. Tạo 4 gói mua
+
+Trước hết: App Store Connect > Business > Agreements, hợp đồng **Paid Apps** phải là **Active** (kèm tài khoản ngân hàng và thuế). Chưa Active thì game không lấy được giá và nút mua không hiện.
+
+App > Monetization > In-App Purchases > dấu +, loại **Non-Consumable**:
+
+| Product ID | Reference Name | Giá (USD) | Display Name | Description |
+|---|---|---|---|---|
+| `pack.icefire` | Ice and fire | 1.99 | Ice and fire | Ice shot and Dragon fire, gear included |
+| `pack.magic` | Magic tricks | 1.99 | Magic tricks | Ghost ball and Copycat balls, gear included |
+| `pack.all` | Complete set | 4.99 | Complete set | 4 special skills and gear, no pop-up ads |
+| `pack.noads` | Remove ads | 2.99 | Remove ads | No pop-up ads. Reward videos stay optional |
+
+Mỗi gói: Availability mọi nước, giá gốc United States, thêm English (U.S.), ảnh duyệt `store_screenshots/iap_review.png`, không bật Family Sharing. Đủ thì gói ghi **Ready to Submit**. Product ID gõ sai là không sửa được, phải tạo mã khác và sửa game.
+
+Trên trang phiên bản 1.2.0: mục **In-App Purchases and Subscriptions**, chọn cả 4 gói trước khi bấm nộp.
