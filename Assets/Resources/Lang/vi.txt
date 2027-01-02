@@ -946,7 +946,6 @@ Too many tries. Please wait a minute.|Thử quá nhiều lần. Hãy chờ một
 The room was closed. Please make a new one.|Phòng đã đóng. Hãy mở phòng mới.
 Your friend has left|Bạn của bạn đã rời trận
 Leave the match?|Rời trận?
-Your friend cannot go on without you.|Thiếu bạn thì bạn kia không đánh tiếp được.
 Keep playing|Chơi tiếp
 Leave|Rời trận
 Your friend wants to play again!|Bạn của bạn muốn đấu lại!
@@ -955,7 +954,6 @@ Play pickleball with me! Room code: {0}|Đánh pickleball với mình nhé! Mã 
 Nice shot!|Cú đánh đẹp!
 Good game!|Trận hay lắm!
 A fair match: skills and gear do not count here.|Trận công bằng: kỹ năng và đồ không tính ở đây.
-Make a new room to play again.|Mở phòng mới để chơi lại nhé.
 Play with a friend, wherever they are.|Chơi với bạn, dù bạn ở đâu.
 Doubles as rivals|Đánh đôi, khác đội
 Doubles as a team|Đánh đôi, cùng đội
@@ -1047,3 +1045,48 @@ Your shot did not clear the net.|Bóng của bạn không qua được lưới.
 Your shot flew out.|Bóng của bạn bay ra ngoài.
 Leave the ball|Để bóng đi
 No button|Không bấm nút
+An AI will take your place.|Máy sẽ vào đánh thay bạn.
+That match is over.|Trận đó đã kết thúc.
+Go back to your match?|Trở lại trận đang đánh?
+An AI is playing in your place.|Máy đang đánh thay bạn.
+Go back|Trở lại
+No, thanks|Thôi
+No connection. An AI takes your friend's place.|Mất mạng rồi. Máy đánh thay bạn của bạn.
+Your friend has left. An AI takes their place.|Bạn của bạn đã rời trận. Máy vào đánh thay.
+Your friend lost connection. An AI fills in until they are back.|Bạn của bạn rớt mạng. Máy đánh thay tới khi họ quay lại.
+Your friend is back!|Bạn của bạn đã trở lại!
+Around it|Xung quanh
+Open|Để trống
+Glass and wire mesh|Kính và lưới thép
+One try|Một quả
+Two tries, after a bounce|Hai quả, sau khi nảy
+At the net|Gần lưới
+Kitchen: no volleys|Có bếp: cấm vô-lê
+Volley from anywhere|Vô-lê ở đâu cũng được
+To 11, serving side only|Tới 11, bên giao mới có điểm
+15, 30, 40, like tennis|15, 30, 40 như quần vợt
+Ball|Bóng
+Plastic with holes|Nhựa có lỗ
+Felt, like tennis|Nỉ, như bóng tennis
+Racket|Vợt
+Flat and solid|Mỏng và đặc
+Thick, with holes|Dày, có lỗ
+Try padel|Chơi thử padel
+Play padel|Đánh padel
+Padel|Padel
+Try a new sport|Thử môn mới
+A short doubles match on a glass court. First to win 2 games.|Một trận đôi ngắn trên sân kính. Ai thắng 2 ván trước là thắng.
+Which one is more fun? See for yourself.|Môn nào vui hơn? Thử rồi biết.
+Your longest rally|Pha bóng dài nhất của bạn
+Hits off the glass|Cú đánh sau khi bật kính
+games|ván
+DECIDING POINT|ĐIỂM QUYẾT ĐỊNH
+40 – 40: the next point wins the game|40 – 40: quả tới quyết định ván này
+Glass all round! Let deep balls bounce off it, then hit|Kính bao quanh! Bóng sâu cứ để bật kính rồi đánh
+No kitchen here: volley from anywhere|Ở đây không có bếp: vô-lê chỗ nào cũng được
+The serve must bounce first, and you get two tries|Giao bóng phải cho nảy trước, và được giao hai quả
+The ball must bounce before it touches the glass|Bóng phải nảy xuống sân trước khi chạm kính
+Game!|Thắng ván!
+Game to them|Họ thắng ván
+Second serve|Giao lại quả hai
+Padel or pickleball?|Padel hay pickleball?

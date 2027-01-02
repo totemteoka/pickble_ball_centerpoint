@@ -41,7 +41,7 @@ namespace Pickle
         }
         void ProPresent(float dt)
         {
-            bool on = sim.pro != null && !demo, w = on && sim.Wall; if (w && !wall) MakeWall(); if (wall) wall.gameObject.SetActive(w); bool lv = on && sim.Seven; if (lv && !lane) MakeLane(); if (lane) lane.gameObject.SetActive(lv); world.netTop.gameObject.SetActive(!w);
+            bool on = sim.pro != null && !demo, w = on && sim.Wall; if (w && !wall) MakeWall(); if (wall) wall.gameObject.SetActive(w); bool lv = on && sim.Seven; if (lv && !lane) MakeLane(); if (lane) lane.gameObject.SetActive(lv); world.netTop.gameObject.SetActive(!w && !PadelOn);
             if (!on) { goal.localRotation = Quaternion.identity; return; }
             if (tipLeft > 0 && screen == "play" && (tipLeft -= dt) <= 0) hud.Tip(-1); hud.Point(screen == "play" ? sim.ProButton : -1); bubble -= dt;
             if (!sim.Seven) { string b = bubble > 0 ? bubbleT : null; hud.Say(1, b, b == null ? default : cam.WorldToViewportPoint(rigs[1].b[HumanBuilder.Head].position + Vector3.up * 0.36f)); }

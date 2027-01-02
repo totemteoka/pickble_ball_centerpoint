@@ -3,7 +3,7 @@
 // Tin chữ: new|bản  join|bản|mã  back|bản|mã|ghế|khoá  bye  ping|n   Trả lời: room|mã|khoá  in|mã|khoá  back|1/0  peer|1/0  left  pong|n  no|lý do
 import {randomInt, randomBytes} from 'node:crypto';
 const env=(k,d)=>Number(process.env[k]??d);
-export function start({port=env('PORT',8790), host=process.env.HOST??'127.0.0.1', grace=env('GRACE',60e3), idle=env('IDLE',30*60e3), life=env('LIFE',3*3600e3), maxRooms=env('MAXROOMS',2000), perIp=env('PERIP',24), tries=env('TRIES',12), log=console.log}={}){
+export function start({port=env('PORT',8790), host=process.env.HOST??'127.0.0.1', grace=env('GRACE',10*60e3), idle=env('IDLE',30*60e3), life=env('LIFE',3*3600e3), maxRooms=env('MAXROOMS',2000), perIp=env('PERIP',24), tries=env('TRIES',12), log=console.log}={}){
   const rooms=new Map(), ips=new Map(); let socks=0, made=0, played=0; const born=Date.now();
   const say=(ws,s)=>{ if(ws&&ws.readyState===1) ws.send(s) };
   const ip=a=>{ let r=ips.get(a); if(!r) ips.set(a,r={open:0,miss:0,at:0}); return r };

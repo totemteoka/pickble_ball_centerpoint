@@ -946,7 +946,6 @@ Too many tries. Please wait a minute.|Zu viele Versuche. Bitte warte eine Minute
 The room was closed. Please make a new one.|Der Raum wurde geschlossen. Erstelle einen neuen.
 Your friend has left|Dein Freund ist gegangen
 Leave the match?|Spiel verlassen?
-Your friend cannot go on without you.|Ohne dich kann dein Freund nicht weiterspielen.
 Keep playing|Weiterspielen
 Leave|Verlassen
 Your friend wants to play again!|Dein Freund will noch mal spielen!
@@ -955,7 +954,6 @@ Play pickleball with me! Room code: {0}|Spiel Pickleball mit mir! Raumcode: {0}
 Nice shot!|Toller Schlag!
 Good game!|Gutes Spiel!
 A fair match: skills and gear do not count here.|Faires Spiel: Fähigkeiten und Ausrüstung zählen hier nicht.
-Make a new room to play again.|Erstelle einen neuen Raum, um wieder zu spielen.
 Play with a friend, wherever they are.|Spiel mit einem Freund, egal wo er ist.
 Doubles as rivals|Doppel, Gegner
 Doubles as a team|Doppel, ein Team
@@ -1047,3 +1045,48 @@ Your shot did not clear the net.|Dein Schlag ging nicht übers Netz.
 Your shot flew out.|Dein Schlag ging ins Aus.
 Leave the ball|Ball durchlassen
 No button|Keine Taste
+An AI will take your place.|Eine KI übernimmt deinen Platz.
+That match is over.|Dieses Match ist vorbei.
+Go back to your match?|Zurück zu deinem Match?
+An AI is playing in your place.|Eine KI spielt für dich.
+Go back|Zurück
+No, thanks|Nein, danke
+No connection. An AI takes your friend's place.|Keine Verbindung. Eine KI ersetzt deinen Freund.
+Your friend has left. An AI takes their place.|Dein Freund ist weg. Eine KI übernimmt.
+Your friend lost connection. An AI fills in until they are back.|Dein Freund ist offline. Eine KI spielt, bis er zurück ist.
+Your friend is back!|Dein Freund ist zurück!
+Around it|Ringsum
+Open|Offen
+Glass and wire mesh|Glas und Gitter
+One try|Ein Versuch
+Two tries, after a bounce|Zwei Versuche, nach Aufprall
+At the net|Am Netz
+Kitchen: no volleys|Küche: kein Volley
+Volley from anywhere|Volley von überall
+To 11, serving side only|Bis 11, nur bei Aufschlag
+15, 30, 40, like tennis|15, 30, 40 wie im Tennis
+Ball|Ball
+Plastic with holes|Kunststoff mit Löchern
+Felt, like tennis|Filz wie im Tennis
+Racket|Schläger
+Flat and solid|Flach und glatt
+Thick, with holes|Dick, mit Löchern
+Try padel|Padel ausprobieren
+Play padel|Padel spielen
+Padel|Padel
+Try a new sport|Neuer Sport
+A short doubles match on a glass court. First to win 2 games.|Ein kurzes Doppel im Glascourt. Wer zuerst 2 Spiele holt, gewinnt.
+Which one is more fun? See for yourself.|Was macht mehr Spaß? Finde es heraus.
+Your longest rally|Dein längster Ballwechsel
+Hits off the glass|Schläge nach Glas
+games|Spiele
+DECIDING POINT|ENTSCHEIDUNGSPUNKT
+40 – 40: the next point wins the game|40 – 40: Der nächste Punkt gewinnt das Spiel
+Glass all round! Let deep balls bounce off it, then hit|Rundum Glas! Lass lange Bälle abprallen und schlag dann
+No kitchen here: volley from anywhere|Keine Küche: Volley von überall
+The serve must bounce first, and you get two tries|Beim Aufschlag erst aufspringen lassen, du hast zwei Versuche
+The ball must bounce before it touches the glass|Der Ball muss aufspringen, bevor er das Glas berührt
+Game!|Spiel!
+Game to them|Spiel an sie
+Second serve|Zweiter Aufschlag
+Padel or pickleball?|Padel oder Pickleball?

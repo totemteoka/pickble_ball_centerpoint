@@ -946,7 +946,6 @@ Too many tries. Please wait a minute.|Terlalu banyak percobaan. Tunggu satu meni
 The room was closed. Please make a new one.|Ruang ditutup. Buat yang baru.
 Your friend has left|Temanmu sudah keluar
 Leave the match?|Keluar dari pertandingan?
-Your friend cannot go on without you.|Temanmu tidak bisa lanjut tanpamu.
 Keep playing|Lanjut main
 Leave|Keluar
 Your friend wants to play again!|Temanmu ingin main lagi!
@@ -955,7 +954,6 @@ Play pickleball with me! Room code: {0}|Main pickleball denganku! Kode ruang: {0
 Nice shot!|Pukulan bagus!
 Good game!|Permainan bagus!
 A fair match: skills and gear do not count here.|Pertandingan adil: skill dan perlengkapan tidak dihitung di sini.
-Make a new room to play again.|Buat ruang baru untuk main lagi.
 Play with a friend, wherever they are.|Main bersama teman, di mana pun dia berada.
 Doubles as rivals|Ganda, beda tim
 Doubles as a team|Ganda, satu tim
@@ -1047,3 +1045,48 @@ Your shot did not clear the net.|Pukulanmu tidak melewati net.
 Your shot flew out.|Pukulanmu keluar.
 Leave the ball|Biarkan bolanya
 No button|Tanpa tombol
+An AI will take your place.|AI akan menggantikanmu.
+That match is over.|Pertandingan itu sudah selesai.
+Go back to your match?|Kembali ke pertandinganmu?
+An AI is playing in your place.|AI sedang bermain menggantikanmu.
+Go back|Kembali
+No, thanks|Tidak, terima kasih
+No connection. An AI takes your friend's place.|Tidak ada koneksi. AI menggantikan temanmu.
+Your friend has left. An AI takes their place.|Temanmu keluar. AI menggantikannya.
+Your friend lost connection. An AI fills in until they are back.|Koneksi temanmu putus. AI bermain sampai dia kembali.
+Your friend is back!|Temanmu kembali!
+Around it|Sekeliling
+Open|Terbuka
+Glass and wire mesh|Kaca dan kawat
+One try|Satu kali
+Two tries, after a bounce|Dua kali, setelah memantul
+At the net|Di dekat net
+Kitchen: no volleys|Kitchen: tanpa voli
+Volley from anywhere|Voli dari mana saja
+To 11, serving side only|Sampai 11, hanya sisi servis
+15, 30, 40, like tennis|15, 30, 40, seperti tenis
+Ball|Bola
+Plastic with holes|Plastik berlubang
+Felt, like tennis|Felt, seperti tenis
+Racket|Raket
+Flat and solid|Tipis dan padat
+Thick, with holes|Tebal, berlubang
+Try padel|Coba padel
+Play padel|Main padel
+Padel|Padel
+Try a new sport|Coba olahraga baru
+A short doubles match on a glass court. First to win 2 games.|Ganda singkat di lapangan kaca. Yang pertama menang 2 gim, menang.
+Which one is more fun? See for yourself.|Mana yang lebih seru? Coba sendiri.
+Your longest rally|Reli terpanjangmu
+Hits off the glass|Pukulan dari kaca
+games|gim
+DECIDING POINT|POIN PENENTU
+40 – 40: the next point wins the game|40 – 40: poin berikutnya memenangkan gim
+Glass all round! Let deep balls bounce off it, then hit|Kaca di sekeliling! Biarkan bola dalam memantul, lalu pukul
+No kitchen here: volley from anywhere|Tanpa kitchen: voli dari mana saja
+The serve must bounce first, and you get two tries|Bola servis harus memantul dulu, dan kamu punya dua kesempatan
+The ball must bounce before it touches the glass|Bola harus memantul sebelum menyentuh kaca
+Game!|Gim!
+Game to them|Gim untuk mereka
+Second serve|Servis kedua
+Padel or pickleball?|Padel atau pickleball?

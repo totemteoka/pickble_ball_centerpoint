@@ -41,6 +41,26 @@ namespace Pickle.Tests
             return d;
         }
 
+        /// Khách rớt mạng: máy đánh thay, quay lại thì khách điều khiển tiếp, trận vẫn tới hồi kết.
+        [Test] public void AnAiFillsInAndHandsTheSeatBack([Values(0, 1, 2)] int kind)
+        {
+            int seat = Wire.GuestSeat(kind); var m = new MatchSim(7, Level.Normal, true, 4, null, false, kind == 0) { autoRun = true }; m.AddSecond(seat); var me = new Thumb(2); int fill = 0, back = 0; m.onEvent = e => { if (e.kind == EvKind.Hit && e.agent == seat) { if (m.Filled) fill++; else back++; } };
+            float v = m.agents[seat].maxSpeed; m.StandIn(true); Assert.IsTrue(m.Filled); int i = 0; for (; i < 120 * 60 * 8 && m.rules.score[0] + m.rules.score[1] < 4; i++) m.Step(me.Play(m, MatchSim.Dt)); Assert.Greater(fill, 3, "máy phải thật sự đánh thay"); Assert.AreEqual(0, back); int a = m.rules.score[0], b = m.rules.score[1];
+            while (!m.CanHandBack) m.Step(me.Play(m, MatchSim.Dt)); m.StandIn(false); Assert.IsFalse(m.Filled); Assert.AreEqual(v, m.agents[seat].maxSpeed, 0.001f); Assert.That(m.rules.score[0] >= a && m.rules.score[1] >= b);
+            m.StandIn(true); for (i = 0; i < 120 * 60 * 20 && m.phase != Phase.MatchOver; i++) m.Step(me.Play(m, MatchSim.Dt)); Assert.AreEqual(Phase.MatchOver, m.phase); Assert.GreaterOrEqual(m.rules.Winner, 0);
+        }
+        /// Chủ phòng biến mất giữa trận: khách tính tiếp đúng tỉ số và người giao, chủ phòng quay lại xem hình của khách thì thấy cùng một trận.
+        [Test] public void TheGuestTakesOverWhenTheHostVanishes([Values(0, 1, 2)] int kind)
+        {
+            MatchSim New() { var m = new MatchSim(7, Level.Normal, true, 9, null, false, kind == 0) { autoRun = true }; m.AddSecond(Wire.GuestSeat(kind)); return m; }
+            for (int stop = 900; stop < 6000; stop += 730)
+            {
+                var host = New(); var guest = New(); var film = new Playback(); film.Begin(0); var ev = new List<SimEvent>(); host.onEvent = ev.Add; Thumb a = new Thumb(1), b = new Thumb(5); float t = 0; for (int i = 0; i < stop; i++) { t = i * MatchSim.Dt; host.Step(a.Play(host, MatchSim.Dt), b.Play(host, MatchSim.Dt)); if (i % 4 == 0 || ev.Count > 0) { film.Add(Wire.ReadFrame(Wire.PackFrame(host, t, ev, false, false)), t); ev.Clear(); } film.Run(guest, t, MatchSim.Dt, _ => { }); } if (guest.phase == Phase.MatchOver) break;
+                int mine = guest.rules.score[0], his = guest.rules.score[1], serving = guest.rules.servingTeam, server = guest.rules.server; guest.Inherit(); guest.StandIn(true); Assert.IsFalse(guest.puppet); Assert.AreEqual(mine, guest.rules.score[0]); Assert.AreEqual(his, guest.rules.score[1]); if (guest.rules.Winner < 0) { Assert.AreEqual(serving, guest.rules.servingTeam); Assert.AreEqual(server, guest.rules.server); }
+                var late = new Playback(); late.Begin(t); var ev2 = new List<SimEvent>(); guest.onEvent = ev2.Add; int n = 0; for (; n < 120 * 60 * 20 && host.phase != Phase.MatchOver; n++) { float u = t + n * MatchSim.Dt; guest.Step(b.Play(guest, MatchSim.Dt)); if (n % 4 == 0 || ev2.Count > 0) { late.Add(Wire.ReadFrame(Wire.PackFrame(guest, u, ev2, false, false)), u); ev2.Clear(); } late.Run(host, u, MatchSim.Dt, _ => { }); }
+                Assert.AreEqual(Phase.MatchOver, guest.phase, "trận phải kết thúc"); bool mates = kind == Wire.Mates; for (int k = 0; k < 2; k++) Assert.AreEqual(guest.rules.score[k], host.rules.score[mates ? k : 1 - k]);
+            }
+        }
         [Test] public void AFrameReadsBackAsTheOtherSideSeesIt()
         {
             var m = new MatchSim(11, Level.Normal, true, 5, null, false, true); m.AddSecond(2); var ev = new List<SimEvent>(); m.onEvent = ev.Add; var a = new Thumb(1); for (int i = 0; i < 1200 || m.phase != Phase.Rally; i++) { ev.Clear(); m.Step(a.Play(m, MatchSim.Dt)); if (i > 20000) break; }
@@ -50,7 +70,7 @@ namespace Pickle.Tests
         }
         [Test] public void CardsFromStrangersAreAlwaysWearable()
         {
-            var c = new NetCard { who = 8, wear = new[] { 23, -1, 15, 7, 0, 3 } }; c.me.v[0] = 1; c.me.v[1] = 5; var s = Wire.ReadStart(Wire.PackStart(new NetStart { serial = 3, kind = 2, bots = new[] { 5, 3 }, court = 2, time = 1, target = 15, card = c })); Assert.AreEqual(3, s.serial); Assert.AreEqual(2, s.court); Assert.AreEqual(2, s.kind); CollectionAssert.AreEqual(new[] { 5, 3 }, s.bots); Assert.AreEqual(15, s.target); CollectionAssert.AreEqual(c.wear, s.card.wear); CollectionAssert.AreEqual(c.me.v, s.card.me.v); Assert.AreEqual(8, s.card.who);
+            var c = new NetCard { who = 8, wear = new[] { 23, -1, 15, 7, 0, 3 } }; c.me.v[0] = 1; c.me.v[1] = 5; var s = Wire.ReadStart(Wire.PackStart(new NetStart { epoch = 300, serial = 3, kind = 2, bots = new[] { 5, 3 }, court = 2, time = 1, target = 15, card = c })); Assert.AreEqual(300, s.epoch); Assert.AreEqual(3, s.serial); Assert.AreEqual(2, s.court); Assert.AreEqual(2, s.kind); CollectionAssert.AreEqual(new[] { 5, 3 }, s.bots); Assert.AreEqual(15, s.target); CollectionAssert.AreEqual(c.wear, s.card.wear); CollectionAssert.AreEqual(c.me.v, s.card.me.v); Assert.AreEqual(8, s.card.who);
             var rng = new System.Random(4); for (int i = 0; i < 300; i++) { var b = new byte[16]; rng.NextBytes(b); b[0] = Wire.Hello; var k = Wire.ReadHello(b); Assert.That(k.who, Is.InRange(0, Persona.Id)); for (int j = 0; j < Persona.Fields; j++) Assert.That(k.me.v[j], Is.InRange(0, k.me.Options(j) - 1)); foreach (var w in k.wear) Assert.That(w, Is.InRange(-1, 23)); }
         }
         [Test] public void BothPhonesSeeTheSameMatchOnASlowLine()

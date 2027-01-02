@@ -946,7 +946,6 @@ Too many tries. Please wait a minute.|Muitas tentativas. Espere um minuto.
 The room was closed. Please make a new one.|A sala foi fechada. Crie outra.
 Your friend has left|Seu amigo saiu
 Leave the match?|Sair da partida?
-Your friend cannot go on without you.|Seu amigo não pode continuar sem você.
 Keep playing|Continuar jogando
 Leave|Sair
 Your friend wants to play again!|Seu amigo quer jogar de novo!
@@ -955,7 +954,6 @@ Play pickleball with me! Room code: {0}|Jogue pickleball comigo! Código da sala
 Nice shot!|Bela jogada!
 Good game!|Bom jogo!
 A fair match: skills and gear do not count here.|Partida justa: habilidades e itens não contam aqui.
-Make a new room to play again.|Crie uma nova sala para jogar de novo.
 Play with a friend, wherever they are.|Jogue com um amigo, onde quer que ele esteja.
 Doubles as rivals|Duplas, rivais
 Doubles as a team|Duplas, mesmo time
@@ -1047,3 +1045,48 @@ Your shot did not clear the net.|Sua bola não passou da rede.
 Your shot flew out.|Sua bola foi para fora.
 Leave the ball|Deixe passar
 No button|Sem botão
+An AI will take your place.|Uma IA vai ocupar seu lugar.
+That match is over.|Essa partida já acabou.
+Go back to your match?|Voltar para sua partida?
+An AI is playing in your place.|Uma IA está jogando no seu lugar.
+Go back|Voltar
+No, thanks|Não, obrigado
+No connection. An AI takes your friend's place.|Sem conexão. Uma IA entra no lugar do seu amigo.
+Your friend has left. An AI takes their place.|Seu amigo saiu. Uma IA entra no lugar.
+Your friend lost connection. An AI fills in until they are back.|Seu amigo perdeu a conexão. Uma IA joga até ele voltar.
+Your friend is back!|Seu amigo voltou!
+Around it|Em volta
+Open|Aberta
+Glass and wire mesh|Vidro e tela
+One try|Uma tentativa
+Two tries, after a bounce|Duas tentativas, após quicar
+At the net|Na rede
+Kitchen: no volleys|Cozinha: sem voleio
+Volley from anywhere|Voleio de qualquer lugar
+To 11, serving side only|Até 11, só pontua quem saca
+15, 30, 40, like tennis|15, 30, 40, como no tênis
+Ball|Bola
+Plastic with holes|Plástico com furos
+Felt, like tennis|Feltro, como no tênis
+Racket|Raquete
+Flat and solid|Fina e lisa
+Thick, with holes|Grossa, com furos
+Try padel|Experimente padel
+Play padel|Jogar padel
+Padel|Padel
+Try a new sport|Teste outro esporte
+A short doubles match on a glass court. First to win 2 games.|Uma partida curta de duplas em quadra de vidro. Vence quem ganhar 2 games.
+Which one is more fun? See for yourself.|Qual é mais divertido? Veja você mesmo.
+Your longest rally|Seu rali mais longo
+Hits off the glass|Golpes após o vidro
+games|games
+DECIDING POINT|PONTO DECISIVO
+40 – 40: the next point wins the game|40 – 40: o próximo ponto vence o game
+Glass all round! Let deep balls bounce off it, then hit|Vidro em volta! Deixe as bolas fundas baterem nele e rebata
+No kitchen here: volley from anywhere|Aqui não há cozinha: voleie de qualquer lugar
+The serve must bounce first, and you get two tries|A bola quica antes do saque, e você tem duas tentativas
+The ball must bounce before it touches the glass|A bola precisa quicar antes de tocar o vidro
+Game!|Game!
+Game to them|Game deles
+Second serve|Segundo saque
+Padel or pickleball?|Padel ou pickleball?

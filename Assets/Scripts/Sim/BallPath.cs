@@ -10,6 +10,8 @@ namespace Pickle
         public Vector3 pos, vel;
         public byte bounces;   // số lần nảy tính cả mẫu này
         public BallMark mark;
+        public byte walls;     // padel: số lần đã chạm kính hoặc lưới thép
+        public bool fence;     // lần chạm gần nhất là lưới thép
     }
 
     /// Vật lý bóng: trọng lực + cản gió + nảy + chạm lưới. Mỗi cú đánh tính sẵn cả đường bay,
@@ -17,7 +19,7 @@ namespace Pickle
     public static class BallPath
     {
         public const float Dt = 1f / 120f;
-        const float G = 9.81f, Drag = 0.034f, BounceY = 0.68f, BounceXZ = 0.80f;
+        const float G = 9.81f; static float Drag => Court.padel ? 0.020f : 0.034f; static float BounceY => Court.padel ? 0.74f : 0.68f; static float BounceXZ => Court.padel ? 0.78f : 0.80f;
 
         static void Step(ref Vector3 p, ref Vector3 v)
         {
@@ -29,7 +31,7 @@ namespace Pickle
         {
             path.Clear();
             path.Add(new BallSample { pos = p, vel = v });
-            int bounces = 0, n = Mathf.CeilToInt(maxTime / Dt);
+            int bounces = 0, walls = 0; bool fence = false; int n = Mathf.CeilToInt(maxTime / Dt);
             for (int i = 0; i < n; i++)
             {
                 var prev = p;
@@ -54,6 +56,7 @@ namespace Pickle
                         }
                     }
                 }
+                if (Court.padel && Padel.Hit(prev, ref p, ref v, ref fence)) walls++;
                 if (p.y < Court.BallR && v.y < 0f)
                 {
                     p.y = Court.BallR;
@@ -62,7 +65,7 @@ namespace Pickle
                     bounces++;
                     mark = BallMark.Bounce;
                 }
-                path.Add(new BallSample { pos = p, vel = v, bounces = (byte)Mathf.Min(bounces, 200), mark = mark });
+                path.Add(new BallSample { pos = p, vel = v, bounces = (byte)Mathf.Min(bounces, 200), mark = mark, walls = (byte)Mathf.Min(walls, 200), fence = fence });
             }
         }
 

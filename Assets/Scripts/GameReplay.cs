@@ -50,7 +50,7 @@ namespace Pickle
             wantReplay = false; int first = Mathf.Max(0, tapeN - Tape + 4); playAt = Mathf.Max(first, hitAt - 62); playTo = Mathf.Min(tapeN - 2, hitAt + 140); if (hitAt < first || playTo - hitAt < 20) { playAt = -1; return; }
             knock = false; var c = tape[hitAt % Tape].ball; float dir = sim.agents[hitBy].team == 0 ? 1 : -1; 
             // từ bên hông ngang tầm mắt, hoặc thấp phía đối diện để thấy bóng lao tới
-            float top = -1; foreach (var p in new[] { new Vector3(5.4f, 1.5f, c.z + dir * 3.2f), new Vector3(5.4f, 1.7f, c.z - dir * 1.5f), new Vector3(-2.9f, 1.35f, c.z + dir * 6.4f), new Vector3(2.9f, 1.35f, c.z + dir * 6.4f), new Vector3(0, 1.9f, c.z + dir * 7.4f) })
+            float sideCam = sim.padel ? 4.5f : 5.4f, top = -1; foreach (var p in new[] { new Vector3(sideCam, 1.5f, c.z + dir * 3.2f), new Vector3(sideCam, 1.7f, c.z - dir * 1.5f), new Vector3(-2.9f, 1.35f, c.z + dir * 6.4f), new Vector3(2.9f, 1.35f, c.z + dir * 6.4f), new Vector3(0, 1.9f, c.z + dir * 7.4f) })
             {
                 float free = 9; for (int n = (int)playAt; n < playTo; n += 12) for (int i = 0; i < 4; i++) free = Mathf.Min(free, Clear(p, tape[n % Tape].pos[i], c)); free = Mathf.Min(free, 1.6f) + Random.value * 0.3f; if (free > top) { top = free; shotCam = p; }
             }

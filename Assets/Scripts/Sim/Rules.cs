@@ -3,10 +3,10 @@ using UnityEngine;
 namespace Pickle
 {
     public enum Fault { None, Out, Net, DoubleBounce, KitchenVolley, TwoBounceRule, ServeOut, ServeShort }
-    public enum RallyResult { Point, SecondServer, SideOut }
+    public enum RallyResult { Point, SecondServer, SideOut, Game, Again }
 
     /// Luật tính điểm truyền thống, đôi và đơn: chỉ bên giao bóng ghi điểm, hơn 2 điểm mới thắng.
-    public class Rules
+    public partial class Rules
     {
         public readonly int target;
         public readonly int[] score = new int[2];
@@ -20,18 +20,19 @@ namespace Pickle
 
         /// Đánh đơn: không có người giao thứ hai; điểm của người giao chẵn thì giao ô phải, lẻ thì ô trái.
         public readonly bool singles;
-        public Rules(int target, int firstTeam, bool singles = false)
+        public Rules(int target, int firstTeam, bool singles = false, bool padel = false)
         {
+            this.padel = padel; if (padel) serverNumber = 1;
             this.singles = singles; if (singles) serverNumber = 1;
             this.target = target;
             servingTeam = firstTeam;
         }
 
-        public bool ServeFromRight => singles ? score[servingTeam] % 2 == 0 : rightPlayer[servingTeam] == server;
+        public bool ServeFromRight => padel ? (points[0] + points[1]) % 2 == 0 : singles ? score[servingTeam] % 2 == 0 : rightPlayer[servingTeam] == server;
         public int ReceivingTeam => 1 - servingTeam;
         /// Người nhận đứng chéo sân với người giao.
         public int Receiver => singles ? 0 : ServeFromRight ? rightPlayer[ReceivingTeam] : 1 - rightPlayer[ReceivingTeam];
-        public bool VolleyAllowed => hitCount >= 3;
+        public bool VolleyAllowed => hitCount >= (padel ? 2 : 3);
 
         /// Trận nửa sân 7–11: đánh thẳng trên nửa sân bên phải, pha nào cũng có điểm.
         public bool seven; public bool In(Vector3 p) => Court.InBounds(p) && (!seven || p.x >= -Court.BallR);
@@ -71,6 +72,7 @@ namespace Pickle
 
         public RallyResult EndRally(int winner)
         {
+            if (padel) return EndPadel(winner);
             if (seven) { score[winner]++; return RallyResult.Point; }
             if (winner == servingTeam)
             {
@@ -95,6 +97,7 @@ namespace Pickle
         {
             get
             {
+                if (padel) return score[0] >= target ? 0 : score[1] >= target ? 1 : -1;
                 if (seven) return score[0] >= 7 ? 0 : score[1] >= 11 ? 1 : -1;
                 for (int t = 0; t < 2; t++)
                     if (score[t] >= target && score[t] - score[1 - t] >= 2) return t;

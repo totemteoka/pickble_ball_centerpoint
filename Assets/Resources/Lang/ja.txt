@@ -946,7 +946,6 @@ Too many tries. Please wait a minute.|試した回数が多すぎます。1分�
 The room was closed. Please make a new one.|部屋が閉じました。新しく作ってください。
 Your friend has left|友だちが退出しました
 Leave the match?|試合をやめますか？
-Your friend cannot go on without you.|あなたがいないと友だちは続けられません。
 Keep playing|続ける
 Leave|やめる
 Your friend wants to play again!|友だちがもう一度対戦したがっています！
@@ -955,7 +954,6 @@ Play pickleball with me! Room code: {0}|一緒にピックルボールをしよ�
 Nice shot!|ナイスショット！
 Good game!|いい試合！
 A fair match: skills and gear do not count here.|公平な試合：スキルと装備の効果はありません。
-Make a new room to play again.|もう一度遊ぶには新しい部屋を作ってください。
 Play with a friend, wherever they are.|どこにいても友だちと遊べます。
 Doubles as rivals|ダブルス・対戦
 Doubles as a team|ダブルス・協力
@@ -1047,3 +1045,48 @@ Your shot did not clear the net.|ネットを越えなかった。
 Your shot flew out.|打球がアウトになった。
 Leave the ball|見送る
 No button|ボタンなし
+An AI will take your place.|AIがあなたの代わりに入ります。
+That match is over.|その試合は終わりました。
+Go back to your match?|試合に戻りますか？
+An AI is playing in your place.|AIが代わりにプレーしています。
+Go back|戻る
+No, thanks|やめておく
+No connection. An AI takes your friend's place.|接続がありません。AIが友だちの代わりに入ります。
+Your friend has left. An AI takes their place.|友だちが退出しました。AIが代わりに入ります。
+Your friend lost connection. An AI fills in until they are back.|友だちの接続が切れました。戻るまでAIが代わります。
+Your friend is back!|友だちが戻ってきました！
+Around it|まわり
+Open|囲いなし
+Glass and wire mesh|ガラスと金網
+One try|1回だけ
+Two tries, after a bounce|バウンド後に2回まで
+At the net|ネット際
+Kitchen: no volleys|キッチン：ボレー禁止
+Volley from anywhere|どこでもボレーOK
+To 11, serving side only|11点、サーブ側だけ得点
+15, 30, 40, like tennis|15・30・40、テニス式
+Ball|ボール
+Plastic with holes|穴あきプラスチック
+Felt, like tennis|フェルト、テニス風
+Racket|ラケット
+Flat and solid|薄くて穴なし
+Thick, with holes|厚くて穴あき
+Try padel|パデルを体験
+Play padel|パデルをプレー
+Padel|パデル
+Try a new sport|新しいスポーツ
+A short doubles match on a glass court. First to win 2 games.|ガラスコートでの短いダブルス。先に2ゲーム取れば勝ち。
+Which one is more fun? See for yourself.|どちらが楽しい？試してみよう。
+Your longest rally|最長ラリー
+Hits off the glass|ガラス反射後のショット
+games|ゲーム
+DECIDING POINT|決定ポイント
+40 – 40: the next point wins the game|40 – 40：次の1点でゲーム決着
+Glass all round! Let deep balls bounce off it, then hit|まわりはガラス！深い球は跳ね返りを待って打とう
+No kitchen here: volley from anywhere|キッチンなし：どこでもボレーOK
+The serve must bounce first, and you get two tries|サーブは一度バウンドさせてから。2回打てます
+The ball must bounce before it touches the glass|ガラスに当たる前にバウンドが必要です
+Game!|ゲーム！
+Game to them|相手のゲーム
+Second serve|セカンドサーブ
+Padel or pickleball?|パデル？ピックルボール？

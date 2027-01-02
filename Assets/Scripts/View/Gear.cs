@@ -268,30 +268,37 @@ namespace Pickle.View
         static readonly int[] PaddleShape = { 0, 2, 0, 2, 1, 1, 1, 0, 2, 0, 2, 0, 2, 0, 1, 2 };
         static readonly (float w, float top, float bot)[] Shapes = { (0.098f, -0.090f, -0.345f), (0.091f, -0.088f, -0.368f), (0.107f, -0.092f, -0.338f) };
 
+        /// Đang cầm vợt padel: dày, tròn, mặt có lỗ.
+        public static bool padel;
+        static Texture2D PadelArt(Color a, Color b) => Paint("padel" + ColorUtility.ToHtmlStringRGB(a) + ColorUtility.ToHtmlStringRGB(b), PdW, PdH, (u0, v0) =>
+        {
+            float x = (u0 * 2 - 1) * 0.128f, y = (v0 - 0.5f) * 0.29f, r = Mathf.Sqrt(x * x + y * y); var c = Color.Lerp(a, Color.Lerp(a, b, 0.75f), Soft(Mathf.Abs(y - x * 0.7f) - 0.016f, 0.004f)); const float step = 0.021f; int row = Mathf.RoundToInt(y / step);
+            float hx = x / step - (row % 2 == 0 ? 0 : 0.5f); hx = (hx - Mathf.Round(hx)) * step; float hy = y - row * step; return r < 0.088f ? Color.Lerp(c, X(0x0C0E12), Soft(Mathf.Sqrt(hx * hx + hy * hy) - 0.0056f, 0.002f)) : c;
+        });
         public static GameObject Paddle(Transform hand, int face, int edge, int art = 103)
         {
-            var k = new MeshKit(); Color32 f = X(face), e = X(edge), g = X(0x2A2A2E), g2 = X(0x3C3C42); var b = MeshKit.One(0); var (hw, top, bot) = Shapes[art < PaddleShape.Length ? PaddleShape[art] : art % 3];
+            var k = new MeshKit(); Color32 f = X(face), e = X(edge), g = X(0x2A2A2E), g2 = X(0x3C3C42); var b = MeshKit.One(0); var (hw, top, bot) = padel ? (0.128f, -0.088f, -0.378f) : Shapes[art < PaddleShape.Length ? PaddleShape[art] : art % 3]; float ex = padel ? 0.9f : 0.5f, ey = padel ? 0.9f : 0.55f, th = padel ? 2.3f : 1;
             // cán dọc -Y, mặt vợt quay +Z; cán quấn dây, chuôi loe
             var grip = new List<Ring> { new Ring(new Vector3(0, 0.060f, 0), 0.0185f, 0.0155f, e, b), new Ring(new Vector3(0, 0.050f, 0), 0.0185f, 0.0155f, e, b), new Ring(new Vector3(0, 0.049f, 0), 0.0172f, 0.0142f, g, b) }; for (int i = 0; i < 7; i++) { float y = 0.046f - i * 0.0165f; grip.Add(new Ring(new Vector3(0, y, 0), 0.0172f, 0.0142f, i % 2 == 0 ? g : g2, b)); grip.Add(new Ring(new Vector3(0, y - 0.0150f, 0), 0.0160f, 0.0132f, i % 2 == 0 ? g : g2, b)); }
             grip.Add(new Ring(new Vector3(0, -0.070f, 0), 0.0168f, 0.0138f, e, b)); grip.Add(new Ring(new Vector3(0, -0.080f, 0), 0.0190f, 0.0110f, e, b)); grip.Add(new Ring(new Vector3(0, -0.100f, 0), 0.0300f, 0.0070f, e, b)); k.Loft(grip, 10);
             const int n = 48; var o = new List<Vector2>(); float mid = (top + bot) * 0.5f;
             for (int i = 0; i < n; i++)
             {
-                float a = i * Mathf.PI * 2 / n, ca = Mathf.Cos(a), sa = Mathf.Sin(a), px = Mathf.Sign(ca) * Mathf.Pow(Mathf.Abs(ca), 0.5f) * hw, py = Mathf.Sign(sa) * Mathf.Pow(Mathf.Abs(sa), 0.55f);
-                if (py > 0) px *= 1 - 0.42f * py * py; o.Add(new Vector2(px, Mathf.Lerp(bot, top, py * 0.5f + 0.5f)));
+                float a = i * Mathf.PI * 2 / n, ca = Mathf.Cos(a), sa = Mathf.Sin(a), px = Mathf.Sign(ca) * Mathf.Pow(Mathf.Abs(ca), ex) * hw, py = Mathf.Sign(sa) * Mathf.Pow(Mathf.Abs(sa), ey);
+                if (py > 0) px *= 1 - (padel ? 0.18f : 0.42f) * py * py; o.Add(new Vector2(px, Mathf.Lerp(bot, top, py * 0.5f + 0.5f)));
             }
             Vector2 Uv(Vector2 p, int s) => new Vector2(0.5f + s * p.x / (hw * 2), VOf(Mathf.InverseLerp(bot, top, p.y), PdH));
             foreach (int s in new[] { 1, -1 })
             {
-                k.color = Color.white; int m = k.V(new Vector3(0, mid, 0.0068f * s), Uv(new Vector2(0, mid), s)); int s0 = k.v.Count;
-                foreach (var p in o) { var z = new Vector2(p.x * 0.955f, mid + (p.y - mid) * 0.965f); k.V(new Vector3(z.x, z.y, 0.0068f * s), Uv(z, s)); }
+                k.color = Color.white; int m = k.V(new Vector3(0, mid, 0.0068f * s * th), Uv(new Vector2(0, mid), s)); int s0 = k.v.Count;
+                foreach (var p in o) { var z = new Vector2(p.x * 0.955f, mid + (p.y - mid) * 0.965f); k.V(new Vector3(z.x, z.y, 0.0068f * s * th), Uv(z, s)); }
                 for (int i = 0; i < n; i++) { int a = s0 + i, d = s0 + (i + 1) % n; if (s > 0) k.Tri(m, a, d); else k.Tri(m, d, a); }
-                k.color = e; int r1 = k.v.Count; foreach (var p in o) { k.V(new Vector3(p.x, p.y, 0.0078f * s)); k.V(new Vector3(p.x * 0.945f, mid + (p.y - mid) * 0.957f, 0.0078f * s)); }
+                k.color = e; int r1 = k.v.Count; foreach (var p in o) { k.V(new Vector3(p.x, p.y, 0.0078f * s * th)); k.V(new Vector3(p.x * 0.945f, mid + (p.y - mid) * 0.957f, 0.0078f * s * th)); }
                 for (int i = 0; i < n; i++) { int a = r1 + i * 2, d = r1 + (i + 1) % n * 2; if (s > 0) k.Quad(a, d, d + 1, a + 1); else k.Quad(a + 1, d + 1, d, a); }
             }
-            k.color = Dark(e, 0.12f); int r0 = k.v.Count; foreach (var p in o) { k.V(new Vector3(p.x, p.y, 0.0078f)); k.V(new Vector3(p.x, p.y, -0.0078f)); }
+            k.color = Dark(e, 0.12f); int r0 = k.v.Count; foreach (var p in o) { k.V(new Vector3(p.x, p.y, 0.0078f * th)); k.V(new Vector3(p.x, p.y, -0.0078f * th)); }
             for (int i = 0; i < n; i++) { int a = r0 + i * 2, d = r0 + (i + 1) % n * 2; k.Quad(a, a + 1, d + 1, d); }
-            var tex = PaddleArt(art, f, e); var mat = Mats.Surf(tex.name, 0.38f, 0.08f, 0.02f, twoSided: true).Bare(); mat.SetTexture("_BaseMap", tex);
+            var tex = padel ? PadelArt(f, e) : PaddleArt(art, f, e); var mat = Mats.Surf(tex.name, 0.38f, 0.08f, 0.02f, twoSided: true).Bare(); mat.SetTexture("_BaseMap", tex);
             var go = k.Spawn("paddle", mat, hand); go.transform.localPosition = new Vector3(0, -0.075f, 0.012f); return go;
         }
     }

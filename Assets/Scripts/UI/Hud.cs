@@ -63,7 +63,7 @@ namespace Pickle.UI
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var cs = GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(760, 868); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; cs.dynamicPixelsPerUnit = 2;
             safe = Fill("Safe", transform); safe.gameObject.AddComponent<SafeArea>();
-            BuildPlay(); BuildSwipe(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildCoach(); BuildChoose(); BuildReview(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore(); BuildAds(); BuildOnline();
+            BuildPlay(); BuildSwipe(); BuildMenu(); BuildSettings(); BuildLanguage(); BuildHelp(); BuildMedals(); BuildCareer(); BuildPractice(); BuildPadel(); BuildCoach(); BuildChoose(); BuildReview(); BuildPros(); BuildClub(); BuildSelf(); BuildMe(); BuildSupers(); BuildLeague(); BuildDaily(); BuildDuoPage(); BuildTeam(); BuildTasks(); BuildShop(); BuildPick(); BuildCup(); BuildPause(); BuildResult(); BuildReplay(); BuildMore(); BuildAds(); BuildOnline();
         }
 
         static Zoom Fit(RectTransform r, float w, float h, bool fill = true) { var z = r.gameObject.AddComponent<Zoom>(); z.w = w; z.h = h; z.fill = fill; return z; }
@@ -187,7 +187,7 @@ namespace Pickle.UI
         /// Mẹo cho người mới, dùng chung chữ với trang Cách chơi.
         static readonly string[] SwipeText = { "Swipe up to serve. A longer swipe sends the ball deeper.", "Swipe when the ball comes to you. You run on your own.", "Swipe toward the left or right to choose a side. A light tap plays a soft ball to the open side.", "A high ball! Swipe up to smash it." };
         public void Tip(int i, bool finger = false) { tipOn = i; if (i < 0) return; tipA.color = Gold; tipA.text = Lang.T(HelpText[i * 2]); tipB.text = Lang.T(finger && i < SwipeText.Length ? SwipeText[i] : HelpText[i * 2 + 1]); }
-        public void Toast(string t, float time = 1.5f) { toastR.parent.parent.SetAsLastSibling(); toast.text = t; toast.fontSize = 25; var room = ((RectTransform)toastR.parent).rect.width / toastR.localScale.x - 84; float w = Mathf.Min(toast.preferredWidth + 2, room); toastR.sizeDelta = new Vector2(w + 44, 48); toast.rectTransform.sizeDelta = new Vector2(w, 40); toastT = time; }
+        public void Toast(string t, float time = 1.5f) { toastR.parent.parent.SetAsLastSibling(); toast.text = t; toast.fontSize = 25; var room = ((RectTransform)toastR.parent).rect.width / toastR.localScale.x - 84; if (play.activeInHierarchy && ((RectTransform)toastR.parent).rect.width > ((RectTransform)toastR.parent).rect.height * 1.2f) room = Mathf.Min(room, 476); float w = Mathf.Min(toast.preferredWidth + 2, room); toastR.sizeDelta = new Vector2(w + 44, 48); toast.rectTransform.sizeDelta = new Vector2(w, 40); toastT = time; }
         public void Score(int a, int b, int serving, int num)
         {
             for (int t = 0; t < 2; t++) { var s = (t == 0 ? a : b).ToString(); if (scoreT[t].text != s) { scoreT[t].text = s; flipT[t] = 0; } for (int i = 0; i < 2; i++) balls[t][i].enabled = serving == t && i < num; }

@@ -169,6 +169,18 @@ namespace Pickle.View
             if (!thud) { var r = new System.Random(5); float lp = 0, hp = 0; thud = Make("thud", 0.55f, t => { float n = (float)r.NextDouble() * 2 - 1; lp += (n - lp) * 0.18f; hp += (lp - hp) * 0.03f; return Mathf.Sin(6.283f * (62 * t - 28 * t * t)) * Mathf.Exp(-t * 22) * 0.9f + (lp - hp) * 1.1f * Mathf.Clamp01(t * 30) * Mathf.Exp(-t * 8); }); }
             P(thud, 0.7f);
         }
+        AudioClip pane, wire;
+        /// Bóng chạm kính: cộc đanh, hơi ngân; chạm lưới thép: rung loảng xoảng ngắn.
+        public void Glass(float k)
+        {
+            if (!pane) { var r = new System.Random(11); pane = Make("pane", 0.28f, t => (Mathf.Sin(6.28318f * 410 * t) * Mathf.Exp(-t * 34) * 0.7f + Mathf.Sin(6.28318f * 1130 * t) * Mathf.Exp(-t * 48) * 0.35f + Mathf.Sin(6.28318f * 2370 * t) * Mathf.Exp(-t * 70) * 0.15f + ((float)r.NextDouble() * 2 - 1) * Mathf.Exp(-t * 300) * 0.4f) * 0.8f); }
+            P(pane, 0.30f + k * 0.5f, 0.96f + 0.08f * (float)r.NextDouble());
+        }
+        public void Mesh(float k)
+        {
+            if (!wire) { var r = new System.Random(12); wire = Make("wire", 0.40f, t => { float s = 0; for (int i = 0; i < 5; i++) s += Mathf.Sin(6.28318f * (620 + i * 437) * t + i) * (0.6f + 0.4f * Mathf.Sin(6.28318f * (31 + i * 7) * t)); return (s * 0.16f + ((float)r.NextDouble() * 2 - 1) * 0.25f) * Mathf.Exp(-t * 13) * Mathf.Clamp01(t * 600); }); }
+            P(wire, 0.25f + k * 0.4f);
+        }
         public void Net() => P(net, 0.8f);
         public void Clap(float v) => crowd.PlayOneShot(clap, v);   // nguồn riêng để tiếng đánh bóng không làm méo
         public void Ovation() => crowd.PlayOneShot(ovation, 0.9f);

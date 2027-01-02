@@ -189,14 +189,17 @@ namespace Pickle.UI
             var b = PageBox("practice", "Practice"); string[] n = { "Aim training", "Smash training" };
             for (int c = 0; c < 2; c++)
             {
-                bool pr = c == 1; var co = R("learn" + c, b, Mid, new Vector2(c * 235 - 352.5f, -24), new Vector2(226, 310)); Img(co, "round", pr ? Coral : Teal); Img(R("i", co, Mid, new Vector2(0, 70), Vector2.one * 130), pr ? "dumb" : "coach", Gold); Tx(co, pr ? "Pro drills" : "Coach", 29, Color.white, Mid, new Vector2(0, -22), new Vector2(208, 40));
-                Img(R("s", co, Mid, new Vector2(-46, -56), Vector2.one * 28), "star", Gold); learnT[c] = Tx(co, "", 23, Color.white, Mid, new Vector2(18, -57), new Vector2(90, 30), shadow: false); Icon(co, pr ? "Train" : "Learn", new Vector2(0, -110), new Vector2(190, 60), null, Gold, () => Do(pr ? "prolist" : "coach"), 27); Tall(co, c * 234 - 117, 176);
+                bool pr = c == 1; var co = R("learn" + c, b, Mid, new Vector2(c * 188 - 376, -24), new Vector2(182, 310)); Img(co, "round", pr ? Coral : Teal); Img(R("i", co, Mid, new Vector2(0, 70), Vector2.one * 130), pr ? "dumb" : "coach", Gold); Tx(co, pr ? "Pro drills" : "Coach", 29, Color.white, Mid, new Vector2(0, -22), new Vector2(168, 40));
+                Img(R("s", co, Mid, new Vector2(-46, -56), Vector2.one * 28), "star", Gold); learnT[c] = Tx(co, "", 23, Color.white, Mid, new Vector2(18, -57), new Vector2(90, 30), shadow: false); Icon(co, pr ? "Train" : "Learn", new Vector2(0, -110), new Vector2(158, 60), null, Gold, () => Do(pr ? "prolist" : "coach"), 27); Tall(co, c * 234 - 117, 186, 1, 226, 300);
             }
             for (int i = 0; i < 2; i++)
             {
-                int k = i; var r = R("drill" + i, b, Mid, new Vector2(i == 0 ? 117.5f : 352.5f, -24), new Vector2(226, 310)); Img(r, "round", i == 0 ? Panel : Plum); Img(R("i", r, Mid, new Vector2(0, 70), Vector2.one * 130), i == 0 ? "target" : "smash", Color.white); Tx(r, n[i], 27, Color.white, Mid, new Vector2(0, -22), new Vector2(208, 40));
-                bestT[i] = Tx(r, "", 21, Gold, Mid, new Vector2(0, -56), new Vector2(206, 30), shadow: false); Icon(r, "Start", new Vector2(0, -110), new Vector2(190, 60), null, Gold, () => Do("drill" + k), 27); Tall(r, i == 0 ? -117 : 117, -156);
+                int k = i; var r = R("drill" + i, b, Mid, new Vector2(i * 188, -24), new Vector2(182, 310)); Img(r, "round", i == 0 ? Panel : Plum); Img(R("i", r, Mid, new Vector2(0, 70), Vector2.one * 130), i == 0 ? "target" : "smash", Color.white); Tx(r, n[i], 27, Color.white, Mid, new Vector2(0, -22), new Vector2(168, 40));
+                bestT[i] = Tx(r, "", 21, Gold, Mid, new Vector2(0, -56), new Vector2(168, 30), shadow: false); Icon(r, "Start", new Vector2(0, -110), new Vector2(158, 60), null, Gold, () => Do("drill" + k), 27); Tall(r, i == 0 ? -117 : 117, -126, 1, 226, 300);
             }
+            // môn chơi thử
+            var pd = R("padel", b, Mid, new Vector2(376, -24), new Vector2(182, 310)); Img(pd, "round", new Color32(206, 128, 22, 255)); Tall(pd, 0, -358, 1, 460, 140); var pi = R("i", pd, Mid, new Vector2(0, 70), Vector2.one * 120); Img(pi, "court", Color.white); Tall(pi, -168, 0, 0.9f);
+            var pt = Tx(pd, "Padel", 29, Color.white, Mid, new Vector2(0, -22), new Vector2(168, 40)); Tall(pt, -18, 20, 1, 176, 40); var ps = Tx(pd, "Try a new sport", 20, Color.white, Mid, new Vector2(0, -56), new Vector2(168, 30), shadow: false); Tall(ps, -18, -18, 1, 176, 30); Tall(Icon(pd, "Try it", new Vector2(0, -110), new Vector2(158, 60), null, Gold, () => Do("padel"), 27), 146, 0, 0.9f);
         }
         public void ShowPractice(Progress p) { int s = 0; foreach (int x in p.lesson) s += x; int s2 = 0; foreach (int x in p.pro) s2 += x; learnT[0].text = s + "/" + p.lesson.Length * 3; learnT[1].text = s2 + "/" + p.pro.Length * 3; for (int i = 0; i < 2; i++) bestT[i].text = Lang.T("Best") + ": " + p.best[i] + " " + Lang.T("points"); }
 

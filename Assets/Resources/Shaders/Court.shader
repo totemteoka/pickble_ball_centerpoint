@@ -7,7 +7,7 @@ Shader "Pickle/Court"
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
         HLSLINCLUDE
         #include "PickleCommon.hlsl"
-        float4 _PkCourtA, _PkCourtB, _PkCourtC;   // màu ngoài sân, trong sân, bếp; A.w = độ đậm hoạ tiết sóng
+        float _PkPadel; float4 _PkCourtA, _PkCourtB, _PkCourtC;   // màu ngoài sân, trong sân, bếp; A.w = độ đậm hoạ tiết sóng
         TEXTURE2D(_TextMap); SAMPLER(sampler_TextMap);
         CBUFFER_START(UnityPerMaterial) float4 _TextMap_ST; CBUFFER_END
         struct A { float4 p:POSITION; float3 n:NORMAL; };
@@ -28,7 +28,7 @@ Shader "Pickle/Court"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             half4 frag(V i):SV_Target
             {
-                const float W = 3.05, L = 6.705, K = 2.13, lw = 0.035;
+                bool pad = _PkPadel > 0.5; float W = pad ? 5.0 : 3.05, L = pad ? 10.0 : 6.705, K = pad ? 6.95 : 2.13, lw = 0.035;
                 float2 p = i.ws.xz, a = abs(p);
                 half3 fine = PkNoise(p * 1.7), mid = PkNoise(p * 0.21 + 0.3), big = PkNoise(p * 0.045);
                 half3 blue = _PkCourtA.rgb, green = _PkCourtB.rgb, clay = _PkCourtC.rgb;
@@ -39,14 +39,14 @@ Shader "Pickle/Court"
                 blue *= 0.86 + 0.5 * (big.b - 0.3);
                 float inC = Inside(W - a.x) * Inside(L - a.y);
                 float inK = inC * Inside(K - a.y);
-                half3 col = lerp(blue, green, inC); col = lerp(col, clay, inK);
+                half3 col = lerp(blue, green, inC); if (!pad) col = lerp(col, clay, inK);
                 float ln = 0;
-                ln = max(ln, Band(a.x - W, lw) * Inside(L + lw - a.y));
-                ln = max(ln, Band(a.y - L, lw) * Inside(W + lw - a.x));
+                if (!pad) ln = max(ln, Band(a.x - W, lw) * Inside(L + lw - a.y));
+                if (!pad) ln = max(ln, Band(a.y - L, lw) * Inside(W + lw - a.x));
                 ln = max(ln, Band(a.y - K, lw) * Inside(W - a.x));
-                ln = max(ln, Band(p.x, lw) * Inside(a.y - K) * Inside(L - a.y));
+                ln = max(ln, Band(p.x, lw) * (pad ? Inside(K + 0.2 - a.y) : Inside(a.y - K) * Inside(L - a.y)));
                 float2 tuv = float2((p.x + 3.9) / 7.8, (p.y - 7.28) / 1.75);
-                float tx = SAMPLE_TEXTURE2D(_TextMap, sampler_TextMap, tuv).r * step(0, tuv.x) * step(tuv.x, 1) * step(0, tuv.y) * step(tuv.y, 1);
+                float tx = SAMPLE_TEXTURE2D(_TextMap, sampler_TextMap, tuv).r * step(0, tuv.x) * step(tuv.x, 1) * step(0, tuv.y) * step(tuv.y, 1) * (pad ? 0 : 1);
                 float worn = saturate(1.15 - smoothstep(0.62, 0.8, fine.g) * 0.35);
                 col = lerp(col, half3(0.80, 0.80, 0.77), max(ln, tx * 0.93) * worn);
                 col *= 1 + (fine.r - 0.5) * 0.22 + (mid.g - 0.5) * 0.35;

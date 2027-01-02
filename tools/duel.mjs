@@ -1,7 +1,7 @@
 // Hai cửa sổ game thật đấu nhau qua máy chủ phòng chạy trong máy, có giả lập đường truyền xa.
 // node tools/duel.mjs <url bản web> <thư mục ảnh> <trễ một chiều ms> <giật ms> "kịch bản"   (máy chủ: bun server/room.mjs, cổng 8790)
 // KIND=0|1|2: một chọi một, đánh đôi khác đội, đánh đôi cùng đội.
-// Bước: "@tên" chụp cả hai; "~ms" chờ; "a:hành động" "b:hành động"; "cut:a" rút mạng, "join:a" cắm lại; "auto" máy tự bấm cả hai; "a!x y" chạm.
+// Bước: "@tên" chụp cả hai; "~ms" chờ; "a:hành động" "b:hành động"; "cut:a" rút mạng, "join:a" cắm lại; "reload:a" tắt hẳn rồi mở lại; "auto" máy tự bấm cả hai; "a!x y" chạm.
 import {spawn} from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import net from 'node:net';
 const [,,url,out,lag='0',shake='0',steps='']=process.argv, sl=ms=>new Promise(r=>setTimeout(r,ms)); fs.mkdirSync(out,{recursive:true}); const SIZE={a:(process.env.A||'440x956').split('x').map(Number),b:(process.env.B||'956x440').split('x').map(Number)};
 // đường truyền giả: trễ và giật nhưng giữ thứ tự, cắt được
@@ -22,6 +22,6 @@ const code=await g.a.ev(`window.pkRoom||''`), h=await (await fetch(real?'https:/
 if(process.env.SOLO) g.b={logs:[],shot(){},send(){},tap(){},kill(){}};   // SOLO=1: người thứ hai là điện thoại thật, tự gõ mã
 else { g.b=await open('b',q(pb)+'&room='+code); await sl(2500); if(L[1]) await g.b.send('Act','lang:'+L[1]); }
 for(const s of steps.split(';').filter(Boolean)){
-  if(s[0]=='~') await sl(+s.slice(1)); else if(s[0]=='@'){ await Promise.all([g.a.shot(s.slice(1)),g.b.shot(s.slice(1))]) } else if(s=='auto'){ for(const k of 'ab') await g[k].send('Film','0,0,0,-6,1') } else if(s.startsWith('cut:')){ off[s[4]]=true; for(const c of live[s[4]]) c.destroy() } else if(s.startsWith('join:')) off[s[5]]=false; else if(s[1]==':') await g[s[0]].send('Act',s.slice(2)); else if(s[1]=='!') await g[s[0]].tap(...s.slice(2).split(' ').map(Number)); else if(s[1]=='=') await g[s[0]].send(...s.slice(2).split('|'));
+  if(s[0]=='~') await sl(+s.slice(1)); else if(s[0]=='@'){ await Promise.all([g.a.shot(s.slice(1)),g.b.shot(s.slice(1))]) } else if(s=='auto'){ for(const k of 'ab') await g[k].send('Film','0,0,0,-6,1') } else if(s.startsWith('cut:')){ off[s[4]]=true; for(const c of live[s[4]]) c.destroy() } else if(s.startsWith('join:')) off[s[5]]=false; else if(s.startsWith('reload:')){ const w=g[s[7]]; await w.c('Page.reload'); await sl(800); for(let i=0;i<200;i++){await sl(250);if(await w.ev('!!window.unity'))break} } else if(s[1]==':') await g[s[0]].send('Act',s.slice(2)); else if(s[1]=='!') await g[s[0]].tap(...s.slice(2).split(' ').map(Number)); else if(s[1]=='=') await g[s[0]].send(...s.slice(2).split('|'));
 }
 for(const k of 'ab') if(g[k].logs.length) console.log(k,JSON.stringify(g[k].logs.slice(0,4))); g.a.kill(); g.b.kill(); process.exit();

@@ -946,7 +946,6 @@ Too many tries. Please wait a minute.|너무 많이 시도했어요. 1분만 기
 The room was closed. Please make a new one.|방이 닫혔습니다. 새로 만들어 주세요.
 Your friend has left|친구가 나갔습니다
 Leave the match?|경기를 그만할까요?
-Your friend cannot go on without you.|당신이 없으면 친구가 계속할 수 없어요.
 Keep playing|계속하기
 Leave|나가기
 Your friend wants to play again!|친구가 한 번 더 하고 싶어 해요!
@@ -955,7 +954,6 @@ Play pickleball with me! Room code: {0}|나랑 피클볼 하자! 방 코드: {0}
 Nice shot!|나이스 샷!
 Good game!|좋은 경기였어!
 A fair match: skills and gear do not count here.|공평한 경기: 기술과 장비 효과는 적용되지 않아요.
-Make a new room to play again.|다시 하려면 새 방을 만들어 주세요.
 Play with a friend, wherever they are.|어디에 있든 친구와 함께 즐겨요.
 Doubles as rivals|복식, 상대 팀
 Doubles as a team|복식, 같은 팀
@@ -1047,3 +1045,48 @@ Your shot did not clear the net.|공이 네트를 넘지 못했어요.
 Your shot flew out.|공이 밖으로 나갔어요.
 Leave the ball|공 보내기
 No button|버튼 없음
+An AI will take your place.|AI가 당신 자리를 대신합니다.
+That match is over.|그 경기는 끝났습니다.
+Go back to your match?|경기로 돌아갈까요?
+An AI is playing in your place.|AI가 대신 경기하고 있습니다.
+Go back|돌아가기
+No, thanks|괜찮아요
+No connection. An AI takes your friend's place.|연결이 끊겼습니다. AI가 친구를 대신합니다.
+Your friend has left. An AI takes their place.|친구가 나갔습니다. AI가 대신합니다.
+Your friend lost connection. An AI fills in until they are back.|친구의 연결이 끊겼습니다. 돌아올 때까지 AI가 대신합니다.
+Your friend is back!|친구가 돌아왔어요!
+Around it|둘레
+Open|개방
+Glass and wire mesh|유리와 철망
+One try|한 번
+Two tries, after a bounce|바운드 후 두 번
+At the net|네트 앞
+Kitchen: no volleys|키친: 발리 금지
+Volley from anywhere|어디서나 발리
+To 11, serving side only|11점, 서브 팀만 득점
+15, 30, 40, like tennis|15, 30, 40 테니스식
+Ball|공
+Plastic with holes|구멍 난 플라스틱
+Felt, like tennis|펠트, 테니스공처럼
+Racket|라켓
+Flat and solid|얇고 구멍 없음
+Thick, with holes|두껍고 구멍 있음
+Try padel|파델 체험
+Play padel|파델 하기
+Padel|파델
+Try a new sport|새로운 스포츠
+A short doubles match on a glass court. First to win 2 games.|유리 코트에서 하는 짧은 복식. 먼저 2게임을 따면 승리.
+Which one is more fun? See for yourself.|뭐가 더 재밌을까요? 직접 해 보세요.
+Your longest rally|가장 긴 랠리
+Hits off the glass|유리 반사 후 타구
+games|게임
+DECIDING POINT|결정 포인트
+40 – 40: the next point wins the game|40 – 40: 다음 점수가 게임을 결정
+Glass all round! Let deep balls bounce off it, then hit|사방이 유리! 깊은 공은 튕겨 나온 뒤 치세요
+No kitchen here: volley from anywhere|키친이 없어요: 어디서나 발리 가능
+The serve must bounce first, and you get two tries|서브는 먼저 바운드해야 하고 두 번 기회가 있어요
+The ball must bounce before it touches the glass|공은 유리에 닿기 전에 바운드해야 합니다
+Game!|게임!
+Game to them|상대 게임
+Second serve|세컨드 서브
+Padel or pickleball?|파델? 피클볼?
