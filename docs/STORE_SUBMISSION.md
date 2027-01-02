@@ -3,7 +3,7 @@
 - Mã app (cả hai store): `com.nicepeople.pickleball.center.point`. Sau lần nộp đầu không đổi được.
 - Bản đang chuẩn bị: **1.1.0**, build **4** (bản đang có trên App Store là 1.0.0). Mỗi lần nộp lại phải tăng `BuildNo` trong `Assets/Editor/Builder.cs`.
 - **App Store:** không có quảng cáo. Từ 1.1 **có** 3 gói kĩ năng mua một lần, xem mục 9.
-- **Google Play:** không có quảng cáo, có cùng 3 gói đó. Xem `docs/GOOGLE_PLAY_UPDATE.md` (chỉ có trên máy, không đưa lên git).
+- **Google Play:** từ 2.3.0 có quảng cáo, từ 2.5.0 có chơi qua mạng. Câu trả lời mới nhất ở `docs/PLAY_2.5.0.md` và `docs/ADS_RELEASE.md`, không dùng các câu trả lời Google Play bên dưới.
 - Chơi dọc và ngang, iPhone, iPad, Android 8.0 trở lên. 9 thứ tiếng, mặc định tiếng Anh.
 
 > Phần trong khung là chữ dán vào store. Chữ ngoài khung là hướng dẫn cho bạn.

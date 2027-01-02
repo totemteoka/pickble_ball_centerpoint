@@ -29,7 +29,7 @@ Erstelle deinen Spieler, lerne 16 Fähigkeiten, führe deinen Club und hol den P
 ## Short description (Google Play)
 
 ```
-Pickleball-Doppel in 3D. Offline spielen, schmettern, die Küche meistern.
+Pickleball in 3D. Spiele offline oder online mit einem Freund.
 ```
 
 ## Description (App Store) và Full description (Google Play)
@@ -38,12 +38,13 @@ Pickleball-Doppel in 3D. Offline spielen, schmettern, die Küche meistern.
 Ab auf den Platz: Pickleball im Doppel, in 3D. Wähle Spieler und Partner und spiele nach echten Regeln: Zwei-Aufsprung-Regel, Küche und Punkte nur bei eigenem Aufschlag.
 
 LEICHT ZU SPIELEN
-• Drei Tasten: harter Schlag, weicher Schlag und Lob
-• Länger halten für tiefere Bälle, mit dem Stick zielen
-• Dein Spieler läuft von selbst zum Ball, oder du steuerst ihn
+• Spiele mit einem Finger: nach oben wischen für harte Schläge, kurz für weiche, nach unten für Lobs
+• Zur Seite wischen, um zu zielen
+• Dein Spieler läuft von selbst zum Ball, oder wechsle in den Einstellungen zu Tasten
 • Tipps in den ersten Spielen, genau im richtigen Moment
 
 VIEL ZU TUN
+• Online mit einem Freund: 1 vs 1, Doppel als Gegner oder im Team
 • Reise: 20 Etappen mit je drei Zielen
 • 1 vs 1: Einzel auf Leicht, Normal oder Profi
 • Zu zweit an einem Handy, im Team oder gegeneinander
@@ -52,6 +53,7 @@ VIEL ZU TUN
 • 14 Übungen im Profistil, mit Übungswand
 • Mein Club: Gäste kommen, spielen und zahlen, und du baust ihn aus
 • Tagesaufgaben und 24 Medaillen
+• Probiere ein kurzes Padel-Match auf dem Glasplatz
 
 GANZ DEIN STIL
 • Erstelle deinen Spieler, steige auf und lerne 16 Fähigkeiten
@@ -65,8 +67,11 @@ Kostenlos spielbar. Es gibt optionale Fähigkeitenpakete als Einmalkauf, und jed
 ## Có gì mới, bản kế tiếp (What's New và Release notes)
 
 ```
-• Auf Wunsch: Video ansehen und Münzen verdoppeln, eine Spezialfähigkeit für ein Spiel testen oder den Club ankurbeln
-• Erinnerungen an Events, damit du kein Outfit verpasst
-• Flüssigeres Spiel und kleine Korrekturen
+• Online mit einem Freund: 1 vs 1, als Gegner oder im Team
+• Verliert dein Freund die Verbindung, spielt die KI bis zur Rückkehr weiter
+• Trainer: Wähle den besten Schlag und sieh, was schiefging
+• Probiere Padel: Glasplatz, der Ball prallt von den Wänden ab
+• Neue Gesichter, Spielen mit einem Finger, kräftigere Schläge
+• Kein Aufprallgeräusch mehr nach Punktende
 ```
 

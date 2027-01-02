@@ -29,7 +29,7 @@ Crie seu jogador, aprenda 16 habilidades, cuide do seu clube e vença a copa. Du
 ## Short description (Google Play)
 
 ```
-Pickleball de duplas em 3D. Jogue offline, dê smashes e domine a cozinha.
+Pickleball em 3D. Jogue offline ou online com um amigo.
 ```
 
 ## Description (App Store) và Full description (Google Play)
@@ -38,12 +38,13 @@ Pickleball de duplas em 3D. Jogue offline, dê smashes e domine a cozinha.
 Entre em quadra para jogar pickleball de duplas em 3D. Escolha jogador e parceiro e jogue com regras reais: a regra dos dois quiques, a cozinha e pontos só para quem saca.
 
 FÁCIL DE JOGAR
-• Três botões: batida forte, batida leve e lob
-• Segure mais para mandar mais fundo e use o direcional para mirar
-• Seu jogador corre sozinho até a bola, ou você o controla
+• Jogue com um dedo: deslize para cima para bater forte, curto para um toque leve, para baixo para um lob
+• Deslize para um lado para mirar
+• Seu jogador corre sozinho até a bola, ou troque para botões nos Ajustes
 • Dicas nas primeiras partidas, na hora certa
 
 MUITO PARA FAZER
+• Jogue online com um amigo: 1 vs 1, duplas como rivais ou no mesmo time
 • Jornada: 20 etapas com três metas cada
 • 1 vs 1: partidas de simples no Fácil, Normal ou Pro
 • Dois jogadores em um celular, juntos ou como rivais
@@ -52,6 +53,7 @@ MUITO PARA FAZER
 • 14 exercícios no estilo profissional, com paredão
 • Meu clube: visitantes chegam, jogam e gastam, e você faz crescer
 • Tarefas diárias e 24 medalhas
+• Experimente uma partida curta de padel na quadra de vidro
 
 DO SEU JEITO
 • Crie seu próprio jogador, suba de nível e aprenda 16 habilidades
@@ -65,8 +67,11 @@ Grátis. Há pacotes de habilidades opcionais de compra única, e todas as habil
 ## Có gì mới, bản kế tiếp (What's New và Release notes)
 
 ```
-• Se quiser, veja um vídeo para dobrar moedas, testar um poder especial em uma partida ou turbinar seu clube
-• Avisos de eventos para não perder trajes novos
-• Jogo mais fluido e pequenas correções
+• Jogue online com um amigo: 1 vs 1, como rivais ou no mesmo time
+• Se seu amigo perder a conexão, a IA joga até ele voltar
+• Treinador: escolha a melhor jogada e veja o que deu errado
+• Experimente padel: quadra de vidro com rebote na parede
+• Novos rostos, jogo com um dedo e batidas mais fortes
+• Sem som de quiques depois do fim do ponto
 ```
 

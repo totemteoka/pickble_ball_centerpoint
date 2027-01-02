@@ -29,7 +29,7 @@ Tạo nhân vật riêng, học 16 kĩ năng, quản lý sân của mình và gi
 ## Short description (Google Play)
 
 ```
-Pickleball đánh đôi 3D. Chơi không cần mạng, đập bóng và làm chủ khu bếp.
+Pickleball 3D. Chơi không cần mạng hoặc đấu qua mạng với bạn bè, đập cực đã.
 ```
 
 ## Description (App Store) và Full description (Google Play)
@@ -38,12 +38,13 @@ Pickleball đánh đôi 3D. Chơi không cần mạng, đập bóng và làm ch�
 Ra sân đánh đôi pickleball 3D, nhanh và vui. Chọn nhân vật, chọn đồng đội rồi chơi theo luật thật: luật hai lần nảy, khu bếp và chỉ đội giao bóng được ghi điểm.
 
 DỄ CHƠI
-• Ba nút: đánh mạnh, đánh nhẹ và lốp bóng
-• Giữ lâu hơn để đánh sâu hơn, đẩy cần để chọn hướng
-• Nhân vật tự chạy tới bóng, hoặc bạn tự điều khiển
-• Mẹo hiện đúng lúc cần trong những trận đầu
+• Chơi bằng một ngón: vuốt lên đánh mạnh, vuốt ngắn đánh nhẹ, vuốt xuống đánh bổng
+• Vuốt chếch sang bên nào, bóng đi bên đó
+• Nhân vật tự chạy tới bóng, hoặc đổi sang nút bấm trong Cài đặt
+• Mẹo hiện đúng lúc trong những trận đầu
 
 NHIỀU THỨ ĐỂ CHƠI
+• Chơi qua mạng với bạn bè: 1 vs 1, đánh đôi khác đội hoặc cùng đội
 • Hành trình: 20 chặng, mỗi chặng ba mục tiêu
 • 1 vs 1: đánh đơn ba mức Dễ, Bình thường, Khó
 • Hai người chơi chung một máy, cùng đội hoặc đấu nhau
@@ -52,6 +53,7 @@ NHIỀU THỨ ĐỂ CHƠI
 • 14 bài tập kiểu pro, có tường tập và cú thả bóng thứ ba
 • Quản lý sân: khách ra vào, chơi và tiêu tiền, bạn mở rộng từng sân một
 • Nhiệm vụ mỗi ngày và 24 danh hiệu
+• Chơi thử một trận padel ngắn trên sân kính
 
 THEO Ý BẠN
 • Tạo nhân vật của riêng bạn, lên cấp và học 16 kĩ năng đặc biệt
@@ -65,8 +67,11 @@ Chơi miễn phí. Có gói kĩ năng mua một lần nếu bạn thích, và m�
 ## Có gì mới, bản kế tiếp (What's New và Release notes)
 
 ```
-• Tuỳ bạn: xem video để nhân đôi xu, mượn một kĩ năng đặc biệt cho một trận, hoặc tăng tiền câu lạc bộ
-• Nhắc khi có sự kiện để không lỡ bộ đồ mới
-• Chơi mượt hơn và sửa lỗi nhỏ
+• Chơi qua mạng với bạn bè: 1 vs 1, khác đội hoặc cùng đội
+• Bạn bị rớt mạng thì máy đánh thay tới khi bạn quay lại
+• Thầy dạy: chọn cách xử lý tốt nhất, xem lại vì sao mất điểm
+• Chơi thử padel: sân kính, bóng bật tường
+• Nhân vật mới, chơi bằng một ngón, cú đánh đã tay hơn
+• Hết tiếng bóng nảy dồn sau khi kết thúc điểm
 ```
 

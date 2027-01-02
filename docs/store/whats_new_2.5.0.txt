@@ -1,0 +1,72 @@
+<en-US>
+• Play online with a friend: 1 vs 1, as rivals or as a team
+• If a friend loses connection, AI plays on until they return
+• Coach: pick the best play, then see what went wrong
+• Try padel: a glass court where the ball bounces off the walls
+• New faces, one-finger play and stronger hits
+• No more bouncing sound after the point ends
+</en-US>
+<vi>
+• Chơi qua mạng với bạn bè: 1 vs 1, khác đội hoặc cùng đội
+• Bạn bị rớt mạng thì máy đánh thay tới khi bạn quay lại
+• Thầy dạy: chọn cách xử lý tốt nhất, xem lại vì sao mất điểm
+• Chơi thử padel: sân kính, bóng bật tường
+• Nhân vật mới, chơi bằng một ngón, cú đánh đã tay hơn
+• Hết tiếng bóng nảy dồn sau khi kết thúc điểm
+</vi>
+<es-ES>
+• Juega en línea con un amigo: 1 vs 1, como rivales o en equipo
+• Si tu amigo pierde la conexión, la IA juega hasta que vuelva
+• Entrenador: elige la mejor jugada y mira qué falló
+• Prueba el pádel: pista de cristal con rebotes en la pared
+• Caras nuevas, juego con un dedo y golpes con más fuerza
+• Sin sonido de botes al terminar el punto
+</es-ES>
+<pt-BR>
+• Jogue online com um amigo: 1 vs 1, como rivais ou no mesmo time
+• Se seu amigo perder a conexão, a IA joga até ele voltar
+• Treinador: escolha a melhor jogada e veja o que deu errado
+• Experimente padel: quadra de vidro com rebote na parede
+• Novos rostos, jogo com um dedo e batidas mais fortes
+• Sem som de quiques depois do fim do ponto
+</pt-BR>
+<fr-FR>
+• Jouez en ligne avec un ami : 1 vs 1, en rivaux ou en équipe
+• Si votre ami perd la connexion, l'IA joue jusqu'à son retour
+• Coach : choisissez le meilleur coup et voyez ce qui a raté
+• Essayez le padel : terrain vitré, balle qui rebondit sur les parois
+• Nouveaux visages, jeu à un doigt, frappes plus intenses
+• Plus de bruit de rebonds après la fin du point
+</fr-FR>
+<de-DE>
+• Online mit einem Freund: 1 vs 1, als Gegner oder im Team
+• Verliert dein Freund die Verbindung, spielt die KI bis zur Rückkehr weiter
+• Trainer: Wähle den besten Schlag und sieh, was schiefging
+• Probiere Padel: Glasplatz, der Ball prallt von den Wänden ab
+• Neue Gesichter, Spielen mit einem Finger, kräftigere Schläge
+• Kein Aufprallgeräusch mehr nach Punktende
+</de-DE>
+<id>
+• Main online bersama teman: 1 vs 1, sebagai lawan atau satu tim
+• Jika koneksi temanmu putus, AI bermain sampai dia kembali
+• Pelatih: pilih pukulan terbaik, lalu lihat apa yang salah
+• Coba padel: lapangan kaca, bola memantul dari dinding
+• Wajah baru, main satu jari, dan pukulan lebih mantap
+• Tidak ada lagi suara pantulan setelah poin selesai
+</id>
+<ja-JP>
+• 友だちとオンラインで遊べる:1 vs 1、対戦、協力
+• 友だちの接続が切れたら、戻るまでAIが代わりにプレイ
+• コーチ:最善のショットを選び、ミスの理由を見直せる
+• パデル体験:壁ではね返るガラスのコート
+• 新しい顔、指1本の操作、打球の迫力アップ
+• ポイント終了後に続くバウンド音を修正
+</ja-JP>
+<ko-KR>
+• 친구와 온라인 플레이: 1 vs 1, 상대 팀 또는 같은 팀
+• 친구의 연결이 끊기면 돌아올 때까지 AI가 대신 플레이
+• 코치: 최고의 샷을 고르고 무엇이 잘못됐는지 확인
+• 파델 체험: 공이 벽에 튕기는 유리 코트
+• 새로운 얼굴, 한 손가락 플레이, 더 강한 타구
+• 포인트가 끝난 뒤 이어지던 바운드 소리 제거
+</ko-KR>

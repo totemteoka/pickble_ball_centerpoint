@@ -29,7 +29,7 @@ Create your own player, learn 16 skills, run your own club and win the cup. Doub
 ## Short description (Google Play)
 
 ```
-3D doubles pickleball. Play offline, smash hard and master the kitchen.
+3D pickleball. Play offline or online with a friend, and smash hard.
 ```
 
 ## Description (App Store) và Full description (Google Play)
@@ -38,12 +38,13 @@ Create your own player, learn 16 skills, run your own club and win the cup. Doub
 Step onto the court for fast, friendly doubles pickleball in 3D. Pick your player, choose a partner and play with real rules: the two-bounce rule, the kitchen and side-out scoring.
 
 EASY TO PLAY
-• Three buttons: drive, soft shot and lob
-• Hold longer to hit deeper, push the stick to aim
-• Your player can run to the ball for you, or you can move freely
+• Play with one finger: swipe up to drive, short for a soft shot, down for a lob
+• Swipe toward a side to aim
+• Your player runs to the ball for you, or switch to buttons in Settings
 • Tips appear in your first matches, right when you need them
 
 LOTS TO DO
+• Play online with a friend: 1 vs 1, doubles as rivals or as a team
 • Journey: 20 stages with three goals each
 • 1 vs 1: singles matches on Easy, Normal or Pro
 • Two players on one phone, together or against each other
@@ -52,6 +53,7 @@ LOTS TO DO
 • 14 pro-style drills, with a practice wall and third shot drops
 • My club: guests stroll in, play and spend, and you grow it court by court
 • Daily tasks and 24 medals to earn
+• Try a short match of padel on a glass court
 
 MAKE IT YOURS
 • Create your own player, level up and learn 16 special skills
@@ -65,8 +67,11 @@ Free to play. Optional one-time skill packs are available, and every skill can a
 ## Có gì mới, bản kế tiếp (What's New và Release notes)
 
 ```
-• Watch a video, if you like, to double your coins, try a special skill for a match or boost your club
-• Event reminders, so you never miss a new outfit
-• Smoother play and small fixes
+• Play online with a friend: 1 vs 1, as rivals or as a team
+• If a friend loses connection, AI plays on until they return
+• Coach: pick the best play, then see what went wrong
+• Try padel: a glass court where the ball bounces off the walls
+• New faces, one-finger play and stronger hits
+• No more bouncing sound after the point ends
 ```
 

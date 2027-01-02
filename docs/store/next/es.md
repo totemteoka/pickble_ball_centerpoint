@@ -29,7 +29,7 @@ Crea tu jugador, aprende 16 habilidades, dirige tu club y gana la copa. Dobles, 
 ## Short description (Google Play)
 
 ```
-Pickleball de dobles en 3D. Juega sin conexión, remata y domina la cocina.
+Pickleball en 3D. Juega sin conexión o en línea con un amigo.
 ```
 
 ## Description (App Store) và Full description (Google Play)
@@ -38,12 +38,13 @@ Pickleball de dobles en 3D. Juega sin conexión, remata y domina la cocina.
 Sal a la cancha y juega al pickleball de dobles en 3D. Elige jugador y pareja, y juega con reglas reales: la regla de los dos botes, la cocina y puntos solo para quien saca.
 
 FÁCIL DE JUGAR
-• Tres botones: golpe fuerte, golpe suave y globo
-• Mantén más tiempo para llegar más lejos y usa el stick para apuntar
-• Tu jugador corre solo hacia la bola, o lo mueves tú
+• Juega con un dedo: desliza arriba para pegar fuerte, corto para un golpe suave, abajo para un globo
+• Desliza hacia un lado para apuntar
+• Tu jugador corre solo hacia la bola, o cambia a botones en Ajustes
 • Consejos en tus primeros partidos, justo cuando hacen falta
 
 MUCHO POR HACER
+• Juega en línea con un amigo: 1 vs 1, dobles como rivales o en equipo
 • Viaje: 20 etapas con tres objetivos cada una
 • 1 vs 1: individuales en Fácil, Normal o Pro
 • Dos jugadores en un teléfono, juntos o como rivales
@@ -52,6 +53,7 @@ MUCHO POR HACER
 • 14 ejercicios de estilo pro, con pared de práctica
 • Mi club: los visitantes llegan, juegan y gastan, y tú lo haces crecer
 • Tareas diarias y 24 medallas
+• Prueba un partido corto de pádel en una pista de cristal
 
 A TU GUSTO
 • Crea tu propio jugador, sube de nivel y aprende 16 habilidades
@@ -65,8 +67,11 @@ Gratis. Hay paquetes de habilidades opcionales de pago único, y todas las habil
 ## Có gì mới, bản kế tiếp (What's New và Release notes)
 
 ```
-• Si quieres, mira un video para duplicar monedas, probar un poder especial en un partido o impulsar tu club
-• Avisos de eventos para no perderte ningún traje
-• Juego más fluido y pequeños arreglos
+• Juega en línea con un amigo: 1 vs 1, como rivales o en equipo
+• Si tu amigo pierde la conexión, la IA juega hasta que vuelva
+• Entrenador: elige la mejor jugada y mira qué falló
+• Prueba el pádel: pista de cristal con rebotes en la pared
+• Caras nuevas, juego con un dedo y golpes con más fuerza
+• Sin sonido de botes al terminar el punto
 ```
 

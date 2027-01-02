@@ -29,7 +29,7 @@ Buat pemainmu, pelajari 16 jurus, kelola klubmu, dan rebut piala. Ganda, 1 vs 1,
 ## Short description (Google Play)
 
 ```
-Pickleball ganda 3D. Main offline, smash keras, dan kuasai area dapur.
+Pickleball 3D. Main offline atau online bersama teman.
 ```
 
 ## Description (App Store) và Full description (Google Play)
@@ -38,12 +38,13 @@ Pickleball ganda 3D. Main offline, smash keras, dan kuasai area dapur.
 Masuk ke lapangan dan mainkan pickleball ganda 3D. Pilih pemain dan rekanmu, lalu bermain dengan aturan asli: aturan dua pantulan, area dapur, dan poin hanya untuk tim yang servis.
 
 MUDAH DIMAINKAN
-• Tiga tombol: pukulan keras, pukulan pelan, dan lob
-• Tahan lebih lama agar bola lebih dalam, dorong stik untuk mengarahkan
-• Pemainmu berlari sendiri ke bola, atau kamu yang menggerakkan
+• Main dengan satu jari: geser ke atas untuk pukulan keras, pendek untuk pelan, ke bawah untuk lob
+• Geser ke samping untuk membidik
+• Pemainmu berlari sendiri ke bola, atau ganti ke tombol di Pengaturan
 • Tips muncul di laga pertama, tepat saat dibutuhkan
 
 BANYAK YANG BISA DILAKUKAN
+• Main online bersama teman: 1 vs 1, ganda sebagai lawan atau satu tim
 • Perjalanan: 20 babak dengan tiga target
 • 1 vs 1: laga tunggal tingkat Mudah, Normal, atau Pro
 • Berdua di satu ponsel, satu tim atau saling lawan
@@ -52,6 +53,7 @@ BANYAK YANG BISA DILAKUKAN
 • 14 latihan bergaya pro, dengan tembok latihan
 • Klubku: tamu datang, bermain, dan belanja, lalu kamu memperluasnya
 • Tugas harian dan 24 medali
+• Coba laga padel singkat di lapangan kaca
 
 SESUAI GAYAMU
 • Buat pemainmu sendiri, naik level, dan pelajari 16 jurus
@@ -65,8 +67,11 @@ Gratis dimainkan. Tersedia paket jurus opsional sekali beli, dan semua jurus jug
 ## Có gì mới, bản kế tiếp (What's New và Release notes)
 
 ```
-• Kalau mau, tonton video untuk menggandakan koin, mencoba jurus spesial di satu laga, atau memacu klubmu
-• Pengingat acara agar kostum baru tidak terlewat
-• Permainan lebih mulus dan perbaikan kecil
+• Main online bersama teman: 1 vs 1, sebagai lawan atau satu tim
+• Jika koneksi temanmu putus, AI bermain sampai dia kembali
+• Pelatih: pilih pukulan terbaik, lalu lihat apa yang salah
+• Coba padel: lapangan kaca, bola memantul dari dinding
+• Wajah baru, main satu jari, dan pukulan lebih mantap
+• Tidak ada lagi suara pantulan setelah poin selesai
 ```
 
